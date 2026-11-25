@@ -103,6 +103,7 @@ class DisplayAndAudioSettings {
   const DisplayAndAudioSettings({
     this.screenShakeEnabled = true,
     this.showDamageNumbers = true,
+    this.virtualJoystickEnabled = true,
     this.fullscreenEnabled = false,
     this.highContrastOutlines = true,
     this.sfxVolume = 0.85,
@@ -111,6 +112,7 @@ class DisplayAndAudioSettings {
 
   final bool screenShakeEnabled;
   final bool showDamageNumbers;
+  final bool virtualJoystickEnabled;
   final bool fullscreenEnabled;
   final bool highContrastOutlines;
   final double sfxVolume;
@@ -119,6 +121,7 @@ class DisplayAndAudioSettings {
   DisplayAndAudioSettings copyWith({
     bool? screenShakeEnabled,
     bool? showDamageNumbers,
+    bool? virtualJoystickEnabled,
     bool? fullscreenEnabled,
     bool? highContrastOutlines,
     double? sfxVolume,
@@ -127,6 +130,8 @@ class DisplayAndAudioSettings {
     return DisplayAndAudioSettings(
       screenShakeEnabled: screenShakeEnabled ?? this.screenShakeEnabled,
       showDamageNumbers: showDamageNumbers ?? this.showDamageNumbers,
+      virtualJoystickEnabled:
+          virtualJoystickEnabled ?? this.virtualJoystickEnabled,
       fullscreenEnabled: fullscreenEnabled ?? this.fullscreenEnabled,
       highContrastOutlines: highContrastOutlines ?? this.highContrastOutlines,
       sfxVolume: (sfxVolume ?? this.sfxVolume).clamp(0.0, 1.0),
@@ -151,6 +156,7 @@ class MetaProgression extends ChangeNotifier {
   static const String _keyTotalRuns = 'hnc_total_runs';
   static const String _keyScreenShake = 'hnc_setting_screen_shake';
   static const String _keyDamageNumbers = 'hnc_setting_damage_numbers';
+  static const String _keyVirtualJoystick = 'hnc_setting_virtual_joystick';
   static const String _keyFullscreen = 'hnc_setting_fullscreen';
   static const String _keyHighContrast = 'hnc_setting_high_contrast';
   static const String _keySfxVolume = 'hnc_setting_sfx_volume';
@@ -181,6 +187,9 @@ class MetaProgression extends ChangeNotifier {
   int get totalKills => _totalKills;
   int get totalRuns => _totalRuns;
   DisplayAndAudioSettings get settings => _settings;
+  bool get screenShakeEnabled => _settings.screenShakeEnabled;
+  bool get damageNumbersEnabled => _settings.showDamageNumbers;
+  bool get virtualJoystickEnabled => _settings.virtualJoystickEnabled;
 
   String get formattedBestTime {
     final totalSecs = _bestSurvivalSeconds.floor();
@@ -221,6 +230,7 @@ class MetaProgression extends ChangeNotifier {
     _settings = DisplayAndAudioSettings(
       screenShakeEnabled: prefs.getBool(_keyScreenShake) ?? true,
       showDamageNumbers: prefs.getBool(_keyDamageNumbers) ?? true,
+      virtualJoystickEnabled: prefs.getBool(_keyVirtualJoystick) ?? true,
       fullscreenEnabled: prefs.getBool(_keyFullscreen) ?? false,
       highContrastOutlines: prefs.getBool(_keyHighContrast) ?? true,
       sfxVolume: prefs.getDouble(_keySfxVolume) ?? 0.85,
@@ -354,6 +364,10 @@ class MetaProgression extends ChangeNotifier {
     if (prefs != null) {
       await prefs.setBool(_keyScreenShake, _settings.screenShakeEnabled);
       await prefs.setBool(_keyDamageNumbers, _settings.showDamageNumbers);
+      await prefs.setBool(
+        _keyVirtualJoystick,
+        _settings.virtualJoystickEnabled,
+      );
       await prefs.setBool(_keyFullscreen, _settings.fullscreenEnabled);
       await prefs.setBool(_keyHighContrast, _settings.highContrastOutlines);
       await prefs.setDouble(_keySfxVolume, _settings.sfxVolume);

@@ -78,6 +78,10 @@ class GameSessionState extends ChangeNotifier {
     Offset.zero,
   );
 
+  /// True while `El Tipo Sin Apodo`'s *"Mirada de Acero"* (`x2.0` fire rate)
+  /// stationary stance is active.
+  final ValueNotifier<bool> stationaryFocusActive = ValueNotifier<bool>(false);
+
   String _activeCharacterId = CharacterModel.idArturoMorgan;
   String _activeCharacterName = 'Arturo Morgán';
 
@@ -135,12 +139,14 @@ class GameSessionState extends ChangeNotifier {
     pendingUpgradeChoices.value = const <UpgradeChoice>[];
     isBossChestReward.value = false;
     virtualJoystickDelta.value = Offset.zero;
+    stationaryFocusActive.value = false;
     phase.value = GameRunPhase.playing;
     notifyListeners();
   }
 
   void returnToMenu() {
     virtualJoystickDelta.value = Offset.zero;
+    stationaryFocusActive.value = false;
     activeBossName.value = null;
     pendingUpgradeChoices.value = const <UpgradeChoice>[];
     phase.value = GameRunPhase.menu;
@@ -260,8 +266,15 @@ class GameSessionState extends ChangeNotifier {
 
   void finishRun({required bool victory}) {
     virtualJoystickDelta.value = Offset.zero;
+    stationaryFocusActive.value = false;
     phase.value = victory ? GameRunPhase.victory : GameRunPhase.gameOver;
     notifyListeners();
+  }
+
+  void setStationaryFocus(bool active) {
+    if (stationaryFocusActive.value != active) {
+      stationaryFocusActive.value = active;
+    }
   }
 
   /// Smooth XP curve tailored for 10–15 minute Bullet Heaven runs.
@@ -291,6 +304,7 @@ class GameSessionState extends ChangeNotifier {
     isBossChestReward.dispose();
     activePooledEntities.dispose();
     virtualJoystickDelta.dispose();
+    stationaryFocusActive.dispose();
     super.dispose();
   }
 }

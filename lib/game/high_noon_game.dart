@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
@@ -10,7 +12,16 @@ import '../models/game_session_state.dart';
 import '../models/meta_progression.dart';
 import '../models/weapon_model.dart';
 import '../ui/theme/western_cartoon_theme.dart';
+import 'components/enemy_component.dart';
+import 'components/floating_text_component.dart';
+import 'components/hazard_component.dart';
+import 'components/player_component.dart';
+import 'components/projectile_component.dart';
+import 'managers/juice_manager.dart';
+import 'managers/wave_director.dart';
+import 'managers/weapon_manager.dart';
 import 'pools/object_pool.dart';
+import 'world/infinite_desert_map.dart';
 
 /// Canonical overlay keys shared across `HighNoonGame`, `main.dart`, and all
 /// Flutter UI overlays in `lib/ui/overlays/`.
@@ -36,16 +47,16 @@ abstract final class HighNoonOverlays {
   ];
 }
 
+typedef EnemyKilledCallback = void Function(EnemyKilledEvent event);
+
 /// Core `FlameGame` host for **High Noon Chaos**.
 ///
-/// Configured with:
-/// - [HasCollisionDetection] for high-density projectile/enemy/pickup hitboxes.
-/// - [HasKeyboardHandlerComponents] for hybrid WASD/Arrow + Virtual Joystick input,
-///   plus `Escape` pause toggling.
-/// - Fixed [CameraComponent] centered on the active cowboy (`camera.follow`).
-/// - Centralized [PoolRegistry] (`EnemyPool`, `ProjectilePool`, `PickupPool`,
-///   `FloatingTextPool`) to sustain 60 FPS with hundreds of entities.
-/// - Reactive [GameSessionState] & persistent [MetaProgression] bridges.
+/// Integrates:
+/// - [InfiniteDesertMap], [DesertMesaBackdrop], and [DesertHorizonStrip].
+/// - [PlayerComponent] + [WesternVirtualJoystick] (hybrid desktop + touch input).
+/// - Pre-warmed [PoolRegistry] (`EnemyPool`, `ProjectilePool`, `FloatingTextPool`).
+/// - [WaveDirector], [WeaponManager], and [JuiceManager].
+/// - Phase 4 hooks ([onEnemyKilled], [onMagneticPulse], [onUpgradeSelected]).
 class HighNoonGame extends FlameGame
     with HasCollisionDetection, HasKeyboardHandlerComponents {
   HighNoonGame({
@@ -53,17 +64,42 @@ class HighNoonGame extends FlameGame
     required this.sessionState,
     World? gameWorld,
     CameraComponent? gameCamera,
-  }) : super(world: gameWorld ?? World(), camera: gameCamera);
+    Random? rng,
+  }) : _rng = rng ?? Random(1885),
+       super(world: gameWorld ?? World(), camera: gameCamera) {
+    _initializePools();
+  }
+
+  static const int prewarmEnemyCapacity = 96;
+  static const int prewarmProjectileCapacity = 128;
+  static const int prewarmFloatingTextCapacity = 64;
 
   final MetaProgression metaProgression;
   final GameSessionState sessionState;
   final PoolRegistry pools = PoolRegistry();
+  final Random _rng;
 
   CharacterCatalog characterCatalog = CharacterCatalog.fallback();
   WeaponCatalog weaponCatalog = WeaponCatalog.empty();
 
-  /// Fallback camera target positioned at the origin until `PlayerComponent`
-  /// mounts and binds via [followPlayer].
+  late final EntityPool<EnemyComponent> enemyPool;
+  late final EntityPool<ProjectileComponent> projectilePool;
+  late final EntityPool<FloatingTextComponent> floatingTextPool;
+
+  late final InfiniteDesertMap desertMap = InfiniteDesertMap()..game = this;
+  late final DesertMesaBackdrop mesaBackdrop = DesertMesaBackdrop()
+    ..game = this;
+  late final DesertHorizonStrip horizonStrip = DesertHorizonStrip()
+    ..game = this;
+  late final WaveDirector waveDirector = WaveDirector(rng: _rng)..game = this;
+  late final WeaponManager weaponManager = WeaponManager(rng: _rng)
+    ..game = this;
+  late final JuiceManager juiceManager = JuiceManager(rng: _rng)..game = this;
+
+  PlayerComponent? playerComponent;
+  WesternVirtualJoystick? virtualJoystick;
+
+  /// Fallback camera target positioned at the origin before `PlayerComponent` mounts.
   final PositionComponent playerCameraAnchor = PositionComponent(
     position: Vector2.zero(),
     anchor: Anchor.center,
@@ -71,19 +107,55 @@ class HighNoonGame extends FlameGame
 
   PositionComponent? _followedTarget;
 
-  /// Callback hook invoked when a new run begins so `Agent_Gameplay_Flame`
-  /// managers (`InfiniteDesertMap`, `PlayerComponent`, `WeaponManager`,
-  /// `WaveDirector`, `JuiceManager`) can reset and spawn cleanly.
+  /// Callback hook invoked when a new run begins.
   void Function(CharacterModel selectedHero)? onRunStarted;
 
   /// Callback hook invoked when the player chooses an [UpgradeChoice] poker card.
   void Function(UpgradeChoice selectedChoice)? onUpgradeSelected;
 
+  /// Phase 4 hook invoked whenever an enemy or boss is defeated so XP stars,
+  /// gold coins, and boss chests can be spawned at `event.worldPosition`.
+  EnemyKilledCallback? onEnemyKilled;
+
+  /// Phase 4 hook invoked by `Herradura Magnética` bounces to pull nearby loot.
+  void Function(Vector2 center, double radius)? onMagneticPulse;
+
+  void _initializePools() {
+    enemyPool = pools.register<EnemyComponent>(
+      PoolRegistry.keyEnemies,
+      EntityPool<EnemyComponent>(
+        name: PoolRegistry.keyEnemies,
+        factory: () => EnemyComponent()..game = this,
+        initialCapacity: prewarmEnemyCapacity,
+        maxIdleCapacity: 512,
+      ),
+    );
+    projectilePool = pools.register<ProjectileComponent>(
+      PoolRegistry.keyProjectiles,
+      EntityPool<ProjectileComponent>(
+        name: PoolRegistry.keyProjectiles,
+        factory: () => ProjectileComponent()..game = this,
+        initialCapacity: prewarmProjectileCapacity,
+        maxIdleCapacity: 768,
+      ),
+    );
+    floatingTextPool = pools.register<FloatingTextComponent>(
+      PoolRegistry.keyFloatingTexts,
+      EntityPool<FloatingTextComponent>(
+        name: PoolRegistry.keyFloatingTexts,
+        factory: FloatingTextComponent.new,
+        initialCapacity: prewarmFloatingTextCapacity,
+        maxIdleCapacity: 256,
+      ),
+    );
+  }
+
   @override
   Color backgroundColor() => WesternCartoonTheme.desertSandLight;
 
   /// Currently followed player component (or [playerCameraAnchor] if idle).
-  PositionComponent get followedTarget => _followedTarget ?? playerCameraAnchor;
+  PositionComponent get followedTarget =>
+      _followedTarget ?? playerComponent ?? playerCameraAnchor;
 
   /// Selected [CharacterModel] resolved against [characterCatalog].
   CharacterModel get selectedCharacter =>
@@ -95,16 +167,10 @@ class HighNoonGame extends FlameGame
 
     images.prefix = AssetPaths.flameImagesPrefix;
 
-    // Configure fixed camera centered on the player.
     camera.viewfinder.anchor = Anchor.center;
     camera.viewfinder.zoom = 1.0;
 
-    if (!playerCameraAnchor.isMounted) {
-      await world.add(playerCameraAnchor);
-    }
-    followPlayer(playerCameraAnchor, snap: true);
-
-    // Load data catalogs and preload any generated spritesheets/projectiles.
+    // Load data catalogs and preload generated spritesheets/projectiles.
     try {
       characterCatalog = await CharacterCatalog.load();
     } catch (err) {
@@ -118,6 +184,92 @@ class HighNoonGame extends FlameGame
     }
 
     await AssetPaths.preloadAvailableFlameImages(images);
+
+    await _ensureCoreWorldComponentsMounted();
+  }
+
+  Future<void> _ensureCoreWorldComponentsMounted() async {
+    if (!mesaBackdrop.isMounted) {
+      await camera.backdrop.add(mesaBackdrop);
+    }
+    if (!horizonStrip.isMounted) {
+      await camera.viewport.add(horizonStrip);
+    }
+    if (!desertMap.isMounted) {
+      await world.add(desertMap);
+    }
+    if (!playerCameraAnchor.isMounted) {
+      await world.add(playerCameraAnchor);
+    }
+    if (!weaponManager.isMounted) {
+      await world.add(weaponManager);
+    }
+    if (!waveDirector.isMounted) {
+      await world.add(waveDirector);
+    }
+    if (!juiceManager.isMounted) {
+      await world.add(juiceManager);
+    }
+
+    if (playerComponent == null) {
+      final hero = selectedCharacter;
+      final createdPlayer = PlayerComponent(character: hero)..game = this;
+      playerComponent = createdPlayer;
+      await world.add(createdPlayer);
+    }
+
+    if (virtualJoystick == null) {
+      final joy = WesternVirtualJoystick(hostGame: this)..game = this;
+      virtualJoystick = joy;
+      playerComponent?.virtualJoystick = joy;
+      await camera.viewport.add(joy);
+    }
+
+    followPlayer(playerComponent ?? playerCameraAnchor, snap: true);
+  }
+
+  /// Synchronously guarantees core gameplay managers & player are attached to
+  /// `world` even when `startRun()` is called before `onLoad()` finishes in tests.
+  void _ensureCoreComponentsAttachedSync(CharacterModel hero) {
+    if (mesaBackdrop.parent == null) {
+      camera.backdrop.add(mesaBackdrop);
+    }
+    if (horizonStrip.parent == null) {
+      camera.viewport.add(horizonStrip);
+    }
+    if (desertMap.parent == null) {
+      world.add(desertMap);
+    }
+    if (weaponManager.parent == null) {
+      world.add(weaponManager);
+    }
+    if (waveDirector.parent == null) {
+      world.add(waveDirector);
+    }
+    if (juiceManager.parent == null) {
+      world.add(juiceManager);
+    }
+
+    var player = playerComponent;
+    if (player == null) {
+      player = PlayerComponent(character: hero)..game = this;
+      playerComponent = player;
+      world.add(player);
+    } else if (player.parent == null) {
+      player.game = this;
+      world.add(player);
+    }
+
+    var joy = virtualJoystick;
+    if (joy == null) {
+      joy = WesternVirtualJoystick(hostGame: this)..game = this;
+      virtualJoystick = joy;
+      camera.viewport.add(joy);
+    } else if (joy.parent == null) {
+      joy.game = this;
+      camera.viewport.add(joy);
+    }
+    player.virtualJoystick = joy;
   }
 
   @override
@@ -126,6 +278,8 @@ class HighNoonGame extends FlameGame
 
     if (sessionState.phase.value == GameRunPhase.playing) {
       sessionState.advanceClock(dt);
+      juiceManager.applyCameraShake(dt);
+
       final pooledCount = pools.totalActiveEntities;
       if (sessionState.activePooledEntities.value != pooledCount) {
         sessionState.activePooledEntities.value = pooledCount;
@@ -164,15 +318,184 @@ class HighNoonGame extends FlameGame
   }
 
   // ---------------------------------------------------------------------------
+  // Combat Helpers (Pooled Projectiles, Damage Numbers, Enemy Deaths, Gold)
+  // ---------------------------------------------------------------------------
+
+  /// Rolls critical strike against `playerComponent.effectiveCritChance`.
+  (double, bool) rollCriticalDamage(double baseDamage) {
+    final critChance = playerComponent?.effectiveCritChance ?? 0.05;
+    if (_rng.nextDouble() < critChance) {
+      return (baseDamage * 1.75, true);
+    }
+    return (baseDamage, false);
+  }
+
+  /// Acquires and launches a `linear` or `piercing` shot from [projectilePool].
+  ProjectileComponent spawnBallisticProjectile({
+    required Vector2 origin,
+    required Vector2 direction,
+    required double speed,
+    required double damage,
+    required bool isCritical,
+    required String spriteAsset,
+    required double hitboxRadius,
+    required double maxDuration,
+    required int pierceCount,
+    double knockbackStrength = 115.0,
+    bool piercingArchetype = false,
+  }) {
+    final proj = projectilePool.acquire(mountTo: world);
+    proj.configureBallistic(
+      origin: origin,
+      direction: direction,
+      speed: speed,
+      damage: damage,
+      isCritical: isCritical,
+      spriteAsset: spriteAsset,
+      hitboxRadius: hitboxRadius,
+      maxDuration: maxDuration,
+      pierceCount: pierceCount,
+      knockbackStrength: knockbackStrength,
+      piercingArchetype: piercingArchetype,
+    );
+    return proj;
+  }
+
+  /// Spawns a cartoon floating combat number from [floatingTextPool] when
+  /// `metaProgression.damageNumbersEnabled` is active.
+  FloatingTextComponent? spawnFloatingDamage({
+    required double amount,
+    required Vector2 worldPosition,
+    FloatingTextKind kind = FloatingTextKind.normal,
+  }) {
+    if (!metaProgression.damageNumbersEnabled) {
+      return null;
+    }
+    final displayInt = max(1, amount.round());
+    final String label;
+    switch (kind) {
+      case FloatingTextKind.critical:
+        label = '$displayInt!';
+      case FloatingTextKind.heal:
+        label = '+$displayInt';
+      case FloatingTextKind.playerHurt:
+        label = '-$displayInt';
+      case FloatingTextKind.normal:
+      case FloatingTextKind.venom:
+      case FloatingTextKind.burn:
+        label = '$displayInt';
+    }
+
+    final textComp = floatingTextPool.acquire(mountTo: world);
+    textComp.configure(
+      label: label,
+      worldPosition: worldPosition,
+      textKind: kind,
+      driftX: (_rng.nextDouble() - 0.5) * 32.0,
+      onFinished: floatingTextPool.release,
+    );
+    return textComp;
+  }
+
+  /// Awards run gold scaled by cowboy passive (*"Tengo un Plan"*), Cantina, and
+  /// `bolsa_pepitas`.
+  int awardRunGold(int baseAmount) {
+    if (baseAmount <= 0) {
+      return 0;
+    }
+    final mult = playerComponent?.effectiveGoldMultiplier ?? 1.0;
+    final scaled = max(1, (baseAmount * mult).round());
+    sessionState.addRunGold(scaled);
+    return scaled;
+  }
+
+  /// Handles enemy defeat, boss HUD cleanup, particle burst, Phase 4
+  /// [onEnemyKilled] hook dispatch, and recycling into [enemyPool].
+  void handleEnemyKilled(EnemyComponent enemy) {
+    final deathPos = enemy.position.clone();
+    final arch = enemy.archetype;
+
+    sessionState.recordKill();
+    juiceManager.emitEnemyDeathBurst(deathPos, isBoss: arch.isBoss);
+
+    final event = EnemyKilledEvent(
+      archetype: arch,
+      worldPosition: deathPos,
+      xpReward: enemy.xpReward,
+      xpTier: arch.xpTier,
+      goldDropChance: enemy.goldDropChance,
+      goldAmount: enemy.goldAmount,
+      isBoss: arch.isBoss,
+      dropsBossChest: arch.dropsBossChest,
+    );
+
+    enemyPool.release(enemy);
+
+    if (arch.isBoss) {
+      _refreshActiveBossBanner();
+    }
+
+    final hook = onEnemyKilled;
+    if (hook != null) {
+      hook(event);
+    } else if (_rng.nextDouble() < event.goldDropChance) {
+      // Fallback gold grant before Phase 4 PickupPool hooks attach.
+      awardRunGold(event.goldAmount);
+    }
+  }
+
+  void _refreshActiveBossBanner() {
+    for (final candidate in enemyPool.activeEntities) {
+      if (candidate.isAlive && candidate.archetype.isBoss) {
+        sessionState.updateBossHud(
+          bossName: candidate.archetype.name,
+          hpRatio: candidate.hpRatio,
+        );
+        return;
+      }
+    }
+    sessionState.updateBossHud(bossName: null, hpRatio: 0.0);
+  }
+
+  void triggerMagneticPulse(Vector2 center, double radius) {
+    onMagneticPulse?.call(center, radius);
+  }
+
+  void handlePlayerDeath() {
+    triggerGameOver(victory: false);
+  }
+
+  void _cleanupTransientArenaEntities() {
+    pools.releaseAll();
+    weaponManager.clearAllActiveConstructs();
+    juiceManager.reset();
+    playerComponent?.clearInputState();
+
+    // Remove any lingering transient hazards or allied summons in `world`.
+    for (final child in world.children.toList(growable: false)) {
+      if (child is FirePuddleComponent ||
+          child is ExplosionEffectComponent ||
+          child is VenomSnakeComponent ||
+          child is CactusTurretComponent ||
+          child is SpinningLassoComponent) {
+        child.removeFromParent();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Overlay & Run State Transitions
   // ---------------------------------------------------------------------------
 
   void showMainMenu() {
     pauseEngine();
-    pools.releaseAll();
+    _cleanupTransientArenaEntities();
     sessionState.returnToMenu();
     _setExclusiveOverlays(const <String>[HighNoonOverlays.mainMenu]);
   }
+
+  /// Alias matching Phase 3/5 lifecycle contract (`returnToMainMenu`).
+  void returnToMainMenu() => showMainMenu();
 
   void openCharacterSelect() {
     _setExclusiveOverlays(const <String>[HighNoonOverlays.characterSelect]);
@@ -184,7 +507,7 @@ class HighNoonGame extends FlameGame
 
   void openSettings({bool fromPause = false}) {
     if (fromPause) {
-      overlays.add(HighNoonOverlays.settings);
+      _safeAddOverlay(HighNoonOverlays.settings);
     } else {
       _setExclusiveOverlays(const <String>[HighNoonOverlays.settings]);
     }
@@ -192,68 +515,73 @@ class HighNoonGame extends FlameGame
 
   void closeSubMenuOverlay() {
     if (sessionState.phase.value == GameRunPhase.paused) {
-      overlays.remove(HighNoonOverlays.settings);
+      _safeRemoveOverlay(HighNoonOverlays.settings);
       if (!overlays.isActive(HighNoonOverlays.pause)) {
-        overlays.add(HighNoonOverlays.pause);
+        _safeAddOverlay(HighNoonOverlays.pause);
       }
     } else {
       showMainMenu();
     }
   }
 
-  /// Starts a new Bullet Heaven run with [characterId] (or current selection).
-  void startRun({String? characterId}) {
+  /// Starts a fresh Bullet Heaven run with [characterId] (or current selection).
+  void startRun({String? characterId, bool spawnInitialWave = true}) {
     final hero = characterCatalog.byId(
       characterId ?? metaProgression.selectedCharacterId,
     );
     final bonuses = metaProgression.statBonuses;
     final initialMaxHp = hero.stats.maxHp + bonuses.flatMaxHpBonus;
 
-    final starterWeapon = weaponCatalog.weaponById(hero.startingWeaponId);
-    final starterSlots = starterWeapon != null
-        ? <EquippedSlotInfo>[
-            EquippedSlotInfo(
-              id: starterWeapon.id,
-              name: starterWeapon.name,
-              iconAsset: starterWeapon.iconAsset,
-              level: 1,
-              maxLevel: starterWeapon.maxLevel,
-              isEvolved: starterWeapon.isEvolved,
-            ),
-          ]
-        : const <EquippedSlotInfo>[];
+    _cleanupTransientArenaEntities();
+    _ensureCoreComponentsAttachedSync(hero);
 
-    pools.releaseAll();
     playerCameraAnchor.position.setZero();
-    followPlayer(followedTarget, snap: true);
 
     sessionState.startNewRun(
       characterId: hero.id,
       characterName: hero.name,
       initialMaxHp: initialMaxHp,
-      starterWeapons: starterSlots,
     );
+
+    weaponManager.resetForHero(hero);
+    playerComponent!.resetForRun(hero);
+    followPlayer(playerComponent!, snap: true);
+    camera.viewfinder.position.setZero();
+
+    waveDirector.resetForRun(spawnInitialSkirmish: spawnInitialWave);
+    sessionState.activePooledEntities.value = pools.totalActiveEntities;
 
     onRunStarted?.call(hero);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.hud]);
     resumeEngine();
   }
 
+  /// Alias matching Phase 3 lifecycle contract (`startNewRun`).
+  void startNewRun({String? characterId, bool spawnInitialWave = true}) =>
+      startRun(characterId: characterId, spawnInitialWave: spawnInitialWave);
+
+  /// Restarts a fresh duel using the currently active cowboy.
+  void restartRun({bool spawnInitialWave = true}) => startRun(
+    characterId: sessionState.activeCharacterId,
+    spawnInitialWave: spawnInitialWave,
+  );
+
   void pauseRun() {
     if (sessionState.phase.value != GameRunPhase.playing) {
       return;
     }
+    playerComponent?.clearInputState();
     sessionState.setPaused(true);
     pauseEngine();
-    overlays.add(HighNoonOverlays.pause);
+    _safeAddOverlay(HighNoonOverlays.pause);
   }
 
   void resumeRun() {
     if (sessionState.phase.value != GameRunPhase.paused) {
       return;
     }
-    overlays.remove(HighNoonOverlays.settings);
-    overlays.remove(HighNoonOverlays.pause);
+    _safeRemoveOverlay(HighNoonOverlays.settings);
+    _safeRemoveOverlay(HighNoonOverlays.pause);
     sessionState.setPaused(false);
     resumeEngine();
   }
@@ -266,15 +594,17 @@ class HighNoonGame extends FlameGame
     if (choices.isEmpty) {
       return;
     }
+    playerComponent?.clearInputState();
     pauseEngine();
     sessionState.presentUpgradeChoices(choices, bossChest: isBossChest);
-    overlays.add(HighNoonOverlays.levelUp);
+    _safeAddOverlay(HighNoonOverlays.levelUp);
   }
 
   /// Applies the chosen Poker-card upgrade and resumes combat.
   void selectUpgradeChoice(UpgradeChoice choice) {
+    weaponManager.applyUpgradeChoice(choice);
     onUpgradeSelected?.call(choice);
-    overlays.remove(HighNoonOverlays.levelUp);
+    _safeRemoveOverlay(HighNoonOverlays.levelUp);
     sessionState.clearUpgradeChoicesAndResume();
     resumeEngine();
   }
@@ -282,6 +612,11 @@ class HighNoonGame extends FlameGame
   /// Ends the run, persists earned gold/records in [metaProgression], and
   /// displays `GameOverOverlay`.
   Future<void> triggerGameOver({bool victory = false}) async {
+    if (sessionState.phase.value == GameRunPhase.gameOver ||
+        sessionState.phase.value == GameRunPhase.victory) {
+      return;
+    }
+    playerComponent?.clearInputState();
     pauseEngine();
     sessionState.finishRun(victory: victory);
     await metaProgression.recordRunResult(
@@ -295,6 +630,18 @@ class HighNoonGame extends FlameGame
     ]);
   }
 
+  void _safeAddOverlay(String name) {
+    if (overlays.registeredOverlays.contains(name) && !overlays.isActive(name)) {
+      overlays.add(name);
+    }
+  }
+
+  void _safeRemoveOverlay(String name) {
+    if (overlays.isActive(name)) {
+      overlays.remove(name);
+    }
+  }
+
   void _setExclusiveOverlays(List<String> targetOverlays) {
     for (final existing in HighNoonOverlays.all) {
       if (!targetOverlays.contains(existing) && overlays.isActive(existing)) {
@@ -302,9 +649,7 @@ class HighNoonGame extends FlameGame
       }
     }
     for (final target in targetOverlays) {
-      if (!overlays.isActive(target)) {
-        overlays.add(target);
-      }
+      _safeAddOverlay(target);
     }
   }
 }

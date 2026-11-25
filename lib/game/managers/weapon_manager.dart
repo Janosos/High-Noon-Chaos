@@ -1,0 +1,922 @@
+import 'dart:math';
+
+import 'package:flame/components.dart';
+
+import '../../assets/asset_paths.dart';
+import '../../models/character_model.dart';
+import '../../models/game_session_state.dart';
+import '../../models/weapon_model.dart';
+import '../components/enemy_component.dart';
+import '../components/hazard_component.dart';
+import '../components/projectile_component.dart';
+import '../high_noon_game.dart';
+
+/// Auto-Attack / Auto-Aim arsenal & passive relic coordinator.
+///
+/// Supports:
+/// - Starter weapons: `revolver_accion_simple`, `lazo_giratorio`, `rifle_francotirador`
+/// - Combinable base weapons: `dinamita`, `botella_tequila`, `herradura_suerte`, `cactus_maceta`
+/// - Evolved super-weapons: `c4_siglo_xix`, `coctel_molotov`, `herradura_magnetica`, `cactus_gatling`
+/// - All 8 passive relics (`reloj_bolsillo`, `cerillos`, `iman`, `fertilizante`,
+///   `botas_espuelas`, `placa_hierro`, `whisky_anejo`, `bolsa_pepitas`).
+class WeaponManager extends Component with HasGameReference<HighNoonGame> {
+  WeaponManager({Random? rng}) : _rng = rng ?? Random(1899);
+
+  static const double autoAimMaxRange = 1150.0;
+  static const int maxDeployedTurrets = 6;
+
+  final Random _rng;
+  final Map<String, int> _weaponLevels = <String, int>{};
+  final Map<String, int> _passiveLevels = <String, int>{};
+  final Map<String, double> _cooldownTimers = <String, double>{};
+
+  final List<SpinningLassoComponent> _activeLassos = <SpinningLassoComponent>[];
+  final List<CactusTurretComponent> _activeTurrets = <CactusTurretComponent>[];
+
+  final Vector2 _aimScratch = Vector2.zero();
+  final Vector2 _spreadDirScratch = Vector2.zero();
+  final Vector2 _targetScratch = Vector2.zero();
+
+  Map<String, int> get weaponLevels => Map<String, int>.unmodifiable(_weaponLevels);
+  Map<String, int> get passiveLevels =>
+      Map<String, int>.unmodifiable(_passiveLevels);
+
+  // ---------------------------------------------------------------------------
+  // Aggregated Passive Relic Modifiers
+  // ---------------------------------------------------------------------------
+
+  double get cooldownReduction {
+    final lvl = _passiveLevels[PassiveDefinition.idRelojBolsillo] ?? 0;
+    return (lvl * 0.08).clamp(0.0, 0.55);
+  }
+
+  double get burnDamageMultiplier {
+    final lvl = _passiveLevels[PassiveDefinition.idCerillos] ?? 0;
+    return 1.0 + (lvl * 0.15);
+  }
+
+  double get areaMultiplier {
+    final lvl = _passiveLevels[PassiveDefinition.idCerillos] ?? 0;
+    return 1.0 + (lvl * 0.05);
+  }
+
+  double get magnetRadiusBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idIman] ?? 0;
+    return lvl * 0.25;
+  }
+
+  int get extraProjectilesBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idFertilizante] ?? 0;
+    if (lvl <= 0) return 0;
+    if (lvl <= 2) return 1;
+    if (lvl <= 4) return 2;
+    return 3;
+  }
+
+  double get durationMultiplier {
+    final lvl = _passiveLevels[PassiveDefinition.idFertilizante] ?? 0;
+    return 1.0 + (lvl * 0.10);
+  }
+
+  double get moveSpeedBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idBotasEspuelas] ?? 0;
+    return lvl * 0.08;
+  }
+
+  double get flatMaxHpBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idPlacaHierro] ?? 0;
+    return lvl * 20.0;
+  }
+
+  double get flatArmorBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idPlacaHierro] ?? 0;
+    return lvl * 1.0;
+  }
+
+  double get damageBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idWhiskyAnejo] ?? 0;
+    return lvl * 0.10;
+  }
+
+  double get critChanceBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idWhiskyAnejo] ?? 0;
+    return lvl * 0.03;
+  }
+
+  double get goldBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idBolsaPepitas] ?? 0;
+    return lvl * 0.12;
+  }
+
+  double get xpBonus {
+    final lvl = _passiveLevels[PassiveDefinition.idBolsaPepitas] ?? 0;
+    return lvl * 0.08;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Loadout & Evolution Lifecycle
+  // ---------------------------------------------------------------------------
+
+  void clearAllActiveConstructs() {
+    for (final lasso in _activeLassos) {
+      if (!lasso.isRemoving) {
+        lasso.removeFromParent();
+      }
+    }
+    _activeLassos.clear();
+
+    for (final turret in _activeTurrets) {
+      if (!turret.isRemoving) {
+        turret.removeFromParent();
+      }
+    }
+    _activeTurrets.clear();
+  }
+
+  void resetForHero(CharacterModel hero) {
+    clearAllActiveConstructs();
+    _weaponLevels.clear();
+    _passiveLevels.clear();
+    _cooldownTimers.clear();
+
+    final starterDef = _resolveWeaponDefinition(hero.startingWeaponId) ??
+        _resolveWeaponDefinition(WeaponDefinition.idRevolverAccionSimple)!;
+
+    _weaponLevels[starterDef.id] = 1;
+    // Slight initial readiness so the cowboy opens fire almost immediately.
+    _cooldownTimers[starterDef.id] = 0.12;
+
+    _syncOrbitalWeapons();
+    _syncSessionLoadout();
+  }
+
+  bool equipOrUpgradeWeapon(String weaponId) {
+    final def = _resolveWeaponDefinition(weaponId);
+    if (def == null) {
+      return false;
+    }
+
+    final current = _weaponLevels[weaponId] ?? 0;
+    if (current == 0 && _weaponLevels.length >= WeaponCatalog.maxWeaponSlots) {
+      return false;
+    }
+    final nextLevel = (current + 1).clamp(1, def.maxLevel);
+    _weaponLevels[weaponId] = nextLevel;
+    _cooldownTimers.putIfAbsent(weaponId, () => 0.10);
+
+    _syncOrbitalWeapons();
+    _syncSessionLoadout();
+    return true;
+  }
+
+  bool equipOrUpgradePassive(String passiveId) {
+    final def = game.weaponCatalog.passiveById(passiveId);
+    final maxLvl = def?.maxLevel ?? 5;
+    final current = _passiveLevels[passiveId] ?? 0;
+    if (current == 0 &&
+        _passiveLevels.length >= WeaponCatalog.maxPassiveSlots) {
+      return false;
+    }
+    _passiveLevels[passiveId] = (current + 1).clamp(1, maxLvl);
+
+    if (passiveId == PassiveDefinition.idPlacaHierro) {
+      game.playerComponent?.refreshMaxHpFromPassives();
+    }
+    _syncOrbitalWeapons();
+    _syncSessionLoadout();
+    return true;
+  }
+
+  /// Replaces a Level-5 base weapon with its evolved super-weapon.
+  bool evolveWeapon({
+    required String baseWeaponId,
+    required String evolvedWeaponId,
+  }) {
+    final evolvedDef = _resolveWeaponDefinition(evolvedWeaponId);
+    if (evolvedDef == null) {
+      return false;
+    }
+    _weaponLevels.remove(baseWeaponId);
+    _cooldownTimers.remove(baseWeaponId);
+    _weaponLevels[evolvedWeaponId] = 1;
+    _cooldownTimers[evolvedWeaponId] = 0.08;
+
+    _syncOrbitalWeapons();
+    _syncSessionLoadout();
+    return true;
+  }
+
+  /// Applies a Poker-card [UpgradeChoice] selected from `LevelUpOverlay`.
+  void applyUpgradeChoice(UpgradeChoice choice) {
+    if (choice.isEvolution && choice.replacesWeaponId != null) {
+      evolveWeapon(
+        baseWeaponId: choice.replacesWeaponId!,
+        evolvedWeaponId: choice.itemId,
+      );
+      return;
+    }
+    if (choice.isPassive) {
+      equipOrUpgradePassive(choice.itemId);
+    } else {
+      equipOrUpgradeWeapon(choice.itemId);
+    }
+  }
+
+  void _syncSessionLoadout() {
+    final weaponSlots = <EquippedSlotInfo>[];
+    _weaponLevels.forEach((id, lvl) {
+      final def = _resolveWeaponDefinition(id);
+      if (def != null) {
+        weaponSlots.add(
+          EquippedSlotInfo(
+            id: def.id,
+            name: def.name,
+            iconAsset: def.iconAsset,
+            level: lvl,
+            maxLevel: def.maxLevel,
+            isEvolved: def.isEvolved,
+          ),
+        );
+      }
+    });
+
+    final passiveSlots = <EquippedSlotInfo>[];
+    _passiveLevels.forEach((id, lvl) {
+      final def = game.weaponCatalog.passiveById(id);
+      passiveSlots.add(
+        EquippedSlotInfo(
+          id: id,
+          name: def?.name ?? id,
+          iconAsset: def?.iconAsset ?? AssetPaths.weaponOrPassiveIcon(id),
+          level: lvl,
+          maxLevel: def?.maxLevel ?? 5,
+        ),
+      );
+    });
+
+    game.sessionState.setEquippedLoadout(
+      weapons: weaponSlots,
+      passives: passiveSlots,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auto-Attack / Auto-Aim Tick
+  // ---------------------------------------------------------------------------
+
+  @override
+  void update(double dt) {
+    if (game.sessionState.phase.value != GameRunPhase.playing) {
+      return;
+    }
+    final player = game.playerComponent;
+    if (player == null || player.isDead) {
+      return;
+    }
+
+    // Keep orbital lassos dynamically scaled with live focus/damage/area buffs.
+    if (_activeLassos.isNotEmpty) {
+      _refreshActiveLassoStats();
+    }
+
+    _activeTurrets.removeWhere((t) => !t.isMounted || t.isRemoving);
+
+    for (final entry in _weaponLevels.entries) {
+      final weaponId = entry.key;
+      final level = entry.value;
+      final def = _resolveWeaponDefinition(weaponId);
+      if (def == null || def.trajectory == WeaponTrajectoryType.orbital) {
+        continue;
+      }
+
+      final remaining = (_cooldownTimers[weaponId] ?? 0.0) - dt;
+      if (remaining > 0.0) {
+        _cooldownTimers[weaponId] = remaining;
+        continue;
+      }
+
+      final fired = _tryFireWeapon(def, level);
+      if (fired) {
+        final baseCooldown = def.statsForLevel(level).cooldown;
+        final cdrFactor = 1.0 - cooldownReduction;
+        final fireRate = max(0.25, player.effectiveFireRateMultiplier);
+        final effectiveCd = max(0.08, (baseCooldown * cdrFactor) / fireRate);
+        _cooldownTimers[weaponId] = effectiveCd;
+      } else {
+        // Re-poll target shortly without stalling cooldown completely.
+        _cooldownTimers[weaponId] = 0.08;
+      }
+    }
+  }
+
+  void _syncOrbitalWeapons() {
+    final lassoLevel = _weaponLevels[WeaponDefinition.idLazoGiratorio] ?? 0;
+    if (lassoLevel <= 0) {
+      for (final lasso in _activeLassos) {
+        lasso.removeFromParent();
+      }
+      _activeLassos.clear();
+      return;
+    }
+
+    final def = _resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
+    final stats = def.statsForLevel(lassoLevel);
+    final desiredCount = stats.projectileCount + extraProjectilesBonus;
+
+    while (_activeLassos.length > desiredCount) {
+      _activeLassos.removeLast().removeFromParent();
+    }
+    while (_activeLassos.length < desiredCount) {
+      final lasso = SpinningLassoComponent(
+        orbitIndex: _activeLassos.length,
+        totalOrbits: desiredCount,
+      )..game = game;
+      _activeLassos.add(lasso);
+      game.world.add(lasso);
+    }
+    for (var i = 0; i < _activeLassos.length; i++) {
+      _activeLassos[i].orbitIndex = i;
+      _activeLassos[i].totalOrbits = desiredCount;
+    }
+    _refreshActiveLassoStats();
+  }
+
+  void _refreshActiveLassoStats() {
+    final lassoLevel = _weaponLevels[WeaponDefinition.idLazoGiratorio] ?? 0;
+    if (lassoLevel <= 0) {
+      return;
+    }
+    final def = _resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
+    final stats = def.statsForLevel(lassoLevel);
+    final player = game.playerComponent;
+    final dmgMult = player?.effectiveDamageMultiplier ?? 1.0;
+    final fireRate = player?.effectiveFireRateMultiplier ?? 1.0;
+    final orbitR = stats.areaRadius * areaMultiplier;
+    final angVel = (stats.projectileSpeed / max(45.0, orbitR)) *
+        (0.85 + 0.15 * fireRate);
+    final hitCd = max(
+      0.14,
+      (stats.cooldown * (1.0 - cooldownReduction)) / max(0.5, fireRate),
+    );
+
+    for (final lasso in _activeLassos) {
+      lasso.damage = stats.damage * dmgMult;
+      lasso.orbitRadius = orbitR;
+      lasso.angularSpeed = angVel;
+      lasso.hitCooldown = hitCd;
+    }
+  }
+
+  bool _tryFireWeapon(WeaponDefinition def, int level) {
+    final player = game.playerComponent;
+    if (player == null) {
+      return false;
+    }
+
+    final stats = def.statsForLevel(level);
+    final dmgMult = player.effectiveDamageMultiplier;
+    final baseDamage = stats.damage * dmgMult;
+    final totalProjectiles = stats.projectileCount + extraProjectilesBonus;
+    final origin = player.position;
+
+    switch (def.trajectory) {
+      case WeaponTrajectoryType.orbital:
+        return true;
+
+      case WeaponTrajectoryType.linear:
+      case WeaponTrajectoryType.piercing:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+
+        final isPiercingSniper =
+            def.trajectory == WeaponTrajectoryType.piercing;
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        const fanStepRad = 0.13; // ~7.5 deg fan spread
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final centeredOffset =
+              (i - (totalProjectiles - 1) * 0.5) * fanStepRad;
+          final shotAngle = baseAngle + centeredOffset;
+          _spreadDirScratch.setValues(cos(shotAngle), sin(shotAngle));
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          game.spawnBallisticProjectile(
+            origin: origin,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            pierceCount: stats.pierceCount,
+            knockbackStrength: isPiercingSniper ? 185.0 : 110.0,
+            piercingArchetype: isPiercingSniper,
+          );
+        }
+
+        game.juiceManager.emitGunSmoke(
+          origin,
+          _aimScratch,
+          heavy: isPiercingSniper,
+        );
+        return true;
+
+      case WeaponTrajectoryType.parabolicAoE:
+        final isIncendiary =
+            def.id == WeaponDefinition.idBotellaTequila ||
+            def.id == WeaponDefinition.idCoctelMolotov;
+        final payloadKind = isIncendiary
+            ? ParabolicPayloadKind.incendiaryPuddle
+            : ParabolicPayloadKind.dynamiteExplosion;
+        final effectiveArea = stats.areaRadius * areaMultiplier;
+        final effectiveDamage = isIncendiary
+            ? baseDamage * burnDamageMultiplier
+            : baseDamage;
+        final burnDps = (effectiveDamage * 0.42) * burnDamageMultiplier;
+
+        final candidates = _collectNearbyEnemies(origin, maxCount: 8);
+        for (var i = 0; i < totalProjectiles; i++) {
+          if (candidates.isNotEmpty) {
+            final targetEnemy = candidates[i % candidates.length];
+            final jitterAngle = _rng.nextDouble() * pi * 2.0;
+            final jitterDist = i == 0 ? 0.0 : (18.0 + _rng.nextDouble() * 34.0);
+            _targetScratch.setValues(
+              targetEnemy.position.x + cos(jitterAngle) * jitterDist,
+              targetEnemy.position.y + sin(jitterAngle) * jitterDist,
+            );
+          } else {
+            final angle = (pi * 2.0 * i / max(1, totalProjectiles)) +
+                _rng.nextDouble() * 0.5;
+            final dist = 120.0 + _rng.nextDouble() * 95.0;
+            _targetScratch.setValues(
+              origin.x + cos(angle) * dist,
+              origin.y + sin(angle) * dist,
+            );
+          }
+
+          final dist = origin.distanceTo(_targetScratch);
+          final flightSecs = (dist / max(180.0, stats.projectileSpeed)).clamp(
+            0.34,
+            0.88,
+          );
+          final roll = game.rollCriticalDamage(effectiveDamage);
+
+          final proj = game.projectilePool.acquire(mountTo: game.world);
+          proj.configureParabolicAoE(
+            origin: origin,
+            target: _targetScratch,
+            flightDuration: flightSecs,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            areaRadius: effectiveArea,
+            payloadKind: payloadKind,
+            puddleDuration: stats.duration * durationMultiplier,
+            burnDps: burnDps,
+            isEvolved: def.isEvolved,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.boomerangChain:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest != null) {
+          _aimScratch
+            ..setFrom(nearest.position)
+            ..sub(origin);
+        } else {
+          _aimScratch.setFrom(player.facingDirection);
+        }
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setValues(1.0, 0.0);
+        } else {
+          _aimScratch.normalize();
+        }
+
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        final isMagnetic = def.id == WeaponDefinition.idHerraduraMagnetica;
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final spread = (i - (totalProjectiles - 1) * 0.5) * 0.28;
+          final a = baseAngle + spread;
+          _spreadDirScratch.setValues(cos(a), sin(a));
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          final proj = game.projectilePool.acquire(mountTo: game.world);
+          proj.configureBoomerang(
+            origin: origin,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            bounceCount: stats.bounceCount,
+            isMagneticEvolution: isMagnetic,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.turretDeploy:
+        final isGatling = def.id == WeaponDefinition.idCactusGatling;
+        final nearest = findNearestEnemy(origin, maxRange: 500.0);
+        if (nearest != null) {
+          _aimScratch
+            ..setFrom(nearest.position)
+            ..sub(origin);
+          if (_aimScratch.length2 > 1.0) {
+            _aimScratch.normalize();
+          } else {
+            _aimScratch.setValues(1.0, 0.0);
+          }
+          _targetScratch.setValues(
+            origin.x + _aimScratch.x * 68.0,
+            origin.y + _aimScratch.y * 68.0,
+          );
+        } else {
+          final a = _rng.nextDouble() * pi * 2.0;
+          _targetScratch.setValues(
+            origin.x + cos(a) * 58.0,
+            origin.y + sin(a) * 58.0,
+          );
+        }
+
+        while (_activeTurrets.length >= maxDeployedTurrets) {
+          _activeTurrets.removeAt(0).removeFromParent();
+        }
+
+        final turret = CactusTurretComponent(
+          worldPosition: _targetScratch,
+          spineDamage: baseDamage,
+          spinesPerVolley: totalProjectiles,
+          spineSpeed: stats.projectileSpeed,
+          spinePierce: stats.pierceCount,
+          lifetime: stats.duration * durationMultiplier,
+          isGatling: isGatling,
+        )..game = game;
+        _activeTurrets.add(turret);
+        game.world.add(turret);
+        return true;
+    }
+  }
+
+  /// Finds the nearest living [EnemyComponent] within [maxRange] of [origin].
+  EnemyComponent? findNearestEnemy(
+    Vector2 origin, {
+    double maxRange = autoAimMaxRange,
+  }) {
+    EnemyComponent? closest;
+    var bestDistSq = maxRange * maxRange;
+    for (final enemy in game.enemyPool.activeEntities) {
+      if (!enemy.isAlive) {
+        continue;
+      }
+      final dx = enemy.position.x - origin.x;
+      final dy = enemy.position.y - origin.y;
+      final d2 = dx * dx + dy * dy;
+      if (d2 < bestDistSq) {
+        bestDistSq = d2;
+        closest = enemy;
+      }
+    }
+    return closest;
+  }
+
+  List<EnemyComponent> _collectNearbyEnemies(
+    Vector2 origin, {
+    required int maxCount,
+  }) {
+    final list = <EnemyComponent>[];
+    const rangeSq = 680.0 * 680.0;
+    for (final enemy in game.enemyPool.activeEntities) {
+      if (!enemy.isAlive) {
+        continue;
+      }
+      final dx = enemy.position.x - origin.x;
+      final dy = enemy.position.y - origin.y;
+      if (dx * dx + dy * dy <= rangeSq) {
+        list.add(enemy);
+        if (list.length >= maxCount) {
+          break;
+        }
+      }
+    }
+    return list;
+  }
+
+  WeaponDefinition? _resolveWeaponDefinition(String weaponId) {
+    final fromCatalog = game.weaponCatalog.weaponById(weaponId);
+    if (fromCatalog != null) {
+      return fromCatalog;
+    }
+    return _fallbackWeapons[weaponId];
+  }
+
+  /// Built-in synchronous fallback definitions so headless unit tests that
+  /// invoke `startRun()` without async `rootBundle` loading still exercise
+  /// full weapon mechanics.
+  static final Map<String, WeaponDefinition> _fallbackWeapons =
+      <String, WeaponDefinition>{
+        WeaponDefinition.idRevolverAccionSimple: const WeaponDefinition(
+          id: WeaponDefinition.idRevolverAccionSimple,
+          name: 'Revólver de Acción Simple',
+          subtitle: 'Seis tiros de justicia rápida',
+          description: 'Dispara balas veloces al enemigo más cercano.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.linear,
+          iconAsset: AssetPaths.iconRevolverAccionSimple,
+          projectileAsset: AssetPaths.bullet,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 22.0,
+              cooldown: 0.85,
+              projectileCount: 1,
+              projectileSpeed: 520.0,
+              areaRadius: 12.0,
+              duration: 1.6,
+              pierceCount: 1,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idLazoGiratorio: const WeaponDefinition(
+          id: WeaponDefinition.idLazoGiratorio,
+          name: 'Lazo Giratorio',
+          subtitle: 'Control de ganado salvaje',
+          description: 'Órbita cercana que daña y empuja enemigos.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.orbital,
+          iconAsset: AssetPaths.iconLazoGiratorio,
+          projectileAsset: AssetPaths.lassoRing,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 16.0,
+              cooldown: 0.55,
+              projectileCount: 1,
+              projectileSpeed: 210.0,
+              areaRadius: 78.0,
+              duration: 999.0,
+              pierceCount: 99,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idRifleFrancotirador: const WeaponDefinition(
+          id: WeaponDefinition.idRifleFrancotirador,
+          name: 'Rifle de Francotirador',
+          subtitle: 'Un tiro, tres tumbas',
+          description: 'Disparo perforante de altísimo calibre.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.piercing,
+          iconAsset: AssetPaths.iconRifleFrancotirador,
+          projectileAsset: AssetPaths.sniperBullet,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 52.0,
+              cooldown: 1.55,
+              projectileCount: 1,
+              projectileSpeed: 860.0,
+              areaRadius: 14.0,
+              duration: 1.8,
+              pierceCount: 4,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idDinamita: const WeaponDefinition(
+          id: WeaponDefinition.idDinamita,
+          name: 'Dinamita',
+          subtitle: 'Minería aplicada a bandidos',
+          description: 'Arroja cartuchos en parábola que detonan en área.',
+          category: WeaponCategory.baseWeapon,
+          trajectory: WeaponTrajectoryType.parabolicAoE,
+          iconAsset: AssetPaths.iconDinamita,
+          projectileAsset: AssetPaths.dynamite,
+          secondaryAsset: AssetPaths.explosionSheet,
+          evolvesWithPassiveId: PassiveDefinition.idRelojBolsillo,
+          evolvesIntoWeaponId: WeaponDefinition.idC4SigloXix,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 40.0,
+              cooldown: 2.20,
+              projectileCount: 1,
+              projectileSpeed: 310.0,
+              areaRadius: 68.0,
+              duration: 0.85,
+              pierceCount: 99,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idBotellaTequila: const WeaponDefinition(
+          id: WeaponDefinition.idBotellaTequila,
+          name: 'Botella de Tequila',
+          subtitle: 'Trago ardiente de cantina',
+          description: 'Estalla contra el suelo creando charcos ardientes.',
+          category: WeaponCategory.baseWeapon,
+          trajectory: WeaponTrajectoryType.parabolicAoE,
+          iconAsset: AssetPaths.iconBotellaTequila,
+          projectileAsset: AssetPaths.tequilaBottle,
+          secondaryAsset: AssetPaths.firePuddleSheet,
+          evolvesWithPassiveId: PassiveDefinition.idCerillos,
+          evolvesIntoWeaponId: WeaponDefinition.idCoctelMolotov,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 18.0,
+              cooldown: 2.10,
+              projectileCount: 1,
+              projectileSpeed: 290.0,
+              areaRadius: 58.0,
+              duration: 2.2,
+              pierceCount: 99,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idHerraduraSuerte: const WeaponDefinition(
+          id: WeaponDefinition.idHerraduraSuerte,
+          name: 'Herradura de la Suerte',
+          subtitle: 'Lo que va, rebota en la cara',
+          description: 'Proyectil búmeran con rebotes encadenados.',
+          category: WeaponCategory.baseWeapon,
+          trajectory: WeaponTrajectoryType.boomerangChain,
+          iconAsset: AssetPaths.iconHerraduraSuerte,
+          projectileAsset: AssetPaths.horseshoe,
+          evolvesWithPassiveId: PassiveDefinition.idIman,
+          evolvesIntoWeaponId: WeaponDefinition.idHerraduraMagnetica,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 24.0,
+              cooldown: 1.45,
+              projectileCount: 1,
+              projectileSpeed: 430.0,
+              areaRadius: 18.0,
+              duration: 2.2,
+              pierceCount: 1,
+              bounceCount: 3,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idCactusMaceta: const WeaponDefinition(
+          id: WeaponDefinition.idCactusMaceta,
+          name: 'Cactus en Maceta',
+          subtitle: 'Jardinería defensiva espinosa',
+          description: 'Torreta vegetal desplegable.',
+          category: WeaponCategory.baseWeapon,
+          trajectory: WeaponTrajectoryType.turretDeploy,
+          iconAsset: AssetPaths.iconCactusMaceta,
+          projectileAsset: AssetPaths.cactusTurret,
+          secondaryAsset: AssetPaths.cactusSpine,
+          evolvesWithPassiveId: PassiveDefinition.idFertilizante,
+          evolvesIntoWeaponId: WeaponDefinition.idCactusGatling,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 15.0,
+              cooldown: 4.20,
+              projectileCount: 4,
+              projectileSpeed: 390.0,
+              areaRadius: 28.0,
+              duration: 6.0,
+              pierceCount: 1,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idC4SigloXix: const WeaponDefinition(
+          id: WeaponDefinition.idC4SigloXix,
+          name: 'C4 del Siglo XIX',
+          subtitle: 'EVOLUCIÓN: Dinamita + Reloj de Bolsillo',
+          description: 'Explosiones masivas cuádruples.',
+          category: WeaponCategory.evolvedWeapon,
+          trajectory: WeaponTrajectoryType.parabolicAoE,
+          iconAsset: AssetPaths.iconC4SigloXix,
+          projectileAsset: AssetPaths.c4Pack,
+          secondaryAsset: AssetPaths.explosionSheet,
+          maxLevel: 1,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 165.0,
+              cooldown: 0.92,
+              projectileCount: 4,
+              projectileSpeed: 430.0,
+              areaRadius: 148.0,
+              duration: 0.55,
+              pierceCount: 99,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idCoctelMolotov: const WeaponDefinition(
+          id: WeaponDefinition.idCoctelMolotov,
+          name: 'Cóctel Molotov',
+          subtitle: 'EVOLUCIÓN: Botella de Tequila + Cerillos',
+          description: 'Charcos de fuego persistentes.',
+          category: WeaponCategory.evolvedWeapon,
+          trajectory: WeaponTrajectoryType.parabolicAoE,
+          iconAsset: AssetPaths.iconCoctelMolotov,
+          projectileAsset: AssetPaths.molotovBottle,
+          secondaryAsset: AssetPaths.firePuddleSheet,
+          maxLevel: 1,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 62.0,
+              cooldown: 1.10,
+              projectileCount: 4,
+              projectileSpeed: 370.0,
+              areaRadius: 122.0,
+              duration: 5.5,
+              pierceCount: 99,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idHerraduraMagnetica: const WeaponDefinition(
+          id: WeaponDefinition.idHerraduraMagnetica,
+          name: 'Herradura Magnética',
+          subtitle: 'EVOLUCIÓN: Herradura de la Suerte + Imán',
+          description: 'Rebota entre 10 enemigos y arrastra botín.',
+          category: WeaponCategory.evolvedWeapon,
+          trajectory: WeaponTrajectoryType.boomerangChain,
+          iconAsset: AssetPaths.iconHerraduraMagnetica,
+          projectileAsset: AssetPaths.magnetHorseshoe,
+          maxLevel: 1,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 88.0,
+              cooldown: 0.78,
+              projectileCount: 3,
+              projectileSpeed: 660.0,
+              areaRadius: 28.0,
+              duration: 3.2,
+              pierceCount: 1,
+              bounceCount: 10,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idCactusGatling: const WeaponDefinition(
+          id: WeaponDefinition.idCactusGatling,
+          name: 'Cactus Gatling',
+          subtitle: 'EVOLUCIÓN: Cactus en Maceta + Fertilizante',
+          description: 'Torreta Gatling en 8 direcciones.',
+          category: WeaponCategory.evolvedWeapon,
+          trajectory: WeaponTrajectoryType.turretDeploy,
+          iconAsset: AssetPaths.iconCactusGatling,
+          projectileAsset: AssetPaths.cactusGatling,
+          secondaryAsset: AssetPaths.cactusSpine,
+          maxLevel: 1,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 54.0,
+              cooldown: 2.30,
+              projectileCount: 8,
+              projectileSpeed: 580.0,
+              areaRadius: 38.0,
+              duration: 11.0,
+              pierceCount: 3,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+      };
+}
