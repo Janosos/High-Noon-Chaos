@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "weapons": [
+    {
+      "id": "revolver_accion_simple",
+      "name": "Revólver de Acción Simple",
+      "subtitle": "Seis tiros de justicia rápida",
+      "description": "Dispara balas veloces al enemigo más cercano con puntería automática.",
+      "category": "starter_weapon",
+      "trajectory": "linear",
+      "iconAsset": "weapons/icons/revolver_accion_simple.png",
+      "projectileAsset": "weapons/projectiles/bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 22.0, "cooldown": 0.85, "projectileCount": 1, "projectileSpeed": 520.0, "areaRadius": 12.0, "duration": 1.6, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 1 bala de plomo al enemigo más cercano." },
+        { "level": 2, "damage": 27.0, "cooldown": 0.78, "projectileCount": 1, "projectileSpeed": 550.0, "areaRadius": 12.0, "duration": 1.6, "pierceCount": 1, "bounceCount": 0, "description": "+5 daño y recarga más ágil." },
+        { "level": 3, "damage": 30.0, "cooldown": 0.74, "projectileCount": 2, "projectileSpeed": 570.0, "areaRadius": 12.0, "duration": 1.7, "pierceCount": 1, "bounceCount": 0, "description": "Ráfaga doble (+1 proyectil por disparo)." },
+        { "level": 4, "damage": 36.0, "cooldown": 0.66, "projectileCount": 2, "projectileSpeed": 600.0, "areaRadius": 12.0, "duration": 1.7, "pierceCount": 2, "bounceCount": 0, "description": "Balas perforantes (atraviesan 2 objetivos) y +6 daño." },
+        { "level": 5, "damage": 44.0, "cooldown": 0.56, "projectileCount": 3, "projectileSpeed": 640.0, "areaRadius": 14.0, "duration": 1.8, "pierceCount": 2, "bounceCount": 0, "description": "Abanico de 3 balas perforantes a máxima cadencia." }
+      ]
+    },
+    {
+      "id": "lazo_giratorio",
+      "name": "Lazo Giratorio",
+      "subtitle": "Control de ganado salvaje",
+      "description": "Gira alrededor del vaquero golpeando y empujando a todos los enemigos en su órbita.",
+      "category": "starter_weapon",
+      "trajectory": "orbital",
+      "iconAsset": "weapons/icons/lazo_giratorio.png",
+      "projectileAsset": "weapons/projectiles/lasso_ring.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 16.0, "cooldown": 0.55, "projectileCount": 1, "projectileSpeed": 210.0, "areaRadius": 78.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Órbita cercana de cuerda que daña y empuja enemigos." },
+        { "level": 2, "damage": 20.0, "cooldown": 0.50, "projectileCount": 1, "projectileSpeed": 235.0, "areaRadius": 90.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+15% radio del lazo y +4 daño." },
+        { "level": 3, "damage": 24.0, "cooldown": 0.45, "projectileCount": 2, "projectileSpeed": 255.0, "areaRadius": 98.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Añade un segundo lazo opuesto en órbita." },
+        { "level": 4, "damage": 30.0, "cooldown": 0.40, "projectileCount": 2, "projectileSpeed": 280.0, "areaRadius": 110.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Mayor radio orbital y empuje reforzado." },
+        { "level": 5, "damage": 38.0, "cooldown": 0.34, "projectileCount": 3, "projectileSpeed": 310.0, "areaRadius": 124.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Torbellino triple de lazos con daño continuo demoledor." }
+      ]
+    },
+    {
+      "id": "rifle_francotirador",
+      "name": "Rifle de Francotirador",
+      "subtitle": "Un tiro, tres tumbas",
+      "description": "Disparo de altísimo calibre y velocidad que atraviesa hordas enteras en línea recta.",
+      "category": "starter_weapon",
+      "trajectory": "piercing",
+      "iconAsset": "weapons/icons/rifle_francotirador.png",
+      "projectileAsset": "weapons/projectiles/sniper_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 52.0, "cooldown": 1.55, "projectileCount": 1, "projectileSpeed": 860.0, "areaRadius": 14.0, "duration": 1.8, "pierceCount": 4, "bounceCount": 0, "description": "Bala pesada que perfora hasta 4 enemigos." },
+        { "level": 2, "damage": 66.0, "cooldown": 1.42, "projectileCount": 1, "projectileSpeed": 900.0, "areaRadius": 14.0, "duration": 1.8, "pierceCount": 5, "bounceCount": 0, "description": "+14 daño y perfora 5 enemigos." },
+        { "level": 3, "damage": 80.0, "cooldown": 1.30, "projectileCount": 1, "projectileSpeed": 940.0, "areaRadius": 16.0, "duration": 1.9, "pierceCount": 7, "bounceCount": 0, "description": "Calibre pesado (+14 daño, atraviesa 7 enemigos)." },
+        { "level": 4, "damage": 94.0, "cooldown": 1.18, "projectileCount": 2, "projectileSpeed": 980.0, "areaRadius": 16.0, "duration": 2.0, "pierceCount": 8, "bounceCount": 0, "description": "Doble cañón de precisión (+1 proyectil)." },
+        { "level": 5, "damage": 115.0, "cooldown": 1.04, "projectileCount": 2, "projectileSpeed": 1050.0, "areaRadius": 18.0, "duration": 2.1, "pierceCount": 12, "bounceCount": 0, "description": "Perforación masiva de 12 objetivos con daño letal." }
+      ]
+    },
+    {
+      "id": "dinamita",
+      "name": "Dinamita",
+      "subtitle": "Minería aplicada a bandidos",
+      "description": "Arroja cartuchos en parábola que detonan en área. Evoluciona con Reloj de Bolsillo.",
+      "category": "base_weapon",
+      "trajectory": "parabolic_aoe",
+      "iconAsset": "weapons/icons/dinamita.png",
+      "projectileAsset": "weapons/projectiles/dynamite.png",
+      "secondaryAsset": "weapons/projectiles/explosion_sheet.png",
+      "maxLevel": 5,
+      "evolvesWithPassiveId": "reloj_bolsillo",
+      "evolvesIntoWeaponId": "c4_siglo_xix",
+      "levels": [
+        { "level": 1, "damage": 40.0, "cooldown": 2.20, "projectileCount": 1, "projectileSpeed": 310.0, "areaRadius": 68.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 1 cartucho explosivo hacia grupos enemigos." },
+        { "level": 2, "damage": 52.0, "cooldown": 2.05, "projectileCount": 1, "projectileSpeed": 325.0, "areaRadius": 78.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "+12 daño y +15% radio de explosión." },
+        { "level": 3, "damage": 60.0, "cooldown": 1.90, "projectileCount": 2, "projectileSpeed": 340.0, "areaRadius": 84.0, "duration": 0.80, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 2 cartuchos de dinamita simultáneos." },
+        { "level": 4, "damage": 74.0, "cooldown": 1.72, "projectileCount": 2, "projectileSpeed": 355.0, "areaRadius": 94.0, "duration": 0.78, "pierceCount": 99, "bounceCount": 0, "description": "Mecha corta y pólvora concentrada (+14 daño)." },
+        { "level": 5, "damage": 90.0, "cooldown": 1.55, "projectileCount": 3, "projectileSpeed": 370.0, "areaRadius": 106.0, "duration": 0.75, "pierceCount": 99, "bounceCount": 0, "description": "3 cartuchos de gran radio. Lista para evolucionar con Reloj de Bolsillo." }
+      ]
+    },
+    {
+      "id": "botella_tequila",
+      "name": "Botella de Tequila",
+      "subtitle": "Trago ardiente de cantina",
+      "description": "Estalla contra el suelo salpicando licor inflamable. Evoluciona con Cerillos.",
+      "category": "base_weapon",
+      "trajectory": "parabolic_aoe",
+      "iconAsset": "weapons/icons/botella_tequila.png",
+      "projectileAsset": "weapons/projectiles/tequila_bottle.png",
+      "secondaryAsset": "weapons/projectiles/fire_puddle_sheet.png",
+      "maxLevel": 5,
+      "evolvesWithPassiveId": "cerillos",
+      "evolvesIntoWeaponId": "coctel_molotov",
+      "levels": [
+        { "level": 1, "damage": 18.0, "cooldown": 2.10, "projectileCount": 1, "projectileSpeed": 290.0, "areaRadius": 58.0, "duration": 2.2, "pierceCount": 99, "bounceCount": 0, "description": "Rompe 1 botella creando una zona dañina temporal." },
+        { "level": 2, "damage": 23.0, "cooldown": 1.95, "projectileCount": 1, "projectileSpeed": 305.0, "areaRadius": 66.0, "duration": 2.6, "pierceCount": 99, "bounceCount": 0, "description": "Charco más amplio y duradero (+0.4s)." },
+        { "level": 3, "damage": 27.0, "cooldown": 1.85, "projectileCount": 2, "projectileSpeed": 315.0, "areaRadius": 72.0, "duration": 2.9, "pierceCount": 99, "bounceCount": 0, "description": "Arroja 2 botellas en direcciones distintas." },
+        { "level": 4, "damage": 33.0, "cooldown": 1.70, "projectileCount": 2, "projectileSpeed": 325.0, "areaRadius": 80.0, "duration": 3.3, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño por pulso y mayor cobertura." },
+        { "level": 5, "damage": 40.0, "cooldown": 1.55, "projectileCount": 3, "projectileSpeed": 340.0, "areaRadius": 90.0, "duration": 3.8, "pierceCount": 99, "bounceCount": 0, "description": "3 botellas de alta graduación. Lista para evolucionar con Cerillos." }
+      ]
+    },
+    {
+      "id": "herradura_suerte",
+      "name": "Herradura de la Suerte",
+      "subtitle": "Lo que va, rebota en la cara",
+      "description": "Proyectil búmeran que rebota entre enemigos cercanos. Evoluciona con Imán.",
+      "category": "base_weapon",
+      "trajectory": "boomerang_chain",
+      "iconAsset": "weapons/icons/herradura_suerte.png",
+      "projectileAsset": "weapons/projectiles/horseshoe.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": "iman",
+      "evolvesIntoWeaponId": "herradura_magnetica",
+      "levels": [
+        { "level": 1, "damage": 24.0, "cooldown": 1.45, "projectileCount": 1, "projectileSpeed": 430.0, "areaRadius": 18.0, "duration": 2.2, "pierceCount": 1, "bounceCount": 3, "description": "Lanza 1 herradura que rebota entre 3 enemigos." },
+        { "level": 2, "damage": 30.0, "cooldown": 1.35, "projectileCount": 1, "projectileSpeed": 455.0, "areaRadius": 18.0, "duration": 2.3, "pierceCount": 1, "bounceCount": 4, "description": "+1 rebote adicional y +6 daño." },
+        { "level": 3, "damage": 34.0, "cooldown": 1.26, "projectileCount": 2, "projectileSpeed": 475.0, "areaRadius": 20.0, "duration": 2.4, "pierceCount": 1, "bounceCount": 5, "description": "Lanza 2 herraduras que rebotan 5 veces." },
+        { "level": 4, "damage": 41.0, "cooldown": 1.15, "projectileCount": 2, "projectileSpeed": 500.0, "areaRadius": 20.0, "duration": 2.5, "pierceCount": 1, "bounceCount": 6, "description": "+7 daño y hasta 6 rebotes encadenados." },
+        { "level": 5, "damage": 50.0, "cooldown": 1.05, "projectileCount": 2, "projectileSpeed": 530.0, "areaRadius": 22.0, "duration": 2.7, "pierceCount": 1, "bounceCount": 7, "description": "7 rebotes veloces. Lista para evolucionar con Imán." }
+      ]
+    },
+    {
+      "id": "cactus_maceta",
+      "name": "Cactus en Maceta",
+      "subtitle": "Jardinería defensiva espinosa",
+      "description": "Despliega una torreta vegetal que dispara espinas alrededor. Evoluciona con Fertilizante.",
+      "category": "base_weapon",
+      "trajectory": "turret_deploy",
+      "iconAsset": "weapons/icons/cactus_maceta.png",
+      "projectileAsset": "weapons/projectiles/cactus_turret.png",
+      "secondaryAsset": "weapons/projectiles/cactus_spine.png",
+      "maxLevel": 5,
+      "evolvesWithPassiveId": "fertilizante",
+      "evolvesIntoWeaponId": "cactus_gatling",
+      "levels": [
+        { "level": 1, "damage": 15.0, "cooldown": 4.20, "projectileCount": 4, "projectileSpeed": 390.0, "areaRadius": 28.0, "duration": 6.0, "pierceCount": 1, "bounceCount": 0, "description": "Planta 1 cactus que dispara 4 espinas periódicamente." },
+        { "level": 2, "damage": 19.0, "cooldown": 3.90, "projectileCount": 4, "projectileSpeed": 410.0, "areaRadius": 28.0, "duration": 6.8, "pierceCount": 1, "bounceCount": 0, "description": "+4 daño por espina y mayor duración de torreta." },
+        { "level": 3, "damage": 23.0, "cooldown": 3.60, "projectileCount": 6, "projectileSpeed": 430.0, "areaRadius": 30.0, "duration": 7.5, "pierceCount": 1, "bounceCount": 0, "description": "Cada cactus dispara anillos de 6 espinas." },
+        { "level": 4, "damage": 28.0, "cooldown": 3.30, "projectileCount": 6, "projectileSpeed": 455.0, "areaRadius": 30.0, "duration": 8.2, "pierceCount": 2, "bounceCount": 0, "description": "Espinas endurecidas (perforan 2 objetivos)." },
+        { "level": 5, "damage": 34.0, "cooldown": 3.00, "projectileCount": 8, "projectileSpeed": 480.0, "areaRadius": 32.0, "duration": 9.0, "pierceCount": 2, "bounceCount": 0, "description": "Dispara 8 espinas perforantes. Lista para evolucionar con Fertilizante." }
+      ]
+    },
+    {
+      "id": "c4_siglo_xix",
+      "name": "C4 del Siglo XIX",
+      "subtitle": "EVOLUCIÓN: Dinamita + Reloj de Bolsillo",
+      "description": "Cargas de demolición cronometradas con explosiones masivas, cadencia frenética y temblor sísmico.",
+      "category": "evolved_weapon",
+      "trajectory": "parabolic_aoe",
+      "iconAsset": "weapons/icons/c4_siglo_xix.png",
+      "projectileAsset": "weapons/projectiles/c4_pack.png",
+      "secondaryAsset": "weapons/projectiles/explosion_sheet.png",
+      "maxLevel": 1,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 165.0, "cooldown": 0.92, "projectileCount": 4, "projectileSpeed": 430.0, "areaRadius": 148.0, "duration": 0.55, "pierceCount": 99, "bounceCount": 0, "description": "Detonaciones masivas cuádruples que sacuden todo el cañón." }
+      ]
+    },
+    {
+      "id": "coctel_molotov",
+      "name": "Cóctel Molotov",
+      "subtitle": "EVOLUCIÓN: Botella de Tequila + Cerillos",
+      "description": "Inunda el desierto con charcos de fuego persistentes que calcinan oleadas enteras.",
+      "category": "evolved_weapon",
+      "trajectory": "parabolic_aoe",
+      "iconAsset": "weapons/icons/coctel_molotov.png",
+      "projectileAsset": "weapons/projectiles/molotov_bottle.png",
+      "secondaryAsset": "weapons/projectiles/fire_puddle_sheet.png",
+      "maxLevel": 1,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 62.0, "cooldown": 1.10, "projectileCount": 4, "projectileSpeed": 370.0, "areaRadius": 122.0, "duration": 5.5, "pierceCount": 99, "bounceCount": 0, "description": "Charcos infernales persistentes con quemadura acumulada." }
+      ]
+    },
+    {
+      "id": "herradura_magnetica",
+      "name": "Herradura Magnética",
+      "subtitle": "EVOLUCIÓN: Herradura de la Suerte + Imán",
+      "description": "Rebota relampagueante entre 10 enemigos y arrastra todo el oro y estrellas de XP cercanas hacia ti.",
+      "category": "evolved_weapon",
+      "trajectory": "boomerang_chain",
+      "iconAsset": "weapons/icons/herradura_magnetica.png",
+      "projectileAsset": "weapons/projectiles/magnet_horseshoe.png",
+      "secondaryAsset": null,
+      "maxLevel": 1,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 88.0, "cooldown": 0.78, "projectileCount": 3, "projectileSpeed": 660.0, "areaRadius": 28.0, "duration": 3.2, "pierceCount": 1, "bounceCount": 10, "description": "Rebota entre 10 enemigos y succiona todo el botín cercano." }
+      ]
+    },
+    {
+      "id": "cactus_gatling",
+      "name": "Cactus Gatling",
+      "subtitle": "EVOLUCIÓN: Cactus en Maceta + Fertilizante",
+      "description": "Torreta mutante hiperfertilizada que escupe ráfagas continuas de espinas en las 8 direcciones.",
+      "category": "evolved_weapon",
+      "trajectory": "turret_deploy",
+      "iconAsset": "weapons/icons/cactus_gatling.png",
+      "projectileAsset": "weapons/projectiles/cactus_gatling.png",
+      "secondaryAsset": "weapons/projectiles/cactus_spine.png",
+      "maxLevel": 1,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 54.0, "cooldown": 2.30, "projectileCount": 8, "projectileSpeed": 580.0, "areaRadius": 38.0, "duration": 11.0, "pierceCount": 3, "bounceCount": 0, "description": "Torreta Gatling que ametralla espinas en 8 direcciones sin descanso." }
+      ]
+    }
+  ],
+  "passives": [
+    {
+      "id": "reloj_bolsillo",
+      "name": "Reloj de Bolsillo",
+      "subtitle": "Catalizador de Dinamita",
+      "description": "Reduce el tiempo de recarga (cooldown) de todas las armas un 8% por nivel.",
+      "iconAsset": "weapons/icons/reloj_bolsillo.png",
+      "statType": "cooldown_reduction",
+      "maxLevel": 5,
+      "bonusPerLevel": 0.08,
+      "secondaryBonusPerLevel": 0.0,
+      "evolvesWeaponId": "dinamita",
+      "levelDescriptions": [
+        "-8% tiempo de recarga global.",
+        "-16% tiempo de recarga global.",
+        "-24% tiempo de recarga global.",
+        "-32% tiempo de recarga global.",
+        "-40% tiempo de recarga global. Permite evolucionar Dinamita."
+      ]
+    },
+    {
+      "id": "cerillos",
+      "name": "Cerillos",
+      "subtitle": "Catalizador de Botella de Tequila",
+      "description": "Aumenta el daño de quemadura y de efectos de área un 15% por nivel.",
+      "iconAsset": "weapons/icons/cerillos.png",
+      "statType": "burn_damage",
+      "maxLevel": 5,
+      "bonusPerLevel": 0.15,
+      "secondaryBonusPerLevel": 0.05,
+      "evolvesWeaponId": "botella_tequila",
+      "levelDescriptions": [
+        "+15% daño ígneo y +5% área.",
+        "+30% daño ígneo y +10% área.",
+        "+45% daño ígneo y +15% área.",
+        "+60% daño ígneo y +20% área.",
+        "+75% daño ígneo y +25% área. Permite evolucionar Botella de Tequila."
+      ]
+    },
+    {
+      "id": "iman",
+      "name": "Imán",
+      "subtitle": "Catalizador de Herradura de la Suerte",
+      "description": "Incrementa el radio magnético de recolección de XP y oro un 25% por nivel.",
+      "iconAsset": "weapons/icons/iman.png",
+      "statType": "magnet_radius",
+      "maxLevel": 5,
+      "bonusPerLevel": 0.25,
+      "secondaryBonusPerLevel": 0.0,
+      "evolvesWeaponId": "herradura_suerte",
+      "levelDescriptions": [
+        "+25% rango magnético de recolección.",
+        "+50% rango magnético de recolección.",
+        "+75% rango magnético de recolección.",
+        "+100% rango magnético de recolección.",
+        "+125% rango magnético de recolección. Permite evolucionar Herradura."
+      ]
+    },
+    {
+      "id": "fertilizante",
+      "name": "Fertilizante",
+      "subtitle": "Catalizador de Cactus en Maceta",
+      "description": "Añade proyectiles adicionales y potencia la duración de invocaciones.",
+      "iconAsset": "weapons/icons/fertilizante.png",
+      "statType": "extra_projectiles",
+      "maxLevel": 5,
+      "bonusPerLevel": 1.0,
+      "secondaryBonusPerLevel": 0.10,
+      "evolvesWeaponId": "cactus_maceta",
+      "levelDescriptions": [
+        "+1 proyectil en ráfagas principales.",
+        "+1 proyectil y +20% duración de efectos.",
+        "+2 proyectiles y +30% duración de efectos.",
+        "+2 proyectiles y +40% duración de efectos.",
+        "+3 proyectiles y +50% duración. Permite evolucionar Cactus en Maceta."
+      ]
+    },
+    {
+      "id": "botas_espuelas",
+      "name": "Botas con Espuelas",
+      "subtitle": "Paso ligero en la arena",
+      "description": "Aumenta la velocidad de movimiento del vaquero un 8% por nivel.",
+      "iconAsset": "weapons/icons/botas_espuelas.png",
+      "statType": "move_speed",
+      "maxLevel": 5,
+      "bonusPerLevel": 0.08,
+      "secondaryBonusPerLevel": 0.0,
+      "evolvesWeaponId": null,
+      "levelDescriptions": [
+        "+8% velocidad de movimiento.",
+        "+16% velocidad de movimiento.",
+        "+24% velocidad de movimiento.",
+        "+32% velocidad de movimiento.",
+        "+40% velocidad de movimiento."
+      ]
+    },
+    {
+      "id": "placa_hierro",
+      "name": "Placa de Hierro",
+      "subtitle": "Blindaje casero debajo del poncho",
+      "description": "Otorga +20 de Vida Máxima y +1 de Armadura plana por nivel.",
+      "iconAsset": "weapons/icons/placa_hierro.png",
+      "statType": "max_hp_and_armor",
+      "maxLevel": 5,
+      "bonusPerLevel": 20.0,
+      "secondaryBonusPerLevel": 1.0,
+      "evolvesWeaponId": null,
+      "levelDescriptions": [
+        "+20 Vida Máx y +1 Armadura.",
+        "+40 Vida Máx y +2 Armadura.",
+        "+60 Vida Máx y +3 Armadura.",
+        "+80 Vida Máx y +4 Armadura.",
+        "+100 Vida Máx y +5 Armadura."
+      ]
+    },
+    {
+      "id": "whisky_anejo",
+      "name": "Whisky Añejo",
+      "subtitle": "Coraje líquido de 80 grados",
+      "description": "Aumenta el daño global un 10% y la probabilidad crítica un 3% por nivel.",
+      "iconAsset": "weapons/icons/whisky_anejo.png",
+      "statType": "damage_and_crit",
+      "maxLevel": 5,
+      "bonusPerLevel": 0.10,
+      "secondaryBonusPerLevel": 0.03,
+      "evolvesWeaponId": null,
+      "levelDescriptions": [
+        "+10% Daño global y +3% Crítico.",
+        "+20% Daño global y +6% Crítico.",
+        "+30% Daño global y +9% Crítico.",
+        "+40% Daño global y +12% Crítico.",
+        "+50% Daño global y +15% Crítico."
+      ]
+    },
+    {
+      "id": "bolsa_pepitas",
+      "name": "Bolsa de Pepitas",
+      "subtitle": "Fiebre del oro portátil",
+      "description": "Aumenta el oro obtenido un 12% y la experiencia ganada un 8% por nivel.",
+      "iconAsset": "weapons/icons/bolsa_pepitas.png",
+      "statType": "gold_and_xp",
+      "maxLevel": 5,
+      "bonusPerLevel": 0.12,
+      "secondaryBonusPerLevel": 0.08,
+      "evolvesWeaponId": null,
+      "levelDescriptions": [
+        "+12% Oro y +8% Experiencia.",
+        "+24% Oro y +16% Experiencia.",
+        "+36% Oro y +24% Experiencia.",
+        "+48% Oro y +32% Experiencia.",
+        "+60% Oro y +40% Experiencia."
+      ]
+    }
+  ],
+  "evolutions": [
+    {
+      "evolvedWeaponId": "c4_siglo_xix",
+      "baseWeaponId": "dinamita",
+      "requiredPassiveId": "reloj_bolsillo",
+      "requiredWeaponLevel": 5,
+      "description": "Dinamita (Nvl 5) + Reloj de Bolsillo -> C4 del Siglo XIX"
+    },
+    {
+      "evolvedWeaponId": "coctel_molotov",
+      "baseWeaponId": "botella_tequila",
+      "requiredPassiveId": "cerillos",
+      "requiredWeaponLevel": 5,
+      "description": "Botella de Tequila (Nvl 5) + Cerillos -> Cóctel Molotov"
+    },
+    {
+      "evolvedWeaponId": "herradura_magnetica",
+      "baseWeaponId": "herradura_suerte",
+      "requiredPassiveId": "iman",
+      "requiredWeaponLevel": 5,
+      "description": "Herradura de la Suerte (Nvl 5) + Imán -> Herradura Magnética"
+    },
+    {
+      "evolvedWeaponId": "cactus_gatling",
+      "baseWeaponId": "cactus_maceta",
+      "requiredPassiveId": "fertilizante",
+      "requiredWeaponLevel": 5,
+      "description": "Cactus en Maceta (Nvl 5) + Fertilizante -> Cactus Gatling"
+    }
+  ]
+}

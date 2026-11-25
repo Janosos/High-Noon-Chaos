@@ -1,0 +1,15 @@
+# Ignore Flutter platform runner scaffolding and build caches so Graphify
+# focuses on High Noon Chaos game architecture, data catalogs, tools, and assets.
+android/
+ios/
+linux/
+macos/
+windows/
+web/
+build/
+.dart_tool/
+.idea/
+.vscode/
+coverage/
+*.iml
+pubspec.lock

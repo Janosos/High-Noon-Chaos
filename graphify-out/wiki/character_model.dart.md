@@ -1,0 +1,53 @@
+# character_model.dart
+
+> 51 nodes · cohesion 0.04
+
+## Key Concepts
+
+- **character_model.dart** (58 connections) — `lib/models/character_model.dart`
+- **dart:convert** (2 connections)
+- **all** (1 connections) — `lib/models/character_model.dart`
+- **armor** (1 connections) — `lib/models/character_model.dart`
+- **attackSpeedMultiplier** (1 connections) — `lib/models/character_model.dart`
+- **_byId** (1 connections) — `lib/models/character_model.dart`
+- **CharacterModel** (1 connections) — `lib/models/character_model.dart`
+- **CharacterPassive** (1 connections) — `lib/models/character_model.dart`
+- **CharacterStats** (1 connections) — `lib/models/character_model.dart`
+- **critChance** (1 connections) — `lib/models/character_model.dart`
+- **damageMultiplier** (1 connections) — `lib/models/character_model.dart`
+- **description** (1 connections) — `lib/models/character_model.dart`
+- **enemyDensityBonus** (1 connections) — `lib/models/character_model.dart`
+- **expansionRoster** (1 connections) — `lib/models/character_model.dart`
+- **fallback** (1 connections) — `lib/models/character_model.dart`
+- **fromJson** (1 connections) — `lib/models/character_model.dart`
+- **fromJsonString** (1 connections) — `lib/models/character_model.dart`
+- **goldMultiplierBonus** (1 connections) — `lib/models/character_model.dart`
+- **hasStationaryFocus** (1 connections) — `lib/models/character_model.dart`
+- **id** (1 connections) — `lib/models/character_model.dart`
+- **idArturoMorgan** (1 connections) — `lib/models/character_model.dart`
+- **idComisarioLeno** (1 connections) — `lib/models/character_model.dart`
+- **idGringoCamaleon** (1 connections) — `lib/models/character_model.dart`
+- **idJineteCalavera** (1 connections) — `lib/models/character_model.dart`
+- **idMariachiSolitario** (1 connections) — `lib/models/character_model.dart`
+- *... and 26 more nodes in this community*
+
+## Relationships
+
+- [object_pool.dart](object_pool.dart.md) (4 shared connections)
+- [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+
+## Source Files
+
+- `lib/models/character_model.dart`
+
+## Audit Trail
+
+- EXTRACTED: 59 (100%)
+- INFERRED: 0 (0%)
+- AMBIGUOUS: 0 (0%)
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*
