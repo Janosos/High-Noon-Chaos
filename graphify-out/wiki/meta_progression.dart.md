@@ -1,10 +1,10 @@
 # meta_progression.dart
 
-> 65 nodes · cohesion 0.03
+> 68 nodes · cohesion 0.03
 
 ## Key Concepts
 
-- **meta_progression.dart** (75 connections) — `lib/models/meta_progression.dart`
+- **meta_progression.dart** (78 connections) — `lib/models/meta_progression.dart`
 - **CantinaStatBonuses get** (1 connections)
 - **DisplayAndAudioSettings get** (1 connections)
 - **addGold** (1 connections) — `lib/models/meta_progression.dart`
@@ -20,6 +20,7 @@
 - **costForNextLevel** (1 connections) — `lib/models/meta_progression.dart`
 - **costStep** (1 connections) — `lib/models/meta_progression.dart`
 - **damageMultiplierBonus** (1 connections) — `lib/models/meta_progression.dart`
+- **damageNumbersEnabled** (1 connections) — `lib/models/meta_progression.dart`
 - **description** (1 connections) — `lib/models/meta_progression.dart`
 - **DisplayAndAudioSettings** (1 connections) — `lib/models/meta_progression.dart`
 - **flatMaxHpBonus** (1 connections) — `lib/models/meta_progression.dart`
@@ -28,16 +29,17 @@
 - **highContrastOutlines** (1 connections) — `lib/models/meta_progression.dart`
 - **isCantinaMaxed** (1 connections) — `lib/models/meta_progression.dart`
 - **isCharacterUnlocked** (1 connections) — `lib/models/meta_progression.dart`
-- **_isLoaded** (1 connections) — `lib/models/meta_progression.dart`
-- *... and 40 more nodes in this community*
+- *... and 43 more nodes in this community*
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (6 shared connections)
+- [object_pool.dart](object_pool.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (2 shared connections)
-- [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [GameSessionState](GameSessionState.md) (1 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +47,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 75 (100%)
+- EXTRACTED: 78 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,57 +1,58 @@
 # high_noon_game.dart
 
-> 46 nodes · cohesion 0.04
+> 79 nodes · cohesion 0.03
 
 ## Key Concepts
 
-- **high_noon_game.dart** (60 connections) — `lib/game/high_noon_game.dart`
-- **package:flutter/services.dart** (4 connections)
-- **CharacterCatalog** (2 connections) — `lib/models/character_model.dart`
-- **WeaponCatalog** (2 connections) — `lib/models/weapon_model.dart`
-- **CharacterModel get** (1 connections)
+- **high_noon_game.dart** (118 connections) — `lib/game/high_noon_game.dart`
 - **class HighNoonGame extends** (1 connections)
+- **components/floating_text_component.dart** (1 connections)
+- **components/player_component.dart** (1 connections)
 - **all** (1 connections) — `lib/game/high_noon_game.dart`
+- **awardRunGold** (1 connections) — `lib/game/high_noon_game.dart`
 - **backgroundColor** (1 connections) — `lib/game/high_noon_game.dart`
 - **cantina** (1 connections) — `lib/game/high_noon_game.dart`
 - **characterCatalog** (1 connections) — `lib/game/high_noon_game.dart`
 - **characterSelect** (1 connections) — `lib/game/high_noon_game.dart`
+- **_cleanupTransientArenaEntities** (1 connections) — `lib/game/high_noon_game.dart`
 - **closeSubMenuOverlay** (1 connections) — `lib/game/high_noon_game.dart`
+- **desertMap** (1 connections) — `lib/game/high_noon_game.dart`
+- **EnemyKilledCallback** (1 connections) — `lib/game/high_noon_game.dart`
+- **enemyPool** (1 connections) — `lib/game/high_noon_game.dart`
+- **_ensureCoreComponentsAttachedSync** (1 connections) — `lib/game/high_noon_game.dart`
+- **_ensureCoreWorldComponentsMounted** (1 connections) — `lib/game/high_noon_game.dart`
+- **floatingTextPool** (1 connections) — `lib/game/high_noon_game.dart`
 - **_followedTarget** (1 connections) — `lib/game/high_noon_game.dart`
 - **followPlayer** (1 connections) — `lib/game/high_noon_game.dart`
 - **gameOver** (1 connections) — `lib/game/high_noon_game.dart`
+- **handleEnemyKilled** (1 connections) — `lib/game/high_noon_game.dart`
+- **handlePlayerDeath** (1 connections) — `lib/game/high_noon_game.dart`
 - **HighNoonOverlays** (1 connections) — `lib/game/high_noon_game.dart`
-- **hud** (1 connections) — `lib/game/high_noon_game.dart`
-- **levelUp** (1 connections) — `lib/game/high_noon_game.dart`
-- **mainMenu** (1 connections) — `lib/game/high_noon_game.dart`
-- **metaProgression** (1 connections) — `lib/game/high_noon_game.dart`
-- **onKeyEvent** (1 connections) — `lib/game/high_noon_game.dart`
-- **onLoad** (1 connections) — `lib/game/high_noon_game.dart`
-- **openCantina** (1 connections) — `lib/game/high_noon_game.dart`
-- **openCharacterSelect** (1 connections) — `lib/game/high_noon_game.dart`
-- **openSettings** (1 connections) — `lib/game/high_noon_game.dart`
-- *... and 21 more nodes in this community*
+- **horizonStrip** (1 connections) — `lib/game/high_noon_game.dart`
+- *... and 54 more nodes in this community*
 
 ## Relationships
 
-- [main.dart](main.dart.md) (7 shared connections)
-- [object_pool.dart](object_pool.dart.md) (2 shared connections)
-- [widget_test.dart](widget_test.dart.md) (2 shared connections)
-- [HighNoonGame](HighNoonGame.md) (2 shared connections)
+- [HasGameReference](HasGameReference.md) (11 shared connections)
+- [main.dart](main.dart.md) (5 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (4 shared connections)
+- [object_pool.dart](object_pool.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
+- [GameSessionState](GameSessionState.md) (2 shared connections)
 - [character_model.dart](character_model.dart.md) (2 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (2 shared connections)
+- [HighNoonGame](HighNoonGame.md) (2 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (2 shared connections)
+- [WesternVirtualJoystick](WesternVirtualJoystick.md) (1 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
-- [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
-- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 
 - `lib/game/high_noon_game.dart`
-- `lib/models/character_model.dart`
-- `lib/models/weapon_model.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 65 (100%)
+- EXTRACTED: 118 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

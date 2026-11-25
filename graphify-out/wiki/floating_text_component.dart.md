@@ -1,0 +1,61 @@
+# floating_text_component.dart
+
+> 31 nodes · cohesion 0.06
+
+## Key Concepts
+
+- **floating_text_component.dart** (33 connections) — `lib/game/components/floating_text_component.dart`
+- **static const double** (9 connections)
+- **String get** (6 connections)
+- **pools/object_pool.dart** (4 connections)
+- **static final Map** (4 connections)
+- **Offset** (2 connections)
+- **package:flutter/painting.dart** (2 connections)
+- **FloatingTextKind get** (1 connections)
+- **_baseScale** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **configure** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_currentScale** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_currentText** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_defaultLifetime** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_elapsed** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_fillColorFor** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_fillPainter** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_fillStyles** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **FloatingTextKind** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_fontSizeFor** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_kind** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_lifetime** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **onAcquire** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **onRelease** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **_paintOffset** (1 connections) — `lib/game/components/floating_text_component.dart`
+- **render** (1 connections) — `lib/game/components/floating_text_component.dart`
+- *... and 6 more nodes in this community*
+
+## Relationships
+
+- [enemy_component.dart](enemy_component.dart.md) (3 shared connections)
+- [game_session_state.dart](game_session_state.dart.md) (2 shared connections)
+- [player_component.dart](player_component.dart.md) (2 shared connections)
+- [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
+- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [wave_director.dart](wave_director.dart.md) (1 shared connections)
+
+## Source Files
+
+- `lib/game/components/floating_text_component.dart`
+
+## Audit Trail
+
+- EXTRACTED: 54 (100%)
+- INFERRED: 0 (0%)
+- AMBIGUOUS: 0 (0%)
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*

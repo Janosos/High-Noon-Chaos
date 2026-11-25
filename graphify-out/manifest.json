@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1795634130.7250721,
-    "seen": 1795634222.5895417,
-    "ast_hash": "06d1fd5e20beca37d976a54d59b95f69",
+    "mtime": 1795637638.1123128,
+    "seen": 1795638065.312214,
+    "ast_hash": "7d7b148caf0259394bf5f1aaf7a8e192",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -54,15 +54,15 @@
     "semantic_hash": ""
   },
   "lib/models/game_session_state.dart": {
-    "mtime": 1795634133.281714,
-    "seen": 1795634222.5895534,
-    "ast_hash": "960e2c624dadcd375e6e839f4687457d",
+    "mtime": 1795636969.1791923,
+    "seen": 1795638065.3122318,
+    "ast_hash": "ed4a468b710d0cbb8c4328365c885b1b",
     "semantic_hash": ""
   },
   "lib/models/meta_progression.dart": {
-    "mtime": 1795633900.2730427,
-    "seen": 1795634109.2511947,
-    "ast_hash": "c0c5f274220074ef9e6677e51f5d3f06",
+    "mtime": 1795636963.5710552,
+    "seen": 1795638065.3122332,
+    "ast_hash": "0769d496912c494e68c673f4b930a1f4",
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
@@ -549,6 +549,66 @@
     "mtime": 1795636033.0451899,
     "seen": 1795636112.309574,
     "ast_hash": "aa0a7411b570727a17be712215529ddb",
+    "semantic_hash": ""
+  },
+  "lib/game/components/enemy_component.dart": {
+    "mtime": 1795637758.7908077,
+    "seen": 1795638065.3122034,
+    "ast_hash": "7febb1260e1d4d680ef22a203bb3c779",
+    "semantic_hash": ""
+  },
+  "lib/game/components/floating_text_component.dart": {
+    "mtime": 1795637773.1354094,
+    "seen": 1795638065.312206,
+    "ast_hash": "1877994e2918179579d0ff01a8cffe59",
+    "semantic_hash": ""
+  },
+  "lib/game/components/hazard_component.dart": {
+    "mtime": 1795637759.8670676,
+    "seen": 1795638065.312208,
+    "ast_hash": "7bf5ce7eb38219075caa46db71516f02",
+    "semantic_hash": ""
+  },
+  "lib/game/components/player_component.dart": {
+    "mtime": 1795637944.2499385,
+    "seen": 1795638065.3122098,
+    "ast_hash": "11c04dc1a7aeb0d8d857860a8d9c1a39",
+    "semantic_hash": ""
+  },
+  "lib/game/components/projectile_component.dart": {
+    "mtime": 1795637271.5245793,
+    "seen": 1795638065.3122118,
+    "ast_hash": "7740948e78d25d841b8443a21cf11ccf",
+    "semantic_hash": ""
+  },
+  "lib/game/managers/juice_manager.dart": {
+    "mtime": 1795637079.0033028,
+    "seen": 1795638065.3122156,
+    "ast_hash": "66b837a173011b0d0c3fe34f985f9fa0",
+    "semantic_hash": ""
+  },
+  "lib/game/managers/wave_director.dart": {
+    "mtime": 1795637503.320814,
+    "seen": 1795638065.312217,
+    "ast_hash": "8227ae2c5cb5a0c13d2fcf51f14c7e42",
+    "semantic_hash": ""
+  },
+  "lib/game/managers/weapon_manager.dart": {
+    "mtime": 1795637638.9995358,
+    "seen": 1795638065.3122187,
+    "ast_hash": "21f270203038b88508e65c9d1967b21b",
+    "semantic_hash": ""
+  },
+  "lib/game/world/infinite_desert_map.dart": {
+    "mtime": 1795637077.3625333,
+    "seen": 1795638065.3122227,
+    "ast_hash": "8ff64f2b9aae29d3dc1e7bdad1876f05",
+    "semantic_hash": ""
+  },
+  "test/phase3_gameplay_loop_test.dart": {
+    "mtime": 1795638002.056429,
+    "seen": 1795638065.3122437,
+    "ast_hash": "abc91466eac60d1ef2f16f4d5f536f98",
     "semantic_hash": ""
   }
 }

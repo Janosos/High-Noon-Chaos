@@ -1,16 +1,18 @@
 # character_model.dart
 
-> 51 nodes · cohesion 0.04
+> 53 nodes · cohesion 0.04
 
 ## Key Concepts
 
 - **character_model.dart** (58 connections) — `lib/models/character_model.dart`
+- **package:flutter/services.dart** (5 connections)
 - **dart:convert** (2 connections)
+- **CharacterCatalog** (2 connections) — `lib/models/character_model.dart`
+- **CharacterModel** (2 connections) — `lib/models/character_model.dart`
 - **all** (1 connections) — `lib/models/character_model.dart`
 - **armor** (1 connections) — `lib/models/character_model.dart`
 - **attackSpeedMultiplier** (1 connections) — `lib/models/character_model.dart`
 - **_byId** (1 connections) — `lib/models/character_model.dart`
-- **CharacterModel** (1 connections) — `lib/models/character_model.dart`
 - **CharacterPassive** (1 connections) — `lib/models/character_model.dart`
 - **CharacterStats** (1 connections) — `lib/models/character_model.dart`
 - **critChance** (1 connections) — `lib/models/character_model.dart`
@@ -27,17 +29,19 @@
 - **idArturoMorgan** (1 connections) — `lib/models/character_model.dart`
 - **idComisarioLeno** (1 connections) — `lib/models/character_model.dart`
 - **idGringoCamaleon** (1 connections) — `lib/models/character_model.dart`
-- **idJineteCalavera** (1 connections) — `lib/models/character_model.dart`
-- **idMariachiSolitario** (1 connections) — `lib/models/character_model.dart`
-- *... and 26 more nodes in this community*
+- *... and 28 more nodes in this community*
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (3 shared connections)
-- [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (2 shared connections)
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
-- [assets_integrity_test.dart](assets_integrity_test.dart.md) (1 shared connections)
+- [player_component.dart](player_component.dart.md) (2 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
+- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +49,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 59 (100%)
+- EXTRACTED: 65 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -4,10 +4,9 @@
 
 ## Key Concepts
 
-- **game_session_state.dart** (55 connections) — `lib/models/game_session_state.dart`
+- **game_session_state.dart** (57 connections) — `lib/models/game_session_state.dart`
 - **package:flutter/foundation.dart** (3 connections)
 - **character_model.dart** (2 connections)
-- **dart:ui** (1 connections)
 - **activeBossHpRatio** (1 connections) — `lib/models/game_session_state.dart`
 - **activeBossName** (1 connections) — `lib/models/game_session_state.dart`
 - **_activeCharacterId** (1 connections) — `lib/models/game_session_state.dart`
@@ -29,14 +28,16 @@
 - **gainXp** (1 connections) — `lib/models/game_session_state.dart`
 - **GameRunPhase** (1 connections) — `lib/models/game_session_state.dart`
 - **iconAsset** (1 connections) — `lib/models/game_session_state.dart`
+- **iconFlutterPath** (1 connections) — `lib/models/game_session_state.dart`
 - *... and 27 more nodes in this community*
 
 ## Relationships
 
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
-- [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [GameSessionState](GameSessionState.md) (1 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
@@ -45,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 60 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

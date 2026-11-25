@@ -27,7 +27,6 @@
 - generate_skeleton_cowboy_sheet() `INFERRED`
 - generate_tipo_sin_apodo_sheet() `INFERRED`
 - generate_desert_mesa_parallax() `INFERRED`
-- generate_desert_sand_tile() `INFERRED`
 - generate_icon_gold_coin() `INFERRED`
 - generate_menu_desert_bg_if_needed() `INFERRED`
 - _draw_cowboy_boots_and_legs() `INFERRED`
@@ -35,6 +34,7 @@
 - generate_mutant_cactus_sheet() `INFERRED`
 - generate_scorpion_sheet() `INFERRED`
 - generate_desert_props_sheet() `INFERRED`
+- generate_desert_sand_tile() `INFERRED`
 - generate_wanted_poster_frame() `INFERRED`
 - generate_all_portraits() `INFERRED`
 - generate_vulture_sheet() `INFERRED`

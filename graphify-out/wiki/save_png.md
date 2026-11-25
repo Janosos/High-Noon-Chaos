@@ -16,13 +16,13 @@
 - generate_skeleton_cowboy_sheet() `EXTRACTED`
 - generate_tipo_sin_apodo_sheet() `EXTRACTED`
 - generate_desert_mesa_parallax() `EXTRACTED`
-- generate_desert_sand_tile() `EXTRACTED`
 - generate_icon_gold_coin() `EXTRACTED`
 - generate_menu_desert_bg_if_needed() `EXTRACTED`
 - generate_boss_scorpion_king_sheet() `EXTRACTED`
 - generate_mutant_cactus_sheet() `EXTRACTED`
 - generate_scorpion_sheet() `EXTRACTED`
 - generate_desert_props_sheet() `EXTRACTED`
+- generate_desert_sand_tile() `EXTRACTED`
 - generate_wanted_poster_frame() `EXTRACTED`
 - generate_all_portraits() `EXTRACTED`
 - generate_vulture_sheet() `EXTRACTED`

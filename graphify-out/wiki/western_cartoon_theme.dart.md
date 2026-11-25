@@ -1,13 +1,12 @@
 # western_cartoon_theme.dart
 
-> 36 nodes · cohesion 0.06
+> 35 nodes · cohesion 0.06
 
 ## Key Concepts
 
 - **western_cartoon_theme.dart** (37 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **static const List** (4 connections)
-- **static const double** (2 connections)
-- **Color** (1 connections)
+- **Color** (2 connections)
 - **double?** (1 connections)
 - **IconData?** (1 connections)
 - **banditCrimson** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
@@ -29,12 +28,15 @@
 - **pokerCardDecoration** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **saloonWoodDark** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **saloonWoodLight** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
-- *... and 11 more nodes in this community*
+- **saloonWoodMid** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
+- *... and 10 more nodes in this community*
 
 ## Relationships
 
 - [main.dart](main.dart.md) (2 shared connections)
-- [asset_paths.dart](asset_paths.dart.md) (2 shared connections)
+- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 

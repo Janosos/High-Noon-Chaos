@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **weapon_model.dart** (103 connections) — `lib/models/weapon_model.dart`
-- **static const int** (2 connections)
+- **WeaponCatalog** (2 connections) — `lib/models/weapon_model.dart`
 - **areaRadius** (1 connections) — `lib/models/weapon_model.dart`
 - **baseWeaponId** (1 connections) — `lib/models/weapon_model.dart`
 - **bonusPerLevel** (1 connections) — `lib/models/weapon_model.dart`
@@ -33,12 +33,14 @@
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (3 shared connections)
-- [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
-- [assets_integrity_test.dart](assets_integrity_test.dart.md) (1 shared connections)
-- [character_model.dart](character_model.dart.md) (1 shared connections)
-- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
+- [character_model.dart](character_model.dart.md) (2 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [wave_director.dart](wave_director.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 
 ## Source Files
 
