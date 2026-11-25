@@ -1,10 +1,11 @@
 # weapon_model.dart
 
-> 94 nodes · cohesion 0.02
+> 95 nodes · cohesion 0.02
 
 ## Key Concepts
 
 - **weapon_model.dart** (103 connections) — `lib/models/weapon_model.dart`
+- **static const int** (2 connections)
 - **areaRadius** (1 connections) — `lib/models/weapon_model.dart`
 - **baseWeaponId** (1 connections) — `lib/models/weapon_model.dart`
 - **bonusPerLevel** (1 connections) — `lib/models/weapon_model.dart`
@@ -28,16 +29,16 @@
 - **evolvesWithPassiveId** (1 connections) — `lib/models/weapon_model.dart`
 - **findReadyEvolutions** (1 connections) — `lib/models/weapon_model.dart`
 - **fromJson** (1 connections) — `lib/models/weapon_model.dart`
-- **fromJsonString** (1 connections) — `lib/models/weapon_model.dart`
-- *... and 69 more nodes in this community*
+- *... and 70 more nodes in this community*
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (4 shared connections)
+- [object_pool.dart](object_pool.dart.md) (3 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
-- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
+- [assets_integrity_test.dart](assets_integrity_test.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
+- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 103 (100%)
+- EXTRACTED: 104 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

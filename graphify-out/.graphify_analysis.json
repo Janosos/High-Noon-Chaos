@@ -94,6 +94,7 @@
       "lib_models_weapon_model_weapons",
       "lib_models_weapon_model_weaponsbyid",
       "lib_models_weapon_model_weapontrajectorytype",
+      "static_const_int",
       "string"
     ],
     "1": [
@@ -114,10 +115,16 @@
       "lib_assets_asset_paths_charactersjson",
       "lib_assets_asset_paths_comisariolenosheet",
       "lib_assets_asset_paths_desertmesaparallax",
+      "lib_assets_asset_paths_desertpropframesize",
+      "lib_assets_asset_paths_desertpropscount",
       "lib_assets_asset_paths_desertpropssheet",
       "lib_assets_asset_paths_desertsandtile",
       "lib_assets_asset_paths_dynamite",
+      "lib_assets_asset_paths_explosionframecount",
+      "lib_assets_asset_paths_explosionframesize",
       "lib_assets_asset_paths_explosionsheet",
+      "lib_assets_asset_paths_firepuddleframecount",
+      "lib_assets_asset_paths_firepuddleframesize",
       "lib_assets_asset_paths_firepuddlesheet",
       "lib_assets_asset_paths_flameimagesprefix",
       "lib_assets_asset_paths_flamepath",
@@ -187,7 +194,6 @@
       "lib_assets_asset_paths_xpstargold",
       "lib_assets_asset_paths_xpstarsilver",
       "package_flame_cache_dart",
-      "static_const_int",
       "static_list"
     ],
     "2": [
@@ -503,7 +509,6 @@
       "lib_game_pools_object_pool_tostring",
       "lib_game_pools_object_pool_totalcreated",
       "lib_game_pools_object_pool_typedpools",
-      "list",
       "map",
       "poolmetrics_get",
       "set",
@@ -549,6 +554,7 @@
       "voidcallback"
     ],
     "9": [
+      "changenotifier",
       "game_high_noon_game_dart",
       "lib_main",
       "lib_main_bootstrapcantinaoverlay",
@@ -566,6 +572,8 @@
       "lib_main_main",
       "lib_main_metaprogression",
       "lib_main_sessionstate",
+      "lib_models_game_session_state_gamesessionstate",
+      "lib_models_meta_progression_metaprogression",
       "lib_ui_theme_western_cartoon_theme_westernplankbutton",
       "models_character_model_dart",
       "models_game_session_state_dart",
@@ -577,11 +585,8 @@
     ],
     "10": [
       "component",
-      "dart_io",
       "lib_game_pools_object_pool_poolable",
       "package_flame_components_dart",
-      "package_flutter_test_flutter_test_dart",
-      "package_high_noon_chaos_assets_asset_paths_dart",
       "package_high_noon_chaos_game_high_noon_game_dart",
       "package_high_noon_chaos_game_pools_object_pool_dart",
       "package_high_noon_chaos_main_dart",
@@ -644,29 +649,232 @@
       "readme_high_noon_chaos"
     ],
     "15": [
-      "changenotifier",
-      "lib_models_game_session_state_gamesessionstate",
-      "lib_models_meta_progression_metaprogression"
+      "asset_png_assets_images_characters_arturo_morgan_sheet_png",
+      "asset_png_assets_images_characters_comisario_leno_sheet_png",
+      "asset_png_assets_images_characters_tipo_sin_apodo_sheet_png",
+      "asset_png_assets_images_enemies_bandit_sheet_png",
+      "asset_png_assets_images_enemies_boss_scorpion_king_sheet_png",
+      "asset_png_assets_images_enemies_boss_sheriff_skull_sheet_png",
+      "asset_png_assets_images_enemies_mutant_cactus_sheet_png",
+      "asset_png_assets_images_enemies_scorpion_sheet_png",
+      "asset_png_assets_images_enemies_skeleton_cowboy_sheet_png",
+      "asset_png_assets_images_enemies_vulture_sheet_png",
+      "asset_png_assets_images_environment_desert_mesa_parallax_png",
+      "asset_png_assets_images_environment_desert_props_sheet_png",
+      "asset_png_assets_images_environment_desert_sand_tile_png",
+      "asset_png_assets_images_ui_btn_wood_plank_png",
+      "asset_png_assets_images_ui_hp_bar_frame_png",
+      "asset_png_assets_images_ui_icon_gold_coin_png",
+      "asset_png_assets_images_ui_icon_skull_kill_png",
+      "asset_png_assets_images_ui_logo_high_noon_chaos_png",
+      "asset_png_assets_images_ui_menu_desert_bg_png",
+      "asset_png_assets_images_ui_poker_card_evolved_png",
+      "asset_png_assets_images_ui_poker_card_frame_png",
+      "asset_png_assets_images_ui_portraits_arturo_morgan_png",
+      "asset_png_assets_images_ui_portraits_comisario_leno_png",
+      "asset_png_assets_images_ui_portraits_gringo_camaleon_png",
+      "asset_png_assets_images_ui_portraits_jinete_calavera_png",
+      "asset_png_assets_images_ui_portraits_mariachi_solitario_png",
+      "asset_png_assets_images_ui_portraits_tipo_sin_apodo_png",
+      "asset_png_assets_images_ui_portraits_yango_desencadenado_png",
+      "asset_png_assets_images_ui_wanted_poster_frame_png",
+      "asset_png_assets_images_ui_xp_rail_bar_png",
+      "asset_png_assets_images_weapons_icons_bolsa_pepitas_png",
+      "asset_png_assets_images_weapons_icons_botas_espuelas_png",
+      "asset_png_assets_images_weapons_icons_botella_tequila_png",
+      "asset_png_assets_images_weapons_icons_c4_siglo_xix_png",
+      "asset_png_assets_images_weapons_icons_cactus_gatling_png",
+      "asset_png_assets_images_weapons_icons_cactus_maceta_png",
+      "asset_png_assets_images_weapons_icons_cerillos_png",
+      "asset_png_assets_images_weapons_icons_coctel_molotov_png",
+      "asset_png_assets_images_weapons_icons_dinamita_png",
+      "asset_png_assets_images_weapons_icons_fertilizante_png",
+      "asset_png_assets_images_weapons_icons_herradura_magnetica_png",
+      "asset_png_assets_images_weapons_icons_herradura_suerte_png",
+      "asset_png_assets_images_weapons_icons_iman_png",
+      "asset_png_assets_images_weapons_icons_lazo_giratorio_png",
+      "asset_png_assets_images_weapons_icons_placa_hierro_png",
+      "asset_png_assets_images_weapons_icons_reloj_bolsillo_png",
+      "asset_png_assets_images_weapons_icons_revolver_accion_simple_png",
+      "asset_png_assets_images_weapons_icons_rifle_francotirador_png",
+      "asset_png_assets_images_weapons_icons_whisky_anejo_png",
+      "asset_png_assets_images_weapons_projectiles_boss_chest_png",
+      "asset_png_assets_images_weapons_projectiles_bullet_png",
+      "asset_png_assets_images_weapons_projectiles_c4_pack_png",
+      "asset_png_assets_images_weapons_projectiles_cactus_gatling_png",
+      "asset_png_assets_images_weapons_projectiles_cactus_spine_png",
+      "asset_png_assets_images_weapons_projectiles_cactus_turret_png",
+      "asset_png_assets_images_weapons_projectiles_dynamite_png",
+      "asset_png_assets_images_weapons_projectiles_explosion_sheet_png",
+      "asset_png_assets_images_weapons_projectiles_fire_puddle_sheet_png",
+      "asset_png_assets_images_weapons_projectiles_gold_coin_pickup_png",
+      "asset_png_assets_images_weapons_projectiles_horseshoe_png",
+      "asset_png_assets_images_weapons_projectiles_lasso_ring_png",
+      "asset_png_assets_images_weapons_projectiles_magnet_horseshoe_png",
+      "asset_png_assets_images_weapons_projectiles_molotov_bottle_png",
+      "asset_png_assets_images_weapons_projectiles_sniper_bullet_png",
+      "asset_png_assets_images_weapons_projectiles_tequila_bottle_png",
+      "asset_png_assets_images_weapons_projectiles_venom_snake_png",
+      "asset_png_assets_images_weapons_projectiles_xp_star_bronze_png",
+      "asset_png_assets_images_weapons_projectiles_xp_star_gold_png",
+      "asset_png_assets_images_weapons_projectiles_xp_star_silver_png",
+      "lib_assets_asset_paths_assetpaths"
     ],
     "16": [
       "json",
       "os",
-      "path",
-      "pathlib",
       "re",
       "subprocess",
       "sys",
+      "tools_generate_cartoon_assets_mean_border_diff_x",
+      "tools_generate_cartoon_assets_mean_border_diff_y",
+      "tools_generate_cartoon_assets_parse_dart_asset_paths",
+      "tools_generate_cartoon_assets_py_image",
+      "tools_generate_cartoon_assets_py_path",
+      "tools_generate_cartoon_assets_rationale_143",
+      "tools_generate_cartoon_assets_verify_all",
       "tools_sync_graphify",
       "tools_sync_graphify_enrich_assets_and_catalogs",
       "tools_sync_graphify_enrich_assets_and_catalogs_ensure_edge",
       "tools_sync_graphify_enrich_assets_and_catalogs_ensure_node",
       "tools_sync_graphify_main",
+      "tools_sync_graphify_py_path",
       "tools_sync_graphify_rationale_2",
       "tools_sync_graphify_rationale_43",
       "tools_sync_graphify_run_graphify",
       "tools_sync_graphify_slug"
     ],
     "17": [
+      "argparse",
+      "freetypefont",
+      "imagefont",
+      "math",
+      "pathlib",
+      "pil",
+      "point",
+      "random",
+      "time",
+      "tools_art_actors_and_portraits",
+      "tools_art_actors_and_portraits_actor_pose",
+      "tools_art_actors_and_portraits_draw_cowboy_boots_and_legs",
+      "tools_art_actors_and_portraits_draw_mini_revolver",
+      "tools_art_actors_and_portraits_generate_all_portraits",
+      "tools_art_actors_and_portraits_generate_arturo_morgan_sheet",
+      "tools_art_actors_and_portraits_generate_bandit_sheet",
+      "tools_art_actors_and_portraits_generate_boss_scorpion_king_sheet",
+      "tools_art_actors_and_portraits_generate_boss_sheriff_skull_sheet",
+      "tools_art_actors_and_portraits_generate_comisario_leno_sheet",
+      "tools_art_actors_and_portraits_generate_mutant_cactus_sheet",
+      "tools_art_actors_and_portraits_generate_scorpion_sheet",
+      "tools_art_actors_and_portraits_generate_skeleton_cowboy_sheet",
+      "tools_art_actors_and_portraits_generate_tipo_sin_apodo_sheet",
+      "tools_art_actors_and_portraits_generate_vulture_sheet",
+      "tools_art_actors_and_portraits_portrait_backdrop",
+      "tools_art_actors_and_portraits_py_path",
+      "tools_art_actors_and_portraits_py_rgba",
+      "tools_art_actors_and_portraits_rationale_171",
+      "tools_art_actors_and_portraits_rationale_2",
+      "tools_art_actors_and_portraits_rationale_243",
+      "tools_art_actors_and_portraits_rationale_317",
+      "tools_art_actors_and_portraits_rationale_367",
+      "tools_art_actors_and_portraits_rationale_426",
+      "tools_art_actors_and_portraits_rationale_480",
+      "tools_art_actors_and_portraits_rationale_535",
+      "tools_art_actors_and_portraits_rationale_593",
+      "tools_art_actors_and_portraits_rationale_669",
+      "tools_art_actors_and_portraits_rationale_744",
+      "tools_art_actors_and_portraits_rationale_754",
+      "tools_art_actors_and_portraits_rationale_99",
+      "tools_art_core",
+      "tools_art_core_apply_silhouette_ink",
+      "tools_art_core_cartooncanvas",
+      "tools_art_core_cartooncanvas_cel_capsule",
+      "tools_art_core_cartooncanvas_cel_ellipse",
+      "tools_art_core_cartooncanvas_cel_poly",
+      "tools_art_core_cartooncanvas_cel_round_rect",
+      "tools_art_core_cartooncanvas_composite",
+      "tools_art_core_cartooncanvas_draw_epic_halo",
+      "tools_art_core_cartooncanvas_draw_sheriff_star",
+      "tools_art_core_cartooncanvas_finalize",
+      "tools_art_core_cartooncanvas_ground_shadow",
+      "tools_art_core_cartooncanvas_init",
+      "tools_art_core_cartooncanvas_new_layer",
+      "tools_art_core_cartooncanvas_outlined_text",
+      "tools_art_core_cartooncanvas_s",
+      "tools_art_core_cartooncanvas_sp",
+      "tools_art_core_cartooncanvas_spts",
+      "tools_art_core_cartooncanvas_stroke_polyline",
+      "tools_art_core_downscale_supersampled",
+      "tools_art_core_lerp_color",
+      "tools_art_core_load_western_font",
+      "tools_art_core_normalize_transparent_zero",
+      "tools_art_core_p",
+      "tools_art_core_py_image",
+      "tools_art_core_py_path",
+      "tools_art_core_py_rgba",
+      "tools_art_core_rationale_157",
+      "tools_art_core_rationale_2",
+      "tools_art_core_rationale_214",
+      "tools_art_core_rationale_246",
+      "tools_art_core_rationale_259",
+      "tools_art_core_rationale_26",
+      "tools_art_core_rationale_265",
+      "tools_art_core_rationale_305",
+      "tools_art_core_rationale_607",
+      "tools_art_core_rationale_641",
+      "tools_art_core_regular_polygon",
+      "tools_art_core_save_png",
+      "tools_art_core_star_polygon",
+      "tools_art_core_with_alpha",
+      "tools_art_environment_and_ui",
+      "tools_art_environment_and_ui_draw_bullet_hole",
+      "tools_art_environment_and_ui_draw_crossed_revolver",
+      "tools_art_environment_and_ui_draw_crossed_revolver_tr",
+      "tools_art_environment_and_ui_draw_poker_card_base",
+      "tools_art_environment_and_ui_generate_btn_wood_plank",
+      "tools_art_environment_and_ui_generate_desert_mesa_parallax",
+      "tools_art_environment_and_ui_generate_desert_mesa_parallax_draw_cactus",
+      "tools_art_environment_and_ui_generate_desert_mesa_parallax_draw_mesa",
+      "tools_art_environment_and_ui_generate_desert_mesa_parallax_draw_wrapped_x",
+      "tools_art_environment_and_ui_generate_desert_props_sheet",
+      "tools_art_environment_and_ui_generate_desert_sand_tile",
+      "tools_art_environment_and_ui_generate_desert_sand_tile_wrap_offsets",
+      "tools_art_environment_and_ui_generate_hp_bar_frame",
+      "tools_art_environment_and_ui_generate_icon_gold_coin",
+      "tools_art_environment_and_ui_generate_icon_skull_kill",
+      "tools_art_environment_and_ui_generate_logo_high_noon_chaos",
+      "tools_art_environment_and_ui_generate_menu_desert_bg_if_needed",
+      "tools_art_environment_and_ui_generate_poker_card_evolved",
+      "tools_art_environment_and_ui_generate_poker_card_frame",
+      "tools_art_environment_and_ui_generate_wanted_poster_frame",
+      "tools_art_environment_and_ui_generate_xp_rail_bar",
+      "tools_art_environment_and_ui_py_path",
+      "tools_art_environment_and_ui_rationale_2",
+      "tools_art_environment_and_ui_rationale_248",
+      "tools_art_environment_and_ui_rationale_305",
+      "tools_art_environment_and_ui_rationale_402",
+      "tools_art_environment_and_ui_rationale_479",
+      "tools_art_environment_and_ui_rationale_595",
+      "tools_art_environment_and_ui_rationale_624",
+      "tools_art_environment_and_ui_rationale_754",
+      "tools_art_environment_and_ui_rationale_784",
+      "tools_art_environment_and_ui_rationale_810",
+      "tools_art_environment_and_ui_rationale_836",
+      "tools_art_environment_and_ui_rationale_97",
+      "tools_art_weapons_and_projectiles",
+      "tools_art_weapons_and_projectiles_generate_all_projectiles_and_pickups",
+      "tools_art_weapons_and_projectiles_generate_all_weapon_icons",
+      "tools_art_weapons_and_projectiles_new_icon",
+      "tools_art_weapons_and_projectiles_py_path",
+      "tools_art_weapons_and_projectiles_rationale_2",
+      "tools_art_weapons_and_projectiles_save_icon",
+      "tools_generate_cartoon_assets",
+      "tools_generate_cartoon_assets_generate_all",
+      "tools_generate_cartoon_assets_main",
+      "tools_generate_cartoon_assets_rationale_2",
+      "typing"
+    ],
+    "18": [
       "catalog_characters",
       "catalog_weapons_evolutions",
       "character_arturo_morgan",
@@ -676,7 +884,6 @@
       "character_mariachi_solitario",
       "character_tipo_sin_apodo",
       "character_yango_desencadenado",
-      "lib_assets_asset_paths_assetpaths",
       "passive_bolsa_pepitas",
       "passive_botas_espuelas",
       "passive_cerillos",
@@ -696,78 +903,90 @@
       "weapon_lazo_giratorio",
       "weapon_revolver_accion_simple",
       "weapon_rifle_francotirador"
+    ],
+    "19": [
+      "dart_io",
+      "dart_typed_data",
+      "list",
+      "package_flutter_test_flutter_test_dart",
+      "package_high_noon_chaos_assets_asset_paths_dart",
+      "test_assets_integrity_test",
+      "test_assets_integrity_test_main",
+      "test_assets_integrity_test_pngsignature"
     ]
   },
   "cohesion": {
-    "0": 0.02127659574468085,
-    "1": 0.021739130434782608,
+    "0": 0.021052631578947368,
+    "1": 0.020618556701030927,
     "2": 0.03076923076923077,
     "3": 0.0392156862745098,
     "4": 0.0392156862745098,
     "5": 0.038461538461538464,
     "6": 0.043478260869565216,
-    "7": 0.046511627906976744,
+    "7": 0.047619047619047616,
     "8": 0.05555555555555555,
-    "9": 0.10666666666666667,
-    "10": 0.08695652173913043,
+    "9": 0.09523809523809523,
+    "10": 0.1,
     "11": 0.09523809523809523,
     "12": 0.3333333333333333,
     "13": 0.5,
     "14": 0.5,
-    "15": 0.6666666666666666,
-    "16": 0.15833333333333333,
-    "17": 0.0960591133004926
+    "15": 0.02857142857142857,
+    "16": 0.11688311688311688,
+    "17": 0.06692913385826772,
+    "18": 0.09788359788359788,
+    "19": 0.25
   },
   "gods": [
     {
-      "id": "tools_sync_graphify_enrich_assets_and_catalogs",
-      "label": "_enrich_assets_and_catalogs()",
-      "degree": 7
-    },
-    {
-      "id": "pubspec_dependencies",
-      "label": "dependencies",
-      "degree": 6
-    },
-    {
-      "id": "lib_game_high_noon_game_highnoongame",
-      "label": "HighNoonGame",
-      "degree": 5
-    },
-    {
-      "id": "lib_models_game_session_state_gamesessionstate",
-      "label": "GameSessionState",
-      "degree": 4
-    },
-    {
-      "id": "lib_models_meta_progression_metaprogression",
-      "label": "MetaProgression",
-      "degree": 4
-    },
-    {
-      "id": "tools_sync_graphify_main",
-      "label": "main()",
-      "degree": 3
-    },
-    {
-      "id": "tools_sync_graphify_run_graphify",
-      "label": "_run_graphify()",
-      "degree": 3
-    },
-    {
       "id": "lib_assets_asset_paths_assetpaths",
       "label": "AssetPaths",
-      "degree": 3
+      "degree": 72
     },
     {
-      "id": "lib_game_pools_object_pool_poolable",
-      "label": "Poolable",
-      "degree": 3
+      "id": "tools_art_core_cartooncanvas",
+      "label": "CartoonCanvas",
+      "degree": 52
     },
     {
-      "id": "test_widget_test_dummypooledentity",
-      "label": "_DummyPooledEntity",
-      "degree": 3
+      "id": "tools_art_core_p",
+      "label": "P",
+      "degree": 36
+    },
+    {
+      "id": "tools_art_core_save_png",
+      "label": "save_png()",
+      "degree": 33
+    },
+    {
+      "id": "tools_generate_cartoon_assets_generate_all",
+      "label": "generate_all()",
+      "degree": 30
+    },
+    {
+      "id": "tools_art_core_with_alpha",
+      "label": "with_alpha()",
+      "degree": 22
+    },
+    {
+      "id": "tools_art_actors_and_portraits_generate_arturo_morgan_sheet",
+      "label": "generate_arturo_morgan_sheet()",
+      "degree": 16
+    },
+    {
+      "id": "tools_art_actors_and_portraits_generate_boss_sheriff_skull_sheet",
+      "label": "generate_boss_sheriff_skull_sheet()",
+      "degree": 16
+    },
+    {
+      "id": "tools_art_environment_and_ui_generate_logo_high_noon_chaos",
+      "label": "generate_logo_high_noon_chaos()",
+      "degree": 16
+    },
+    {
+      "id": "tools_art_weapons_and_projectiles_generate_all_projectiles_and_pickups",
+      "label": "generate_all_projectiles_and_pickups()",
+      "degree": 16
     }
   ],
   "surprises": [
@@ -783,74 +1002,85 @@
       "why": "connects across different repos/directories"
     },
     {
-      "source": "Hero:Arturo Morgán",
-      "target": "Weapon:Revólver de Acción Simple",
+      "source": "_draw_cowboy_boots_and_legs()",
+      "target": "CartoonCanvas",
       "source_files": [
-        "assets/data/characters.json",
-        "assets/data/weapons_evolutions.json"
+        "tools/_art_actors_and_portraits.py",
+        "tools/_art_core.py"
       ],
-      "confidence": "EXTRACTED",
-      "relation": "starts_with_weapon",
-      "why": "cross-file semantic connection"
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source"
     },
     {
-      "source": "Hero:El Comisario Leño",
-      "target": "Weapon:Lazo Giratorio",
+      "source": "_draw_mini_revolver()",
+      "target": "CartoonCanvas",
       "source_files": [
-        "assets/data/characters.json",
-        "assets/data/weapons_evolutions.json"
+        "tools/_art_actors_and_portraits.py",
+        "tools/_art_core.py"
       ],
-      "confidence": "EXTRACTED",
-      "relation": "starts_with_weapon",
-      "why": "cross-file semantic connection"
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source"
     },
     {
-      "source": "Hero:El Tipo Sin Apodo",
-      "target": "Weapon:Rifle de Francotirador",
+      "source": "_portrait_backdrop()",
+      "target": "CartoonCanvas",
       "source_files": [
-        "assets/data/characters.json",
-        "assets/data/weapons_evolutions.json"
+        "tools/_art_actors_and_portraits.py",
+        "tools/_art_core.py"
       ],
-      "confidence": "EXTRACTED",
-      "relation": "starts_with_weapon",
-      "why": "cross-file semantic connection"
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source"
+    },
+    {
+      "source": "_draw_bullet_hole()",
+      "target": "CartoonCanvas",
+      "source_files": [
+        "tools/_art_environment_and_ui.py",
+        "tools/_art_core.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source"
     }
   ],
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `AssetPaths` connect `weapons_evolutions.json` to `asset_paths.dart`?",
-      "why": "High betweenness centrality (0.076) - this node is a cross-community bridge."
+      "question": "Why does `AssetPaths` connect `AssetPaths` to `asset_paths.dart`, `weapons_evolutions.json`?",
+      "why": "High betweenness centrality (0.163) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 6 inferred relationships involving `CartoonCanvas` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?",
+      "why": "`CartoonCanvas` has 6 INFERRED edges - model-reasoned connections that need verification."
     },
     {
       "type": "isolated_nodes",
       "question": "What connects `areaRadius`, `baseWeaponId`, `bonusPerLevel` to the rest of the system?",
-      "why": "495 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "why": "503 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",
       "question": "Should `weapon_model.dart` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.02127659574468085 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.021052631578947368 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `MetaProgression` connect `GameSessionState` to `main.dart`, `meta_progression.dart`, `high_noon_game.dart`?",
-      "why": "High betweenness centrality (0.026) - this node is a cross-community bridge."
+      "question": "Why does `MetaProgression` connect `main.dart` to `meta_progression.dart`, `high_noon_game.dart`?",
+      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 31 inferred relationships involving `P` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?",
+      "why": "`P` has 31 INFERRED edges - model-reasoned connections that need verification."
     },
     {
       "type": "low_cohesion",
       "question": "Should `asset_paths.dart` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.021739130434782608 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "bridge_node",
-      "question": "Why does `GameSessionState` connect `GameSessionState` to `main.dart`, `game_session_state.dart`, `high_noon_game.dart`?",
-      "why": "High betweenness centrality (0.021) - this node is a cross-community bridge."
-    },
-    {
-      "type": "low_cohesion",
-      "question": "Should `meta_progression.dart` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.03076923076923077 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.020618556701030927 - nodes in this community are weakly interconnected."
     }
   ]
 }

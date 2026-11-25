@@ -36,7 +36,7 @@
 - [object_pool.dart](object_pool.dart.md) (6 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (2 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
-- [GameSessionState](GameSessionState.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
 
 ## Source Files

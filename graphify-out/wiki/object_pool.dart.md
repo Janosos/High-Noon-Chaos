@@ -1,6 +1,6 @@
 # object_pool.dart
 
-> 43 nodes · cohesion 0.05
+> 42 nodes · cohesion 0.05
 
 ## Key Concepts
 
@@ -9,7 +9,6 @@
 - **bool get** (4 connections)
 - **Map** (4 connections)
 - **double get** (3 connections)
-- **List** (3 connections)
 - **int get** (2 connections)
 - **PoolRegistry** (2 connections) — `lib/game/pools/object_pool.dart`
 - **Set** (2 connections)
@@ -29,16 +28,18 @@
 - **keyEnemies** (1 connections) — `lib/game/pools/object_pool.dart`
 - **keyFloatingTexts** (1 connections) — `lib/game/pools/object_pool.dart`
 - **keyPickups** (1 connections) — `lib/game/pools/object_pool.dart`
-- *... and 18 more nodes in this community*
+- **keyProjectiles** (1 connections) — `lib/game/pools/object_pool.dart`
+- *... and 17 more nodes in this community*
 
 ## Relationships
 
 - [meta_progression.dart](meta_progression.dart.md) (6 shared connections)
-- [character_model.dart](character_model.dart.md) (4 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (4 shared connections)
+- [character_model.dart](character_model.dart.md) (3 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (3 shared connections)
 - [widget_test.dart](widget_test.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
+- [assets_integrity_test.dart](assets_integrity_test.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
@@ -47,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 62 (100%)
+- EXTRACTED: 60 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

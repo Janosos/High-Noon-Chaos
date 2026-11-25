@@ -36,7 +36,7 @@
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [GameSessionState](GameSessionState.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files

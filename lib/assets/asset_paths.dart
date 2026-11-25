@@ -60,6 +60,18 @@ abstract final class AssetPaths {
   static const int walkStartFrame = 4;
   static const int walkFrameCount = 4;
 
+  /// Environment props sheet (`256x64` = 4 horizontal cells of `64x64`).
+  static const double desertPropFrameSize = 64.0;
+  static const int desertPropsCount = 4;
+
+  /// Explosion VFX spritesheet (`384x96` = 4 horizontal frames of `96x96`).
+  static const double explosionFrameSize = 96.0;
+  static const int explosionFrameCount = 4;
+
+  /// Fire puddle hazard spritesheet (`256x64` = 4 horizontal frames of `64x64`).
+  static const double firePuddleFrameSize = 64.0;
+  static const int firePuddleFrameCount = 4;
+
   // ---------------------------------------------------------------------------
   // UI Assets (assets/images/ui/)
   // ---------------------------------------------------------------------------
@@ -312,18 +324,24 @@ abstract final class AssetPaths {
     Images images, {
     AssetBundle? bundle,
   }) async {
-    var loaded = 0;
     final assetBundle = bundle ?? rootBundle;
-    for (final relative in gameplayFlameImages) {
-      final fullKey = flutterPath(relative);
-      try {
-        await assetBundle.load(fullKey);
-        await images.load(flamePath(relative));
-        loaded++;
-      } catch (_) {
-        debugPrint('[AssetPaths] Skipping not-yet-generated asset: $fullKey');
-      }
-    }
-    return loaded;
+    final results = await Future.wait<bool>(
+      gameplayFlameImages.map((relative) async {
+        final flameKey = flamePath(relative);
+        if (images.containsKey(flameKey)) {
+          return true;
+        }
+        final fullKey = flutterPath(relative);
+        try {
+          await assetBundle.load(fullKey);
+          await images.load(flameKey);
+          return true;
+        } catch (_) {
+          debugPrint('[AssetPaths] Skipping not-yet-generated asset: $fullKey');
+          return false;
+        }
+      }),
+    );
+    return results.where((ok) => ok).length;
   }
 }

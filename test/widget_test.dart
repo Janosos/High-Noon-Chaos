@@ -112,6 +112,12 @@ void main() {
     final session = GameSessionState();
     final game = HighNoonGame(metaProgression: meta, sessionState: session);
 
+    await tester.runAsync(() async {
+      game.images.prefix = AssetPaths.flameImagesPrefix;
+      final loaded = await AssetPaths.preloadAvailableFlameImages(game.images);
+      expect(loaded, AssetPaths.gameplayFlameImages.length);
+    });
+
     await tester.pumpWidget(
       HighNoonChaosApp(
         game: game,

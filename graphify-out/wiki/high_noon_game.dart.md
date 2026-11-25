@@ -33,10 +33,9 @@
 
 ## Relationships
 
-- [main.dart](main.dart.md) (5 shared connections)
+- [main.dart](main.dart.md) (7 shared connections)
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [widget_test.dart](widget_test.dart.md) (2 shared connections)
-- [GameSessionState](GameSessionState.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (2 shared connections)
 - [character_model.dart](character_model.dart.md) (2 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (2 shared connections)

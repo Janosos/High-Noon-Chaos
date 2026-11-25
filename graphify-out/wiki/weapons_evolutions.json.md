@@ -1,12 +1,11 @@
 # weapons_evolutions.json
 
-> 29 nodes · cohesion 0.10
+> 28 nodes · cohesion 0.10
 
 ## Key Concepts
 
 - **weapons_evolutions.json** (20 connections) — `assets/data/weapons_evolutions.json`
 - **characters.json** (8 connections) — `assets/data/characters.json`
-- **AssetPaths** (3 connections) — `lib/assets/asset_paths.dart`
 - **Weapon:C4 del Siglo XIX** (3 connections) — `assets/data/weapons_evolutions.json`
 - **Weapon:Cactus Gatling** (3 connections) — `assets/data/weapons_evolutions.json`
 - **Weapon:Cóctel Molotov** (3 connections) — `assets/data/weapons_evolutions.json`
@@ -29,21 +28,21 @@
 - **Hero:El Jinete Calavera** (1 connections) — `assets/data/characters.json`
 - **Hero:El Mariachi Solitario** (1 connections) — `assets/data/characters.json`
 - **Hero:Yango el Desencadenado** (1 connections) — `assets/data/characters.json`
-- *... and 4 more nodes in this community*
+- **Passive:Bolsa de Pepitas** (1 connections) — `assets/data/weapons_evolutions.json`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
+- [AssetPaths](AssetPaths.md) (2 shared connections)
 
 ## Source Files
 
 - `assets/data/characters.json`
 - `assets/data/weapons_evolutions.json`
-- `lib/assets/asset_paths.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 40 (100%)
+- EXTRACTED: 39 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

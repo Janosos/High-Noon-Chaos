@@ -33,10 +33,11 @@
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (4 shared connections)
+- [object_pool.dart](object_pool.dart.md) (3 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+- [assets_integrity_test.dart](assets_integrity_test.dart.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 # widget_test.dart
 
-> 23 nodes · cohesion 0.09
+> 20 nodes · cohesion 0.10
 
 ## Key Concepts
 
@@ -11,9 +11,6 @@
 - **package:shared_preferences/shared_preferences.dart** (2 connections)
 - **PositionComponent** (2 connections)
 - **Component** (1 connections)
-- **dart:io** (1 connections)
-- **package:flutter_test/flutter_test.dart** (1 connections)
-- **package:high_noon_chaos/assets/asset_paths.dart** (1 connections)
 - **package:high_noon_chaos/game/high_noon_game.dart** (1 connections)
 - **package:high_noon_chaos/game/pools/object_pool.dart** (1 connections)
 - **package:high_noon_chaos/main.dart** (1 connections)
@@ -30,6 +27,7 @@
 
 ## Relationships
 
+- [assets_integrity_test.dart](assets_integrity_test.dart.md) (3 shared connections)
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)

@@ -1,11 +1,10 @@
 # asset_paths.dart
 
-> 92 nodes · cohesion 0.02
+> 97 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **asset_paths.dart** (97 connections) — `lib/assets/asset_paths.dart`
-- **static const int** (2 connections)
+- **asset_paths.dart** (103 connections) — `lib/assets/asset_paths.dart`
 - **allImages** (1 connections) — `lib/assets/asset_paths.dart`
 - **arturoMorganSheet** (1 connections) — `lib/assets/asset_paths.dart`
 - **banditSheet** (1 connections) — `lib/assets/asset_paths.dart`
@@ -22,23 +21,24 @@
 - **charactersJson** (1 connections) — `lib/assets/asset_paths.dart`
 - **comisarioLenoSheet** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertMesaParallax** (1 connections) — `lib/assets/asset_paths.dart`
+- **desertPropFrameSize** (1 connections) — `lib/assets/asset_paths.dart`
+- **desertPropsCount** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertPropsSheet** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertSandTile** (1 connections) — `lib/assets/asset_paths.dart`
 - **dynamite** (1 connections) — `lib/assets/asset_paths.dart`
+- **explosionFrameCount** (1 connections) — `lib/assets/asset_paths.dart`
+- **explosionFrameSize** (1 connections) — `lib/assets/asset_paths.dart`
 - **explosionSheet** (1 connections) — `lib/assets/asset_paths.dart`
-- **firePuddleSheet** (1 connections) — `lib/assets/asset_paths.dart`
-- **flameImagesPrefix** (1 connections) — `lib/assets/asset_paths.dart`
-- **flamePath** (1 connections) — `lib/assets/asset_paths.dart`
-- *... and 67 more nodes in this community*
+- *... and 72 more nodes in this community*
 
 ## Relationships
 
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [weapons_evolutions.json](weapons_evolutions.json.md) (1 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+- [AssetPaths](AssetPaths.md) (1 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -46,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 98 (100%)
+- EXTRACTED: 103 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
