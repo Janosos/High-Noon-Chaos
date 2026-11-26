@@ -5,13 +5,13 @@
 ## Key Concepts
 
 - **wave_director.dart** (34 connections) — `lib/game/managers/wave_director.dart`
-- **../high_noon_game.dart** (10 connections)
 - **Vector2** (10 connections)
 - **dart:ui** (9 connections)
 - **static const int** (7 connections)
 - **double get** (6 connections)
 - **int get** (6 connections)
 - **Random** (6 connections)
+- **../components/enemy_component.dart** (4 connections)
 - **../../models/enemy_model.dart** (4 connections)
 - **_bossesSpawned** (1 connections) — `lib/game/managers/wave_director.dart`
 - **bossIntervalSeconds** (1 connections) — `lib/game/managers/wave_director.dart`
@@ -33,18 +33,18 @@
 
 ## Relationships
 
-- [enemy_component.dart](enemy_component.dart.md) (6 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (6 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (5 shared connections)
-- [juice_manager.dart](juice_manager.dart.md) (5 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (5 shared connections)
-- [player_component.dart](player_component.dart.md) (4 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (3 shared connections)
-- [projectile_component.dart](projectile_component.dart.md) (3 shared connections)
+- [enemy_component.dart](enemy_component.dart.md) (5 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (4 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (4 shared connections)
+- [juice_manager.dart](juice_manager.dart.md) (4 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
+- [player_component.dart](player_component.dart.md) (3 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (3 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
+- [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 84 (100%)
+- EXTRACTED: 78 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

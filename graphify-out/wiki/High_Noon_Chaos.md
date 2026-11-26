@@ -1,13 +1,17 @@
 # High Noon Chaos
 
-> 4 nodes · cohesion 0.50
+> 8 nodes · cohesion 0.25
 
 ## Key Concepts
 
-- **High Noon Chaos** (3 connections) — `README.md`
+- **High Noon Chaos** (5 connections) — `README.md`
+- **Personajes y Evoluciones de Armas** (3 connections) — `README.md`
 - **README.md** (1 connections) — `README.md`
-- **Arquitectura Principal** (1 connections) — `README.md`
-- **Comandos Útiles** (1 connections) — `README.md`
+- **Características del MVP Jugable** (1 connections) — `README.md`
+- **Ejecución, Pruebas y Graphify** (1 connections) — `README.md`
+- **Estructura del Proyecto** (1 connections) — `README.md`
+- **Recetas de Evolución (Arma Nvl 5 + Pasiva)** (1 connections) — `README.md`
+- **Vaqueros Jugables (MVP) + Expansión en JSON** (1 connections) — `README.md`
 
 ## Relationships
 
@@ -19,7 +23,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 3 (100%)
+- EXTRACTED: 7 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

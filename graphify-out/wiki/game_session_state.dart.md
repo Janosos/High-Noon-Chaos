@@ -36,10 +36,9 @@
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files

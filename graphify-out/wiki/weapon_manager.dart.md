@@ -1,12 +1,11 @@
 # weapon_manager.dart
 
-> 34 nodes · cohesion 0.06
+> 33 nodes · cohesion 0.06
 
 ## Key Concepts
 
 - **weapon_manager.dart** (48 connections) — `lib/game/managers/weapon_manager.dart`
 - **Map** (6 connections)
-- **../components/enemy_component.dart** (4 connections)
 - **../components/hazard_component.dart** (2 connections)
 - **../components/projectile_component.dart** (2 connections)
 - **_activeLassos** (1 connections) — `lib/game/managers/weapon_manager.dart`
@@ -29,22 +28,23 @@
 - **_refreshActiveLassoStats** (1 connections) — `lib/game/managers/weapon_manager.dart`
 - **resetForHero** (1 connections) — `lib/game/managers/weapon_manager.dart`
 - **resolvePassiveDefinition** (1 connections) — `lib/game/managers/weapon_manager.dart`
-- *... and 9 more nodes in this community*
+- **resolveWeaponDefinition** (1 connections) — `lib/game/managers/weapon_manager.dart`
+- *... and 8 more nodes in this community*
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (5 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (4 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (2 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 55 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

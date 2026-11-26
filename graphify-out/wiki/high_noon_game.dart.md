@@ -34,17 +34,17 @@
 ## Relationships
 
 - [HasGameReference](HasGameReference.md) (8 shared connections)
-- [main.dart](main.dart.md) (6 shared connections)
 - [PositionComponent](PositionComponent.md) (5 shared connections)
+- [main.dart](main.dart.md) (5 shared connections)
 - [object_pool.dart](object_pool.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (3 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (3 shared connections)
-- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (2 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (2 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (2 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
 - [WesternVirtualJoystick](WesternVirtualJoystick.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
+- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 

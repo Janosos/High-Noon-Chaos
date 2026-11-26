@@ -1,19 +1,64 @@
 # High Noon Chaos
 
-Bullet Heaven 2D con estética Cartoon del Viejo Oeste desarrollado en **Flutter + Flame**.
+Videojuego 2D estilo **Bullet Heaven / Survivor-like** ambientado en el Viejo Oeste con estética **Cartoon 2D** (contornos negros gruesos, sombreado cel-shading vibrante y humor paródico), construido en **Flutter** + **Flame Engine** e indexado continuamente mediante **Graphify**.
 
-## Arquitectura Principal
-- `lib/assets/asset_paths.dart` — Registro tipado de spritesheets, retratos, proyectiles, UI y catálogos JSON (`flamePath` / `flutterPath`).
-- `lib/models/` — Contratos de datos tipados (`CharacterModel`, `WeaponCatalog`, `EnemyCatalog`, `MetaProgression`, `GameSessionState`).
-- `lib/game/pools/object_pool.dart` — Sistema de **Object Pooling** O(1) (`EntityPool<T>`, `Poolable`, `PoolRegistry`) para sostener 60 FPS sin presión en el Garbage Collector.
-- `lib/game/high_noon_game.dart` — `FlameGame` con `HasCollisionDetection`, `HasKeyboardHandlerComponents` y `CameraComponent` siguiendo al jugador.
-- `lib/ui/theme/western_cartoon_theme.dart` — Tema visual Cartoon 2D con bordes entintados y botones de madera de saloon.
-- `tools/sync_graphify.py` — Sincronizador del grafo de conocimiento en `graphify-out/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`, `wiki/`).
+---
 
-## Comandos Útiles
+## Características del MVP Jugable
+
+- **Movimiento Híbrido y Auto-Disparo:** Soporte simultáneo para teclado (`WASD` / Flechas + `1-2-3` en cartas + `ESC` pausa) y `WesternVirtualJoystick` táctil en pantalla, mientras las armas apuntan y disparan automáticamente según su enfriamiento.
+- **Object Pooling O(1) (`60 FPS`):** Reciclaje sin presión sobre el Garbage Collector (`PoolRegistry`) para enemigos (`EnemyPool`), proyectiles (`ProjectilePool`), pickups (`PickupPool` con compactación automática fuera de pantalla) y números flotantes de daño (`FloatingTextPool`).
+- **Mapa Desértico Infinito con Parallax:** Terreno *seamless* por celdas (`InfiniteDesertMap`) con decoración determinista (cráneos, saguaros, rocas, ruedas rotas) y horizonte reactivo de mesetas (`DesertMesaBackdrop` + `DesertHorizonStrip`).
+- **Wave Director Progresivo + Jefes:** Spawning perimetral fuera del viewport con escalado cada minuto (Bandidos → Escorpiones Gigantes → Cactus Mutantes → Buitres → Esqueletos Vaqueros) y aparición de Jefes (*Sheriff Calavera* y *Rey Escorpión Dorado*) cada **3 minutos** con cofre de recompensa (`boss_chest.png`).
+- **Game Feel Cartoon:** Flash blanco de impacto (`90ms`), números de daño flotantes por categoría, *screen shake* configurable y sistema circular de partículas sin asignaciones dinámicas (polvo, humo de pólvora, chispas, brasas y veneno).
+- **8 Overlays Responsivos en Flutter:** Menú Principal animado, Carrusel de carteles *"SE BUSCA"*, Tienda permanente *"La Cantina"* (`SharedPreferences`), Ajustes, HUD con riel de XP y `6 armas + 6 pasivas`, Modal de 3 Naipes de Póker de Subida de Nivel, Pausa con recetario y Game Over / Victoria.
+
+---
+
+## Personajes y Evoluciones de Armas
+
+### Vaqueros Jugables (MVP) + Expansión en JSON
+1. **Arturo Morgán** *(Desbloqueado por defecto)* — Arma: *Revólver de Acción Simple* | Pasiva *"Tengo un Plan"*: `+15%` oro ganado y `+10%` densidad de enemigos.
+2. **El Comisario Leño** *(250 Oro)* — Arma: *Lazo Giratorio* | Pasiva *"Serpiente en la Bota"*: invoca una serpiente venenosa cada `10s`.
+3. **El Tipo Sin Apodo** *(500 Oro)* — Arma: *Rifle de Francotirador* | Pasiva *"Mirada de Acero"*: quieto `1s` duplica su cadencia de fuego (`x2`).
+4. **Expansión lista en `assets/data/characters.json`:** *Yango el Desencadenado*, *Gringo el Camaleón*, *El Mariachi Solitario* y *El Jinete Calavera*.
+
+### Recetas de Evolución (Arma Nvl 5 + Pasiva)
+| Arma Base (Nvl 5) | Catalizador Pasivo | Arma Evolucionada | Efecto Principal |
+|---|---|---|---|
+| **Dinamita** | **Reloj de Bolsillo** | **C4 del Siglo XIX** | Explosiones masivas y rápidas con *screen shake* |
+| **Botella de Tequila** | **Cerillos** | **Cóctel Molotov** | Charcos persistentes de fuego |
+| **Herradura de la Suerte** | **Imán** | **Herradura Magnética** | Rebota entre 10 enemigos y atrae el loot cercano |
+| **Cactus en Maceta** | **Fertilizante** | **Cactus Gatling** | Torreta que dispara ráfagas de espinas en 8 direcciones |
+
+---
+
+## Estructura del Proyecto
+
+- `lib/assets/` — Registro tipado de los 69 PNGs RGBA y catálogos JSON (`asset_paths.dart`).
+- `lib/models/` — Modelos de personajes, armas/evoluciones, enemigos, sesión reactiva (`GameSessionState`) y persistencia (`MetaProgression`).
+- `lib/game/` — `HighNoonGame`, `pools/object_pool.dart`, `world/infinite_desert_map.dart`, componentes reciclables (`components/`) y directores (`managers/`).
+- `lib/ui/` — Tema Cartoon 2D (`western_cartoon_theme.dart`) y los 8 Overlays en `lib/ui/overlays/`.
+- `tools/` — Generador determinista de arte Cartoon 2D (`generate_cartoon_assets.py`) y sincronizador del grafo de conocimiento (`sync_graphify.py`).
+- `graphify-out/` — Índice vivo de Graphify (`graph.json`, `GRAPH_REPORT.md`, `graph.html`, `wiki/index.md`).
+
+---
+
+## Ejecución, Pruebas y Graphify
+
 ```bash
+# Ejecutar el juego (Windows, Chrome o dispositivo móvil conectado)
+flutter run -d windows
+flutter run -d chrome
+
+# Análisis estático y suite completa de pruebas (25 tests)
 flutter analyze
 flutter test
+
+# Regenerar o verificar integridad de los 69 assets Cartoon 2D RGBA
+python tools/generate_cartoon_assets.py --verify-only
+
+# Actualizar y consultar el grafo de conocimiento Graphify
 python tools/sync_graphify.py
-flutter run -d windows
+python -m graphify query "HighNoonGame WeaponManager ProgressionManager"
 ```
