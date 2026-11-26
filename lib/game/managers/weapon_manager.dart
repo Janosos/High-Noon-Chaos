@@ -25,7 +25,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   WeaponManager({Random? rng}) : _rng = rng ?? Random(1899);
 
   static const double autoAimMaxRange = 1150.0;
-  static const int maxDeployedTurrets = 6;
+  static const int maxDeployedTurrets = 3;
 
   final Random _rng;
   final Map<String, int> _weaponLevels = <String, int>{};
@@ -55,7 +55,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
   double get cooldownReduction {
     final lvl = _passiveLevels[PassiveDefinition.idRelojBolsillo] ?? 0;
-    return (lvl * 0.08).clamp(0.0, 0.55);
+    return (lvl * 0.04).clamp(0.0, 0.25);
   }
 
   double get burnDamageMultiplier {
@@ -76,15 +76,14 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
   int get extraProjectilesBonus {
     final lvl = _passiveLevels[PassiveDefinition.idFertilizante] ?? 0;
-    if (lvl <= 0) return 0;
-    if (lvl <= 2) return 1;
-    if (lvl <= 4) return 2;
-    return 3;
+    if (lvl <= 1) return 0;
+    if (lvl <= 4) return 1;
+    return 2;
   }
 
   double get durationMultiplier {
     final lvl = _passiveLevels[PassiveDefinition.idFertilizante] ?? 0;
-    return 1.0 + (lvl * 0.10);
+    return 1.0 + (lvl * 0.06);
   }
 
   double get moveSpeedBonus {
@@ -441,7 +440,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     final angVel =
         (stats.projectileSpeed / max(45.0, orbitR)) * (0.85 + 0.15 * fireRate);
     final hitCd = max(
-      0.14,
+      isHellfireChain ? 0.48 : 0.52,
       (stats.cooldown * (1.0 - cooldownReduction)) / max(0.5, fireRate),
     );
     final effectiveDmg = stats.damage * dmgMult;

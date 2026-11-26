@@ -468,8 +468,12 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       draftedIds.add(evoDef.id);
     }
 
-    // 2. Collect eligible Weapon & Passive candidates respecting 6+6 slot caps.
+    // 2. Collect eligible Weapon & Passive candidates respecting 6+6 slot caps
+    //    and per-character Cantina cross-weapon unlocks.
     final pool = <_WeightedChoiceCandidate>[];
+    final activeHero = game.characterCatalog.byId(
+      game.sessionState.activeCharacterId,
+    );
 
     for (final def in game.weaponManager.allStandardWeapons) {
       if (draftedIds.contains(def.id)) {
@@ -490,6 +494,17 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         continue;
       }
       if (currentLvl == 0 && weaponSlotsFull) {
+        continue;
+      }
+      // Other cowboys' signature starter weapons ONLY appear randomly in Poker
+      // cards if unlocked for the active cowboy in their personal Cantina!
+      if (currentLvl == 0 &&
+          def.isStarter &&
+          !game.metaProgression.isCrossWeaponUnlockedFor(
+            characterId: activeHero.id,
+            weaponId: def.id,
+            nativeStarterWeaponId: activeHero.startingWeaponId,
+          )) {
         continue;
       }
 

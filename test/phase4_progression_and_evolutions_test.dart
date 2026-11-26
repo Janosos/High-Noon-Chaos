@@ -541,5 +541,92 @@ void main() {
         expect(game.sessionState.runGold.value, greaterThan(initialGold + 60));
       },
     );
+
+    testWidgets(
+      'Other cowboys signature starter weapons only appear in Poker cards when purchased in that hero Cantina',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        const foreignStarterIds = <String>{
+          WeaponDefinition.idLazoGiratorio,
+          WeaponDefinition.idRifleFrancotirador,
+          WeaponDefinition.idDobleRevolver,
+          WeaponDefinition.idLenguetazoRapido,
+          WeaponDefinition.idEstucheLanzacohetes,
+          WeaponDefinition.idCadenaDeFuego,
+        };
+
+        // 1. Without Cantina cross-weapon unlocks, Arturo NEVER draws another cowboy's signature weapon!
+        for (var draw = 0; draw < 30; draw++) {
+          final cards = game.progressionManager.generateUpgradeChoices();
+          for (final card in cards) {
+            expect(
+              foreignStarterIds.contains(card.itemId),
+              isFalse,
+              reason:
+                  'Unpurchased starter weapon ${card.itemId} must NOT appear in Arturo Poker cards',
+            );
+          }
+        }
+
+        // 2. Purchase Lazo Giratorio specifically inside Arturo's Cantina!
+        await game.metaProgression.addGold(1000);
+        expect(
+          await game.metaProgression.unlockCrossWeapon(
+            characterId: CharacterModel.idArturoMorgan,
+            weaponId: WeaponDefinition.idLazoGiratorio,
+            nativeStarterWeaponId: WeaponDefinition.idRevolverAccionSimple,
+          ),
+          isTrue,
+        );
+
+        var sawPurchasedLasso = false;
+        for (var draw = 0; draw < 45; draw++) {
+          final cards = game.progressionManager.generateUpgradeChoices();
+          for (final card in cards) {
+            if (card.itemId == WeaponDefinition.idLazoGiratorio) {
+              sawPurchasedLasso = true;
+            } else {
+              expect(
+                foreignStarterIds.contains(card.itemId),
+                isFalse,
+                reason:
+                    'Other unpurchased starter weapon ${card.itemId} must still never appear',
+              );
+            }
+          }
+        }
+        expect(
+          sawPurchasedLasso,
+          isTrue,
+          reason:
+              'Purchased Lazo Giratorio must become eligible in Arturo random Poker cards',
+        );
+
+        // 3. Switch to El Tipo Sin Apodo -> his Cantina is independent, so Lazo Giratorio is NOT in his deck!
+        game.startNewRun(
+          characterId: CharacterModel.idTipoSinApodo,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        for (var draw = 0; draw < 30; draw++) {
+          final cards = game.progressionManager.generateUpgradeChoices();
+          expect(
+            cards.any((c) => c.itemId == WeaponDefinition.idLazoGiratorio),
+            isFalse,
+            reason:
+                'Arturo cross-weapon unlock must NOT leak into El Tipo Sin Apodo Cantina deck',
+          );
+        }
+      },
+    );
   });
 }

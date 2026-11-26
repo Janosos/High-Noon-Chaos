@@ -329,7 +329,7 @@ class CactusTurretComponent extends PositionComponent
 
     _fireTimer -= dt;
     if (_fireTimer <= 0.0) {
-      final volleyInterval = isGatling ? 0.34 : 1.05;
+      final volleyInterval = isGatling ? 0.68 : 1.55;
       _fireTimer = volleyInterval;
       _fireSpineVolley();
     }
@@ -532,7 +532,7 @@ class FirePuddleComponent extends PositionComponent
 
     _pulseTimer -= dt;
     if (_pulseTimer <= 0.0) {
-      _pulseTimer = 0.42;
+      _pulseTimer = 0.72;
       _applyFlamePulse();
     }
   }
@@ -719,7 +719,7 @@ class VenomSnakeComponent extends PositionComponent
     required Vector2 spawnPosition,
     required this.biteDamage,
     required this.venomDps,
-    this.lifetime = 6.5,
+    this.lifetime = 5.5,
   }) : super(
          position: spawnPosition.clone(),
          size: Vector2.all(48.0),
@@ -803,7 +803,7 @@ class VenomSnakeComponent extends PositionComponent
 
     _biteTimer -= dt;
     if (_biteTimer <= 0.0) {
-      _biteTimer = 0.62;
+      _biteTimer = 1.05;
       _pulseVenomBite();
     }
   }

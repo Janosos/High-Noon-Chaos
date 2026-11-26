@@ -30,9 +30,11 @@
 
 ## Relationships
 
-- [level_up_overlay.dart](level_up_overlay.dart.md) (4 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (3 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [State](State.md) (2 shared connections)
+- [cantina_overlay.dart](cantina_overlay.dart.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
@@ -40,8 +42,6 @@
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
-- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 
 ## Source Files
 

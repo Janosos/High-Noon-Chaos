@@ -12,6 +12,7 @@ import '../../models/character_model.dart';
 import '../../models/game_session_state.dart';
 import '../../ui/theme/western_cartoon_theme.dart';
 import '../high_noon_game.dart';
+import '../world/infinite_desert_map.dart';
 import 'enemy_component.dart';
 import 'floating_text_component.dart';
 import 'hazard_component.dart';
@@ -291,6 +292,7 @@ class PlayerComponent extends PositionComponent
 
   static const double contactInvulnerabilityDuration = 0.46;
   static const double dodgeInvulnerabilityDuration = 0.28;
+  static const double cactusDamageCooldownDuration = 0.65;
   static const double baseHpRegenPerSecond = 0.65;
 
   static final Paint _normalPaint = Paint()..filterQuality = FilterQuality.low;
@@ -379,6 +381,7 @@ class PlayerComponent extends PositionComponent
   double _maxHp = 120.0;
   double _currentHp = 120.0;
   double _invulnerabilityTimer = 0.0;
+  double _cactusHurtCooldown = 0.0;
   double _hurtFlashTimer = 0.0;
   double _walkDustTimer = 0.0;
   double _regenHealFeedbackAccumulator = 0.0;
@@ -426,16 +429,20 @@ class PlayerComponent extends PositionComponent
   /// Character passive bonus to AoE & orbital radii (`+0.25` for Mariachi).
   double get characterAreaBonus => _character.passive.areaRadiusBonus;
 
-  /// Effective movement speed combining hero base, Cantina, and `botas_espuelas`.
+  /// Effective movement speed combining hero base, per-hero Cantina, and `botas_espuelas`.
   double get effectiveMoveSpeed {
-    final cantina = game.metaProgression.statBonuses.moveSpeedMultiplierBonus;
+    final cantina = game.metaProgression
+        .statBonusesFor(_character.id)
+        .moveSpeedMultiplierBonus;
     final passiveBoots = game.weaponManager.moveSpeedBonus;
     return _character.stats.moveSpeed * (1.0 + cantina + passiveBoots);
   }
 
-  /// Effective global damage multiplier combining hero, Cantina, and `whisky_anejo`.
+  /// Effective global damage multiplier combining hero, per-hero Cantina, and `whisky_anejo`.
   double get effectiveDamageMultiplier {
-    final cantina = game.metaProgression.statBonuses.damageMultiplierBonus;
+    final cantina = game.metaProgression
+        .statBonusesFor(_character.id)
+        .damageMultiplierBonus;
     final passiveWhisky = game.weaponManager.damageBonus;
     return _character.stats.damageMultiplier * (1.0 + cantina + passiveWhisky);
   }
@@ -469,14 +476,18 @@ class PlayerComponent extends PositionComponent
 
   /// Effective pickup magnet radius.
   double get effectivePickupRadius {
-    final cantina = game.metaProgression.statBonuses.magnetMultiplierBonus;
+    final cantina = game.metaProgression
+        .statBonusesFor(_character.id)
+        .magnetMultiplierBonus;
     final passiveMagnet = game.weaponManager.magnetRadiusBonus;
     return _character.stats.pickupRadius * (1.0 + cantina + passiveMagnet);
   }
 
-  /// Effective gold multiplier (Arturo `+15%`, Gringo `+20%`, Cantina, `bolsa_pepitas`).
+  /// Effective gold multiplier (Arturo `+15%`, Gringo `+20%`, per-hero Cantina, `bolsa_pepitas`).
   double get effectiveGoldMultiplier {
-    final cantina = game.metaProgression.statBonuses.goldMultiplierBonus;
+    final cantina = game.metaProgression
+        .statBonusesFor(_character.id)
+        .goldMultiplierBonus;
     final passiveGold = game.weaponManager.goldBonus;
     return 1.0 +
         _character.passive.goldMultiplierBonus +
@@ -512,6 +523,7 @@ class PlayerComponent extends PositionComponent
     _isMoving = false;
     _isDead = false;
     _invulnerabilityTimer = 0.0;
+    _cactusHurtCooldown = 0.0;
     _hurtFlashTimer = 0.0;
     _walkDustTimer = 0.0;
     _regenHealFeedbackAccumulator = 0.0;
@@ -522,7 +534,9 @@ class PlayerComponent extends PositionComponent
         ? newCharacter.passive.snakeSummonIntervalSeconds
         : 0.0;
 
-    final cantinaHp = game.metaProgression.statBonuses.flatMaxHpBonus;
+    final cantinaHp = game.metaProgression
+        .statBonusesFor(newCharacter.id)
+        .flatMaxHpBonus;
     _maxHp =
         newCharacter.stats.maxHp +
         cantinaHp +
@@ -537,7 +551,9 @@ class PlayerComponent extends PositionComponent
 
   /// Recalculates `maxHp` when `placa_hierro` is upgraded mid-run.
   void refreshMaxHpFromPassives() {
-    final cantinaHp = game.metaProgression.statBonuses.flatMaxHpBonus;
+    final cantinaHp = game.metaProgression
+        .statBonusesFor(_character.id)
+        .flatMaxHpBonus;
     final updatedMax =
         _character.stats.maxHp + cantinaHp + game.weaponManager.flatMaxHpBonus;
     final delta = updatedMax - _maxHp;
@@ -664,6 +680,9 @@ class PlayerComponent extends PositionComponent
     if (_invulnerabilityTimer > 0.0) {
       _invulnerabilityTimer = max(0.0, _invulnerabilityTimer - dt);
     }
+    if (_cactusHurtCooldown > 0.0) {
+      _cactusHurtCooldown = max(0.0, _cactusHurtCooldown - dt);
+    }
     if (_hurtFlashTimer > 0.0) {
       _hurtFlashTimer = max(0.0, _hurtFlashTimer - dt);
     }
@@ -726,6 +745,20 @@ class PlayerComponent extends PositionComponent
       }
     }
 
+    // Desert Saguaro Cactus environmental hazard (-10 HP when walking over a cactus).
+    if (_cactusHurtCooldown <= 0.0 && game.desertMap.isMounted) {
+      final cactusPos = game.desertMap.findCollidingCactus(
+        position,
+        actorRadius: _hitbox.radius,
+      );
+      if (cactusPos != null) {
+        takeCactusDamage(cactusPos);
+        if (_isDead) {
+          return;
+        }
+      }
+    }
+
     // Smooth passive health regeneration.
     _updateHealthRegeneration(dt);
   }
@@ -766,7 +799,7 @@ class PlayerComponent extends PositionComponent
   }
 
   void _updateHealthRegeneration(double dt) {
-    if (_currentHp >= _maxHp) {
+    if (_currentHp >= _maxHp || _hurtFlashTimer > 0.0) {
       _regenHealFeedbackAccumulator = 0.0;
       return;
     }
@@ -876,6 +909,44 @@ class PlayerComponent extends PositionComponent
         position.x += (pushX / len) * 12.0;
         position.y += (pushY / len) * 12.0;
       }
+    }
+
+    if (_currentHp <= 0.0) {
+      _isDead = true;
+      _hitbox.collisionType = CollisionType.inactive;
+      game.handlePlayerDeath();
+    }
+  }
+
+  /// Applies exact `-10` HP spine damage when the player walks over a desert cactus.
+  void takeCactusDamage(Vector2 cactusPosition) {
+    if (_isDead ||
+        _cactusHurtCooldown > 0.0 ||
+        game.sessionState.phase.value != GameRunPhase.playing) {
+      return;
+    }
+
+    const dmg = InfiniteDesertMap.cactusDamageAmount; // Exact 10.0 HP
+    _currentHp = max(0.0, _currentHp - dmg);
+    _cactusHurtCooldown = cactusDamageCooldownDuration;
+    _hurtFlashTimer = 0.12;
+
+    game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
+    game.spawnFloatingDamage(
+      amount: dmg,
+      worldPosition: position,
+      kind: FloatingTextKind.playerHurt,
+    );
+    game.juiceManager.triggerScreenShake(intensity: 4.5, duration: 0.14);
+
+    final pushX = position.x - cactusPosition.x;
+    final pushY = position.y - cactusPosition.y;
+    final len = sqrt(pushX * pushX + pushY * pushY);
+    if (len > 0.01) {
+      position.x += (pushX / len) * 14.0;
+      position.y += (pushY / len) * 14.0;
+    } else {
+      position.y += 14.0;
     }
 
     if (_currentHp <= 0.0) {

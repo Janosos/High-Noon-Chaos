@@ -126,6 +126,7 @@ class HighNoonGame extends FlameGame
   );
 
   PositionComponent? _followedTarget;
+  double _vengeanceEmberCooldown = 0.0;
 
   /// Callback hook invoked when a new run begins.
   void Function(CharacterModel selectedHero)? onRunStarted;
@@ -339,6 +340,9 @@ class HighNoonGame extends FlameGame
     super.update(dt);
 
     if (sessionState.phase.value == GameRunPhase.playing) {
+      if (_vengeanceEmberCooldown > 0.0) {
+        _vengeanceEmberCooldown = max(0.0, _vengeanceEmberCooldown - dt);
+      }
       sessionState.advanceClock(dt);
       juiceManager.applyCameraShake(dt);
 
@@ -521,9 +525,13 @@ class HighNoonGame extends FlameGame
 
     enemyPool.release(enemy);
 
-    // El Jinete Calavera ("Espíritu de Venganza"): fallen enemies erupt in hellfire embers!
+    // El Jinete Calavera ("Espíritu de Venganza"): fallen enemies erupt in hellfire embers (with internal cooldown)!
     final hero = playerComponent;
-    if (hero != null && !hero.isDead && hero.character.passive.hasVengeanceEmbers) {
+    if (hero != null &&
+        !hero.isDead &&
+        hero.character.passive.hasVengeanceEmbers &&
+        _vengeanceEmberCooldown <= 0.0) {
+      _vengeanceEmberCooldown = 1.35;
       final emberDmg =
           hero.character.passive.vengeanceEmberExplosionDamage *
           hero.effectiveDamageMultiplier;
@@ -649,8 +657,9 @@ class HighNoonGame extends FlameGame
     final hero = characterCatalog.byId(
       characterId ?? metaProgression.selectedCharacterId,
     );
-    final bonuses = metaProgression.statBonuses;
+    final bonuses = metaProgression.statBonusesFor(hero.id);
     final initialMaxHp = hero.stats.maxHp + bonuses.flatMaxHpBonus;
+    _vengeanceEmberCooldown = 0.0;
 
     _cleanupTransientArenaEntities();
     _ensureCoreComponentsAttachedSync(hero);
@@ -744,11 +753,42 @@ class HighNoonGame extends FlameGame
         sessionState.phase.value == GameRunPhase.victory) {
       return;
     }
+    final earnedGold = sessionState.runGold.value;
     playerComponent?.clearInputState();
     pauseEngine();
-    sessionState.finishRun(victory: victory);
+    sessionState.finishRun(
+      victory: victory,
+      voluntaryRetreat: false,
+      bankedGold: earnedGold,
+    );
     await metaProgression.recordRunResult(
-      goldEarned: sessionState.runGold.value,
+      goldEarned: earnedGold,
+      survivalSeconds: sessionState.exactElapsedSeconds,
+      kills: sessionState.runKills.value,
+    );
+    _setExclusiveOverlays(const <String>[
+      HighNoonOverlays.hud,
+      HighNoonOverlays.gameOver,
+    ]);
+  }
+
+  /// Voluntarily ends the current run from Pause, banking only **half (`50%`)**
+  /// of the coins earned in the active run (`runGold ~/ 2`) and opening `GameOverOverlay`.
+  Future<void> retreatFromRun() async {
+    if (sessionState.phase.value == GameRunPhase.gameOver ||
+        sessionState.phase.value == GameRunPhase.victory) {
+      return;
+    }
+    final halfGold = sessionState.runGold.value ~/ 2;
+    playerComponent?.clearInputState();
+    pauseEngine();
+    sessionState.finishRun(
+      victory: false,
+      voluntaryRetreat: true,
+      bankedGold: halfGold,
+    );
+    await metaProgression.recordRunResult(
+      goldEarned: halfGold,
       survivalSeconds: sessionState.exactElapsedSeconds,
       kills: sessionState.runKills.value,
     );

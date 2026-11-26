@@ -223,7 +223,7 @@ void main() {
       expect(goldAwarded, 115);
       final arturoSpawnRate = game.waveDirector.currentSpawnRatePerSecond(0.0);
 
-      // 2. El Comisario Leño ("Serpiente en la Bota"): summons VenomSnake every 10s
+      // 2. El Comisario Leño ("Serpiente en la Bota"): summons VenomSnake every 16s
       game.startNewRun(
         characterId: CharacterModel.idComisarioLeno,
         spawnInitialWave: false,
@@ -239,17 +239,21 @@ void main() {
         1,
       );
 
+      // Advance 15.6s first, then place target nearby and cross the 16.0s mark so VenomSnake spawns & bites it!
+      await _pumpFrames(
+        tester,
+        frames: 312,
+        step: const Duration(milliseconds: 50),
+      );
       final dummyTarget = game.enemyPool.acquire(mountTo: game.world)
         ..spawn(
           archetype: EnemyCatalog.bossSheriffSkull,
           spawnPosition: Vector2(140, 0),
           elapsedMinutes: 3.0,
         );
-
-      // Advance >10.0s (210 * 50ms = 10.5s) -> VenomSnakeComponent spawns & poisons target!
       await _pumpFrames(
         tester,
-        frames: 210,
+        frames: 36,
         step: const Duration(milliseconds: 50),
       );
 
@@ -658,7 +662,7 @@ void main() {
         expect(gringoTarget.currentHp, lessThan(gringoTarget.maxHp));
         expect(magneticPulses, greaterThan(0));
 
-        // 3. El Mariachi Solitario: Estuche Lanzacohetes + +25% Area + Fiesta Shockwave every 4 volleys
+        // 3. El Mariachi Solitario: Estuche Lanzacohetes + +25% Area + Fiesta Shockwave every 6 volleys
         game.startNewRun(
           characterId: CharacterModel.idMariachiSolitario,
           spawnInitialWave: false,
@@ -670,11 +674,12 @@ void main() {
         final bossDummy = game.enemyPool.acquire(mountTo: game.world)
           ..spawn(
             archetype: EnemyCatalog.bossScorpionKing,
-            spawnPosition: Vector2(125.0, 0.0),
+            spawnPosition: Vector2(460.0, 0.0),
             elapsedMinutes: 6.0,
           );
         var sawFiestaShockwave = false;
-        for (var i = 0; i < 160; i++) {
+        for (var i = 0; i < 280; i++) {
+          game.playerComponent!.heal(50.0);
           await tester.pump(const Duration(milliseconds: 50));
           if (game.world.children.whereType<FiestaShockwaveComponent>().isNotEmpty) {
             sawFiestaShockwave = true;
@@ -714,6 +719,55 @@ void main() {
         victim.takeDamage(999.0); // Triggers Jinete's vengeance ember explosion!
         expect(bystander.currentHp, lessThan(bystanderStartHp));
         expect(bystander.isBurning, isTrue);
+      },
+    );
+
+    testWidgets(
+      'Desert Saguaro Cactus deals exact 10 HP damage on player contact with knockback and hurt cooldown',
+      (tester) async {
+        final game = await _mountTestGame(tester);
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        final cactusPos = InfiniteDesertMap.findSampleCactusPosition();
+        expect(
+          game.desertMap.findCollidingCactus(cactusPos),
+          isNotNull,
+          reason: 'Sample cactus world position must resolve as a cactus hazard',
+        );
+
+        final player = game.playerComponent!;
+        final startHp = player.currentHp;
+
+        // Walk directly onto the Saguaro Cactus -> exact -10 HP!
+        player.position.setFrom(cactusPos);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(startHp - player.currentHp, closeTo(10.0, 0.001));
+        expect(
+          game.sessionState.currentHp.value,
+          closeTo(startHp - 10.0, 0.05),
+        );
+
+        // Immediate contact during _cactusHurtCooldown (< 0.65s) does not double-hit.
+        player.position.setFrom(cactusPos);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(startHp - player.currentHp, closeTo(10.0, 0.001));
+
+        // Step off cactus while hurt cooldown expires (> 0.65s), then step back onto cactus -> another exact -10 HP!
+        player.position.setZero();
+        await _pumpFrames(
+          tester,
+          frames: 15,
+          step: const Duration(milliseconds: 50),
+        );
+        final hpBeforeSecondHit = player.currentHp;
+        player.position.setFrom(cactusPos);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(hpBeforeSecondHit - player.currentHp, closeTo(10.0, 0.001));
       },
     );
   });

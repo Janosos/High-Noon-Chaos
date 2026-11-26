@@ -28,18 +28,33 @@ class GameOverOverlay extends StatelessWidget {
             state.elapsedWholeSeconds,
             state.runKills,
             state.runGold,
+            state.bankedRunGold,
+            state.wasVoluntaryRetreat,
             state.playerLevel,
             state.equippedWeapons,
             state.equippedPassives,
           ]),
           builder: (context, _) {
             final victory = state.phase.value == GameRunPhase.victory;
+            final voluntaryRetreat = state.wasVoluntaryRetreat.value;
+            final bankedGold = state.bankedRunGold.value;
             final isNewRecord =
+                !voluntaryRetreat &&
                 state.exactElapsedSeconds > 0.5 &&
                 (state.exactElapsedSeconds + 0.05) >= meta.bestSurvivalSeconds;
             final portraitPath = AssetPaths.portraitForCharacter(
               state.activeCharacterId,
             );
+            final bannerColor = victory
+                ? WesternCartoonTheme.sheriffGold
+                : (voluntaryRetreat
+                      ? WesternCartoonTheme.sunsetOrange
+                      : WesternCartoonTheme.banditCrimson);
+            final bannerTitle = victory
+                ? '¡LEYENDA DEL OESTE!'
+                : (voluntaryRetreat
+                      ? 'RETIRADA AL SALOON'
+                      : 'CAÍSTE AL MEDIODÍA');
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -70,24 +85,17 @@ class GameOverOverlay extends StatelessWidget {
                               decoration: WesternCartoonTheme
                                   .saloonPanelDecoration(
                                     borderRadius: 16,
-                                    borderColor: victory
-                                        ? WesternCartoonTheme.sheriffGold
-                                        : WesternCartoonTheme.banditCrimson,
+                                    borderColor: bannerColor,
                                   ),
                               child: Column(
                                 children: <Widget>[
                                   Text(
-                                    victory
-                                        ? '¡LEYENDA DEL OESTE!'
-                                        : 'CAÍSTE AL MEDIODÍA',
+                                    bannerTitle,
                                     textAlign: TextAlign.center,
                                     style: WesternCartoonTheme
                                         .outlinedDisplayStyle(
                                           fontSize: compact ? 22 : 32,
-                                          color: victory
-                                              ? WesternCartoonTheme.sheriffGold
-                                              : WesternCartoonTheme
-                                                    .banditCrimson,
+                                          color: bannerColor,
                                         ),
                                   ),
                                   const SizedBox(height: 4),
@@ -136,6 +144,33 @@ class GameOverOverlay extends StatelessWidget {
                                       ),
                                     ],
                                   ),
+                                  if (voluntaryRetreat) ...<Widget>[
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: WesternCartoonTheme.sunsetOrange,
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: Border.all(
+                                          color: WesternCartoonTheme.inkBlack,
+                                          width: 2.0,
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'RETIRADA VOLUNTARIA • OBTIENES 50% DE MONEDAS',
+                                        style: TextStyle(
+                                          color: WesternCartoonTheme.inkBlack,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                   if (isNewRecord) ...<Widget>[
                                     const SizedBox(height: 6),
                                     Container(
@@ -198,8 +233,10 @@ class GameOverOverlay extends StatelessWidget {
                                 _SummaryStatTile(
                                   assetIcon: AssetPaths.iconGoldCoin,
                                   label: 'BOTÍN DE ORO',
-                                  value: '+${state.runGold.value}',
-                                  subValue: 'Banco: ${meta.totalGold}',
+                                  value: '+$bankedGold',
+                                  subValue: voluntaryRetreat
+                                      ? '50% de ${state.runGold.value} • Banco: ${meta.totalGold}'
+                                      : 'Banco: ${meta.totalGold}',
                                   highlightGold: true,
                                   compact: compact,
                                 ),

@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **pause_overlay.dart** (38 connections) — `lib/ui/overlays/pause_overlay.dart`
-- **static const List** (6 connections)
+- **static const List** (7 connections)
 - **assetPath** (1 connections) — `lib/ui/overlays/pause_overlay.dart`
 - **baseIcon** (1 connections) — `lib/ui/overlays/pause_overlay.dart`
 - **baseId** (1 connections) — `lib/ui/overlays/pause_overlay.dart`
@@ -33,13 +33,14 @@
 
 ## Relationships
 
-- [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (5 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
+- [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
@@ -50,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 43 (100%)
+- EXTRACTED: 44 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

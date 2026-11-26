@@ -428,13 +428,18 @@ void main() {
     );
 
     testWidgets(
-      'Cantina purchases permanent upgrades, persists levels in SharedPreferences, and updates bonuses',
+      'Cantina tracks independent upgrades per cowboy, unlocks cross-cowboy abilities for cards, and persists',
       (tester) async {
         final ctx = await _mountAppAtSize(
           tester,
           size: const Size(1280, 720),
-          initialGold: 600,
+          initialGold: 1200,
         );
+
+        // Unlock El Comisario Leño (250 gold -> 950 left) so we can verify per-character independence in UI!
+        final leno = ctx.charCatalog.byId(CharacterModel.idComisarioLeno);
+        expect(await ctx.meta.unlockCharacter(leno), isTrue);
+        expect(ctx.meta.totalGold, 950);
 
         await tester.tap(find.text('CANTINA'));
         await tester.pump();
@@ -446,24 +451,131 @@ void main() {
         expect(find.text('Herradura Imantada'), findsOneWidget);
         expect(find.text('As bajo la Manga'), findsOneWidget);
 
-        // Purchase 1st level of Pólvora Fina (Daño, 80 gold) and Zarzaparrilla Doble (Vida Máx, 70 gold)
+        // Purchase 1st level of Pólvora Fina (Daño, 80 gold) and Zarzaparrilla Doble (Vida Máx, 70 gold) for Arturo
         await tester.tap(find.text('MEJORAR (Daño)'));
         await tester.pump();
         await tester.tap(find.text('MEJORAR (Vida Máx)'));
         await tester.pump();
 
-        expect(ctx.meta.cantinaLevel(CantinaUpgradeType.damage), 1);
-        expect(ctx.meta.cantinaLevel(CantinaUpgradeType.maxHp), 1);
-        expect(ctx.meta.totalGold, 600 - 80 - 70);
-        expect(ctx.meta.statBonuses.damageMultiplierBonus, closeTo(0.05, 1e-6));
-        expect(ctx.meta.statBonuses.flatMaxHpBonus, closeTo(15.0, 1e-6));
+        expect(
+          ctx.meta.cantinaLevel(
+            CantinaUpgradeType.damage,
+            characterId: CharacterModel.idArturoMorgan,
+          ),
+          1,
+        );
+        expect(
+          ctx.meta.cantinaLevel(
+            CantinaUpgradeType.maxHp,
+            characterId: CharacterModel.idArturoMorgan,
+          ),
+          1,
+        );
+        // Comisario Leño's Cantina must remain completely independent at level 0!
+        expect(
+          ctx.meta.cantinaLevel(
+            CantinaUpgradeType.damage,
+            characterId: CharacterModel.idComisarioLeno,
+          ),
+          0,
+        );
+        expect(ctx.meta.totalGold, 950 - 80 - 70); // 800 gold
+
+        // Scroll down to Cross-Character Abilities section and purchase Lazo Giratorio (350 gold) for Arturo!
+        final buyLassoBtn = find.text('COMPRAR (Lazo Giratorio)');
+        await tester.ensureVisible(buyLassoBtn);
+        await tester.pump();
+        await tester.tap(buyLassoBtn);
+        await tester.pump();
+
+        expect(
+          ctx.meta.isCrossWeaponUnlockedFor(
+            characterId: CharacterModel.idArturoMorgan,
+            weaponId: WeaponDefinition.idLazoGiratorio,
+            nativeStarterWeaponId: WeaponDefinition.idRevolverAccionSimple,
+          ),
+          isTrue,
+        );
+        expect(ctx.meta.totalGold, 800 - 350); // 450 gold
+        expect(find.text('EN BARAJA DE CARTAS'), findsOneWidget);
+
+        // Switch cowboy tab in Cantina to El Comisario Leño -> verify his stats are 0/5!
+        final lenoChip = find.text('El Comisario Leño').first;
+        await tester.ensureVisible(lenoChip);
+        await tester.pump();
+        await tester.tap(lenoChip);
+        await tester.pump();
+        expect(
+          find.textContaining('MEJORAS PERSONALES DE EL COMISARIO LEÑO'),
+          findsOneWidget,
+        );
 
         // Verify persistence into a fresh MetaProgression instance
         final reloaded = MetaProgression();
         await reloaded.load();
-        expect(reloaded.cantinaLevel(CantinaUpgradeType.damage), 1);
-        expect(reloaded.cantinaLevel(CantinaUpgradeType.maxHp), 1);
+        expect(
+          reloaded.cantinaLevel(
+            CantinaUpgradeType.damage,
+            characterId: CharacterModel.idArturoMorgan,
+          ),
+          1,
+        );
+        expect(
+          reloaded.cantinaLevel(
+            CantinaUpgradeType.damage,
+            characterId: CharacterModel.idComisarioLeno,
+          ),
+          0,
+        );
+        expect(
+          reloaded.isCrossWeaponUnlockedFor(
+            characterId: CharacterModel.idArturoMorgan,
+            weaponId: WeaponDefinition.idLazoGiratorio,
+            nativeStarterWeaponId: WeaponDefinition.idRevolverAccionSimple,
+          ),
+          isTrue,
+        );
         expect(reloaded.totalGold, 450);
+      },
+    );
+
+    testWidgets(
+      'Voluntary retreat from PauseOverlay awards exact 50% of current run coins and shows retreat summary',
+      (tester) async {
+        final ctx = await _mountAppAtSize(
+          tester,
+          size: const Size(1280, 720),
+          initialGold: 100,
+        );
+        final game = ctx.game;
+        final session = ctx.session;
+
+        game.startRun(spawnInitialWave: false);
+        game.waveDirector.removeFromParent();
+        await tester.pump(const Duration(milliseconds: 16));
+
+        // Player collects 85 coins in the run -> voluntary retreat must bank 85 ~/ 2 = 42 coins!
+        session.advanceClock(75.0);
+        session.recordKill(count: 19);
+        session.addRunGold(85);
+
+        await tester.tap(find.text('PAUSA'));
+        await tester.pump();
+        expect(find.text('RETIRARSE (50% ORO)'), findsOneWidget);
+
+        await tester.tap(find.text('RETIRARSE (50% ORO)'));
+        await tester.pump();
+
+        expect(session.wasVoluntaryRetreat.value, isTrue);
+        expect(session.bankedRunGold.value, 42);
+        expect(ctx.meta.totalGold, 142); // 100 initial + 42 (half of 85)
+        expect(find.text('RETIRADA AL SALOON'), findsOneWidget);
+        expect(
+          find.text('RETIRADA VOLUNTARIA • OBTIENES 50% DE MONEDAS'),
+          findsOneWidget,
+        );
+        expect(find.text('+42'), findsOneWidget);
+        expect(find.textContaining('50% de 85'), findsOneWidget);
       },
     );
 

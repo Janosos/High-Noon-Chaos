@@ -1,12 +1,13 @@
 # game_session_state.dart
 
-> 49 nodes · cohesion 0.04
+> 51 nodes · cohesion 0.04
 
 ## Key Concepts
 
-- **game_session_state.dart** (57 connections) — `lib/models/game_session_state.dart`
+- **game_session_state.dart** (59 connections) — `lib/models/game_session_state.dart`
 - **character_model.dart** (2 connections)
 - **ValueNotifier** (2 connections)
+- **weapon_model.dart** (2 connections)
 - **activeBossHpRatio** (1 connections) — `lib/models/game_session_state.dart`
 - **activeBossName** (1 connections) — `lib/models/game_session_state.dart`
 - **_activeCharacterId** (1 connections) — `lib/models/game_session_state.dart`
@@ -14,6 +15,7 @@
 - **activePooledEntities** (1 connections) — `lib/models/game_session_state.dart`
 - **addRunGold** (1 connections) — `lib/models/game_session_state.dart`
 - **advanceClock** (1 connections) — `lib/models/game_session_state.dart`
+- **bankedRunGold** (1 connections) — `lib/models/game_session_state.dart`
 - **clearUpgradeChoicesAndResume** (1 connections) — `lib/models/game_session_state.dart`
 - **currentHp** (1 connections) — `lib/models/game_session_state.dart`
 - **currentXp** (1 connections) — `lib/models/game_session_state.dart`
@@ -27,15 +29,13 @@
 - **gainXp** (1 connections) — `lib/models/game_session_state.dart`
 - **iconAsset** (1 connections) — `lib/models/game_session_state.dart`
 - **iconFlutterPath** (1 connections) — `lib/models/game_session_state.dart`
-- **id** (1 connections) — `lib/models/game_session_state.dart`
-- **isBossChestReward** (1 connections) — `lib/models/game_session_state.dart`
-- *... and 24 more nodes in this community*
+- *... and 26 more nodes in this community*
 
 ## Relationships
 
+- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
@@ -49,7 +49,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 59 (100%)
+- EXTRACTED: 62 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -505,11 +505,11 @@ class PauseOverlay extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: WesternPlankButton(
-              label: 'RETIRARSE AL SALOON',
+              label: 'RETIRARSE (50% ORO)',
               icon: Icons.exit_to_app_rounded,
               fillColor: WesternCartoonTheme.banditCrimson,
               compact: compact,
-              onPressed: game.showMainMenu,
+              onPressed: game.retreatFromRun,
             ),
           ),
         ],
@@ -552,12 +552,12 @@ class PauseOverlay extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         WesternPlankButton(
-          label: 'RETIRARSE AL SALOON',
+          label: 'RETIRARSE (50% ORO)',
           icon: Icons.exit_to_app_rounded,
           fillColor: WesternCartoonTheme.banditCrimson,
           width: double.infinity,
           compact: compact,
-          onPressed: game.showMainMenu,
+          onPressed: game.retreatFromRun,
         ),
       ],
     );

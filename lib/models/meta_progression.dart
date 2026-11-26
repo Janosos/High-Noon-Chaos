@@ -1,15 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../assets/asset_paths.dart';
 import 'character_model.dart';
+import 'weapon_model.dart';
 
-/// Permanent Cantina upgrade categories purchasable with gold between runs.
+/// Permanent Cantina upgrade categories purchasable **independently per character**
+/// with gold between runs.
 enum CantinaUpgradeType {
   damage(
     storageKey: 'cantina_damage_lvl',
     title: 'Pólvora Fina',
     statLabel: 'Daño',
-    description: '+5% daño global por nivel.',
+    description: '+5% daño global por nivel para este vaquero.',
     maxLevel: 5,
     baseCost: 80,
     costStep: 70,
@@ -19,7 +22,7 @@ enum CantinaUpgradeType {
     storageKey: 'cantina_max_hp_lvl',
     title: 'Zarzaparrilla Doble',
     statLabel: 'Vida Máx',
-    description: '+15 puntos de vida máxima por nivel.',
+    description: '+15 puntos de vida máxima por nivel para este vaquero.',
     maxLevel: 5,
     baseCost: 70,
     costStep: 60,
@@ -29,7 +32,7 @@ enum CantinaUpgradeType {
     storageKey: 'cantina_move_speed_lvl',
     title: 'Espuelas de Plata',
     statLabel: 'Velocidad',
-    description: '+4% velocidad de movimiento por nivel.',
+    description: '+4% velocidad de movimiento por nivel para este vaquero.',
     maxLevel: 5,
     baseCost: 75,
     costStep: 65,
@@ -49,7 +52,7 @@ enum CantinaUpgradeType {
     storageKey: 'cantina_greed_lvl',
     title: 'As bajo la Manga',
     statLabel: 'Codicia / Oro',
-    description: '+10% oro obtenido en cada partida por nivel.',
+    description: '+10% oro obtenido por nivel con este vaquero.',
     maxLevel: 5,
     baseCost: 90,
     costStep: 80,
@@ -81,7 +84,105 @@ enum CantinaUpgradeType {
       baseCost + (currentLevel * costStep);
 }
 
-/// Aggregated permanent bonuses applied at the start of every run.
+/// Signature weapon/ability belonging to one of the 7 cowboys that OTHER
+/// cowboys can purchase in their own Cantina so it can appear randomly in
+/// Level-Up Poker cards during runs.
+class CantinaCrossWeaponOffer {
+  const CantinaCrossWeaponOffer({
+    required this.weaponId,
+    required this.weaponName,
+    required this.ownerCharacterId,
+    required this.ownerCharacterName,
+    required this.description,
+    required this.iconAsset,
+    required this.goldCost,
+  });
+
+  final String weaponId;
+  final String weaponName;
+  final String ownerCharacterId;
+  final String ownerCharacterName;
+  final String description;
+  final String iconAsset;
+  final int goldCost;
+
+  static const List<CantinaCrossWeaponOffer> all = <CantinaCrossWeaponOffer>[
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idRevolverAccionSimple,
+      weaponName: 'Revólver de Acción Simple',
+      ownerCharacterId: CharacterModel.idArturoMorgan,
+      ownerCharacterName: 'Arturo Morgán',
+      description: 'Añade el revólver clásico de Arturo a tus cartas aleatorias.',
+      iconAsset: AssetPaths.iconRevolverAccionSimple,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idLazoGiratorio,
+      weaponName: 'Lazo Giratorio',
+      ownerCharacterId: CharacterModel.idComisarioLeno,
+      ownerCharacterName: 'El Comisario Leño',
+      description: 'Añade el lazo orbital del Comisario a tus cartas de nivel.',
+      iconAsset: AssetPaths.iconLazoGiratorio,
+      goldCost: 350,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idRifleFrancotirador,
+      weaponName: 'Rifle de Francotirador',
+      ownerCharacterId: CharacterModel.idTipoSinApodo,
+      ownerCharacterName: 'El Tipo Sin Apodo',
+      description: 'Añade el rifle perforante de alto calibre a tu baraja.',
+      iconAsset: AssetPaths.iconRifleFrancotirador,
+      goldCost: 400,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idDobleRevolver,
+      weaponName: 'Doble Revólver',
+      ownerCharacterId: CharacterModel.idYangoDesencadenado,
+      ownerCharacterName: 'Yango el Desencadenado',
+      description: 'Añade la salva doble de revólveres de Yango a tus cartas.',
+      iconAsset: AssetPaths.iconDobleRevolver,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idLenguetazoRapido,
+      weaponName: 'Lengüetazo Rápido',
+      ownerCharacterId: CharacterModel.idGringoCamaleon,
+      ownerCharacterName: 'Gringo el Camaleón',
+      description: 'Añade el latigazo atrae-botín de Gringo a tus cartas.',
+      iconAsset: AssetPaths.iconLenguetazoRapido,
+      goldCost: 500,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idEstucheLanzacohetes,
+      weaponName: 'Estuche Lanzacohetes',
+      ownerCharacterId: CharacterModel.idMariachiSolitario,
+      ownerCharacterName: 'El Mariachi Solitario',
+      description: 'Añade los cohetes explosivos del Mariachi a tu baraja.',
+      iconAsset: AssetPaths.iconEstucheLanzacohetes,
+      goldCost: 550,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idCadenaDeFuego,
+      weaponName: 'Cadena de Fuego',
+      ownerCharacterId: CharacterModel.idJineteCalavera,
+      ownerCharacterName: 'El Jinete Calavera',
+      description: 'Añade la cadena ígnea orbital del Jinete a tus cartas.',
+      iconAsset: AssetPaths.iconCadenaDeFuego,
+      goldCost: 650,
+    ),
+  ];
+
+  static CantinaCrossWeaponOffer? byWeaponId(String weaponId) {
+    for (final offer in all) {
+      if (offer.weaponId == weaponId) {
+        return offer;
+      }
+    }
+    return null;
+  }
+}
+
+/// Aggregated permanent bonuses applied at the start of a run for a specific hero.
 class CantinaStatBonuses {
   const CantinaStatBonuses({
     required this.damageMultiplierBonus,
@@ -142,9 +243,12 @@ class DisplayAndAudioSettings {
 
 /// Persistent meta-progression store backed by `SharedPreferences`.
 ///
-/// Tracks accumulated gold, unlocked characters, selected cowboy, permanent
-/// Cantina upgrades, career records (best survival time, total kills), and
-/// display/audio settings.
+/// Tracks:
+/// - Shared gold bank, unlocked cowboys, selected cowboy, career records, settings.
+/// - **Per-character Cantina stat levels** (`_cantinaLevelsByChar`).
+/// - **Per-character purchased cross-hero abilities/weapons** (`_unlockedCrossWeaponsByChar`)
+///   allowing other cowboys' signature starter weapons to appear randomly on
+///   Level-Up Poker cards during runs with that character.
 class MetaProgression extends ChangeNotifier {
   MetaProgression({SharedPreferences? preferences}) : _prefs = preferences;
 
@@ -162,6 +266,16 @@ class MetaProgression extends ChangeNotifier {
   static const String _keySfxVolume = 'hnc_setting_sfx_volume';
   static const String _keyMusicVolume = 'hnc_setting_music_volume';
 
+  static const List<String> _allKnownCharacterIds = <String>[
+    CharacterModel.idArturoMorgan,
+    CharacterModel.idComisarioLeno,
+    CharacterModel.idTipoSinApodo,
+    CharacterModel.idYangoDesencadenado,
+    CharacterModel.idGringoCamaleon,
+    CharacterModel.idMariachiSolitario,
+    CharacterModel.idJineteCalavera,
+  ];
+
   SharedPreferences? _prefs;
   bool _isLoaded = false;
 
@@ -170,9 +284,12 @@ class MetaProgression extends ChangeNotifier {
     CharacterModel.idArturoMorgan,
   };
   String _selectedCharacterId = CharacterModel.idArturoMorgan;
-  final Map<CantinaUpgradeType, int> _cantinaLevels = <CantinaUpgradeType, int>{
-    for (final upgrade in CantinaUpgradeType.values) upgrade: 0,
-  };
+
+  final Map<String, Map<CantinaUpgradeType, int>> _cantinaLevelsByChar =
+      <String, Map<CantinaUpgradeType, int>>{};
+  final Map<String, Set<String>> _unlockedCrossWeaponsByChar =
+      <String, Set<String>>{};
+
   double _bestSurvivalSeconds = 0.0;
   int _totalKills = 0;
   int _totalRuns = 0;
@@ -198,6 +315,23 @@ class MetaProgression extends ChangeNotifier {
     return '$mins:$secs';
   }
 
+  static String _charCantinaStatKey(
+    String characterId,
+    CantinaUpgradeType type,
+  ) => 'hnc_cantina_${characterId}_${type.storageKey}';
+
+  static String _charCrossWeaponsKey(String characterId) =>
+      'hnc_cantina_weapons_$characterId';
+
+  Map<CantinaUpgradeType, int> _ensureCharStatMap(String characterId) {
+    return _cantinaLevelsByChar.putIfAbsent(
+      characterId,
+      () => <CantinaUpgradeType, int>{
+        for (final upgrade in CantinaUpgradeType.values) upgrade: 0,
+      },
+    );
+  }
+
   /// Loads saved progression from `SharedPreferences`.
   Future<void> load() async {
     _prefs ??= await SharedPreferences.getInstance();
@@ -218,9 +352,31 @@ class MetaProgression extends ChangeNotifier {
         ? candidateSelected
         : CharacterModel.idArturoMorgan;
 
-    for (final upgrade in CantinaUpgradeType.values) {
-      final rawLvl = prefs.getInt(upgrade.storageKey) ?? 0;
-      _cantinaLevels[upgrade] = rawLvl.clamp(0, upgrade.maxLevel);
+    _cantinaLevelsByChar.clear();
+    _unlockedCrossWeaponsByChar.clear();
+
+    final knownChars = <String>{
+      ..._allKnownCharacterIds,
+      ..._unlockedCharacterIds,
+    };
+
+    for (final charId in knownChars) {
+      final charMap = _ensureCharStatMap(charId);
+      for (final upgrade in CantinaUpgradeType.values) {
+        final scopedKey = _charCantinaStatKey(charId, upgrade);
+        var rawLvl = prefs.getInt(scopedKey);
+        // Migrate legacy global Cantina saves onto Arturo Morgán seamlessly.
+        if (rawLvl == null && charId == CharacterModel.idArturoMorgan) {
+          rawLvl = prefs.getInt(upgrade.storageKey);
+        }
+        charMap[upgrade] = (rawLvl ?? 0).clamp(0, upgrade.maxLevel);
+      }
+
+      final savedCross =
+          prefs.getStringList(_charCrossWeaponsKey(charId)) ?? const <String>[];
+      if (savedCross.isNotEmpty) {
+        _unlockedCrossWeaponsByChar[charId] = Set<String>.from(savedCross);
+      }
     }
 
     _bestSurvivalSeconds = prefs.getDouble(_keyBestSurvivalSeconds) ?? 0.0;
@@ -245,38 +401,154 @@ class MetaProgression extends ChangeNotifier {
       characterId == CharacterModel.idArturoMorgan ||
       _unlockedCharacterIds.contains(characterId);
 
-  int cantinaLevel(CantinaUpgradeType type) => _cantinaLevels[type] ?? 0;
+  // ---------------------------------------------------------------------------
+  // Per-Character Cantina Stat Upgrades
+  // ---------------------------------------------------------------------------
 
-  bool isCantinaMaxed(CantinaUpgradeType type) =>
-      cantinaLevel(type) >= type.maxLevel;
+  int cantinaLevel(CantinaUpgradeType type, {String? characterId}) {
+    final targetId = characterId ?? _selectedCharacterId;
+    return _cantinaLevelsByChar[targetId]?[type] ?? 0;
+  }
 
-  int nextCantinaUpgradeCost(CantinaUpgradeType type) =>
-      type.costForNextLevel(cantinaLevel(type));
+  bool isCantinaMaxed(CantinaUpgradeType type, {String? characterId}) =>
+      cantinaLevel(type, characterId: characterId) >= type.maxLevel;
 
-  bool canAffordCantinaUpgrade(CantinaUpgradeType type) =>
-      !isCantinaMaxed(type) && _totalGold >= nextCantinaUpgradeCost(type);
+  int nextCantinaUpgradeCost(CantinaUpgradeType type, {String? characterId}) =>
+      type.costForNextLevel(cantinaLevel(type, characterId: characterId));
 
-  /// Computes aggregated stat bonuses from all Cantina levels.
-  CantinaStatBonuses get statBonuses => CantinaStatBonuses(
+  bool canAffordCantinaUpgrade(
+    CantinaUpgradeType type, {
+    String? characterId,
+  }) =>
+      !isCantinaMaxed(type, characterId: characterId) &&
+      _totalGold >= nextCantinaUpgradeCost(type, characterId: characterId);
+
+  /// Computes aggregated permanent Cantina stat bonuses for [characterId].
+  CantinaStatBonuses statBonusesFor(String characterId) => CantinaStatBonuses(
     damageMultiplierBonus:
-        cantinaLevel(CantinaUpgradeType.damage) *
+        cantinaLevel(CantinaUpgradeType.damage, characterId: characterId) *
         CantinaUpgradeType.damage.bonusPerLevel,
     flatMaxHpBonus:
-        cantinaLevel(CantinaUpgradeType.maxHp) *
+        cantinaLevel(CantinaUpgradeType.maxHp, characterId: characterId) *
         CantinaUpgradeType.maxHp.bonusPerLevel,
     moveSpeedMultiplierBonus:
-        cantinaLevel(CantinaUpgradeType.moveSpeed) *
+        cantinaLevel(CantinaUpgradeType.moveSpeed, characterId: characterId) *
         CantinaUpgradeType.moveSpeed.bonusPerLevel,
     magnetMultiplierBonus:
-        cantinaLevel(CantinaUpgradeType.magnet) *
+        cantinaLevel(CantinaUpgradeType.magnet, characterId: characterId) *
         CantinaUpgradeType.magnet.bonusPerLevel,
     goldMultiplierBonus:
-        cantinaLevel(CantinaUpgradeType.greed) *
+        cantinaLevel(CantinaUpgradeType.greed, characterId: characterId) *
         CantinaUpgradeType.greed.bonusPerLevel,
   );
 
-  /// Unlocks [character] if playable and affordable, deducting its gold cost.
-  /// Selection remains explicit via [selectCharacter] (`ELEGIR`).
+  /// Aggregated Cantina stat bonuses for the currently selected cowboy.
+  CantinaStatBonuses get statBonuses => statBonusesFor(_selectedCharacterId);
+
+  /// Purchases one permanent Cantina level of [type] for [characterId]
+  /// (defaults to [selectedCharacterId]).
+  Future<bool> upgradeCantinaStat(
+    CantinaUpgradeType type, {
+    String? characterId,
+  }) async {
+    final targetId = characterId ?? _selectedCharacterId;
+    if (!canAffordCantinaUpgrade(type, characterId: targetId)) {
+      return false;
+    }
+    final cost = nextCantinaUpgradeCost(type, characterId: targetId);
+    final nextLvl = cantinaLevel(type, characterId: targetId) + 1;
+    _totalGold -= cost;
+    _ensureCharStatMap(targetId)[type] = nextLvl;
+
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setInt(_keyTotalGold, _totalGold);
+      await prefs.setInt(_charCantinaStatKey(targetId, type), nextLvl);
+    }
+    notifyListeners();
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Per-Character Cross-Cowboy Ability / Weapon Unlocks for Poker Card Deck
+  // ---------------------------------------------------------------------------
+
+  Set<String> unlockedCrossWeaponsFor(String characterId) =>
+      Set<String>.unmodifiable(
+        _unlockedCrossWeaponsByChar[characterId] ?? const <String>{},
+      );
+
+  /// Returns `true` if [weaponId] is either [characterId]'s innate starting
+  /// weapon or has been purchased in [characterId]'s Cantina.
+  bool isCrossWeaponUnlockedFor({
+    required String characterId,
+    required String weaponId,
+    String? nativeStarterWeaponId,
+  }) {
+    if (nativeStarterWeaponId != null && weaponId == nativeStarterWeaponId) {
+      return true;
+    }
+    return _unlockedCrossWeaponsByChar[characterId]?.contains(weaponId) ??
+        false;
+  }
+
+  int crossWeaponCost(String weaponId) =>
+      CantinaCrossWeaponOffer.byWeaponId(weaponId)?.goldCost ?? 400;
+
+  bool canAffordCrossWeapon({
+    required String characterId,
+    required String weaponId,
+    String? nativeStarterWeaponId,
+  }) {
+    if (isCrossWeaponUnlockedFor(
+      characterId: characterId,
+      weaponId: weaponId,
+      nativeStarterWeaponId: nativeStarterWeaponId,
+    )) {
+      return false;
+    }
+    return _totalGold >= crossWeaponCost(weaponId);
+  }
+
+  /// Unlocks another cowboy's signature [weaponId] inside [characterId]'s
+  /// personal Cantina so it can appear randomly in Poker cards during runs.
+  Future<bool> unlockCrossWeapon({
+    required String characterId,
+    required String weaponId,
+    String? nativeStarterWeaponId,
+  }) async {
+    if (!canAffordCrossWeapon(
+      characterId: characterId,
+      weaponId: weaponId,
+      nativeStarterWeaponId: nativeStarterWeaponId,
+    )) {
+      return false;
+    }
+
+    final cost = crossWeaponCost(weaponId);
+    _totalGold -= cost;
+    final set = _unlockedCrossWeaponsByChar.putIfAbsent(
+      characterId,
+      () => <String>{},
+    );
+    set.add(weaponId);
+
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setInt(_keyTotalGold, _totalGold);
+      await prefs.setStringList(
+        _charCrossWeaponsKey(characterId),
+        set.toList(growable: false),
+      );
+    }
+    notifyListeners();
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Character Unlock, Selection & Career Records
+  // ---------------------------------------------------------------------------
+
   Future<bool> unlockCharacter(CharacterModel character) async {
     if (!character.isPlayableMvp) {
       return false;
@@ -294,7 +566,6 @@ class MetaProgression extends ChangeNotifier {
     return true;
   }
 
-  /// Selects an already unlocked character for the next run.
   Future<bool> selectCharacter(String characterId) async {
     if (!isCharacterUnlocked(characterId)) {
       return false;
@@ -308,26 +579,6 @@ class MetaProgression extends ChangeNotifier {
     return true;
   }
 
-  /// Purchases one permanent Cantina level for [type] if affordable.
-  Future<bool> upgradeCantinaStat(CantinaUpgradeType type) async {
-    if (!canAffordCantinaUpgrade(type)) {
-      return false;
-    }
-    final cost = nextCantinaUpgradeCost(type);
-    final nextLvl = cantinaLevel(type) + 1;
-    _totalGold -= cost;
-    _cantinaLevels[type] = nextLvl;
-
-    final prefs = _prefs;
-    if (prefs != null) {
-      await prefs.setInt(_keyTotalGold, _totalGold);
-      await prefs.setInt(type.storageKey, nextLvl);
-    }
-    notifyListeners();
-    return true;
-  }
-
-  /// Grants [amount] gold directly (e.g. rewards, chests).
   Future<void> addGold(int amount) async {
     if (amount <= 0) {
       return;
@@ -337,7 +588,6 @@ class MetaProgression extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Records end-of-run gold, survival record, and total kills.
   Future<void> recordRunResult({
     required int goldEarned,
     required double survivalSeconds,
@@ -357,7 +607,6 @@ class MetaProgression extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves updated screen / audio settings.
   Future<void> updateSettings(DisplayAndAudioSettings newSettings) async {
     _settings = newSettings;
     final prefs = _prefs;
@@ -376,16 +625,21 @@ class MetaProgression extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Resets all saved career & Cantina progress back to initial defaults.
   Future<void> resetProgress() async {
+    final knownChars = <String>{
+      ..._allKnownCharacterIds,
+      ..._unlockedCharacterIds,
+      ..._cantinaLevelsByChar.keys,
+      ..._unlockedCrossWeaponsByChar.keys,
+    };
+
     _totalGold = 0;
     _unlockedCharacterIds
       ..clear()
       ..add(CharacterModel.idArturoMorgan);
     _selectedCharacterId = CharacterModel.idArturoMorgan;
-    for (final upgrade in CantinaUpgradeType.values) {
-      _cantinaLevels[upgrade] = 0;
-    }
+    _cantinaLevelsByChar.clear();
+    _unlockedCrossWeaponsByChar.clear();
     _bestSurvivalSeconds = 0.0;
     _totalKills = 0;
     _totalRuns = 0;
@@ -394,7 +648,13 @@ class MetaProgression extends ChangeNotifier {
     if (prefs != null) {
       await _persistCore();
       for (final upgrade in CantinaUpgradeType.values) {
-        await prefs.setInt(upgrade.storageKey, 0);
+        await prefs.remove(upgrade.storageKey);
+      }
+      for (final charId in knownChars) {
+        for (final upgrade in CantinaUpgradeType.values) {
+          await prefs.remove(_charCantinaStatKey(charId, upgrade));
+        }
+        await prefs.remove(_charCrossWeaponsKey(charId));
       }
     }
     notifyListeners();

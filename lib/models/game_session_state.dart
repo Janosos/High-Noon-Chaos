@@ -53,6 +53,8 @@ class GameSessionState extends ChangeNotifier {
   double _exactElapsedSeconds = 0.0;
 
   final ValueNotifier<int> runGold = ValueNotifier<int>(0);
+  final ValueNotifier<int> bankedRunGold = ValueNotifier<int>(0);
+  final ValueNotifier<bool> wasVoluntaryRetreat = ValueNotifier<bool>(false);
   final ValueNotifier<int> runKills = ValueNotifier<int>(0);
 
   /// Boss banner state (`null` when no boss is alive).
@@ -131,6 +133,8 @@ class GameSessionState extends ChangeNotifier {
     xpToNextLevel.value = xpRequiredForLevel(1);
     elapsedWholeSeconds.value = 0;
     runGold.value = 0;
+    bankedRunGold.value = 0;
+    wasVoluntaryRetreat.value = false;
     runKills.value = 0;
     activeBossName.value = null;
     activeBossHpRatio.value = 0.0;
@@ -264,9 +268,15 @@ class GameSessionState extends ChangeNotifier {
     }
   }
 
-  void finishRun({required bool victory}) {
+  void finishRun({
+    required bool victory,
+    bool voluntaryRetreat = false,
+    int? bankedGold,
+  }) {
     virtualJoystickDelta.value = Offset.zero;
     stationaryFocusActive.value = false;
+    wasVoluntaryRetreat.value = voluntaryRetreat;
+    bankedRunGold.value = bankedGold ?? runGold.value;
     phase.value = victory ? GameRunPhase.victory : GameRunPhase.gameOver;
     notifyListeners();
   }
@@ -295,6 +305,8 @@ class GameSessionState extends ChangeNotifier {
     playerLevel.dispose();
     elapsedWholeSeconds.dispose();
     runGold.dispose();
+    bankedRunGold.dispose();
+    wasVoluntaryRetreat.dispose();
     runKills.dispose();
     activeBossName.dispose();
     activeBossHpRatio.dispose();

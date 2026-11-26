@@ -36,11 +36,11 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 16.0, "cooldown": 0.55, "projectileCount": 1, "projectileSpeed": 210.0, "areaRadius": 78.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Órbita cercana de cuerda que daña y empuja enemigos." },
-        { "level": 2, "damage": 20.0, "cooldown": 0.50, "projectileCount": 1, "projectileSpeed": 235.0, "areaRadius": 90.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+15% radio del lazo y +4 daño." },
-        { "level": 3, "damage": 24.0, "cooldown": 0.45, "projectileCount": 2, "projectileSpeed": 255.0, "areaRadius": 98.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Añade un segundo lazo opuesto en órbita." },
-        { "level": 4, "damage": 30.0, "cooldown": 0.40, "projectileCount": 2, "projectileSpeed": 280.0, "areaRadius": 110.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Mayor radio orbital y empuje reforzado." },
-        { "level": 5, "damage": 38.0, "cooldown": 0.34, "projectileCount": 3, "projectileSpeed": 310.0, "areaRadius": 124.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Torbellino triple de lazos con daño continuo demoledor." }
+        { "level": 1, "damage": 16.0, "cooldown": 0.95, "projectileCount": 1, "projectileSpeed": 205.0, "areaRadius": 78.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Órbita cercana de cuerda que daña y empuja enemigos." },
+        { "level": 2, "damage": 20.0, "cooldown": 0.88, "projectileCount": 1, "projectileSpeed": 225.0, "areaRadius": 90.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+15% radio del lazo y +4 daño." },
+        { "level": 3, "damage": 24.0, "cooldown": 0.82, "projectileCount": 2, "projectileSpeed": 245.0, "areaRadius": 98.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Añade un segundo lazo opuesto en órbita." },
+        { "level": 4, "damage": 30.0, "cooldown": 0.76, "projectileCount": 2, "projectileSpeed": 265.0, "areaRadius": 110.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Mayor radio orbital y empuje reforzado." },
+        { "level": 5, "damage": 38.0, "cooldown": 0.70, "projectileCount": 3, "projectileSpeed": 285.0, "areaRadius": 124.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Torbellino triple de lazos con daño continuo demoledor." }
       ]
     },
     {
@@ -141,11 +141,11 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 20.0, "cooldown": 0.48, "projectileCount": 1, "projectileSpeed": 250.0, "areaRadius": 94.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "1 cadena infernal giratoria que quema al contacto." },
-        { "level": 2, "damage": 26.0, "cooldown": 0.44, "projectileCount": 1, "projectileSpeed": 275.0, "areaRadius": 106.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño y quemadura más intensa." },
-        { "level": 3, "damage": 32.0, "cooldown": 0.40, "projectileCount": 2, "projectileSpeed": 300.0, "areaRadius": 116.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "2 cadenas de fuego cruzadas." },
-        { "level": 4, "damage": 40.0, "cooldown": 0.36, "projectileCount": 2, "projectileSpeed": 325.0, "areaRadius": 128.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Radio infernal ampliado y mayor velocidad de giro." },
-        { "level": 5, "damage": 50.0, "cooldown": 0.30, "projectileCount": 3, "projectileSpeed": 360.0, "areaRadius": 142.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "3 cadenas volcánicas que calcinan todo alrededor." }
+        { "level": 1, "damage": 20.0, "cooldown": 0.90, "projectileCount": 1, "projectileSpeed": 235.0, "areaRadius": 94.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "1 cadena infernal giratoria que quema al contacto." },
+        { "level": 2, "damage": 26.0, "cooldown": 0.84, "projectileCount": 1, "projectileSpeed": 255.0, "areaRadius": 106.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño y quemadura más intensa." },
+        { "level": 3, "damage": 32.0, "cooldown": 0.78, "projectileCount": 2, "projectileSpeed": 275.0, "areaRadius": 116.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "2 cadenas de fuego cruzadas." },
+        { "level": 4, "damage": 40.0, "cooldown": 0.72, "projectileCount": 2, "projectileSpeed": 295.0, "areaRadius": 128.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Radio infernal ampliado y mayor velocidad de giro." },
+        { "level": 5, "damage": 50.0, "cooldown": 0.66, "projectileCount": 3, "projectileSpeed": 320.0, "areaRadius": 142.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "3 cadenas volcánicas que calcinan todo alrededor." }
       ]
     },
     {
@@ -162,11 +162,11 @@
       "evolvesWithPassiveId": "reloj_bolsillo",
       "evolvesIntoWeaponId": "c4_siglo_xix",
       "levels": [
-        { "level": 1, "damage": 40.0, "cooldown": 2.20, "projectileCount": 1, "projectileSpeed": 310.0, "areaRadius": 68.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 1 cartucho explosivo hacia grupos enemigos." },
-        { "level": 2, "damage": 52.0, "cooldown": 2.05, "projectileCount": 1, "projectileSpeed": 325.0, "areaRadius": 78.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "+12 daño y +15% radio de explosión." },
-        { "level": 3, "damage": 60.0, "cooldown": 1.90, "projectileCount": 2, "projectileSpeed": 340.0, "areaRadius": 84.0, "duration": 0.80, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 2 cartuchos de dinamita simultáneos." },
-        { "level": 4, "damage": 74.0, "cooldown": 1.72, "projectileCount": 2, "projectileSpeed": 355.0, "areaRadius": 94.0, "duration": 0.78, "pierceCount": 99, "bounceCount": 0, "description": "Mecha corta y pólvora concentrada (+14 daño)." },
-        { "level": 5, "damage": 90.0, "cooldown": 1.55, "projectileCount": 3, "projectileSpeed": 370.0, "areaRadius": 106.0, "duration": 0.75, "pierceCount": 99, "bounceCount": 0, "description": "3 cartuchos de gran radio. Lista para evolucionar con Reloj de Bolsillo." }
+        { "level": 1, "damage": 40.0, "cooldown": 3.10, "projectileCount": 1, "projectileSpeed": 310.0, "areaRadius": 68.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 1 cartucho explosivo hacia grupos enemigos." },
+        { "level": 2, "damage": 52.0, "cooldown": 2.90, "projectileCount": 1, "projectileSpeed": 325.0, "areaRadius": 78.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "+12 daño y +15% radio de explosión." },
+        { "level": 3, "damage": 60.0, "cooldown": 2.70, "projectileCount": 2, "projectileSpeed": 340.0, "areaRadius": 84.0, "duration": 0.80, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 2 cartuchos de dinamita simultáneos." },
+        { "level": 4, "damage": 74.0, "cooldown": 2.50, "projectileCount": 2, "projectileSpeed": 355.0, "areaRadius": 94.0, "duration": 0.78, "pierceCount": 99, "bounceCount": 0, "description": "Mecha corta y pólvora concentrada (+14 daño)." },
+        { "level": 5, "damage": 90.0, "cooldown": 2.30, "projectileCount": 3, "projectileSpeed": 370.0, "areaRadius": 106.0, "duration": 0.75, "pierceCount": 99, "bounceCount": 0, "description": "3 cartuchos de gran radio. Lista para evolucionar con Reloj de Bolsillo." }
       ]
     },
     {
@@ -183,11 +183,11 @@
       "evolvesWithPassiveId": "cerillos",
       "evolvesIntoWeaponId": "coctel_molotov",
       "levels": [
-        { "level": 1, "damage": 18.0, "cooldown": 2.10, "projectileCount": 1, "projectileSpeed": 290.0, "areaRadius": 58.0, "duration": 2.2, "pierceCount": 99, "bounceCount": 0, "description": "Rompe 1 botella creando una zona dañina temporal." },
-        { "level": 2, "damage": 23.0, "cooldown": 1.95, "projectileCount": 1, "projectileSpeed": 305.0, "areaRadius": 66.0, "duration": 2.6, "pierceCount": 99, "bounceCount": 0, "description": "Charco más amplio y duradero (+0.4s)." },
-        { "level": 3, "damage": 27.0, "cooldown": 1.85, "projectileCount": 2, "projectileSpeed": 315.0, "areaRadius": 72.0, "duration": 2.9, "pierceCount": 99, "bounceCount": 0, "description": "Arroja 2 botellas en direcciones distintas." },
-        { "level": 4, "damage": 33.0, "cooldown": 1.70, "projectileCount": 2, "projectileSpeed": 325.0, "areaRadius": 80.0, "duration": 3.3, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño por pulso y mayor cobertura." },
-        { "level": 5, "damage": 40.0, "cooldown": 1.55, "projectileCount": 3, "projectileSpeed": 340.0, "areaRadius": 90.0, "duration": 3.8, "pierceCount": 99, "bounceCount": 0, "description": "3 botellas de alta graduación. Lista para evolucionar con Cerillos." }
+        { "level": 1, "damage": 18.0, "cooldown": 3.20, "projectileCount": 1, "projectileSpeed": 290.0, "areaRadius": 58.0, "duration": 2.0, "pierceCount": 99, "bounceCount": 0, "description": "Rompe 1 botella creando una zona dañina temporal." },
+        { "level": 2, "damage": 23.0, "cooldown": 3.00, "projectileCount": 1, "projectileSpeed": 305.0, "areaRadius": 66.0, "duration": 2.3, "pierceCount": 99, "bounceCount": 0, "description": "Charco más amplio y duradero (+0.3s)." },
+        { "level": 3, "damage": 27.0, "cooldown": 2.80, "projectileCount": 2, "projectileSpeed": 315.0, "areaRadius": 72.0, "duration": 2.6, "pierceCount": 99, "bounceCount": 0, "description": "Arroja 2 botellas en direcciones distintas." },
+        { "level": 4, "damage": 33.0, "cooldown": 2.60, "projectileCount": 2, "projectileSpeed": 325.0, "areaRadius": 80.0, "duration": 2.9, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño por pulso y mayor cobertura." },
+        { "level": 5, "damage": 40.0, "cooldown": 2.40, "projectileCount": 3, "projectileSpeed": 340.0, "areaRadius": 90.0, "duration": 3.2, "pierceCount": 99, "bounceCount": 0, "description": "3 botellas de alta graduación. Lista para evolucionar con Cerillos." }
       ]
     },
     {
@@ -204,11 +204,11 @@
       "evolvesWithPassiveId": "iman",
       "evolvesIntoWeaponId": "herradura_magnetica",
       "levels": [
-        { "level": 1, "damage": 24.0, "cooldown": 1.45, "projectileCount": 1, "projectileSpeed": 430.0, "areaRadius": 18.0, "duration": 2.2, "pierceCount": 1, "bounceCount": 3, "description": "Lanza 1 herradura que rebota entre 3 enemigos." },
-        { "level": 2, "damage": 30.0, "cooldown": 1.35, "projectileCount": 1, "projectileSpeed": 455.0, "areaRadius": 18.0, "duration": 2.3, "pierceCount": 1, "bounceCount": 4, "description": "+1 rebote adicional y +6 daño." },
-        { "level": 3, "damage": 34.0, "cooldown": 1.26, "projectileCount": 2, "projectileSpeed": 475.0, "areaRadius": 20.0, "duration": 2.4, "pierceCount": 1, "bounceCount": 5, "description": "Lanza 2 herraduras que rebotan 5 veces." },
-        { "level": 4, "damage": 41.0, "cooldown": 1.15, "projectileCount": 2, "projectileSpeed": 500.0, "areaRadius": 20.0, "duration": 2.5, "pierceCount": 1, "bounceCount": 6, "description": "+7 daño y hasta 6 rebotes encadenados." },
-        { "level": 5, "damage": 50.0, "cooldown": 1.05, "projectileCount": 2, "projectileSpeed": 530.0, "areaRadius": 22.0, "duration": 2.7, "pierceCount": 1, "bounceCount": 7, "description": "7 rebotes veloces. Lista para evolucionar con Imán." }
+        { "level": 1, "damage": 24.0, "cooldown": 2.20, "projectileCount": 1, "projectileSpeed": 430.0, "areaRadius": 18.0, "duration": 2.2, "pierceCount": 1, "bounceCount": 3, "description": "Lanza 1 herradura que rebota entre 3 enemigos." },
+        { "level": 2, "damage": 30.0, "cooldown": 2.05, "projectileCount": 1, "projectileSpeed": 455.0, "areaRadius": 18.0, "duration": 2.3, "pierceCount": 1, "bounceCount": 4, "description": "+1 rebote adicional y +6 daño." },
+        { "level": 3, "damage": 34.0, "cooldown": 1.90, "projectileCount": 2, "projectileSpeed": 475.0, "areaRadius": 20.0, "duration": 2.4, "pierceCount": 1, "bounceCount": 5, "description": "Lanza 2 herraduras que rebotan 5 veces." },
+        { "level": 4, "damage": 41.0, "cooldown": 1.75, "projectileCount": 2, "projectileSpeed": 500.0, "areaRadius": 20.0, "duration": 2.5, "pierceCount": 1, "bounceCount": 6, "description": "+7 daño y hasta 6 rebotes encadenados." },
+        { "level": 5, "damage": 50.0, "cooldown": 1.60, "projectileCount": 2, "projectileSpeed": 530.0, "areaRadius": 22.0, "duration": 2.7, "pierceCount": 1, "bounceCount": 7, "description": "7 rebotes veloces. Lista para evolucionar con Imán." }
       ]
     },
     {
@@ -225,18 +225,18 @@
       "evolvesWithPassiveId": "fertilizante",
       "evolvesIntoWeaponId": "cactus_gatling",
       "levels": [
-        { "level": 1, "damage": 15.0, "cooldown": 4.20, "projectileCount": 4, "projectileSpeed": 390.0, "areaRadius": 28.0, "duration": 6.0, "pierceCount": 1, "bounceCount": 0, "description": "Planta 1 cactus que dispara 4 espinas periódicamente." },
-        { "level": 2, "damage": 19.0, "cooldown": 3.90, "projectileCount": 4, "projectileSpeed": 410.0, "areaRadius": 28.0, "duration": 6.8, "pierceCount": 1, "bounceCount": 0, "description": "+4 daño por espina y mayor duración de torreta." },
-        { "level": 3, "damage": 23.0, "cooldown": 3.60, "projectileCount": 6, "projectileSpeed": 430.0, "areaRadius": 30.0, "duration": 7.5, "pierceCount": 1, "bounceCount": 0, "description": "Cada cactus dispara anillos de 6 espinas." },
-        { "level": 4, "damage": 28.0, "cooldown": 3.30, "projectileCount": 6, "projectileSpeed": 455.0, "areaRadius": 30.0, "duration": 8.2, "pierceCount": 2, "bounceCount": 0, "description": "Espinas endurecidas (perforan 2 objetivos)." },
-        { "level": 5, "damage": 34.0, "cooldown": 3.00, "projectileCount": 8, "projectileSpeed": 480.0, "areaRadius": 32.0, "duration": 9.0, "pierceCount": 2, "bounceCount": 0, "description": "Dispara 8 espinas perforantes. Lista para evolucionar con Fertilizante." }
+        { "level": 1, "damage": 15.0, "cooldown": 5.60, "projectileCount": 4, "projectileSpeed": 390.0, "areaRadius": 28.0, "duration": 5.5, "pierceCount": 1, "bounceCount": 0, "description": "Planta 1 cactus que dispara 4 espinas periódicamente." },
+        { "level": 2, "damage": 19.0, "cooldown": 5.20, "projectileCount": 4, "projectileSpeed": 410.0, "areaRadius": 28.0, "duration": 6.0, "pierceCount": 1, "bounceCount": 0, "description": "+4 daño por espina y mayor duración de torreta." },
+        { "level": 3, "damage": 23.0, "cooldown": 4.85, "projectileCount": 6, "projectileSpeed": 430.0, "areaRadius": 30.0, "duration": 6.6, "pierceCount": 1, "bounceCount": 0, "description": "Cada cactus dispara anillos de 6 espinas." },
+        { "level": 4, "damage": 28.0, "cooldown": 4.50, "projectileCount": 6, "projectileSpeed": 455.0, "areaRadius": 30.0, "duration": 7.2, "pierceCount": 2, "bounceCount": 0, "description": "Espinas endurecidas (perforan 2 objetivos)." },
+        { "level": 5, "damage": 34.0, "cooldown": 4.20, "projectileCount": 8, "projectileSpeed": 480.0, "areaRadius": 32.0, "duration": 7.8, "pierceCount": 2, "bounceCount": 0, "description": "Dispara 8 espinas perforantes. Lista para evolucionar con Fertilizante." }
       ]
     },
     {
       "id": "c4_siglo_xix",
       "name": "C4 del Siglo XIX",
       "subtitle": "EVOLUCIÓN: Dinamita + Reloj de Bolsillo",
-      "description": "Cargas de demolición cronometradas con explosiones masivas, cadencia frenética y temblor sísmico.",
+      "description": "Cargas de demolición cronometradas con explosiones masivas y temblor sísmico.",
       "category": "evolved_weapon",
       "trajectory": "parabolic_aoe",
       "iconAsset": "weapons/icons/c4_siglo_xix.png",
@@ -246,7 +246,7 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 165.0, "cooldown": 0.92, "projectileCount": 4, "projectileSpeed": 430.0, "areaRadius": 148.0, "duration": 0.55, "pierceCount": 99, "bounceCount": 0, "description": "Detonaciones masivas cuádruples que sacuden todo el cañón." }
+        { "level": 1, "damage": 155.0, "cooldown": 1.85, "projectileCount": 3, "projectileSpeed": 420.0, "areaRadius": 140.0, "duration": 0.60, "pierceCount": 99, "bounceCount": 0, "description": "Detonaciones masivas triples que sacuden todo el cañón." }
       ]
     },
     {
@@ -263,7 +263,7 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 62.0, "cooldown": 1.10, "projectileCount": 4, "projectileSpeed": 370.0, "areaRadius": 122.0, "duration": 5.5, "pierceCount": 99, "bounceCount": 0, "description": "Charcos infernales persistentes con quemadura acumulada." }
+        { "level": 1, "damage": 56.0, "cooldown": 2.35, "projectileCount": 3, "projectileSpeed": 360.0, "areaRadius": 115.0, "duration": 3.8, "pierceCount": 99, "bounceCount": 0, "description": "Charcos infernales persistentes con quemadura acumulada." }
       ]
     },
     {
@@ -280,14 +280,14 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 88.0, "cooldown": 0.78, "projectileCount": 3, "projectileSpeed": 660.0, "areaRadius": 28.0, "duration": 3.2, "pierceCount": 1, "bounceCount": 10, "description": "Rebota entre 10 enemigos y succiona todo el botín cercano." }
+        { "level": 1, "damage": 82.0, "cooldown": 1.55, "projectileCount": 2, "projectileSpeed": 640.0, "areaRadius": 28.0, "duration": 3.0, "pierceCount": 1, "bounceCount": 10, "description": "Rebota entre 10 enemigos y succiona todo el botín cercano." }
       ]
     },
     {
       "id": "cactus_gatling",
       "name": "Cactus Gatling",
       "subtitle": "EVOLUCIÓN: Cactus en Maceta + Fertilizante",
-      "description": "Torreta mutante hiperfertilizada que escupe ráfagas continuas de espinas en las 8 direcciones.",
+      "description": "Torreta mutante hiperfertilizada que escupe ráfagas de espinas en las 8 direcciones.",
       "category": "evolved_weapon",
       "trajectory": "turret_deploy",
       "iconAsset": "weapons/icons/cactus_gatling.png",
@@ -297,7 +297,7 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 54.0, "cooldown": 2.30, "projectileCount": 8, "projectileSpeed": 580.0, "areaRadius": 38.0, "duration": 11.0, "pierceCount": 3, "bounceCount": 0, "description": "Torreta Gatling que ametralla espinas en 8 direcciones sin descanso." }
+        { "level": 1, "damage": 48.0, "cooldown": 4.20, "projectileCount": 8, "projectileSpeed": 560.0, "areaRadius": 36.0, "duration": 8.5, "pierceCount": 3, "bounceCount": 0, "description": "Torreta Gatling que ametralla espinas en 8 direcciones." }
       ]
     }
   ],
@@ -306,19 +306,19 @@
       "id": "reloj_bolsillo",
       "name": "Reloj de Bolsillo",
       "subtitle": "Catalizador de Dinamita",
-      "description": "Reduce el tiempo de recarga (cooldown) de todas las armas un 8% por nivel.",
+      "description": "Reduce el tiempo de recarga (cooldown) de todas las armas un 4% por nivel.",
       "iconAsset": "weapons/icons/reloj_bolsillo.png",
       "statType": "cooldown_reduction",
       "maxLevel": 5,
-      "bonusPerLevel": 0.08,
+      "bonusPerLevel": 0.04,
       "secondaryBonusPerLevel": 0.0,
       "evolvesWeaponId": "dinamita",
       "levelDescriptions": [
+        "-4% tiempo de recarga global.",
         "-8% tiempo de recarga global.",
+        "-12% tiempo de recarga global.",
         "-16% tiempo de recarga global.",
-        "-24% tiempo de recarga global.",
-        "-32% tiempo de recarga global.",
-        "-40% tiempo de recarga global. Permite evolucionar Dinamita."
+        "-20% tiempo de recarga global. Permite evolucionar Dinamita."
       ]
     },
     {

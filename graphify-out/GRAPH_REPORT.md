@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1971 nodes · 2900 edges · 50 communities (46 shown, 4 thin omitted)
+- 2018 nodes · 2955 edges · 50 communities (46 shown, 4 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 156 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `86fca33c`
+- Built from commit: `a5c10205`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,8 +45,8 @@
 - wave_director.dart
 - phase3_gameplay_loop_test.dart
 - phase4_progression_and_evolutions_test.dart
-- PositionComponent
-- ../../assets/asset_paths.dart
+- State
+- cantina_overlay.dart
 - widget_test.dart
 - List
 - main_menu_overlay.dart
@@ -103,8 +103,8 @@ Cohesion: 0.02
 Nodes (105): allImages, arturoMorganSheet, banditSheet, bossChest, bossFrameSize, bossScorpionKingSheet, bossSheriffSkullSheet, btnWoodPlank (+97 more)
 
 ### Community 2 - "meta_progression.dart"
-Cohesion: 0.03
-Nodes (64): addGold, baseCost, _bestSurvivalSeconds, bonusPerLevel, canAffordCantinaUpgrade, cantinaLevel, _cantinaLevels, CantinaStatBonuses (+56 more)
+Cohesion: 0.02
+Nodes (84): addGold, all, _allKnownCharacterIds, baseCost, _bestSurvivalSeconds, bonusPerLevel, byWeaponId, canAffordCantinaUpgrade (+76 more)
 
 ### Community 3 - "character_model.dart"
 Cohesion: 0.03
@@ -116,11 +116,11 @@ Nodes (47): all, bandit, baseContactDamage, baseGoldAmount, baseHp, baseMoveSpee
 
 ### Community 5 - "game_session_state.dart"
 Cohesion: 0.04
-Nodes (45): activeBossHpRatio, activeBossName, _activeCharacterId, _activeCharacterName, activePooledEntities, addRunGold, advanceClock, clearUpgradeChoicesAndResume (+37 more)
+Nodes (47): activeBossHpRatio, activeBossName, _activeCharacterId, _activeCharacterName, activePooledEntities, addRunGold, advanceClock, bankedRunGold (+39 more)
 
 ### Community 6 - "high_noon_game.dart"
 Cohesion: 0.02
-Nodes (80): all, awardRunGold, backgroundColor, bootLoadingMessage, bootLoadingProgress, cantina, characterCatalog, characterSelect (+72 more)
+Nodes (82): all, awardRunGold, backgroundColor, bootLoadingMessage, bootLoadingProgress, cantina, characterCatalog, characterSelect (+74 more)
 
 ### Community 7 - "object_pool.dart"
 Cohesion: 0.05
@@ -132,7 +132,7 @@ Nodes (58): accentColor, assetIcon, assetPath, banditCrimson, build, cactusGreen
 
 ### Community 9 - "main.dart"
 Cohesion: 0.08
-Nodes (14): _bootDarkColor, build, createState, didUpdateWidget, game, HighNoonChaosApp, _HighNoonChaosAppState, initState (+6 more)
+Nodes (12): _bootDarkColor, build, createState, didUpdateWidget, game, initState, main, metaProgression (+4 more)
 
 ### Community 10 - "pickup_component.dart"
 Cohesion: 0.04
@@ -147,7 +147,7 @@ Cohesion: 0.33
 Nodes (5): analyzer, exclude, include, linter, rules
 
 ### Community 13 - "HighNoonGame"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (5): FlameGame, HighNoonGame, _TestHarnessGame, _Phase4HarnessGame, _Phase5UiHarnessGame
 
 ### Community 14 - "High Noon Chaos"
@@ -176,7 +176,7 @@ Nodes (74): _aiTime, _animationCache, applyBurn, applyKnockback, applyVenom, arc
 
 ### Community 21 - "player_component.dart"
 Cohesion: 0.02
-Nodes (107): _activePointerId, _baseFillPaint, baseHpRegenPerSecond, _baseInnerRingPaint, _baseOutlinePaint, _baseVisualRadius, _bindCharacterAnimations, _blinkPaint (+99 more)
+Nodes (110): _activePointerId, _baseFillPaint, baseHpRegenPerSecond, _baseInnerRingPaint, _baseOutlinePaint, _baseVisualRadius, _bindCharacterAnimations, _blinkPaint (+102 more)
 
 ### Community 22 - "projectile_component.dart"
 Cohesion: 0.03
@@ -187,8 +187,8 @@ Cohesion: 0.05
 Nodes (41): active, applyCameraShake, _CartoonParticle, currentShakeOffset, _cursor, drag, drawOutline, elapsed (+33 more)
 
 ### Community 24 - "infinite_desert_map.dart"
-Cohesion: 0.06
-Nodes (30): cellHash, _fallbackSandPaintA, _fallbackSandPaintB, _floorFallbackPaint, _horizonPaint, _mesaPaint, _mesaSprite, onLoad (+22 more)
+Cohesion: 0.05
+Nodes (40): cactusBaseHitRadius, _cactusCollisionPos, cactusDamageAmount, _cactusHazardRingPaint, cactusPropIndex, cellHash, _fallbackCactusOutline, _fallbackCactusPaint (+32 more)
 
 ### Community 25 - "weapon_manager.dart"
 Cohesion: 0.05
@@ -214,13 +214,13 @@ Nodes (17): addGold, charCatalog, charRaw, game, load, main, meta, _mountTestGam
 Cohesion: 0.09
 Nodes (17): addGold, charCatalog, charRaw, game, load, main, meta, _mountPhase4Game (+9 more)
 
-### Community 31 - "PositionComponent"
-Cohesion: 0.21
-Nodes (11): EnemyComponent, FloatingTextComponent, CactusTurretComponent, ExplosionEffectComponent, FirePuddleComponent, SpinningLassoComponent, PickupComponent, WesternVirtualJoystick (+3 more)
+### Community 31 - "State"
+Cohesion: 0.17
+Nodes (14): HighNoonChaosApp, _HighNoonChaosAppState, CantinaOverlay, _CantinaOverlayState, CharacterSelectOverlay, _CharacterSelectOverlayState, LevelUpOverlay, _LevelUpOverlayState (+6 more)
 
-### Community 32 - "../../assets/asset_paths.dart"
-Cohesion: 0.12
-Nodes (11): build, _buildBonusesSummaryStrip, _buildSaloonHeader, _buildSingleColumnShelf, _buildTwoColumnShelf, _buildUpgradeCard, _formattedBonus, game (+3 more)
+### Community 32 - "cantina_overlay.dart"
+Cohesion: 0.09
+Nodes (20): _activeCharId, build, _buildBonusesSummaryStrip, _buildCowboySelectorStrip, _buildCowboyTabChip, _buildCrossWeaponCard, _buildSaloonHeader, _buildSectionBanner (+12 more)
 
 ### Community 33 - "widget_test.dart"
 Cohesion: 0.13
@@ -231,8 +231,8 @@ Cohesion: 0.07
 Nodes (25): _ambientController, baseX, baseY, build, _buildLandscapeBody, _buildMenuButtonsColumn, _buildPortraitBody, _buildQuickCowboyCard (+17 more)
 
 ### Community 36 - "hud_overlay.dart"
-Cohesion: 0.07
-Nodes (30): GameRunPhase, _BonusPillText, CantinaOverlay, _CarouselNavArrow, _HeroStatChip, _BossAlertBanner, bossName, build (+22 more)
+Cohesion: 0.06
+Nodes (31): GameRunPhase, _BonusPillText, _CarouselNavArrow, _HeroStatChip, _FinalArsenalIcon, GameOverOverlay, _SummaryStatTile, _BossAlertBanner (+23 more)
 
 ### Community 37 - "pause_overlay.dart"
 Cohesion: 0.07
@@ -247,20 +247,20 @@ Cohesion: 0.09
 Nodes (18): CharacterCatalog, WeaponCatalog, charCatalog, game, initialGold, load, main, meta (+10 more)
 
 ### Community 40 - "level_up_overlay.dart"
-Cohesion: 0.08
-Nodes (24): UpgradeChoice, CharacterSelectOverlay, _CharacterSelectOverlayState, build, cardIndex, _categoryTag, choice, compact (+16 more)
+Cohesion: 0.10
+Nodes (16): UpgradeChoice, build, cardIndex, _categoryTag, choice, compact, createState, dispose (+8 more)
 
 ### Community 41 - "settings_overlay.dart"
-Cohesion: 0.10
-Nodes (17): action, build, compact, _confirmingReset, _ControlKeyBadge, createState, game, icon (+9 more)
+Cohesion: 0.11
+Nodes (16): action, build, compact, _confirmingReset, _ControlKeyBadge, createState, game, icon (+8 more)
 
 ### Community 42 - "game_over_overlay.dart"
 Cohesion: 0.12
-Nodes (14): EquippedSlotInfo, assetIcon, build, compact, _FinalArsenalIcon, game, GameOverOverlay, highlightGold (+6 more)
+Nodes (11): EquippedSlotInfo, assetIcon, build, compact, game, highlightGold, icon, label (+3 more)
 
 ### Community 43 - "PositionComponent"
-Cohesion: 0.17
-Nodes (11): ChameleonTongueWhipComponent, FiestaShockwaveComponent, VenomSnakeComponent, PlayerComponent, JuiceManager, ProgressionManager, WaveDirector, WeaponManager (+3 more)
+Cohesion: 0.12
+Nodes (22): EnemyComponent, FloatingTextComponent, CactusTurretComponent, ChameleonTongueWhipComponent, ExplosionEffectComponent, FiestaShockwaveComponent, FirePuddleComponent, SpinningLassoComponent (+14 more)
 
 ### Community 44 - "vercel.json"
 Cohesion: 0.20
@@ -279,23 +279,23 @@ Cohesion: 0.40
 Nodes (4): IntroSplashOverlay, _IntroSplashOverlayState, MainMenuOverlay, _MainMenuOverlayState
 
 ## Knowledge Gaps
-- **1366 isolated node(s):** `areaRadius`, `baseWeaponId`, `bonusPerLevel`, `bounceCount`, `canEvolve` (+1361 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1612 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **1412 isolated node(s):** `areaRadius`, `baseWeaponId`, `bonusPerLevel`, `bounceCount`, `canEvolve` (+1407 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1656 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `AssetPaths` connect `AssetPaths` to `asset_paths.dart`, `weapons_evolutions.json`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `CartoonCanvas` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?**
   _`CartoonCanvas` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `areaRadius`, `baseWeaponId`, `bonusPerLevel` to the rest of the system?**
-  _1366 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1412 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `weapon_model.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.019230769230769232 - nodes in this community are weakly interconnected._
-- **Why does `HighNoonGame` connect `HighNoonGame` to `../../assets/asset_paths.dart`, `main_menu_overlay.dart`, `hud_overlay.dart`, `pause_overlay.dart`, `high_noon_game.dart`, `character_select_overlay.dart`, `level_up_overlay.dart`, `main.dart`, `game_over_overlay.dart`, `PositionComponent`, `settings_overlay.dart`, `intro_splash_overlay.dart`, `player_component.dart`, `PositionComponent`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `HighNoonGame` connect `HighNoonGame` to `cantina_overlay.dart`, `main_menu_overlay.dart`, `hud_overlay.dart`, `pause_overlay.dart`, `high_noon_game.dart`, `character_select_overlay.dart`, `level_up_overlay.dart`, `main.dart`, `game_over_overlay.dart`, `PositionComponent`, `settings_overlay.dart`, `intro_splash_overlay.dart`, `player_component.dart`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Are the 35 inferred relationships involving `P` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?**
   _`P` has 35 INFERRED edges - model-reasoned connections that need verification._
 - **Should `asset_paths.dart` be split into smaller, more focused modules?**

@@ -50,8 +50,8 @@
       "passive": {
         "id": "serpiente_en_la_bota",
         "name": "Serpiente en la Bota",
-        "description": "Cada 10s invoca una serpiente venenosa aliada que muerde enemigos cercanos.",
-        "snakeSummonIntervalSeconds": 10.0
+        "description": "Cada 16s invoca una serpiente venenosa aliada que muerde enemigos cercanos.",
+        "snakeSummonIntervalSeconds": 16.0
       }
     },
     {
@@ -157,9 +157,9 @@
       "passive": {
         "id": "serenata_explosiva",
         "name": "Serenata Explosiva",
-        "description": "+25% radio de explosión global y onda expansiva musical cada 4 disparos.",
+        "description": "+25% radio de explosión global y onda expansiva musical cada 6 disparos.",
         "areaRadiusBonus": 0.25,
-        "fiestaShockwaveEveryNShots": 4
+        "fiestaShockwaveEveryNShots": 6
       }
     },
     {

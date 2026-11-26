@@ -33,9 +33,9 @@
 
 ## Relationships
 
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [_IntroSplashOverlayState](_IntroSplashOverlayState.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
