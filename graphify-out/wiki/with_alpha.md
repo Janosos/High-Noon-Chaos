@@ -10,7 +10,7 @@
 - [generate_arturo_morgan_sheet()](generate_arturo_morgan_sheet.md) `EXTRACTED`
 - .ground_shadow() `EXTRACTED`
 - [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `EXTRACTED`
-- [generate_all_projectiles_and_pickups()](generate_all_projectiles_and_pickups.md) `EXTRACTED`
+- generate_all_projectiles_and_pickups() `EXTRACTED`
 - generate_comisario_leno_sheet() `EXTRACTED`
 - generate_tipo_sin_apodo_sheet() `EXTRACTED`
 - generate_desert_sand_tile() `EXTRACTED`

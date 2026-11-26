@@ -21,7 +21,7 @@
 - [generate_arturo_morgan_sheet()](generate_arturo_morgan_sheet.md) `INFERRED`
 - [generate_boss_sheriff_skull_sheet()](generate_boss_sheriff_skull_sheet.md) `INFERRED`
 - [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `INFERRED`
-- [generate_all_projectiles_and_pickups()](generate_all_projectiles_and_pickups.md) `INFERRED`
+- generate_all_projectiles_and_pickups() `INFERRED`
 - generate_bandit_sheet() `INFERRED`
 - generate_comisario_leno_sheet() `INFERRED`
 - generate_skeleton_cowboy_sheet() `INFERRED`

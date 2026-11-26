@@ -34,15 +34,15 @@
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (5 shared connections)
-- [infinite_desert_map.dart](infinite_desert_map.dart.md) (3 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (3 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
 - [main.dart](main.dart.md) (2 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
 - [PositionComponent](PositionComponent.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 

@@ -5,8 +5,8 @@
 ## Key Concepts
 
 - **weapon_manager.dart** (48 connections) — `lib/game/managers/weapon_manager.dart`
-- **../assets/asset_paths.dart** (13 connections)
-- **../../models/weapon_model.dart** (3 connections)
+- **Map** (6 connections)
+- **../components/enemy_component.dart** (4 connections)
 - **../components/hazard_component.dart** (2 connections)
 - **../components/projectile_component.dart** (2 connections)
 - **_activeLassos** (1 connections) — `lib/game/managers/weapon_manager.dart`
@@ -34,17 +34,17 @@
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (5 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (4 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (2 shared connections)
-- [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (2 shared connections)
-- [main.dart](main.dart.md) (2 shared connections)
-- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
-- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [character_model.dart](character_model.dart.md) (1 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (2 shared connections)
+- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [List](List.md) (1 shared connections)
+- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 64 (100%)
+- EXTRACTED: 58 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

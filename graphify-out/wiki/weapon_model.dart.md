@@ -1,6 +1,6 @@
 # weapon_model.dart
 
-> 100 nodes · cohesion 0.02
+> 99 nodes · cohesion 0.02
 
 ## Key Concepts
 
@@ -29,18 +29,20 @@
 - **fallbackGoldAmount** (1 connections) — `lib/models/weapon_model.dart`
 - **fallbackHealAmount** (1 connections) — `lib/models/weapon_model.dart`
 - **findReadyEvolutions** (1 connections) — `lib/models/weapon_model.dart`
-- *... and 75 more nodes in this community*
+- *... and 74 more nodes in this community*
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (3 shared connections)
-- [character_model.dart](character_model.dart.md) (2 shared connections)
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [character_model.dart](character_model.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 
