@@ -41,10 +41,10 @@
 - [HasGameReference](HasGameReference.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 

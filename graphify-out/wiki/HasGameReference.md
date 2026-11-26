@@ -1,6 +1,6 @@
 # HasGameReference
 
-> 17 nodes · cohesion 0.21
+> 18 nodes · cohesion 0.19
 
 ## Key Concepts
 
@@ -18,6 +18,7 @@
 - **VenomBubbles** (4 connections)
 - **HitSparks** (3 connections)
 - **CelebrationBurst** (2 connections)
+- **EnemyDeathBurst** (2 connections)
 - **GunSmoke** (2 connections)
 - **WalkDust** (2 connections)
 - **KeyboardHandler** (1 connections)
@@ -27,10 +28,10 @@
 - [PositionComponent](PositionComponent.md) (15 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (8 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (3 shared connections)
+- [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
-- [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
@@ -48,7 +49,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 62 (100%)
+- EXTRACTED: 63 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

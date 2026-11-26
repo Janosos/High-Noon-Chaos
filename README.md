@@ -44,7 +44,17 @@ Videojuego 2D estilo **Bullet Heaven / Survivor-like** ambientado en el Viejo Oe
 
 ---
 
-## Ejecución, Pruebas y Graphify
+## Despliegue Web Jugable en Vercel
+
+El repositorio ya incluye configuración lista para producción en **Vercel** (`vercel.json`, `scripts/vercel_build.sh`, pantalla de carga del Saloon en `web/index.html` e iconos PWA):
+
+1. Entra en [vercel.com/new](https://vercel.com/new) e importa el repositorio **`Janosos/High-Noon-Chaos`**.
+2. No necesitas cambiar ningún ajuste manual: Vercel detectará automáticamente `vercel.json`, instalará/cacheará el SDK de Flutter `stable`, compilará `flutter build web --release --base-href /` y servirá `build/web`.
+3. Abre la URL generada en navegador de escritorio (`WASD` / Flechas + `1-2-3` + `ESC`) o móvil (Joystick virtual táctil).
+
+---
+
+## Ejecución Local, Pruebas y Graphify
 
 ```bash
 # Ejecutar el juego (Windows, Chrome o dispositivo móvil conectado)

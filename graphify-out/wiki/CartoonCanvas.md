@@ -1,6 +1,6 @@
 # CartoonCanvas
 
-> 135 nodes · cohesion 0.06
+> 134 nodes · cohesion 0.06
 
 ## Key Concepts
 
@@ -29,11 +29,11 @@
 - **generate_tipo_sin_apodo_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
 - **.cel_poly()** (14 connections) — `tools/_art_core.py`
 - **star_polygon()** (14 connections) — `tools/_art_core.py`
-- *... and 110 more nodes in this community*
+- *... and 109 more nodes in this community*
 
 ## Relationships
 
-- [sync_graphify.py](sync_graphify.py.md) (4 shared connections)
+- [sync_graphify.py](sync_graphify.py.md) (5 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
 
 ## Source Files
@@ -46,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 423 (75%)
+- EXTRACTED: 422 (75%)
 - INFERRED: 140 (25%)
 - AMBIGUOUS: 0 (0%)
 

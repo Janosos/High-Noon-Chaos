@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795652717.9895642,
-    "seen": 1795652797.5545251,
-    "ast_hash": "f753308d302ca35dcb9e8f64bd2a41e4",
+    "mtime": 1795654391.1665895,
+    "seen": 1795654429.7483678,
+    "ast_hash": "5d1e16f3340a9f62f68c89fea062b922",
     "semantic_hash": ""
   },
   "tools/sync_graphify.py": {
@@ -681,6 +681,18 @@
     "mtime": 1795652412.5197208,
     "seen": 1795652481.0523036,
     "ast_hash": "7279cfeb3d50e8d397f664d77126d657",
+    "semantic_hash": ""
+  },
+  "scripts/vercel_build.sh": {
+    "mtime": 1795654326.7601485,
+    "seen": 1795654429.7483363,
+    "ast_hash": "2ec74fad7bcc0151169c729b2fc537db",
+    "semantic_hash": ""
+  },
+  "vercel.json": {
+    "mtime": 1795654295.3157642,
+    "seen": 1795654429.7483654,
+    "ast_hash": "4f301874dba8c0f92231a30aec45dc43",
     "semantic_hash": ""
   }
 }

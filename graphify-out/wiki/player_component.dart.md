@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **player_component.dart** (104 connections) — `lib/game/components/player_component.dart`
-- **package:flame/sprite.dart** (3 connections)
+- **SpriteAnimationTicker?** (3 connections)
 - **CharacterModel get** (2 connections)
 - **class PlayerComponent extends** (1 connections)
 - **baseHpRegenPerSecond** (1 connections) — `lib/game/components/player_component.dart`
@@ -37,14 +37,14 @@
 - [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
 - [PositionComponent](PositionComponent.md) (2 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
-- [HighNoonGame](HighNoonGame.md) (1 shared connections)
 
 ## Source Files
 

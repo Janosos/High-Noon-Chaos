@@ -1,15 +1,13 @@
 # settings_overlay.dart
 
-> 20 nodes · cohesion 0.11
+> 18 nodes · cohesion 0.12
 
 ## Key Concepts
 
 - **settings_overlay.dart** (25 connections) — `lib/ui/overlays/settings_overlay.dart`
-- **../../models/game_session_state.dart** (14 connections)
-- **IconData** (4 connections)
+- **package:material_ui/material_ui.dart** (11 connections)
 - **SettingsOverlay** (3 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **_SettingsOverlayState** (3 connections) — `lib/ui/overlays/settings_overlay.dart`
-- **_ControlKeyBadge** (2 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **action** (1 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **build** (1 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **compact** (1 connections) — `lib/ui/overlays/settings_overlay.dart`
@@ -27,18 +25,17 @@
 
 ## Relationships
 
-- [game_over_overlay.dart](game_over_overlay.dart.md) (5 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (3 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
-- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
+- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -46,7 +43,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 45 (100%)
+- EXTRACTED: 38 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,58 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="High Noon Chaos — Bullet Heaven 2D Cartoon del Viejo Oeste en Flutter + Flame.">
+  <meta name="theme-color" content="#1E120A">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
+  <!-- Open Graph / Preview -->
+  <meta property="og:title" content="High Noon Chaos — Bullet Heaven del Viejo Oeste">
+  <meta property="og:description" content="Sobrevive al mediodía en el desierto: vaqueros paródicos, hordas cartoon y evoluciones explosivas en Flutter + Flame.">
+  <meta property="og:type" content="website">
 
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
-
-  <!-- iOS meta tags & icons -->
+  <!-- iOS / Mobile PWA meta tags -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="high_noon_chaos">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="High Noon Chaos">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>high_noon_chaos</title>
+  <title>High Noon Chaos</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #1E120A;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #saloon-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #4E2A14 0%, #1E120A 78%);
+      color: #FFF3D6;
+      transition: opacity 0.35s ease-out;
+    }
+
+    #saloon-loader.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .saloon-badge {
+      padding: 18px 30px;
+      background: #7A4421;
+      border: 4px solid #1E120A;
+      border-radius: 16px;
+      box-shadow: 0 6px 0 #1E120A;
+      text-align: center;
+      max-width: 88vw;
+    }
+
+    .saloon-title {
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #FFC933;
+      text-shadow:
+        -2px -2px 0 #1E120A,
+         2px -2px 0 #1E120A,
+        -2px  2px 0 #1E120A,
+         2px  3px 0 #1E120A;
+      margin: 0 0 6px 0;
+    }
+
+    .saloon-subtitle {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFF3D6;
+      letter-spacing: 0.8px;
+      margin: 0 0 16px 0;
+    }
+
+    .sheriff-spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px auto;
+      border: 5px solid #4E2A14;
+      border-top-color: #FFC933;
+      border-right-color: #E86A28;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="saloon-loader" role="status" aria-live="polite">
+    <div class="saloon-badge">
+      <div class="sheriff-spinner"></div>
+      <h1 class="saloon-title">HIGH NOON CHAOS</h1>
+      <p class="saloon-subtitle">PREPARANDO EL SALOON Y CARGANDO MUNICIÓN...</p>
+    </div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    // Ensure keyboard focus (WASD / Arrows / 1-2-3 / ESC) works immediately when embedded or clicked.
+    window.addEventListener('pointerdown', function () {
+      if (document.activeElement && document.activeElement.blur) {
+        // Keep focus on window/canvas for Flame hardware keyboard events.
+      }
+      window.focus();
+    }, { passive: true });
+
+    function dismissSaloonLoader() {
+      var loader = document.getElementById('saloon-loader');
+      if (!loader || loader.classList.contains('fade-out')) return;
+      loader.classList.add('fade-out');
+      setTimeout(function () {
+        if (loader && loader.parentNode) {
+          loader.parentNode.removeChild(loader);
+        }
+      }, 400);
+    }
+
+    window.addEventListener('flutter-first-frame', dismissSaloonLoader);
+    // Safety fallback observer once Flutter mounts <flutter-view> or <flt-glass-pane>.
+    var obs = new MutationObserver(function () {
+      if (document.querySelector('flutter-view, flt-glass-pane')) {
+        setTimeout(dismissSaloonLoader, 250);
+        obs.disconnect();
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

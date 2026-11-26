@@ -1,13 +1,10 @@
 # main_menu_overlay.dart
 
-> 33 nodes · cohesion 0.06
+> 29 nodes · cohesion 0.07
 
 ## Key Concepts
 
 - **main_menu_overlay.dart** (38 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **../../models/character_model.dart** (5 connections)
-- **_MainMenuOverlayState** (4 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **MainMenuOverlay** (3 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **_DesertAtmospherePainter** (2 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **AnimationController** (1 connections)
 - **CustomPainter** (1 connections)
@@ -29,19 +26,21 @@
 - **initState** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **motes** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **paint** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- *... and 8 more nodes in this community*
+- **phase** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- **progress** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- **radius** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
-- [game_over_overlay.dart](game_over_overlay.dart.md) (4 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (3 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
 - [List](List.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -49,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 47 (100%)
+- EXTRACTED: 39 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
