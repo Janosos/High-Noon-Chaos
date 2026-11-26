@@ -88,8 +88,14 @@ class EntityPool<T extends Component> {
   int get totalCreated => _totalCreated;
   int get peakActiveCount => _peakActiveCount;
 
-  /// Unmodifiable view of currently active entities in this pool.
-  Iterable<T> get activeEntities => _active;
+  /// Snapshot list of currently active entities safe against concurrent
+  /// `acquire` / `release` mutations (e.g. when AoE explosions, fire puddles,
+  /// lassos, or boomerangs defeat enemies mid-loop).
+  List<T> get activeEntities => _active.toList(growable: false);
+
+  /// Direct read-only view of the underlying active set for tight read-only
+  /// scans (such as neighbor steering) that never `acquire` or `release`.
+  Iterable<T> get unsafeActiveSet => _active;
 
   PoolMetrics get metrics => PoolMetrics(
     name: name,

@@ -71,14 +71,14 @@ EXPECTED_SPECS: dict[str, tuple[int, int, int, bool]] = {
     "ui/hp_bar_frame.png": (256, 40, 1, True),
     "ui/icon_gold_coin.png": (64, 64, 1, True),
     "ui/icon_skull_kill.png": (64, 64, 1, True),
-    # Portraits (7)
-    "ui/portraits/arturo_morgan.png": (256, 256, 1, True),
-    "ui/portraits/comisario_leno.png": (256, 256, 1, True),
-    "ui/portraits/tipo_sin_apodo.png": (256, 256, 1, True),
-    "ui/portraits/yango_desencadenado.png": (256, 256, 1, True),
-    "ui/portraits/gringo_camaleon.png": (256, 256, 1, True),
-    "ui/portraits/mariachi_solitario.png": (256, 256, 1, True),
-    "ui/portraits/jinete_calavera.png": (256, 256, 1, True),
+    # Portraits (7 - 512x512 scenic Western Cartoon RGBA cards)
+    "ui/portraits/arturo_morgan.png": (512, 512, 1, False),
+    "ui/portraits/comisario_leno.png": (512, 512, 1, False),
+    "ui/portraits/tipo_sin_apodo.png": (512, 512, 1, False),
+    "ui/portraits/yango_desencadenado.png": (512, 512, 1, False),
+    "ui/portraits/gringo_camaleon.png": (512, 512, 1, False),
+    "ui/portraits/mariachi_solitario.png": (512, 512, 1, False),
+    "ui/portraits/jinete_calavera.png": (512, 512, 1, False),
     # Environment (3)
     "environment/desert_sand_tile.png": (256, 256, 1, False),
     "environment/desert_mesa_parallax.png": (1024, 256, 1, True),
@@ -170,8 +170,21 @@ def generate_all(images_root: Path, *, force_bg: bool = False) -> None:
     generate_desert_mesa_parallax(env_dir / "desert_mesa_parallax.png")
     generate_desert_props_sheet(env_dir / "desert_props_sheet.png")
 
-    print("[ArtGenerator] Generating 7 Character Wanted Portraits (256x256)...", flush=True)
-    generate_all_portraits(ui_dir / "portraits")
+    portraits_dir = ui_dir / "portraits"
+    portrait_names = [
+        "arturo_morgan.png",
+        "comisario_leno.png",
+        "tipo_sin_apodo.png",
+        "yango_desencadenado.png",
+        "gringo_camaleon.png",
+        "mariachi_solitario.png",
+        "jinete_calavera.png",
+    ]
+    if all((portraits_dir / n).is_file() and Image.open(portraits_dir / n).size == (512, 512) for n in portrait_names):
+        print("[ArtGenerator] Preserving existing 512x512 scenic Character Portraits...", flush=True)
+    else:
+        print("[ArtGenerator] Generating 7 Character Wanted Portraits...", flush=True)
+        generate_all_portraits(portraits_dir)
 
     print("[ArtGenerator] Generating Playable Character Spritesheets (512x64)...", flush=True)
     char_dir = images_root / "characters"

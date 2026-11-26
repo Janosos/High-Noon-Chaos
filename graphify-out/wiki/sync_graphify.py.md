@@ -1,12 +1,11 @@
 # sync_graphify.py
 
-> 15 nodes · cohesion 0.17
+> 14 nodes · cohesion 0.19
 
 ## Key Concepts
 
 - **sync_graphify.py** (11 connections) — `tools/sync_graphify.py`
 - **_enrich_assets_and_catalogs()** (7 connections) — `tools/sync_graphify.py`
-- **re** (3 connections)
 - **main()** (3 connections) — `tools/sync_graphify.py`
 - **_run_graphify()** (3 connections) — `tools/sync_graphify.py`
 - **os** (2 connections)
@@ -22,7 +21,7 @@
 
 ## Relationships
 
-- [CartoonCanvas](CartoonCanvas.md) (5 shared connections)
+- [CartoonCanvas](CartoonCanvas.md) (4 shared connections)
 
 ## Source Files
 
@@ -30,7 +29,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 23 (100%)
+- EXTRACTED: 21 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

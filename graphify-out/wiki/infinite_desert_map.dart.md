@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **infinite_desert_map.dart** (43 connections) — `lib/game/world/infinite_desert_map.dart`
-- **../high_noon_game.dart** (10 connections)
+- **dart:ui** (9 connections)
 - **static final Paint** (7 connections)
 - **Sprite?** (4 connections)
 - **cellHash** (1 connections) — `lib/game/world/infinite_desert_map.dart`
@@ -41,10 +41,10 @@
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (2 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (2 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 61 (100%)
+- EXTRACTED: 60 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

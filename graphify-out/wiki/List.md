@@ -20,11 +20,11 @@
 - [widget_test.dart](widget_test.dart.md) (3 shared connections)
 - [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (2 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
 
 ## Source Files

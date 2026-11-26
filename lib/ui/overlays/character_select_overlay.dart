@@ -385,7 +385,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     final canAfford = hero.isPlayableMvp && meta.totalGold >= hero.unlockCost;
     final (weaponName, weaponIcon) = _resolveWeaponDisplay(hero);
 
-    final portraitHeight = compact ? 96.0 : 138.0;
+    final portraitHeight = compact ? 100.0 : 152.0;
 
     return GestureDetector(
       onTap: onFocusTap,

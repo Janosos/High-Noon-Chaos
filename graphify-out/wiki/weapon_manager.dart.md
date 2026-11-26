@@ -33,18 +33,18 @@
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (4 shared connections)
+- [wave_director.dart](wave_director.dart.md) (5 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (2 shared connections)
 - [List](List.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
 
 ## Source Files
 

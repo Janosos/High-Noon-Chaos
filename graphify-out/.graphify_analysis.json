@@ -547,6 +547,7 @@
       "lib_game_pools_object_pool_tostring",
       "lib_game_pools_object_pool_totalcreated",
       "lib_game_pools_object_pool_typedpools",
+      "lib_game_pools_object_pool_unsafeactiveset",
       "poolmetrics_get",
       "set",
       "static_const_string",
@@ -622,7 +623,6 @@
     ],
     "9": [
       "changenotifier",
-      "game_high_noon_game_dart",
       "lib_main",
       "lib_main_build",
       "lib_main_game",
@@ -633,6 +633,7 @@
       "lib_main_sessionstate",
       "lib_models_game_session_state_gamesessionstate",
       "lib_models_meta_progression_metaprogression",
+      "models_meta_progression_dart",
       "package_flame_game_dart",
       "ui_overlays_cantina_overlay_dart",
       "ui_overlays_character_select_overlay_dart",
@@ -819,7 +820,6 @@
     "16": [
       "json",
       "os",
-      "re",
       "subprocess",
       "sys",
       "tools_sync_graphify",
@@ -841,6 +841,7 @@
       "pathlib",
       "pil",
       "point",
+      "re",
       "time",
       "tools_art_actors_and_portraits",
       "tools_art_actors_and_portraits_actor_pose",
@@ -1166,8 +1167,8 @@
       "lib_game_components_enemy_component_worldposition",
       "lib_game_components_enemy_component_xpreward",
       "lib_game_components_enemy_component_xptier",
-      "package_flame_sprite_dart",
       "spriteanimation",
+      "spriteanimationticker",
       "static_int"
     ],
     "21": [
@@ -1247,7 +1248,7 @@
       "lib_game_components_player_component_walkdusttimer",
       "lib_game_components_player_component_walkticker",
       "lib_game_components_player_component_zeropos",
-      "spriteanimationticker"
+      "package_flame_sprite_dart"
     ],
     "22": [
       "circlehitbox",
@@ -1356,7 +1357,7 @@
       "vector2_get"
     ],
     "24": [
-      "high_noon_game_dart",
+      "dart_ui",
       "lib_game_world_infinite_desert_map",
       "lib_game_world_infinite_desert_map_cellhash",
       "lib_game_world_infinite_desert_map_fallbacksandpainta",
@@ -1481,8 +1482,8 @@
     ],
     "28": [
       "components_enemy_component_dart",
-      "dart_ui",
       "double_get",
+      "high_noon_game_dart",
       "int_get",
       "lib_game_managers_wave_director",
       "lib_game_managers_wave_director_bossesspawned",
@@ -1564,22 +1565,20 @@
     ],
     "32": [
       "assets_asset_paths_dart",
+      "game_high_noon_game_dart",
       "lib_ui_overlays_cantina_overlay",
-      "lib_ui_overlays_cantina_overlay_bonuspilltext",
       "lib_ui_overlays_cantina_overlay_build",
       "lib_ui_overlays_cantina_overlay_buildbonusessummarystrip",
       "lib_ui_overlays_cantina_overlay_buildsaloonheader",
       "lib_ui_overlays_cantina_overlay_buildsinglecolumnshelf",
       "lib_ui_overlays_cantina_overlay_buildtwocolumnshelf",
       "lib_ui_overlays_cantina_overlay_buildupgradecard",
-      "lib_ui_overlays_cantina_overlay_cantinaoverlay",
       "lib_ui_overlays_cantina_overlay_formattedbonus",
       "lib_ui_overlays_cantina_overlay_game",
       "lib_ui_overlays_cantina_overlay_iconforupgrade",
       "lib_ui_overlays_cantina_overlay_label",
       "lib_ui_overlays_cantina_overlay_value",
-      "models_meta_progression_dart",
-      "theme_western_cartoon_theme_dart"
+      "package_material_ui_material_ui_dart"
     ],
     "33": [
       "package_high_noon_chaos_game_high_noon_game_dart",
@@ -1641,8 +1640,11 @@
     ],
     "36": [
       "lib_models_game_session_state_gamerunphase",
+      "lib_ui_overlays_cantina_overlay_bonuspilltext",
+      "lib_ui_overlays_cantina_overlay_cantinaoverlay",
       "lib_ui_overlays_character_select_overlay_carouselnavarrow",
       "lib_ui_overlays_character_select_overlay_herostatchip",
+      "lib_ui_overlays_game_over_overlay_summarystattile",
       "lib_ui_overlays_hud_overlay",
       "lib_ui_overlays_hud_overlay_bossalertbanner",
       "lib_ui_overlays_hud_overlay_bossname",
@@ -1663,9 +1665,6 @@
       "lib_ui_overlays_pause_overlay_pauseloadoutbadge",
       "lib_ui_overlays_pause_overlay_pauseoverlay",
       "lib_ui_overlays_pause_overlay_recipeminiicon",
-      "lib_ui_overlays_settings_overlay_controlkeybadge",
-      "lib_ui_overlays_settings_overlay_westerntogglerow",
-      "lib_ui_overlays_settings_overlay_westernvolumerow",
       "lib_ui_theme_western_cartoon_theme_westernassetimage",
       "lib_ui_theme_western_cartoon_theme_westerngoldbadge",
       "lib_ui_theme_western_cartoon_theme_westernhpbar",
@@ -1705,6 +1704,7 @@
       "static_const_list"
     ],
     "38": [
+      "dart_math",
       "lib_ui_overlays_character_select_overlay",
       "lib_ui_overlays_character_select_overlay_build",
       "lib_ui_overlays_character_select_overlay_buildbottombar",
@@ -1712,8 +1712,6 @@
       "lib_ui_overlays_character_select_overlay_buildtopheader",
       "lib_ui_overlays_character_select_overlay_buildwantedpostercard",
       "lib_ui_overlays_character_select_overlay_carouselcontroller",
-      "lib_ui_overlays_character_select_overlay_characterselectoverlay",
-      "lib_ui_overlays_character_select_overlay_characterselectoverlaystate",
       "lib_ui_overlays_character_select_overlay_compact",
       "lib_ui_overlays_character_select_overlay_createstate",
       "lib_ui_overlays_character_select_overlay_dispose",
@@ -1756,7 +1754,6 @@
     ],
     "40": [
       "color",
-      "dart_math",
       "lib_models_weapon_model_upgradechoice",
       "lib_ui_overlays_level_up_overlay",
       "lib_ui_overlays_level_up_overlay_build",
@@ -1770,20 +1767,11 @@
       "lib_ui_overlays_level_up_overlay_handlehardwarekey",
       "lib_ui_overlays_level_up_overlay_hovered",
       "lib_ui_overlays_level_up_overlay_initstate",
-      "lib_ui_overlays_level_up_overlay_levelupoverlay",
-      "lib_ui_overlays_level_up_overlay_levelupoverlaystate",
       "lib_ui_overlays_level_up_overlay_onselect",
       "lib_ui_overlays_level_up_overlay_pipcolor",
       "lib_ui_overlays_level_up_overlay_piplabel",
-      "lib_ui_overlays_level_up_overlay_pokerupgradecard",
-      "lib_ui_overlays_level_up_overlay_pokerupgradecardstate",
       "lib_ui_overlays_level_up_overlay_pressed",
-      "lib_ui_overlays_main_menu_overlay_mainmenuoverlay",
-      "lib_ui_overlays_main_menu_overlay_mainmenuoverlaystate",
       "package_flutter_services_dart",
-      "singletickerproviderstatemixin",
-      "state",
-      "statefulwidget",
       "voidcallback"
     ],
     "41": [
@@ -1792,18 +1780,19 @@
       "lib_ui_overlays_settings_overlay_build",
       "lib_ui_overlays_settings_overlay_compact",
       "lib_ui_overlays_settings_overlay_confirmingreset",
+      "lib_ui_overlays_settings_overlay_controlkeybadge",
       "lib_ui_overlays_settings_overlay_createstate",
       "lib_ui_overlays_settings_overlay_game",
       "lib_ui_overlays_settings_overlay_icon",
       "lib_ui_overlays_settings_overlay_keys",
       "lib_ui_overlays_settings_overlay_label",
       "lib_ui_overlays_settings_overlay_onchanged",
-      "lib_ui_overlays_settings_overlay_settingsoverlay",
-      "lib_ui_overlays_settings_overlay_settingsoverlaystate",
       "lib_ui_overlays_settings_overlay_subtitle",
       "lib_ui_overlays_settings_overlay_title",
       "lib_ui_overlays_settings_overlay_value",
-      "package_material_ui_material_ui_dart",
+      "lib_ui_overlays_settings_overlay_westerntogglerow",
+      "lib_ui_overlays_settings_overlay_westernvolumerow",
+      "models_game_session_state_dart",
       "valuechanged"
     ],
     "42": [
@@ -1821,10 +1810,9 @@
       "lib_ui_overlays_game_over_overlay_label",
       "lib_ui_overlays_game_over_overlay_slot",
       "lib_ui_overlays_game_over_overlay_subvalue",
-      "lib_ui_overlays_game_over_overlay_summarystattile",
       "lib_ui_overlays_game_over_overlay_value",
-      "models_game_session_state_dart",
-      "string"
+      "string",
+      "theme_western_cartoon_theme_dart"
     ],
     "43": [
       "collisioncallbacks",
@@ -1862,10 +1850,33 @@
       "scripts_vercel_build_sh__entry"
     ],
     "46": [
+      "lib_ui_overlays_character_select_overlay_characterselectoverlay",
+      "lib_ui_overlays_character_select_overlay_characterselectoverlaystate",
+      "lib_ui_overlays_level_up_overlay_levelupoverlay",
+      "lib_ui_overlays_level_up_overlay_levelupoverlaystate",
+      "lib_ui_overlays_level_up_overlay_pokerupgradecard",
+      "lib_ui_overlays_level_up_overlay_pokerupgradecardstate",
+      "lib_ui_overlays_main_menu_overlay_mainmenuoverlay",
+      "lib_ui_overlays_main_menu_overlay_mainmenuoverlaystate",
+      "lib_ui_overlays_settings_overlay_settingsoverlay",
+      "lib_ui_overlays_settings_overlay_settingsoverlaystate",
       "lib_ui_theme_western_cartoon_theme_westernplankbutton",
-      "lib_ui_theme_western_cartoon_theme_westernplankbuttonstate"
+      "lib_ui_theme_western_cartoon_theme_westernplankbuttonstate",
+      "singletickerproviderstatemixin",
+      "state",
+      "statefulwidget"
     ],
     "47": [
+      "numpy",
+      "tools_install_character_portraits",
+      "tools_install_character_portraits_main",
+      "tools_install_character_portraits_point_in_poly",
+      "tools_install_character_portraits_py_image",
+      "tools_install_character_portraits_rationale_2",
+      "tools_install_character_portraits_rationale_31",
+      "tools_install_character_portraits_render_comisario_leno_organic"
+    ],
+    "48": [
       "catalog_characters",
       "catalog_weapons_evolutions",
       "character_arturo_morgan",
@@ -1904,7 +1915,7 @@
     "4": 0.04081632653061224,
     "5": 0.04,
     "6": 0.024096385542168676,
-    "7": 0.05128205128205128,
+    "7": 0.05,
     "8": 0.030303030303030304,
     "9": 0.09523809523809523,
     "10": 0.0425531914893617,
@@ -1913,8 +1924,8 @@
     "13": 0.2857142857142857,
     "14": 0.2222222222222222,
     "15": 0.02857142857142857,
-    "16": 0.17142857142857143,
-    "17": 0.06239479295253058,
+    "16": 0.18681318681318682,
+    "17": 0.061691542288557215,
     "18": 0.024691358024691357,
     "19": 0.058823529411764705,
     "20": 0.025,
@@ -1929,7 +1940,7 @@
     "29": 0.09090909090909091,
     "30": 0.09090909090909091,
     "31": 1.0,
-    "32": 0.11764705882352941,
+    "32": 0.13333333333333333,
     "33": 0.13333333333333333,
     "34": 0.25,
     "35": 0.06896551724137931,
@@ -1937,14 +1948,15 @@
     "37": 0.07142857142857142,
     "38": 0.08,
     "39": 0.1,
-    "40": 0.07816091954022988,
-    "41": 0.11764705882352941,
-    "42": 0.1111111111111111,
+    "40": 0.1,
+    "41": 0.10526315789473684,
+    "42": 0.11764705882352941,
     "43": 0.18333333333333332,
     "44": 0.2,
     "45": 0.6666666666666666,
-    "46": 1.0,
-    "47": 0.09788359788359788
+    "46": 0.18095238095238095,
+    "47": 0.35714285714285715,
+    "48": 0.09788359788359788
   },
   "gods": [
     {
@@ -2058,8 +2070,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `AssetPaths` connect `AssetPaths` to `asset_paths.dart`, `weapons_evolutions.json`?",
-      "why": "High betweenness centrality (0.115) - this node is a cross-community bridge."
+      "question": "Why does `AssetPaths` connect `AssetPaths` to `weapons_evolutions.json`, `asset_paths.dart`?",
+      "why": "High betweenness centrality (0.143) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -2069,7 +2081,7 @@
     {
       "type": "isolated_nodes",
       "question": "What connects `areaRadius`, `baseWeaponId`, `bonusPerLevel` to the rest of the system?",
-      "why": "1244 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "why": "1245 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",

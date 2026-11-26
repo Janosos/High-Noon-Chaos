@@ -41,7 +41,7 @@
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)

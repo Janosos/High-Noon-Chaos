@@ -1,10 +1,10 @@
 # object_pool.dart
 
-> 39 nodes · cohesion 0.05
+> 40 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- **object_pool.dart** (44 connections) — `lib/game/pools/object_pool.dart`
+- **object_pool.dart** (45 connections) — `lib/game/pools/object_pool.dart`
 - **bool get** (8 connections)
 - **static const String** (6 connections)
 - **Set** (3 connections)
@@ -29,7 +29,7 @@
 - **maxIdleCapacity** (1 connections) — `lib/game/pools/object_pool.dart`
 - **metrics** (1 connections) — `lib/game/pools/object_pool.dart`
 - **name** (1 connections) — `lib/game/pools/object_pool.dart`
-- *... and 14 more nodes in this community*
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
@@ -42,8 +42,8 @@
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [PositionComponent](PositionComponent.md) (1 shared connections)
 
 ## Source Files
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 60 (100%)
+- EXTRACTED: 61 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

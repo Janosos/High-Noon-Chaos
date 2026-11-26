@@ -524,5 +524,59 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'AoE Dynamite explosions and FirePuddles defeating clustered enemies never trigger ConcurrentModificationError',
+      (tester) async {
+        final game = await _mountTestGame(tester);
+        game.startNewRun(spawnInitialWave: false);
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        // Spawn 12 low-HP bandits clustered at (90, 0) and detonate parabolic Dynamite on top of them.
+        for (var i = 0; i < 12; i++) {
+          game.enemyPool.acquire(mountTo: game.world).spawn(
+                archetype: EnemyCatalog.bandit,
+                spawnPosition: Vector2(85.0 + (i % 4) * 6.0, (i ~/ 4) * 6.0),
+                elapsedMinutes: 0.0,
+              );
+        }
+
+        final dynamite = game.projectilePool.acquire(mountTo: game.world);
+        dynamite.configureParabolicAoE(
+          origin: Vector2.zero(),
+          target: Vector2(90.0, 4.0),
+          flightDuration: 0.24,
+          damage: 999.0,
+          isCritical: true,
+          spriteAsset: AssetPaths.dynamite,
+          areaRadius: 95.0,
+          payloadKind: ParabolicPayloadKind.dynamiteExplosion,
+          isEvolved: true,
+        );
+
+        // Also spawn 10 low-HP bandits inside a lethal Molotov FirePuddle at (-100, 0).
+        for (var i = 0; i < 10; i++) {
+          game.enemyPool.acquire(mountTo: game.world).spawn(
+                archetype: EnemyCatalog.bandit,
+                spawnPosition: Vector2(-105.0 + (i % 5) * 5.0, (i ~/ 5) * 5.0),
+                elapsedMinutes: 0.0,
+              );
+        }
+        FirePuddleComponent.spawn(
+          game: game,
+          worldPosition: Vector2(-100.0, 2.0),
+          radius: 85.0,
+          duration: 1.5,
+          pulseDamage: 999.0,
+          burnDps: 25.0,
+          isMolotov: true,
+        );
+
+        await _pumpFrames(tester, frames: 40);
+        expect(tester.takeException(), isNull);
+        expect(game.sessionState.runKills.value, 22);
+      },
+    );
   });
 }

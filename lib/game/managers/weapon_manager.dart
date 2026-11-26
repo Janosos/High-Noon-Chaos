@@ -296,7 +296,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
     _activeTurrets.removeWhere((t) => !t.isMounted || t.isRemoving);
 
-    for (final entry in _weaponLevels.entries) {
+    for (final entry in _weaponLevels.entries.toList(growable: false)) {
       final weaponId = entry.key;
       final level = entry.value;
       final def = resolveWeaponDefinition(weaponId);

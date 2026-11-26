@@ -520,7 +520,7 @@ class EnemyComponent extends PositionComponent
 
     final myRadius = _archetype.hitboxRadius;
     var checked = 0;
-    for (final other in game.enemyPool.activeEntities) {
+    for (final other in game.enemyPool.unsafeActiveSet) {
       if (identical(other, this) || !other.isAlive) {
         continue;
       }

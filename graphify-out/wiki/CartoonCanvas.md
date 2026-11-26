@@ -1,6 +1,6 @@
 # CartoonCanvas
 
-> 134 nodes · cohesion 0.06
+> 135 nodes · cohesion 0.06
 
 ## Key Concepts
 
@@ -16,8 +16,8 @@
 - **.new_layer()** (23 connections) — `tools/_art_core.py`
 - **with_alpha()** (22 connections) — `tools/_art_core.py`
 - **_art_core.py** (20 connections) — `tools/_art_core.py`
+- **math** (18 connections)
 - **_art_weapons_and_projectiles.py** (17 connections) — `tools/_art_weapons_and_projectiles.py`
-- **math** (16 connections)
 - **generate_arturo_morgan_sheet()** (16 connections) — `tools/_art_actors_and_portraits.py`
 - **generate_boss_sheriff_skull_sheet()** (16 connections) — `tools/_art_actors_and_portraits.py`
 - **.ground_shadow()** (16 connections) — `tools/_art_core.py`
@@ -29,11 +29,12 @@
 - **generate_tipo_sin_apodo_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
 - **.cel_poly()** (14 connections) — `tools/_art_core.py`
 - **star_polygon()** (14 connections) — `tools/_art_core.py`
-- *... and 109 more nodes in this community*
+- *... and 110 more nodes in this community*
 
 ## Relationships
 
-- [sync_graphify.py](sync_graphify.py.md) (5 shared connections)
+- [install_character_portraits.py](install_character_portraits.py.md) (4 shared connections)
+- [sync_graphify.py](sync_graphify.py.md) (4 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
 
 ## Source Files
@@ -46,7 +47,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 422 (75%)
+- EXTRACTED: 427 (75%)
 - INFERRED: 140 (25%)
 - AMBIGUOUS: 0 (0%)
 

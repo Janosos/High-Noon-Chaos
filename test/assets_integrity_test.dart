@@ -18,14 +18,14 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.hpBarFrame: (256, 40),
   AssetPaths.iconGoldCoin: (64, 64),
   AssetPaths.iconSkullKill: (64, 64),
-  // Portraits (7)
-  AssetPaths.portraitArturoMorgan: (256, 256),
-  AssetPaths.portraitComisarioLeno: (256, 256),
-  AssetPaths.portraitTipoSinApodo: (256, 256),
-  AssetPaths.portraitYangoDesencadenado: (256, 256),
-  AssetPaths.portraitGringoCamaleon: (256, 256),
-  AssetPaths.portraitMariachiSolitario: (256, 256),
-  AssetPaths.portraitJineteCalavera: (256, 256),
+  // Portraits (7 - 512x512 scenic Western Cartoon RGBA cards)
+  AssetPaths.portraitArturoMorgan: (512, 512),
+  AssetPaths.portraitComisarioLeno: (512, 512),
+  AssetPaths.portraitTipoSinApodo: (512, 512),
+  AssetPaths.portraitYangoDesencadenado: (512, 512),
+  AssetPaths.portraitGringoCamaleon: (512, 512),
+  AssetPaths.portraitMariachiSolitario: (512, 512),
+  AssetPaths.portraitJineteCalavera: (512, 512),
   // Environment (3)
   AssetPaths.desertSandTile: (256, 256),
   AssetPaths.desertMesaParallax: (1024, 256),
