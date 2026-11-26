@@ -15,12 +15,10 @@ import 'ui/overlays/pause_overlay.dart';
 import 'ui/overlays/settings_overlay.dart';
 import 'ui/theme/western_cartoon_theme.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   final metaProgression = MetaProgression();
-  await metaProgression.load();
-
   final sessionState = GameSessionState();
   final game = HighNoonGame(
     metaProgression: metaProgression,
@@ -39,7 +37,11 @@ Future<void> main() async {
 /// Root Flutter application hosting [GameWidget] and reactive Western Cartoon
 /// overlays (`IntroSplash`, `MainMenu`, `CharacterSelect`, `Cantina`,
 /// `Settings`, `Hud`, `LevelUp`, `Pause`, `GameOver`).
-class HighNoonChaosApp extends StatelessWidget {
+///
+/// Renders [IntroSplashOverlay] in a top-level [Stack] above [GameWidget] from
+/// Frame #1 so Web & Desktop startup never flashes a cream scaffold background
+/// or mounts a second loading screen when `GameWidget`'s async `onLoad` finishes.
+class HighNoonChaosApp extends StatefulWidget {
   const HighNoonChaosApp({
     required this.game,
     required this.metaProgression,
@@ -54,35 +56,79 @@ class HighNoonChaosApp extends StatelessWidget {
   final bool showIntroOnBoot;
 
   @override
+  State<HighNoonChaosApp> createState() => _HighNoonChaosAppState();
+}
+
+class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
+  static const Color _bootDarkColor = Color(0xFF140B06);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.game.introSplashVisible.value = widget.showIntroOnBoot;
+  }
+
+  @override
+  void didUpdateWidget(covariant HighNoonChaosApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.game != widget.game) {
+      widget.game.introSplashVisible.value = widget.showIntroOnBoot;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final hostGame = widget.game;
+
     return MaterialApp(
       title: 'High Noon Chaos',
       debugShowCheckedModeBanner: false,
       theme: WesternCartoonTheme.themeData,
       home: Scaffold(
-        body: GameWidget<HighNoonGame>(
-          game: game,
-          initialActiveOverlays: showIntroOnBoot
-              ? const <String>[HighNoonOverlays.introSplash]
-              : const <String>[HighNoonOverlays.mainMenu],
-          overlayBuilderMap: <String, OverlayWidgetBuilder<HighNoonGame>>{
-            HighNoonOverlays.introSplash: (context, game) =>
-                IntroSplashOverlay(game: game),
-            HighNoonOverlays.mainMenu: (context, game) =>
-                MainMenuOverlay(game: game),
-            HighNoonOverlays.characterSelect: (context, game) =>
-                CharacterSelectOverlay(game: game),
-            HighNoonOverlays.cantina: (context, game) =>
-                CantinaOverlay(game: game),
-            HighNoonOverlays.settings: (context, game) =>
-                SettingsOverlay(game: game),
-            HighNoonOverlays.hud: (context, game) => HudOverlay(game: game),
-            HighNoonOverlays.levelUp: (context, game) =>
-                LevelUpOverlay(game: game),
-            HighNoonOverlays.pause: (context, game) => PauseOverlay(game: game),
-            HighNoonOverlays.gameOver: (context, game) =>
-                GameOverOverlay(game: game),
-          },
+        backgroundColor: _bootDarkColor,
+        body: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            GameWidget<HighNoonGame>(
+              game: hostGame,
+              backgroundBuilder: (_) =>
+                  const ColoredBox(color: _bootDarkColor),
+              loadingBuilder: (_) => const ColoredBox(color: _bootDarkColor),
+              initialActiveOverlays: widget.showIntroOnBoot
+                  ? const <String>[HighNoonOverlays.introSplash]
+                  : const <String>[HighNoonOverlays.mainMenu],
+              overlayBuilderMap: <String, OverlayWidgetBuilder<HighNoonGame>>{
+                HighNoonOverlays.introSplash: (_, _) =>
+                    const SizedBox.shrink(),
+                HighNoonOverlays.mainMenu: (context, game) =>
+                    MainMenuOverlay(game: game),
+                HighNoonOverlays.characterSelect: (context, game) =>
+                    CharacterSelectOverlay(game: game),
+                HighNoonOverlays.cantina: (context, game) =>
+                    CantinaOverlay(game: game),
+                HighNoonOverlays.settings: (context, game) =>
+                    SettingsOverlay(game: game),
+                HighNoonOverlays.hud: (context, game) => HudOverlay(game: game),
+                HighNoonOverlays.levelUp: (context, game) =>
+                    LevelUpOverlay(game: game),
+                HighNoonOverlays.pause: (context, game) =>
+                    PauseOverlay(game: game),
+                HighNoonOverlays.gameOver: (context, game) =>
+                    GameOverOverlay(game: game),
+              },
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: hostGame.introSplashVisible,
+              builder: (context, visible, _) {
+                if (!visible) {
+                  return const SizedBox.shrink();
+                }
+                return Positioned.fill(
+                  child: IntroSplashOverlay(game: hostGame),
+                );
+              },
+            ),
+          ],
         ),
       ),
     );

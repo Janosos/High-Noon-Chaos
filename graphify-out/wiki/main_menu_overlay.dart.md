@@ -1,14 +1,12 @@
 # main_menu_overlay.dart
 
-> 30 nodes · cohesion 0.07
+> 28 nodes · cohesion 0.07
 
 ## Key Concepts
 
 - **main_menu_overlay.dart** (38 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **../../models/character_model.dart** (5 connections)
 - **AnimationController** (2 connections)
-- **_DesertAtmospherePainter** (2 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **CustomPainter** (1 connections)
 - **_ambientController** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseX** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseY** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
@@ -29,19 +27,21 @@
 - **paint** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **phase** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **progress** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- *... and 5 more nodes in this community*
+- **radius** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- **_resolveStarterWeapon** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [State](State.md) (2 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
+- [_IntroSplashOverlayState](_IntroSplashOverlayState.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
+- [_DesertAtmospherePainter](_DesertAtmospherePainter.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 44 (100%)
+- EXTRACTED: 43 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

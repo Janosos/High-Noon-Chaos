@@ -40,11 +40,11 @@
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
-- [main.dart](main.dart.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [PositionComponent](PositionComponent.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
 
 ## Source Files
 

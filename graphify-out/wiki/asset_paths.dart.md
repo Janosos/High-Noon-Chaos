@@ -38,7 +38,7 @@
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [AssetPaths](AssetPaths.md) (1 shared connections)
-- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 
 ## Source Files

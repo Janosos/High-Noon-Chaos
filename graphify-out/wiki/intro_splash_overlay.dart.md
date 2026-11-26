@@ -1,11 +1,12 @@
 # intro_splash_overlay.dart
 
-> 28 nodes · cohesion 0.07
+> 29 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **intro_splash_overlay.dart** (37 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **intro_splash_overlay.dart** (38 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **bool get** (9 connections)
+- **package:flutter/foundation.dart** (4 connections)
 - **dart:async** (1 connections)
 - **Duration** (1 connections)
 - **FocusNode** (1 connections)
@@ -28,18 +29,17 @@
 - **_minTimerController** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_onGameLoadTick** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_precacheUiAndPortraitAssets** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_resolveStatusText** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- *... and 3 more nodes in this community*
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
-- [State](State.md) (2 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
+- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
+- [_IntroSplashOverlayState](_IntroSplashOverlayState.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 45 (100%)
+- EXTRACTED: 49 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

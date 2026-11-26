@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,12 +49,15 @@ class _IntroSplashOverlayState extends State<IntroSplashOverlay>
       widget.game.isBootReady.value || widget.game.desertMap.isMounted;
 
   double get _combinedProgress {
+    const startFloor = kIsWeb ? 0.18 : 0.05;
     final engineProg = _isEngineReady
         ? 1.0
         : widget.game.bootLoadingProgress.value.clamp(0.0, 1.0);
-    final raw = (engineProg * 0.65) + (_uiPrecacheProgress * 0.35);
-    final timerCap = 0.15 + (_minTimerController.value * 0.85);
-    return min(raw, timerCap).clamp(0.04, 1.0);
+    final raw =
+        startFloor +
+        (1.0 - startFloor) * ((engineProg * 0.65) + (_uiPrecacheProgress * 0.35));
+    final timerCap = startFloor + (_minTimerController.value * (1.0 - startFloor));
+    return min(raw, timerCap).clamp(startFloor, 1.0);
   }
 
   @override

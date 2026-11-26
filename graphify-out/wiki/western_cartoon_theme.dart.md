@@ -1,15 +1,15 @@
 # western_cartoon_theme.dart
 
-> 66 nodes · cohesion 0.03
+> 65 nodes · cohesion 0.03
 
 ## Key Concepts
 
 - **western_cartoon_theme.dart** (80 connections) — `lib/ui/theme/western_cartoon_theme.dart`
+- **int?** (2 connections)
 - **BlendMode?** (1 connections)
 - **BoxFit** (1 connections)
 - **double?** (1 connections)
 - **EdgeInsetsGeometry?** (1 connections)
-- **int?** (1 connections)
 - **accentColor** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **assetIcon** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **assetPath** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
@@ -29,17 +29,19 @@
 - **fallbackIcon** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **fillColor** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **fit** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
-- *... and 41 more nodes in this community*
+- *... and 40 more nodes in this community*
 
 ## Relationships
 
-- [StatelessWidget](StatelessWidget.md) (5 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (5 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (4 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
-- [WesternPlankButton](WesternPlankButton.md) (2 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -47,7 +49,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 80 (100%)
+- EXTRACTED: 81 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -3,8 +3,8 @@ import 'dart:ui';
 
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 import 'package:flame/sprite.dart';
-import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:flutter/services.dart';
 
 import '../../assets/asset_paths.dart';
@@ -63,82 +63,209 @@ enum FacingDirection8 {
   }
 }
 
-class _WesternJoystickBase extends PositionComponent {
-  _WesternJoystickBase() : super(size: Vector2.all(120.0));
+/// Dynamic floating Wild West virtual joystick mounted across `camera.viewport`.
+///
+/// Appears directly under the player's finger/pointer wherever they press on
+/// the gameplay screen, tracks 360° drag movement relative to that touch point,
+/// and hides cleanly when released or when outside `GameRunPhase.playing`.
+class WesternVirtualJoystick extends PositionComponent
+    with HasGameReference<HighNoonGame>, DragCallbacks {
+  WesternVirtualJoystick({
+    required this.hostGame,
+    this.knobRadius = 56.0,
+  }) : super(
+         position: Vector2.zero(),
+         size: Vector2(1280.0, 720.0),
+         priority: 90,
+       );
 
-  static final Paint _fillPaint = Paint()..color = const Color(0x884E2A14);
-  static final Paint _innerRingPaint = Paint()
+  final HighNoonGame hostGame;
+  final double knobRadius;
+
+  static const double _baseVisualRadius = 56.0;
+  static const double _knobVisualRadius = 23.0;
+
+  static final Paint _baseFillPaint = Paint()..color = const Color(0x804E2A14);
+  static final Paint _baseInnerRingPaint = Paint()
     ..color = const Color(0x55FFC933)
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.2;
-  static final Paint _outlinePaint = Paint()
+  static final Paint _baseOutlinePaint = Paint()
     ..color = WesternCartoonTheme.inkBlack
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 3.5;
-
-  @override
-  void render(Canvas canvas) {
-    final c = Offset(size.x * 0.5, size.y * 0.5);
-    final r = size.x * 0.48;
-    canvas.drawCircle(c, r, _fillPaint);
-    canvas.drawCircle(c, r * 0.72, _innerRingPaint);
-    canvas.drawCircle(c, r, _outlinePaint);
-  }
-}
-
-class _WesternJoystickKnob extends PositionComponent {
-  _WesternJoystickKnob() : super(size: Vector2.all(48.0));
-
-  static final Paint _fillPaint = Paint()..color = const Color(0xDDFFC933);
-  static final Paint _hiPaint = Paint()..color = const Color(0xAAFFF3D6);
-  static final Paint _outlinePaint = Paint()
+    ..strokeWidth = 3.4;
+  static final Paint _tetherPaint = Paint()
+    ..color = const Color(0x88FFC933)
+    ..strokeWidth = 3.0
+    ..strokeCap = StrokeCap.round;
+  static final Paint _knobFillPaint = Paint()..color = const Color(0xDDFFC933);
+  static final Paint _knobHiPaint = Paint()..color = const Color(0xAAFFF3D6);
+  static final Paint _knobOutlinePaint = Paint()
     ..color = WesternCartoonTheme.inkBlack
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3.2;
 
-  @override
-  void render(Canvas canvas) {
-    final c = Offset(size.x * 0.5, size.y * 0.5);
-    final r = size.x * 0.46;
-    canvas.drawCircle(c, r, _fillPaint);
-    canvas.drawCircle(Offset(c.dx - 5.0, c.dy - 5.0), r * 0.34, _hiPaint);
-    canvas.drawCircle(c, r, _outlinePaint);
+  /// Current clamped knob offset (`<= knobRadius`) from [touchOrigin].
+  final Vector2 delta = Vector2.zero();
+
+  final Vector2 _unscaledDelta = Vector2.zero();
+  final Vector2 _relativeDeltaScratch = Vector2.zero();
+  final Vector2 _touchOrigin = Vector2.zero();
+
+  int? _activePointerId;
+  bool _isDragging = false;
+
+  /// Normalized `-1..1` displacement vector consumed by [PlayerComponent].
+  Vector2 get relativeDelta {
+    if (knobRadius <= 0.0001) {
+      _relativeDeltaScratch.setZero();
+      return _relativeDeltaScratch;
+    }
+    _relativeDeltaScratch
+      ..setFrom(delta)
+      ..scale(1.0 / knobRadius);
+    return _relativeDeltaScratch;
   }
-}
 
-/// Cartoon Wild West touch joystick mounted in `camera.viewport`.
-class WesternVirtualJoystick extends JoystickComponent {
-  WesternVirtualJoystick({required this.hostGame})
-    : super(
-        knob: _WesternJoystickKnob(),
-        background: _WesternJoystickBase(),
-        margin: const EdgeInsets.only(left: 34, bottom: 34),
-        priority: 90,
-      );
+  /// True while an active touch/pointer is steering on screen.
+  bool get isActiveTouch => _isDragging;
 
-  final HighNoonGame hostGame;
+  /// Screen/viewport coordinate where the active finger pressed down.
+  Vector2 get touchOrigin => _touchOrigin;
 
   bool get _isInteractive =>
       hostGame.sessionState.phase.value == GameRunPhase.playing &&
       hostGame.metaProgression.virtualJoystickEnabled;
+
+  void _syncViewportBounds() {
+    if (hostGame.hasLayout) {
+      final gs = hostGame.size;
+      if (gs.x > 0 && gs.y > 0 && (size.x != gs.x || size.y != gs.y)) {
+        size.setFrom(gs);
+      }
+    }
+  }
+
+  @override
+  void onMount() {
+    super.onMount();
+    _syncViewportBounds();
+  }
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    if (size.x > 0 && size.y > 0) {
+      this.size.setFrom(size);
+    }
+  }
+
+  @override
+  bool containsLocalPoint(Vector2 point) {
+    _syncViewportBounds();
+    return _isInteractive &&
+        point.x >= 0.0 &&
+        point.y >= 0.0 &&
+        point.x <= size.x &&
+        point.y <= size.y;
+  }
+
+  @override
+  void onDragStart(DragStartEvent event) {
+    super.onDragStart(event);
+    if (!_isInteractive || _activePointerId != null) {
+      return;
+    }
+    _activePointerId = event.pointerId;
+    _isDragging = true;
+    _touchOrigin.setFrom(event.localPosition);
+    _unscaledDelta.setZero();
+    delta.setZero();
+  }
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
+    super.onDragUpdate(event);
+    if (!_isInteractive || event.pointerId != _activePointerId) {
+      return;
+    }
+    _unscaledDelta.add(event.localDelta);
+    _recomputeClampedDelta();
+  }
+
+  @override
+  void onDragEnd(DragEndEvent event) {
+    super.onDragEnd(event);
+    if (event.pointerId == _activePointerId) {
+      onDragStop();
+    }
+  }
+
+  @override
+  void onDragCancel(DragCancelEvent event) {
+    super.onDragCancel(event);
+    if (event.pointerId == _activePointerId) {
+      onDragStop();
+    }
+  }
+
+  void _recomputeClampedDelta() {
+    delta.setFrom(_unscaledDelta);
+    final maxR2 = knobRadius * knobRadius;
+    if (delta.length2 > maxR2) {
+      delta.scaleTo(knobRadius);
+    }
+  }
+
+  /// Clears active drag state and hides the floating joystick.
+  void onDragStop() {
+    _activePointerId = null;
+    _isDragging = false;
+    _unscaledDelta.setZero();
+    delta.setZero();
+  }
 
   @override
   void update(double dt) {
     if (!isMounted) {
       return;
     }
-    if (!_isInteractive && !delta.isZero()) {
+    _syncViewportBounds();
+    if (!_isInteractive && (_isDragging || !delta.isZero())) {
       onDragStop();
     }
-    super.update(dt);
   }
 
   @override
-  void renderTree(Canvas canvas) {
-    if (!_isInteractive) {
+  void render(Canvas canvas) {
+    if (!_isInteractive || !_isDragging) {
       return;
     }
-    super.renderTree(canvas);
+    final baseCenter = Offset(_touchOrigin.x, _touchOrigin.y);
+    final knobCenter = Offset(
+      _touchOrigin.x + delta.x,
+      _touchOrigin.y + delta.y,
+    );
+
+    canvas.drawCircle(baseCenter, _baseVisualRadius, _baseFillPaint);
+    canvas.drawCircle(
+      baseCenter,
+      _baseVisualRadius * 0.70,
+      _baseInnerRingPaint,
+    );
+    canvas.drawCircle(baseCenter, _baseVisualRadius, _baseOutlinePaint);
+
+    if (!delta.isZero()) {
+      canvas.drawLine(baseCenter, knobCenter, _tetherPaint);
+    }
+
+    canvas.drawCircle(knobCenter, _knobVisualRadius, _knobFillPaint);
+    canvas.drawCircle(
+      Offset(knobCenter.dx - 4.5, knobCenter.dy - 4.5),
+      _knobVisualRadius * 0.34,
+      _knobHiPaint,
+    );
+    canvas.drawCircle(knobCenter, _knobVisualRadius, _knobOutlinePaint);
   }
 }
 

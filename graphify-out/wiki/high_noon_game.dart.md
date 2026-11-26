@@ -1,10 +1,12 @@
 # high_noon_game.dart
 
-> 89 nodes · cohesion 0.02
+> 91 nodes · cohesion 0.02
 
 ## Key Concepts
 
 - **high_noon_game.dart** (133 connections) — `lib/game/high_noon_game.dart`
+- **CharacterModel get** (2 connections)
+- **package:flame/events.dart** (2 connections)
 - **class HighNoonGame extends** (1 connections)
 - **components/player_component.dart** (1 connections)
 - **all** (1 connections) — `lib/game/high_noon_game.dart`
@@ -27,24 +29,22 @@
 - **_followedTarget** (1 connections) — `lib/game/high_noon_game.dart`
 - **followPlayer** (1 connections) — `lib/game/high_noon_game.dart`
 - **gameOver** (1 connections) — `lib/game/high_noon_game.dart`
-- **handleEnemyKilled** (1 connections) — `lib/game/high_noon_game.dart`
-- **handlePlayerDeath** (1 connections) — `lib/game/high_noon_game.dart`
-- *... and 64 more nodes in this community*
+- *... and 66 more nodes in this community*
 
 ## Relationships
 
-- [PositionComponent](PositionComponent.md) (13 shared connections)
-- [main.dart](main.dart.md) (5 shared connections)
+- [PositionComponent](PositionComponent.md) (14 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (4 shared connections)
 - [object_pool.dart](object_pool.dart.md) (3 shared connections)
 - [wave_director.dart](wave_director.dart.md) (3 shared connections)
+- [main.dart](main.dart.md) (3 shared connections)
+- [player_component.dart](player_component.dart.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (2 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (2 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
-- [WesternVirtualJoystick](WesternVirtualJoystick.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
+- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 133 (100%)
+- EXTRACTED: 135 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -97,16 +97,16 @@
     }
 
     .intro-progress-fill {
-      width: 38%;
+      width: 4%;
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #E86A28, #FFC933);
-      animation: pulseLoad 1.3s ease-in-out infinite alternate;
+      animation: bootEngine 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @keyframes pulseLoad {
-      from { width: 22%; opacity: 0.88; }
-      to   { width: 68%; opacity: 1.0; }
+    @keyframes bootEngine {
+      from { width: 4%; }
+      to   { width: 18%; }
     }
 
     .intro-status {
@@ -206,14 +206,13 @@
       }, 260);
     }
 
-    window.addEventListener('flutter-first-frame', dismissSaloonLoader);
-    var obs = new MutationObserver(function () {
-      if (document.querySelector('flutter-view, flt-glass-pane')) {
-        setTimeout(dismissSaloonLoader, 180);
-        obs.disconnect();
-      }
+    // Wait strictly for Flutter's first painted frame (where IntroSplashOverlay is already rendered on top of GameWidget)
+    // so there is ZERO flash and ZERO double loading screen!
+    window.addEventListener('flutter-first-frame', function () {
+      requestAnimationFrame(dismissSaloonLoader);
     });
-    obs.observe(document.body, { childList: true, subtree: true });
+    // Fallback safety timeout only if flutter-first-frame never dispatches in an unusual browser.
+    setTimeout(dismissSaloonLoader, 12000);
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

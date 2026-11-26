@@ -496,11 +496,14 @@ void main() {
         expect(find.textContaining('REY ESCORPIÓN DORADO'), findsOneWidget);
         expect(find.text('MIRADA DE ACERO x2'), findsOneWidget);
 
-        // Verify free HUD area (bottom-left joystick zone) passes pointer drag straight to Flame's WesternVirtualJoystick!
-        final joystickCenter = const Offset(34 + 60, 720 - 34 - 60);
-        final gesture = await tester.startGesture(joystickCenter);
+        // Verify floating WesternVirtualJoystick appears wherever the finger presses on screen (left OR right/center)!
+        const firstTouch = Offset(94, 626);
+        final gesture1 = await tester.startGesture(firstTouch);
         await tester.pump(const Duration(milliseconds: 16));
-        await gesture.moveBy(const Offset(45, 0));
+        expect(game.virtualJoystick!.isActiveTouch, isTrue);
+        expect(game.virtualJoystick!.touchOrigin.x, closeTo(firstTouch.dx, 1.0));
+        expect(game.virtualJoystick!.touchOrigin.y, closeTo(firstTouch.dy, 1.0));
+        await gesture1.moveBy(const Offset(45, 0));
         await tester.pump(const Duration(milliseconds: 16));
 
         expect(
@@ -509,8 +512,24 @@ void main() {
           reason:
               'HudOverlay must not block touch events on WesternVirtualJoystick',
         );
-        await gesture.up();
+        await gesture1.up();
         await tester.pump();
+        expect(game.virtualJoystick!.isActiveTouch, isFalse);
+
+        // Press & drag on a completely different screen region (center-right) -> joystick spawns right there!
+        const secondTouch = Offset(760, 410);
+        final gesture2 = await tester.startGesture(secondTouch);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(game.virtualJoystick!.isActiveTouch, isTrue);
+        expect(game.virtualJoystick!.touchOrigin.x, closeTo(secondTouch.dx, 1.0));
+        expect(game.virtualJoystick!.touchOrigin.y, closeTo(secondTouch.dy, 1.0));
+        await gesture2.moveBy(const Offset(-40, -30));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(game.virtualJoystick!.delta.x, lessThan(-10.0));
+        expect(game.virtualJoystick!.delta.y, lessThan(-10.0));
+        await gesture2.up();
+        await tester.pump();
+        expect(game.virtualJoystick!.isActiveTouch, isFalse);
 
         // Tap Pause button -> opens PauseOverlay with 4 Evolution Recipes
         await tester.tap(find.text('PAUSA'));

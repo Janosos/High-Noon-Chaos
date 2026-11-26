@@ -11,7 +11,6 @@ import '../models/character_model.dart';
 import '../models/game_session_state.dart';
 import '../models/meta_progression.dart';
 import '../models/weapon_model.dart';
-import '../ui/theme/western_cartoon_theme.dart';
 import 'components/enemy_component.dart';
 import 'components/floating_text_component.dart';
 import 'components/hazard_component.dart';
@@ -93,6 +92,11 @@ class HighNoonGame extends FlameGame
     'Preparando el Saloon...',
   );
   final ValueNotifier<bool> isBootReady = ValueNotifier<bool>(false);
+
+  /// Controls the top-level `IntroSplashOverlay` rendered above `GameWidget` so
+  /// it mounts once on Flutter frame #1 without ever flashing or resetting when
+  /// `GameWidget`'s async `onLoad()` completes.
+  final ValueNotifier<bool> introSplashVisible = ValueNotifier<bool>(false);
 
   late final EntityPool<EnemyComponent> enemyPool;
   late final EntityPool<ProjectileComponent> projectilePool;
@@ -176,7 +180,7 @@ class HighNoonGame extends FlameGame
   }
 
   @override
-  Color backgroundColor() => WesternCartoonTheme.desertSandLight;
+  Color backgroundColor() => const Color(0xFF140B06);
 
   /// Currently followed player component (or [playerCameraAnchor] if idle).
   PositionComponent get followedTarget =>
@@ -194,6 +198,16 @@ class HighNoonGame extends FlameGame
 
     camera.viewfinder.anchor = Anchor.center;
     camera.viewfinder.zoom = 1.0;
+
+    if (!metaProgression.isLoaded) {
+      bootLoadingMessage.value = 'Cargando perfil del vaquero...';
+      bootLoadingProgress.value = 0.04;
+      try {
+        await metaProgression.load();
+      } catch (err) {
+        debugPrint('[HighNoonGame] MetaProgression load fallback: $err');
+      }
+    }
 
     // Load data catalogs and preload generated spritesheets/projectiles with live progress.
     bootLoadingMessage.value = 'Cargando catálogo de vaqueros...';
@@ -757,6 +771,9 @@ class HighNoonGame extends FlameGame
   }
 
   void _setExclusiveOverlays(List<String> targetOverlays) {
+    introSplashVisible.value = targetOverlays.contains(
+      HighNoonOverlays.introSplash,
+    );
     for (final existing in HighNoonOverlays.all) {
       if (!targetOverlays.contains(existing) && overlays.isActive(existing)) {
         overlays.remove(existing);
