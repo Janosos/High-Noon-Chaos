@@ -87,6 +87,13 @@ class HighNoonGame extends FlameGame
   CharacterCatalog characterCatalog = CharacterCatalog.fallback();
   WeaponCatalog weaponCatalog = WeaponCatalog.empty();
 
+  /// Live boot-loading progress (`0.0 .. 1.0`) consumed by `IntroSplashOverlay`.
+  final ValueNotifier<double> bootLoadingProgress = ValueNotifier<double>(0.0);
+  final ValueNotifier<String> bootLoadingMessage = ValueNotifier<String>(
+    'Preparando el Saloon...',
+  );
+  final ValueNotifier<bool> isBootReady = ValueNotifier<bool>(false);
+
   late final EntityPool<EnemyComponent> enemyPool;
   late final EntityPool<ProjectileComponent> projectilePool;
   late final EntityPool<PickupComponent> pickupPool;
@@ -188,22 +195,39 @@ class HighNoonGame extends FlameGame
     camera.viewfinder.anchor = Anchor.center;
     camera.viewfinder.zoom = 1.0;
 
-    // Load data catalogs and preload generated spritesheets/projectiles.
+    // Load data catalogs and preload generated spritesheets/projectiles with live progress.
+    bootLoadingMessage.value = 'Cargando catálogo de vaqueros...';
+    bootLoadingProgress.value = 0.08;
     try {
       characterCatalog = await CharacterCatalog.load();
     } catch (err) {
       debugPrint('[HighNoonGame] CharacterCatalog fallback active: $err');
     }
 
+    bootLoadingMessage.value = 'Cargando arsenal y evoluciones...';
+    bootLoadingProgress.value = 0.18;
     try {
       weaponCatalog = await WeaponCatalog.load();
     } catch (err) {
       debugPrint('[HighNoonGame] WeaponCatalog empty fallback active: $err');
     }
 
-    await AssetPaths.preloadAvailableFlameImages(images);
+    bootLoadingMessage.value = 'Cargando animaciones y proyectiles...';
+    await AssetPaths.preloadAvailableFlameImages(
+      images,
+      onProgress: (done, total) {
+        final ratio = total <= 0 ? 1.0 : done / total;
+        bootLoadingProgress.value = 0.18 + (ratio * 0.72);
+      },
+    );
 
+    bootLoadingMessage.value = 'Montando el Viejo Oeste...';
+    bootLoadingProgress.value = 0.94;
     await _ensureCoreWorldComponentsMounted();
+
+    bootLoadingMessage.value = '¡Listo para el duelo!';
+    bootLoadingProgress.value = 1.0;
+    isBootReady.value = true;
   }
 
   Future<void> _ensureCoreWorldComponentsMounted() async {

@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **infinite_desert_map.dart** (43 connections) — `lib/game/world/infinite_desert_map.dart`
-- **dart:ui** (9 connections)
+- **Vector2** (10 connections)
 - **static final Paint** (7 connections)
 - **Sprite?** (4 connections)
 - **cellHash** (1 connections) — `lib/game/world/infinite_desert_map.dart`
@@ -33,18 +33,18 @@
 
 ## Relationships
 
+- [PositionComponent](PositionComponent.md) (3 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (3 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (3 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (3 shared connections)
-- [wave_director.dart](wave_director.dart.md) (3 shared connections)
-- [HasGameReference](HasGameReference.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (2 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (2 shared connections)
-- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 60 (100%)
+- EXTRACTED: 61 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -19,14 +19,14 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.hpBarFrame: (256, 40),
   AssetPaths.iconGoldCoin: (64, 64),
   AssetPaths.iconSkullKill: (64, 64),
-  // Portraits (7 - 512x512 scenic Western Cartoon RGBA cards)
-  AssetPaths.portraitArturoMorgan: (512, 512),
-  AssetPaths.portraitComisarioLeno: (512, 512),
-  AssetPaths.portraitTipoSinApodo: (512, 512),
-  AssetPaths.portraitYangoDesencadenado: (512, 512),
-  AssetPaths.portraitGringoCamaleon: (512, 512),
-  AssetPaths.portraitMariachiSolitario: (512, 512),
-  AssetPaths.portraitJineteCalavera: (512, 512),
+  // Portraits (7 - 1254x1254 curated Western Cartoon cards in new_portraits/)
+  AssetPaths.portraitArturoMorgan: (1254, 1254),
+  AssetPaths.portraitComisarioLeno: (1254, 1254),
+  AssetPaths.portraitTipoSinApodo: (1254, 1254),
+  AssetPaths.portraitYangoDesencadenado: (1254, 1254),
+  AssetPaths.portraitGringoCamaleon: (1254, 1254),
+  AssetPaths.portraitMariachiSolitario: (1254, 1254),
+  AssetPaths.portraitJineteCalavera: (1254, 1254),
   // Environment (3)
   AssetPaths.desertSandTile: (256, 256),
   AssetPaths.desertMesaParallax: (1024, 256),
@@ -132,11 +132,20 @@ void main() {
         reason: 'Unexpected dimensions for $diskPath',
       );
       expect(bitDepth, 8, reason: 'Expected 8-bit depth for $diskPath');
-      expect(
-        colorType,
-        6,
-        reason: 'Expected PNG colorType=6 (Truecolor RGBA with alpha) for $diskPath',
-      );
+      if (relative.startsWith('ui/portraits/new_portraits/')) {
+        expect(
+          colorType,
+          anyOf(2, 6),
+          reason: 'Expected PNG colorType=2 (RGB) or 6 (RGBA) for $diskPath',
+        );
+      } else {
+        expect(
+          colorType,
+          6,
+          reason:
+              'Expected PNG colorType=6 (Truecolor RGBA with alpha) for $diskPath',
+        );
+      }
     }
   });
 }

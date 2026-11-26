@@ -148,13 +148,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // IntroSplashOverlay active with Creator Name & Role
+    // IntroSplashOverlay active as loading screen with subtle Creator badge
     expect(game.overlays.isActive(HighNoonOverlays.introSplash), isTrue);
     expect(find.text('CREADOR Y DESARROLLADOR'), findsOneWidget);
-    expect(find.text('JANOSOS'), findsOneWidget);
+    expect(find.text('Janosos'), findsOneWidget);
 
     // Tap anywhere on IntroSplashOverlay -> transitions cleanly to MainMenuOverlay!
-    await tester.tap(find.text('JANOSOS'));
+    await tester.tap(find.text('Janosos'));
     await tester.pump();
 
     expect(game.overlays.isActive(HighNoonOverlays.introSplash), isFalse);

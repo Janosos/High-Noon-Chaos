@@ -276,6 +276,7 @@ class MetaProgression extends ChangeNotifier {
   );
 
   /// Unlocks [character] if playable and affordable, deducting its gold cost.
+  /// Selection remains explicit via [selectCharacter] (`ELEGIR`).
   Future<bool> unlockCharacter(CharacterModel character) async {
     if (!character.isPlayableMvp) {
       return false;
@@ -288,7 +289,6 @@ class MetaProgression extends ChangeNotifier {
     }
     _totalGold -= character.unlockCost;
     _unlockedCharacterIds.add(character.id);
-    _selectedCharacterId = character.id;
     await _persistCore();
     notifyListeners();
     return true;

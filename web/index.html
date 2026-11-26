@@ -7,7 +7,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="High Noon Chaos — Bullet Heaven 2D Cartoon del Viejo Oeste en Flutter + Flame.">
-  <meta name="theme-color" content="#1E120A">
+  <meta name="theme-color" content="#140B06">
 
   <!-- Open Graph / Preview -->
   <meta property="og:title" content="High Noon Chaos — Bullet Heaven del Viejo Oeste">
@@ -20,6 +20,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="High Noon Chaos">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="preload" as="image" href="assets/assets/images/ui/logo_high_noon_chaos.png">
+  <link rel="preload" as="image" href="assets/assets/images/ui/creator_janosos.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png">
@@ -33,7 +35,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background-color: #1E120A;
+      background-color: #140B06;
       overflow: hidden;
       touch-action: none;
       user-select: none;
@@ -42,6 +44,7 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
+    /* Unified Intro + Web Engine Boot Screen (visually identical to IntroSplashOverlay) */
     #saloon-loader {
       position: fixed;
       inset: 0;
@@ -49,10 +52,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 42%, #4E2A14 0%, #1E120A 78%);
+      justify-content: space-between;
+      padding: 28px 20px 22px 20px;
+      box-sizing: border-box;
+      background: radial-gradient(circle at 50% 42%, #3B1E0D 0%, #140B06 82%);
       color: #FFF3D6;
-      transition: opacity 0.35s ease-out;
+      transition: opacity 0.24s ease-out;
     }
 
     #saloon-loader.fade-out {
@@ -60,68 +65,133 @@
       pointer-events: none;
     }
 
-    .saloon-badge {
-      padding: 18px 30px;
-      background: #7A4421;
-      border: 4px solid #1E120A;
-      border-radius: 16px;
-      box-shadow: 0 6px 0 #1E120A;
-      text-align: center;
-      max-width: 88vw;
+    .intro-spacer {
+      height: 18px;
     }
 
-    .saloon-title {
-      font-size: clamp(24px, 4vw, 38px);
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: #FFC933;
-      text-shadow:
-        -2px -2px 0 #1E120A,
-         2px -2px 0 #1E120A,
-        -2px  2px 0 #1E120A,
-         2px  3px 0 #1E120A;
-      margin: 0 0 6px 0;
+    .intro-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 90vw;
     }
 
-    .saloon-subtitle {
-      font-size: 14px;
+    .intro-logo {
+      width: min(390px, 76vw);
+      height: auto;
+      filter: drop-shadow(0 6px 0 #140B06);
+      margin-bottom: 22px;
+    }
+
+    .intro-progress-track {
+      width: min(320px, 76vw);
+      height: 14px;
+      padding: 2px;
+      box-sizing: border-box;
+      background: #2C160B;
+      border: 2.5px solid #140B06;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 3px 0 #140B06;
+    }
+
+    .intro-progress-fill {
+      width: 38%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E86A28, #FFC933);
+      animation: pulseLoad 1.3s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseLoad {
+      from { width: 22%; opacity: 0.88; }
+      to   { width: 68%; opacity: 1.0; }
+    }
+
+    .intro-status {
+      margin: 10px 0 0 0;
+      font-size: 12px;
       font-weight: 800;
-      color: #FFF3D6;
-      letter-spacing: 0.8px;
-      margin: 0 0 16px 0;
+      letter-spacing: 0.9px;
+      color: #EAD3A8;
+      text-shadow: 0 2px 0 #140B06;
+      text-align: center;
     }
 
-    .sheriff-spinner {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 12px auto;
-      border: 5px solid #4E2A14;
-      border-top-color: #FFC933;
-      border-right-color: #E86A28;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
+    .creator-subtle-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 13px 6px 8px;
+      background: rgba(24, 13, 8, 0.76);
+      border: 1.5px solid rgba(255, 201, 51, 0.34);
+      border-radius: 12px;
+      box-shadow: 0 3px 0 rgba(14, 7, 4, 0.85);
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .creator-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1.5px solid #FFC933;
+      background: #1D3566;
+      image-rendering: pixelated;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .creator-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.18;
+    }
+
+    .creator-role {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #CBB082;
+      text-transform: uppercase;
+    }
+
+    .creator-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #FFC933;
     }
   </style>
 </head>
 <body>
   <div id="saloon-loader" role="status" aria-live="polite">
-    <div class="saloon-badge">
-      <div class="sheriff-spinner"></div>
-      <h1 class="saloon-title">HIGH NOON CHAOS</h1>
-      <p class="saloon-subtitle">PREPARANDO EL SALOON Y CARGANDO MUNICIÓN...</p>
+    <div class="intro-spacer"></div>
+    <div class="intro-center">
+      <img
+        class="intro-logo"
+        src="assets/assets/images/ui/logo_high_noon_chaos.png"
+        alt="High Noon Chaos"
+      >
+      <div class="intro-progress-track">
+        <div class="intro-progress-fill"></div>
+      </div>
+      <p class="intro-status">INICIANDO MOTOR DEL VIEJO OESTE...</p>
+    </div>
+    <div class="creator-subtle-card">
+      <img
+        class="creator-avatar"
+        src="assets/assets/images/ui/creator_janosos.png"
+        alt="Janosos"
+      >
+      <div class="creator-meta">
+        <span class="creator-role">Creador y Desarrollador</span>
+        <span class="creator-name">Janosos</span>
+      </div>
     </div>
   </div>
 
   <script>
-    // Ensure keyboard focus (WASD / Arrows / 1-2-3 / ESC) works immediately when embedded or clicked.
     window.addEventListener('pointerdown', function () {
-      if (document.activeElement && document.activeElement.blur) {
-        // Keep focus on window/canvas for Flame hardware keyboard events.
-      }
       window.focus();
     }, { passive: true });
 
@@ -133,14 +203,13 @@
         if (loader && loader.parentNode) {
           loader.parentNode.removeChild(loader);
         }
-      }, 400);
+      }, 260);
     }
 
     window.addEventListener('flutter-first-frame', dismissSaloonLoader);
-    // Safety fallback observer once Flutter mounts <flutter-view> or <flt-glass-pane>.
     var obs = new MutationObserver(function () {
       if (document.querySelector('flutter-view, flt-glass-pane')) {
-        setTimeout(dismissSaloonLoader, 250);
+        setTimeout(dismissSaloonLoader, 180);
         obs.disconnect();
       }
     });

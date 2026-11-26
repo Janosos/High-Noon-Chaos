@@ -385,17 +385,18 @@ void main() {
 
         expect(find.text('CARTELES SE BUSCA'), findsOneWidget);
 
-        // Verify all 7 Playable cowboys from characters.json (zero locked behind PRÓXIMAMENTE)
-        expect(find.text('Arturo Morgán'), findsWidgets);
-        expect(find.text('El Comisario Leño'), findsWidgets);
-        expect(find.text('El Tipo Sin Apodo'), findsWidgets);
-        expect(find.text('Yango el Desencadenado'), findsWidgets);
-        expect(find.text('Gringo el Camaleón'), findsWidgets);
-        expect(find.text('El Mariachi Solitario'), findsWidgets);
-        expect(find.text('El Jinete Calavera'), findsWidgets);
+        // Top character-name pills removed -> each hero name appears once (in its poster card), and zero JUGAR button!
+        expect(find.text('Arturo Morgán'), findsOneWidget);
+        expect(find.text('El Comisario Leño'), findsOneWidget);
+        expect(find.text('El Tipo Sin Apodo'), findsOneWidget);
+        expect(find.text('Yango el Desencadenado'), findsOneWidget);
+        expect(find.text('Gringo el Camaleón'), findsOneWidget);
+        expect(find.text('El Mariachi Solitario'), findsOneWidget);
+        expect(find.text('El Jinete Calavera'), findsOneWidget);
         expect(find.text('PRÓXIMAMENTE'), findsNothing);
+        expect(find.text('JUGAR'), findsNothing);
 
-        // Unlock El Comisario Leño (250 Gold) via poster button
+        // Step 1: Unlock El Comisario Leño (250 Gold) -> unlocked, still must be chosen via ELEGIR first!
         expect(
           ctx.meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
           isFalse,
@@ -407,10 +408,16 @@ void main() {
           ctx.meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
           isTrue,
         );
-        expect(ctx.meta.selectedCharacterId, CharacterModel.idComisarioLeno);
+        expect(ctx.meta.selectedCharacterId, CharacterModel.idArturoMorgan);
         expect(ctx.meta.totalGold, 2600 - 250);
+        expect(find.text('JUGAR'), findsNothing);
 
-        // Launch duel directly with newly unlocked El Comisario Leño!
+        // Step 2: Explicitly select El Comisario Leño via ELEGIR
+        await tester.tap(find.text('ELEGIR').first);
+        await tester.pump();
+        expect(ctx.meta.selectedCharacterId, CharacterModel.idComisarioLeno);
+
+        // Step 3: Launch duel via ¡A DUELO!
         await tester.tap(find.text('¡A DUELO!'));
         await tester.pump();
 

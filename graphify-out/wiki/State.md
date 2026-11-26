@@ -13,11 +13,11 @@
 - **IntroSplashOverlay** (3 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **LevelUpOverlay** (3 connections) — `lib/ui/overlays/level_up_overlay.dart`
 - **_LevelUpOverlayState** (3 connections) — `lib/ui/overlays/level_up_overlay.dart`
+- **_PokerUpgradeCard** (3 connections) — `lib/ui/overlays/level_up_overlay.dart`
+- **_PokerUpgradeCardState** (3 connections) — `lib/ui/overlays/level_up_overlay.dart`
 - **MainMenuOverlay** (3 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **SettingsOverlay** (3 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **_SettingsOverlayState** (3 connections) — `lib/ui/overlays/settings_overlay.dart`
-- **WesternPlankButton** (3 connections) — `lib/ui/theme/western_cartoon_theme.dart`
-- **_WesternPlankButtonState** (3 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **SingleTickerProviderStateMixin** (2 connections)
 
 ## Relationships
@@ -27,7 +27,7 @@
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (2 shared connections)
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) (2 shared connections)
 - [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (2 shared connections)
+- [WesternPlankButton](WesternPlankButton.md) (2 shared connections)
 
 ## Source Files
 
@@ -36,7 +36,6 @@
 - `lib/ui/overlays/level_up_overlay.dart`
 - `lib/ui/overlays/main_menu_overlay.dart`
 - `lib/ui/overlays/settings_overlay.dart`
-- `lib/ui/theme/western_cartoon_theme.dart`
 
 ## Audit Trail
 

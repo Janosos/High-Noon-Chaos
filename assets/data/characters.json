@@ -9,7 +9,7 @@
       "isPlayableMvp": true,
       "unlockCost": 0,
       "startingWeaponId": "revolver_accion_simple",
-      "portraitAsset": "ui/portraits/arturo_morgan.png",
+      "portraitAsset": "ui/portraits/new_portraits/arturo.png",
       "spriteSheetAsset": "characters/arturo_morgan_sheet.png",
       "stats": {
         "maxHp": 120.0,
@@ -36,7 +36,7 @@
       "isPlayableMvp": true,
       "unlockCost": 250,
       "startingWeaponId": "lazo_giratorio",
-      "portraitAsset": "ui/portraits/comisario_leno.png",
+      "portraitAsset": "ui/portraits/new_portraits/comisario.png",
       "spriteSheetAsset": "characters/comisario_leno_sheet.png",
       "stats": {
         "maxHp": 140.0,
@@ -62,7 +62,7 @@
       "isPlayableMvp": true,
       "unlockCost": 500,
       "startingWeaponId": "rifle_francotirador",
-      "portraitAsset": "ui/portraits/tipo_sin_apodo.png",
+      "portraitAsset": "ui/portraits/new_portraits/tiposinapodo.png",
       "spriteSheetAsset": "characters/tipo_sin_apodo_sheet.png",
       "stats": {
         "maxHp": 100.0,
@@ -89,7 +89,7 @@
       "isPlayableMvp": true,
       "unlockCost": 750,
       "startingWeaponId": "doble_revolver",
-      "portraitAsset": "ui/portraits/yango_desencadenado.png",
+      "portraitAsset": "ui/portraits/new_portraits/yango.png",
       "spriteSheetAsset": "characters/yango_desencadenado_sheet.png",
       "stats": {
         "maxHp": 115.0,
@@ -116,7 +116,7 @@
       "isPlayableMvp": true,
       "unlockCost": 900,
       "startingWeaponId": "lenguetazo_rapido",
-      "portraitAsset": "ui/portraits/gringo_camaleon.png",
+      "portraitAsset": "ui/portraits/new_portraits/gringo.png",
       "spriteSheetAsset": "characters/gringo_camaleon_sheet.png",
       "stats": {
         "maxHp": 95.0,
@@ -143,7 +143,7 @@
       "isPlayableMvp": true,
       "unlockCost": 1100,
       "startingWeaponId": "estuche_lanzacohetes",
-      "portraitAsset": "ui/portraits/mariachi_solitario.png",
+      "portraitAsset": "ui/portraits/new_portraits/mariachi.png",
       "spriteSheetAsset": "characters/mariachi_solitario_sheet.png",
       "stats": {
         "maxHp": 130.0,
@@ -170,7 +170,7 @@
       "isPlayableMvp": true,
       "unlockCost": 1500,
       "startingWeaponId": "cadena_de_fuego",
-      "portraitAsset": "ui/portraits/jinete_calavera.png",
+      "portraitAsset": "ui/portraits/new_portraits/jinete.png",
       "spriteSheetAsset": "characters/jinete_calavera_sheet.png",
       "stats": {
         "maxHp": 125.0,

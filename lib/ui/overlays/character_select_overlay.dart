@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -172,41 +173,46 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                           rosterCount: roster.length,
                           posterStride: posterStride,
                         ),
-                        SizedBox(height: compact ? 6 : 10),
-                        _buildQuickRosterStrip(
-                          roster: roster,
-                          posterStride: posterStride,
-                          compact: compact,
-                        ),
-                        SizedBox(height: compact ? 6 : 10),
+                        SizedBox(height: compact ? 8 : 12),
                         Expanded(
-                          child: SingleChildScrollView(
+                          child: ScrollConfiguration(
+                            behavior: ScrollConfiguration.of(context).copyWith(
+                              dragDevices: const <PointerDeviceKind>{
+                                PointerDeviceKind.touch,
+                                PointerDeviceKind.mouse,
+                                PointerDeviceKind.trackpad,
+                                PointerDeviceKind.stylus,
+                              },
+                            ),
                             child: SingleChildScrollView(
-                              controller: _carouselController,
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 4,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  for (var i = 0; i < roster.length; i++) ...<
-                                    Widget
-                                  >[
-                                    if (i > 0) SizedBox(width: posterGap),
-                                    SizedBox(
-                                      width: posterWidth,
-                                      child: _buildWantedPosterCard(
-                                        hero: roster[i],
-                                        isFocused: i == _focusedIndex,
-                                        compact: compact,
-                                        onFocusTap: () =>
-                                            setState(() => _focusedIndex = i),
+                              child: SingleChildScrollView(
+                                controller: _carouselController,
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 4,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    for (var i = 0; i < roster.length; i++) ...<
+                                      Widget
+                                    >[
+                                      if (i > 0) SizedBox(width: posterGap),
+                                      SizedBox(
+                                        width: posterWidth,
+                                        child: _buildWantedPosterCard(
+                                          hero: roster[i],
+                                          isFocused: i == _focusedIndex,
+                                          compact: compact,
+                                          onFocusTap: () =>
+                                              setState(() => _focusedIndex = i),
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -294,81 +300,6 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildQuickRosterStrip({
-    required List<CharacterModel> roster,
-    required double posterStride,
-    required bool compact,
-  }) {
-    final meta = widget.game.metaProgression;
-    return SizedBox(
-      height: compact ? 28 : 34,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: roster.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 6),
-        itemBuilder: (context, index) {
-          final hero = roster[index];
-          final isSelected = meta.selectedCharacterId == hero.id;
-          final isFocused = index == _focusedIndex;
-          final isExpansion = !hero.isPlayableMvp;
-
-          return GestureDetector(
-            onTap: () => _scrollToIndex(index, posterStride, roster.length),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? 8 : 11,
-                vertical: 4,
-              ),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? WesternCartoonTheme.cactusGreen
-                    : isFocused
-                    ? WesternCartoonTheme.saloonWoodLight
-                    : WesternCartoonTheme.saloonWoodDark,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: isFocused
-                      ? WesternCartoonTheme.sheriffGold
-                      : WesternCartoonTheme.inkBlack,
-                  width: 2.2,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (isExpansion) ...<Widget>[
-                    const Icon(
-                      Icons.schedule_rounded,
-                      size: 13,
-                      color: WesternCartoonTheme.parchmentAged,
-                    ),
-                    const SizedBox(width: 4),
-                  ] else if (isSelected) ...<Widget>[
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 14,
-                      color: WesternCartoonTheme.sheriffGold,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Text(
-                    hero.name,
-                    style: WesternCartoonTheme.outlinedLabelStyle(
-                      fontSize: compact ? 11 : 12,
-                      color: isExpansion
-                          ? WesternCartoonTheme.parchmentAged
-                          : WesternCartoonTheme.parchmentCream,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -461,6 +392,8 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                                 child: Image.asset(
                                   hero.portraitFlutterPath,
                                   fit: BoxFit.cover,
+                                  cacheWidth: 512,
+                                  cacheHeight: 512,
                                 ),
                               ),
                             ),
@@ -809,31 +742,13 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                             widget.game.startRun(characterId: hero.id),
                       )
                     else
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: WesternPlankButton(
-                              label: 'ELEGIR',
-                              fillColor: WesternCartoonTheme.saloonWoodMid,
-                              compact: true,
-                              onPressed: () => meta.selectCharacter(hero.id),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          WesternPlankButton(
-                            label: 'JUGAR',
-                            fillColor: WesternCartoonTheme.cactusGreen,
-                            compact: true,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            onPressed: () async {
-                              await meta.selectCharacter(hero.id);
-                              widget.game.startRun(characterId: hero.id);
-                            },
-                          ),
-                        ],
+                      WesternPlankButton(
+                        label: 'ELEGIR',
+                        icon: Icons.check_circle_outline_rounded,
+                        fillColor: WesternCartoonTheme.saloonWoodMid,
+                        width: double.infinity,
+                        compact: true,
+                        onPressed: () => meta.selectCharacter(hero.id),
                       ),
                   ],
                 ),
@@ -860,7 +775,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
           onPressed: widget.game.showMainMenu,
         ),
         WesternPlankButton(
-          label: 'DUELO CON ${selectedHero.name.toUpperCase()}',
+          label: '¡A DUELO! (${selectedHero.name.toUpperCase()})',
           icon: Icons.play_arrow_rounded,
           fillColor: WesternCartoonTheme.cactusGreen,
           compact: compact,

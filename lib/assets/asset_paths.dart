@@ -84,19 +84,22 @@ abstract final class AssetPaths {
   static const String iconSkullKill = 'ui/icon_skull_kill.png';
 
   // ---------------------------------------------------------------------------
-  // Character Portraits (assets/images/ui/portraits/ - 512x512)
+  // Character Portraits (assets/images/ui/portraits/new_portraits/ - 1254x1254)
   // ---------------------------------------------------------------------------
-  static const String portraitArturoMorgan = 'ui/portraits/arturo_morgan.png';
-  static const String portraitComisarioLeno = 'ui/portraits/comisario_leno.png';
-  static const String portraitTipoSinApodo = 'ui/portraits/tipo_sin_apodo.png';
+  static const String portraitArturoMorgan =
+      'ui/portraits/new_portraits/arturo.png';
+  static const String portraitComisarioLeno =
+      'ui/portraits/new_portraits/comisario.png';
+  static const String portraitTipoSinApodo =
+      'ui/portraits/new_portraits/tiposinapodo.png';
   static const String portraitYangoDesencadenado =
-      'ui/portraits/yango_desencadenado.png';
+      'ui/portraits/new_portraits/yango.png';
   static const String portraitGringoCamaleon =
-      'ui/portraits/gringo_camaleon.png';
+      'ui/portraits/new_portraits/gringo.png';
   static const String portraitMariachiSolitario =
-      'ui/portraits/mariachi_solitario.png';
+      'ui/portraits/new_portraits/mariachi.png';
   static const String portraitJineteCalavera =
-      'ui/portraits/jinete_calavera.png';
+      'ui/portraits/new_portraits/jinete.png';
 
   /// Resolves the portrait relative path for any character ID.
   static String portraitForCharacter(String characterId) {
@@ -117,7 +120,7 @@ abstract final class AssetPaths {
       case 'jinete_calavera':
         return portraitJineteCalavera;
       default:
-        return 'ui/portraits/$characterId.png';
+        return 'ui/portraits/new_portraits/$characterId.png';
     }
   }
 
@@ -350,29 +353,34 @@ abstract final class AssetPaths {
   ];
 
   /// Preloads all available gameplay images into [images] (`game.images`),
-  /// tolerating missing PNGs gracefully while assets are still being generated.
+  /// tolerating missing PNGs gracefully and reporting incremental progress.
   static Future<int> preloadAvailableFlameImages(
     Images images, {
     AssetBundle? bundle,
+    void Function(int loadedCount, int totalCount)? onProgress,
   }) async {
     final assetBundle = bundle ?? rootBundle;
-    final results = await Future.wait<bool>(
-      gameplayFlameImages.map((relative) async {
-        final flameKey = flamePath(relative);
-        if (images.containsKey(flameKey)) {
-          return true;
-        }
+    final total = gameplayFlameImages.length;
+    var completed = 0;
+    var succeeded = 0;
+
+    for (final relative in gameplayFlameImages) {
+      final flameKey = flamePath(relative);
+      if (images.containsKey(flameKey)) {
+        succeeded += 1;
+      } else {
         final fullKey = flutterPath(relative);
         try {
           await assetBundle.load(fullKey);
           await images.load(flameKey);
-          return true;
+          succeeded += 1;
         } catch (_) {
           debugPrint('[AssetPaths] Skipping not-yet-generated asset: $fullKey');
-          return false;
         }
-      }),
-    );
-    return results.where((ok) => ok).length;
+      }
+      completed += 1;
+      onProgress?.call(completed, total);
+    }
+    return succeeded;
   }
 }

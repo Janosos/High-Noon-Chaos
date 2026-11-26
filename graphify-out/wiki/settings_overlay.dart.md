@@ -5,8 +5,8 @@
 ## Key Concepts
 
 - **settings_overlay.dart** (25 connections) — `lib/ui/overlays/settings_overlay.dart`
-- **package:material_ui/material_ui.dart** (12 connections)
-- **_ControlKeyBadge** (2 connections) — `lib/ui/overlays/settings_overlay.dart`
+- **../../game/high_noon_game.dart** (10 connections)
+- **_WesternToggleRow** (2 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **_WesternVolumeRow** (2 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **action** (1 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **build** (1 connections) — `lib/ui/overlays/settings_overlay.dart`
@@ -25,18 +25,18 @@
 
 ## Relationships
 
-- [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
-- [State](State.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
+- [StatelessWidget](StatelessWidget.md) (3 shared connections)
 - [main.dart](main.dart.md) (2 shared connections)
-- [HighNoonGame](HighNoonGame.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [State](State.md) (2 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [HighNoonGame](HighNoonGame.md) (1 shared connections)
 
 ## Source Files
 
@@ -44,7 +44,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 38 (100%)
+- EXTRACTED: 36 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

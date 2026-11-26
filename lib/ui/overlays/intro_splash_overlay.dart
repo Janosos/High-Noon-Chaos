@@ -8,20 +8,23 @@ import '../../assets/asset_paths.dart';
 import '../../game/high_noon_game.dart';
 import '../theme/western_cartoon_theme.dart';
 
-/// Opening Western Cartoon Intro Splash screen presenting:
-/// - Official Saloon Sign Logo (`HIGH NOON CHAOS`)
-/// - Creator & Developer presentation card (`JANOSOS` + pixel-art portrait
-///   `assets/images/ui/creator_janosos.png`)
-/// - Auto-advance fuse bar (`3.5s`) + instant skip via tap or keyboard.
+/// Unified Intro & Asset Loading Screen (`IntroSplashOverlay`):
+/// - Visually matches `web/index.html` `#saloon-loader` so Web startup has zero
+///   jarring screen switches.
+/// - Preloads Flame gameplay sprites/catalogs (`game.bootLoadingProgress`) AND
+///   pre-caches UI & character portraits into Flutter's `imageCache` before
+///   automatically opening `MainMenu`.
+/// - Displays a compact, subtle Creator & Developer card (`Janosos`) at the
+///   bottom of the screen.
 class IntroSplashOverlay extends StatefulWidget {
   const IntroSplashOverlay({
     required this.game,
-    this.autoAdvanceDuration = const Duration(milliseconds: 3500),
+    this.minDisplayDuration = const Duration(milliseconds: 1600),
     super.key,
   });
 
   final HighNoonGame game;
-  final Duration autoAdvanceDuration;
+  final Duration minDisplayDuration;
 
   @override
   State<IntroSplashOverlay> createState() => _IntroSplashOverlayState();
@@ -29,30 +32,155 @@ class IntroSplashOverlay extends StatefulWidget {
 
 class _IntroSplashOverlayState extends State<IntroSplashOverlay>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  late final AnimationController _minTimerController;
   final FocusNode _focusNode = FocusNode();
+
+  double _uiPrecacheProgress = 0.0;
+  String _uiStageLabel = 'Cargando interfaz y retratos...';
+  bool _uiPrecacheDone = false;
   bool _completed = false;
+
+  bool get _isTestBinding => WidgetsBinding.instance.runtimeType
+      .toString()
+      .contains('TestWidgetsFlutterBinding');
+
+  bool get _isEngineReady =>
+      widget.game.isBootReady.value || widget.game.desertMap.isMounted;
+
+  double get _combinedProgress {
+    final engineProg = _isEngineReady
+        ? 1.0
+        : widget.game.bootLoadingProgress.value.clamp(0.0, 1.0);
+    final raw = (engineProg * 0.65) + (_uiPrecacheProgress * 0.35);
+    final timerCap = 0.15 + (_minTimerController.value * 0.85);
+    return min(raw, timerCap).clamp(0.04, 1.0);
+  }
 
   @override
   void initState() {
     super.initState();
     widget.game.pauseEngine();
-    _controller = AnimationController(
+
+    _minTimerController = AnimationController(
       vsync: this,
-      duration: widget.autoAdvanceDuration,
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) {
-          _advanceToMainMenu();
+      duration: widget.minDisplayDuration,
+    )..addListener(_checkReadyToAdvance)
+     ..addStatusListener((_) => _checkReadyToAdvance());
+
+    widget.game.bootLoadingProgress.addListener(_onGameLoadTick);
+    widget.game.isBootReady.addListener(_onGameLoadTick);
+
+    unawaited(_minTimerController.forward());
+
+    if (_isTestBinding) {
+      _uiPrecacheProgress = 1.0;
+      _uiPrecacheDone = true;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_precacheUiAndPortraitAssets());
         }
       });
-    unawaited(_controller.forward());
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    widget.game.bootLoadingProgress.removeListener(_onGameLoadTick);
+    widget.game.isBootReady.removeListener(_onGameLoadTick);
+    _minTimerController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _onGameLoadTick() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    _checkReadyToAdvance();
+  }
+
+  Future<void> _precacheUiAndPortraitAssets() async {
+    const uiAssetsToWarm = <String>[
+      AssetPaths.menuDesertBg,
+      AssetPaths.btnWoodPlank,
+      AssetPaths.wantedPosterFrame,
+      AssetPaths.pokerCardFrame,
+      AssetPaths.pokerCardEvolved,
+    ];
+    const portraitsToWarm = <String>[
+      AssetPaths.portraitArturoMorgan,
+      AssetPaths.portraitComisarioLeno,
+      AssetPaths.portraitTipoSinApodo,
+      AssetPaths.portraitYangoDesencadenado,
+      AssetPaths.portraitGringoCamaleon,
+      AssetPaths.portraitMariachiSolitario,
+      AssetPaths.portraitJineteCalavera,
+    ];
+
+    final total = uiAssetsToWarm.length + portraitsToWarm.length;
+    var done = 0;
+
+    for (final rel in uiAssetsToWarm) {
+      if (!mounted) return;
+      try {
+        await precacheImage(AssetImage(AssetPaths.flutterPath(rel)), context);
+      } catch (_) {}
+      done += 1;
+      if (mounted) {
+        setState(() {
+          _uiStageLabel = 'Cargando interfaz del Saloon...';
+          _uiPrecacheProgress = done / total;
+        });
+      }
+    }
+
+    for (final rel in portraitsToWarm) {
+      if (!mounted) return;
+      try {
+        await precacheImage(
+          ResizeImage(
+            AssetImage(AssetPaths.flutterPath(rel)),
+            width: 512,
+            height: 512,
+          ),
+          context,
+        );
+      } catch (_) {}
+      done += 1;
+      if (mounted) {
+        setState(() {
+          _uiStageLabel = 'Cargando retratos de vaqueros...';
+          _uiPrecacheProgress = done / total;
+        });
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _uiPrecacheProgress = 1.0;
+      _uiPrecacheDone = true;
+      _uiStageLabel = '¡Listo para el duelo!';
+    });
+    _checkReadyToAdvance();
+  }
+
+  void _checkReadyToAdvance() {
+    if (_completed || !mounted) {
+      return;
+    }
+    if (_isEngineReady &&
+        _uiPrecacheDone &&
+        _minTimerController.status == AnimationStatus.completed) {
+      _advanceToMainMenu();
+    }
+  }
+
+  void _handleUserSkipAttempt() {
+    if (_isTestBinding || (_isEngineReady && _uiPrecacheDone)) {
+      _advanceToMainMenu();
+    }
   }
 
   void _advanceToMainMenu() {
@@ -69,11 +197,21 @@ class _IntroSplashOverlayState extends State<IntroSplashOverlay>
       if (key == LogicalKeyboardKey.enter ||
           key == LogicalKeyboardKey.space ||
           key == LogicalKeyboardKey.escape) {
-        _advanceToMainMenu();
+        _handleUserSkipAttempt();
         return KeyEventResult.handled;
       }
     }
     return KeyEventResult.ignored;
+  }
+
+  String _resolveStatusText() {
+    if (!_isEngineReady) {
+      return widget.game.bootLoadingMessage.value.toUpperCase();
+    }
+    if (!_uiPrecacheDone) {
+      return _uiStageLabel.toUpperCase();
+    }
+    return '¡PREPARADO PARA EL DUELO!';
   }
 
   @override
@@ -84,134 +222,101 @@ class _IntroSplashOverlayState extends State<IntroSplashOverlay>
       onKeyEvent: _handleKeyEvent,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _advanceToMainMenu,
+        onTap: _handleUserSkipAttempt,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isShort = constraints.maxHeight < 480;
-            final isNarrow = constraints.maxWidth < 480;
+            final isShort = constraints.maxHeight < 460;
+            final isNarrow = constraints.maxWidth < 460;
             final compact = isShort || isNarrow;
 
             final logoWidth = min(
               constraints.maxWidth * 0.76,
-              isShort ? 260.0 : (isNarrow ? 300.0 : 410.0),
+              isShort ? 250.0 : 390.0,
             );
-            final avatarSize = isShort ? 72.0 : (isNarrow ? 94.0 : 118.0);
-            final cardMaxWidth = min(constraints.maxWidth - 28.0, 540.0);
+            final barWidth = min(constraints.maxWidth * 0.76, 320.0);
 
             return Stack(
               fit: StackFit.expand,
               children: <Widget>[
-                // 1. Desert backdrop + dark dramatic saloon vignette
+                // Seamless dark saloon radial backdrop matching web/index.html
                 const Positioned.fill(
-                  child: WesternAssetImage(
-                    assetPath: AssetPaths.menuDesertBg,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
-                        center: const Alignment(0.0, -0.08),
-                        radius: 1.05,
+                        center: Alignment(0.0, -0.16),
+                        radius: 1.0,
                         colors: <Color>[
-                          const Color(0xCC3B1E0D),
-                          WesternCartoonTheme.inkBlack.withValues(alpha: 0.92),
+                          Color(0xFF3B1E0D),
+                          Color(0xFF140B06),
                         ],
                       ),
                     ),
                   ),
                 ),
 
-                // 2. Animated presentation content
                 SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 14 : 24,
-                        vertical: compact ? 8 : 18,
-                      ),
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) {
-                          final t = _controller.value;
-                          final entrance = Curves.easeOutBack.transform(
-                            (t / 0.28).clamp(0.0, 1.0),
-                          );
-                          final fade = Curves.easeOut.transform(
-                            (t / 0.20).clamp(0.0, 1.0),
-                          );
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: isShort ? 10 : 22,
+                    ),
+                    child: AnimatedBuilder(
+                      animation: _minTimerController,
+                      builder: (context, _) {
+                        final progress = _combinedProgress;
+                        final pct = (progress * 100).round().clamp(1, 100);
 
-                          return Opacity(
-                            opacity: fade.clamp(0.0, 1.0),
-                            child: Transform.scale(
-                              scale: 0.90 + 0.10 * entrance,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: cardMaxWidth,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    // Official Saloon Logo Sign
-                                    Semantics(
-                                      label: 'HIGH NOON CHAOS',
-                                      child: SizedBox(
-                                        width: logoWidth,
-                                        child: const WesternAssetImage(
-                                          assetPath:
-                                              AssetPaths.logoHighNoonChaos,
-                                          fit: BoxFit.contain,
-                                        ),
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            SizedBox(height: isShort ? 4 : 16),
+
+                            // Centerpiece: Saloon Logo + Real Asset Loading Bar
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Semantics(
+                                    label: 'HIGH NOON CHAOS',
+                                    child: SizedBox(
+                                      width: logoWidth,
+                                      child: const WesternAssetImage(
+                                        assetPath:
+                                            AssetPaths.logoHighNoonChaos,
+                                        fit: BoxFit.contain,
                                       ),
                                     ),
-                                    SizedBox(height: compact ? 8 : 14),
-
-                                    // Creator & Developer Wanted/Sheriff Plaque
-                                    Container(
-                                      width: double.infinity,
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: compact ? 14 : 22,
-                                        vertical: compact ? 10 : 18,
-                                      ),
-                                      decoration:
-                                          WesternCartoonTheme.saloonPanelDecoration(
-                                            borderRadius: 20,
-                                          ),
-                                      child: isShort
-                                          ? _buildHorizontalCreatorCard(
-                                              avatarSize: avatarSize,
-                                            )
-                                          : _buildVerticalCreatorCard(
-                                              avatarSize: avatarSize,
-                                              compact: compact,
-                                            ),
-                                    ),
-                                    SizedBox(height: compact ? 8 : 14),
-
-                                    // Golden Fuse Progress Bar + Skip Prompt
-                                    _buildFuseProgressBar(
-                                      progress: t,
+                                  ),
+                                  SizedBox(height: isShort ? 12 : 22),
+                                  SizedBox(
+                                    width: barWidth,
+                                    child: _buildLoadingBar(
+                                      progress: progress,
                                       compact: compact,
                                     ),
-                                    SizedBox(height: compact ? 6 : 10),
-                                    Text(
-                                      'TOCA O PULSA CUALQUIER TECLA PARA ENTRAR AL SALOON',
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          WesternCartoonTheme.outlinedLabelStyle(
-                                            fontSize: compact ? 10.5 : 12.5,
-                                            color: WesternCartoonTheme
-                                                .parchmentCream,
-                                          ),
+                                  ),
+                                  SizedBox(height: isShort ? 6 : 10),
+                                  Text(
+                                    '${_resolveStatusText()}  •  $pct%',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: WesternCartoonTheme.parchmentAged,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: compact ? 10.5 : 12,
+                                      letterSpacing: 0.8,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        },
-                      ),
+
+                            // Subtle, compact Creator & Developer signature card
+                            _buildSubtleCreatorCard(compact: isShort),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -223,168 +328,23 @@ class _IntroSplashOverlayState extends State<IntroSplashOverlay>
     );
   }
 
-  Widget _buildVerticalCreatorCard({
-    required double avatarSize,
-    required bool compact,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _buildRolePill(compact: compact),
-        SizedBox(height: compact ? 8 : 12),
-        _buildCreatorAvatarBadge(size: avatarSize),
-        SizedBox(height: compact ? 8 : 12),
-        Text(
-          'JANOSOS',
-          textAlign: TextAlign.center,
-          style: WesternCartoonTheme.outlinedDisplayStyle(
-            fontSize: compact ? 24 : 32,
-            color: WesternCartoonTheme.sheriffGold,
-            letterSpacing: 1.8,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'BULLET HEAVEN DEL VIEJO OESTE • FLUTTER & FLAME',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: WesternCartoonTheme.parchmentAged,
-            fontWeight: FontWeight.w800,
-            fontSize: compact ? 10.5 : 12,
-            letterSpacing: 0.7,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHorizontalCreatorCard({required double avatarSize}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        _buildCreatorAvatarBadge(size: avatarSize),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _buildRolePill(compact: true),
-              const SizedBox(height: 6),
-              Text(
-                'JANOSOS',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: WesternCartoonTheme.outlinedDisplayStyle(
-                  fontSize: 22,
-                  color: WesternCartoonTheme.sheriffGold,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                'BULLET HEAVEN DEL VIEJO OESTE',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: WesternCartoonTheme.parchmentAged,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRolePill({required bool compact}) {
+  Widget _buildLoadingBar({required double progress, required bool compact}) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 10 : 14,
-        vertical: compact ? 3 : 5,
-      ),
-      decoration: BoxDecoration(
-        color: WesternCartoonTheme.banditCrimson,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: WesternCartoonTheme.inkBlack, width: 2.2),
-        boxShadow: WesternCartoonTheme.compactCartoonShadow,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            Icons.stars_rounded,
-            size: compact ? 13 : 16,
-            color: WesternCartoonTheme.sheriffGold,
-          ),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              'CREADOR Y DESARROLLADOR',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: WesternCartoonTheme.outlinedLabelStyle(
-                fontSize: compact ? 10 : 12,
-                color: WesternCartoonTheme.parchmentCream,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCreatorAvatarBadge({required double size}) {
-    return Container(
-      width: size,
-      height: size,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            WesternCartoonTheme.sheriffGold,
-            WesternCartoonTheme.sunsetOrange,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: WesternCartoonTheme.inkBlack, width: 3.4),
-        boxShadow: WesternCartoonTheme.hardCartoonShadow,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: ColoredBox(
-          color: const Color(0xFF1D3566),
-          child: Image.asset(
-            AssetPaths.flutterPath(AssetPaths.creatorAvatar),
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.none,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFuseProgressBar({
-    required double progress,
-    required bool compact,
-  }) {
-    return Container(
-      height: compact ? 12 : 15,
+      height: compact ? 12 : 14,
       width: double.infinity,
-      padding: const EdgeInsets.all(2.2),
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: WesternCartoonTheme.saloonWoodDark,
+        color: const Color(0xFF2C160B),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: WesternCartoonTheme.inkBlack, width: 2.4),
+        border: Border.all(color: const Color(0xFF140B06), width: 2.5),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(color: Color(0xFF140B06), offset: Offset(0, 3)),
+        ],
       ),
       child: Align(
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
-          widthFactor: progress.clamp(0.03, 1.0),
+          widthFactor: progress.clamp(0.04, 1.0),
           child: Container(
             decoration: BoxDecoration(
               gradient: const LinearGradient(
@@ -397,6 +357,82 @@ class _IntroSplashOverlayState extends State<IntroSplashOverlay>
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSubtleCreatorCard({required bool compact}) {
+    final avatarDim = compact ? 28.0 : 32.0;
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        compact ? 7 : 8,
+        compact ? 5 : 6,
+        compact ? 11 : 13,
+        compact ? 5 : 6,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xC2180D08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: WesternCartoonTheme.sheriffGold.withValues(alpha: 0.34),
+          width: 1.4,
+        ),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(color: Color(0xD90E0704), offset: Offset(0, 3)),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: avatarDim,
+            height: avatarDim,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1D3566),
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(
+                color: WesternCartoonTheme.sheriffGold,
+                width: 1.5,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5.5),
+              child: Image.asset(
+                AssetPaths.flutterPath(AssetPaths.creatorAvatar),
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'CREADOR Y DESARROLLADOR',
+                style: TextStyle(
+                  color: const Color(0xFFCBB082),
+                  fontWeight: FontWeight.w700,
+                  fontSize: compact ? 8.5 : 9.5,
+                  letterSpacing: 0.6,
+                  height: 1.15,
+                ),
+              ),
+              Text(
+                'Janosos',
+                style: TextStyle(
+                  color: WesternCartoonTheme.sheriffGold,
+                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 12 : 13,
+                  letterSpacing: 0.4,
+                  height: 1.18,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -7,8 +7,8 @@
 ## Connections by Relation
 
 ### calls
-- generate_logo_high_noon_chaos() `EXTRACTED`
-- generate_boss_sheriff_skull_sheet() `EXTRACTED`
+- [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `EXTRACTED`
+- [generate_boss_sheriff_skull_sheet()](generate_boss_sheriff_skull_sheet.md) `EXTRACTED`
 - generate_all_projectiles_and_pickups() `EXTRACTED`
 - generate_bandit_sheet() `EXTRACTED`
 - generate_skeleton_cowboy_sheet() `EXTRACTED`

@@ -1,46 +1,50 @@
 # intro_splash_overlay.dart
 
-> 22 nodes · cohesion 0.09
+> 28 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **intro_splash_overlay.dart** (29 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **dart:math** (14 connections)
-- **AnimationController** (2 connections)
+- **intro_splash_overlay.dart** (37 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **bool get** (9 connections)
 - **dart:async** (1 connections)
 - **Duration** (1 connections)
 - **FocusNode** (1 connections)
 - **_advanceToMainMenu** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **autoAdvanceDuration** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **build** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_buildCreatorAvatarBadge** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_buildFuseProgressBar** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_buildHorizontalCreatorCard** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_buildRolePill** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_buildVerticalCreatorCard** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_buildLoadingBar** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_buildSubtleCreatorCard** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_checkReadyToAdvance** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_completed** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **_controller** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **createState** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **dispose** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_focusNode** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **game** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_handleKeyEvent** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_handleUserSkipAttempt** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **initState** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_isEngineReady** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_isTestBinding** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **minDisplayDuration** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_minTimerController** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_onGameLoadTick** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_precacheUiAndPortraitAssets** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- **_resolveStatusText** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [main_menu_overlay.dart](main_menu_overlay.dart.md) (2 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
 - [State](State.md) (2 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
-- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
+- [character_model.dart](character_model.dart.md) (1 shared connections)
+- [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [HighNoonGame](HighNoonGame.md) (1 shared connections)
+- [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -48,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 43 (100%)
+- EXTRACTED: 45 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

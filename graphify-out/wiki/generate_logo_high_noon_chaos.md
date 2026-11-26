@@ -1,6 +1,6 @@
-# generate_portrait_jinete_calavera()
+# generate_logo_high_noon_chaos()
 
-> God node · 21 connections · `tools/generate_unique_portraits.py`
+> God node · 16 connections · `tools/_art_environment_and_ui.py`
 
 **Community:** [CartoonCanvas](CartoonCanvas.md)
 
@@ -10,24 +10,23 @@
 - [CartoonCanvas](CartoonCanvas.md) `EXTRACTED`
 - [save_png()](save_png.md) `EXTRACTED`
 - .finalize() `INFERRED`
+- [generate_all()](generate_all.md) `EXTRACTED`
 - .composite() `INFERRED`
 - .new_layer() `INFERRED`
 - [with_alpha()](with_alpha.md) `EXTRACTED`
-- math `EXTRACTED`
-- .ground_shadow() `INFERRED`
 - [star_polygon()](star_polygon.md) `EXTRACTED`
-- .stroke_polyline() `INFERRED`
-- draw_dust_plumes_and_pebbles() `EXTRACTED`
-- draw_cartoon_fist() `EXTRACTED`
-- draw_vignette_border() `EXTRACTED`
-- paint_radial_glow() `EXTRACTED`
-- .cel_round_rect() `INFERRED`
-- paint_vertical_gradient() `EXTRACTED`
-- smooth_curve() `EXTRACTED`
-- main() `EXTRACTED`
+- _draw_crossed_revolver() `EXTRACTED`
+- _draw_bullet_hole() `EXTRACTED`
+- load_western_font() `EXTRACTED`
 
 ### contains
-- generate_unique_portraits.py `EXTRACTED`
+- _art_environment_and_ui.py `EXTRACTED`
+
+### imports
+- generate_cartoon_assets.py `EXTRACTED`
+
+### rationale_for
+- Generate 800x300 RGBA saloon sign logo with chains, crossed revolvers, sheriff… `EXTRACTED`
 
 ### references
 - Path `EXTRACTED`

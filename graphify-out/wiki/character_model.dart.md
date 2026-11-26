@@ -33,14 +33,14 @@
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (2 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (2 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 
 ## Source Files

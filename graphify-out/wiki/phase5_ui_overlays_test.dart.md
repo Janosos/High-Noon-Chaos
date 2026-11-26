@@ -1,11 +1,12 @@
 # phase5_ui_overlays_test.dart
 
-> 21 nodes · cohesion 0.10
+> 22 nodes · cohesion 0.09
 
 ## Key Concepts
 
 - **phase5_ui_overlays_test.dart** (35 connections) — `test/phase5_ui_overlays_test.dart`
-- **package:shared_preferences/shared_preferences.dart** (5 connections)
+- **package:flame/components.dart** (17 connections)
+- **package:flutter/services.dart** (8 connections)
 - **CharacterCatalog** (3 connections) — `lib/models/character_model.dart`
 - **WeaponCatalog** (3 connections) — `lib/models/weapon_model.dart`
 - **required Size size,
@@ -30,17 +31,17 @@
 ## Relationships
 
 - [widget_test.dart](widget_test.dart.md) (8 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (4 shared connections)
 - [List](List.md) (3 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
+- [character_model.dart](character_model.dart.md) (2 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (2 shared connections)
+- [player_component.dart](player_component.dart.md) (2 shared connections)
 - [main.dart](main.dart.md) (2 shared connections)
-- [character_model.dart](character_model.dart.md) (1 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
-- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
-- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (1 shared connections)
-- [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
+- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
+- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -50,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 43 (100%)
+- EXTRACTED: 62 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
