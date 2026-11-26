@@ -8,6 +8,7 @@ import 'ui/overlays/cantina_overlay.dart';
 import 'ui/overlays/character_select_overlay.dart';
 import 'ui/overlays/game_over_overlay.dart';
 import 'ui/overlays/hud_overlay.dart';
+import 'ui/overlays/intro_splash_overlay.dart';
 import 'ui/overlays/level_up_overlay.dart';
 import 'ui/overlays/main_menu_overlay.dart';
 import 'ui/overlays/pause_overlay.dart';
@@ -36,19 +37,21 @@ Future<void> main() async {
 }
 
 /// Root Flutter application hosting [GameWidget] and reactive Western Cartoon
-/// overlays (`MainMenu`, `CharacterSelect`, `Cantina`, `Settings`, `Hud`,
-/// `LevelUp`, `Pause`, `GameOver`).
+/// overlays (`IntroSplash`, `MainMenu`, `CharacterSelect`, `Cantina`,
+/// `Settings`, `Hud`, `LevelUp`, `Pause`, `GameOver`).
 class HighNoonChaosApp extends StatelessWidget {
   const HighNoonChaosApp({
     required this.game,
     required this.metaProgression,
     required this.sessionState,
+    this.showIntroOnBoot = true,
     super.key,
   });
 
   final HighNoonGame game;
   final MetaProgression metaProgression;
   final GameSessionState sessionState;
+  final bool showIntroOnBoot;
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +62,12 @@ class HighNoonChaosApp extends StatelessWidget {
       home: Scaffold(
         body: GameWidget<HighNoonGame>(
           game: game,
-          initialActiveOverlays: const <String>[HighNoonOverlays.mainMenu],
+          initialActiveOverlays: showIntroOnBoot
+              ? const <String>[HighNoonOverlays.introSplash]
+              : const <String>[HighNoonOverlays.mainMenu],
           overlayBuilderMap: <String, OverlayWidgetBuilder<HighNoonGame>>{
+            HighNoonOverlays.introSplash: (context, game) =>
+                IntroSplashOverlay(game: game),
             HighNoonOverlays.mainMenu: (context, game) =>
                 MainMenuOverlay(game: game),
             HighNoonOverlays.characterSelect: (context, game) =>

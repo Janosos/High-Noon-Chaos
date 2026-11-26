@@ -1,12 +1,13 @@
 # phase3_gameplay_loop_test.dart
 
-> 22 nodes · cohesion 0.09
+> 23 nodes · cohesion 0.09
 
 ## Key Concepts
 
-- **phase3_gameplay_loop_test.dart** (41 connections) — `test/phase3_gameplay_loop_test.dart`
+- **phase3_gameplay_loop_test.dart** (43 connections) — `test/phase3_gameplay_loop_test.dart`
 - **package:high_noon_chaos/game/components/enemy_component.dart** (1 connections)
 - **package:high_noon_chaos/game/components/hazard_component.dart** (1 connections)
+- **package:high_noon_chaos/game/components/player_component.dart** (1 connections)
 - **package:high_noon_chaos/game/components/projectile_component.dart** (1 connections)
 - **package:high_noon_chaos/game/world/infinite_desert_map.dart** (1 connections)
 - **addGold** (1 connections) — `test/phase3_gameplay_loop_test.dart`
@@ -30,13 +31,12 @@
 ## Relationships
 
 - [widget_test.dart](widget_test.dart.md) (7 shared connections)
+- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (4 shared connections)
 - [PositionComponent](PositionComponent.md) (3 shared connections)
-- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (3 shared connections)
 - [List](List.md) (3 shared connections)
-- [HasGameReference](HasGameReference.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -44,7 +44,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 41 (100%)
+- EXTRACTED: 43 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

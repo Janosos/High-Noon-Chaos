@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:high_noon_chaos/assets/asset_paths.dart';
 import 'package:high_noon_chaos/game/components/enemy_component.dart';
 import 'package:high_noon_chaos/game/components/hazard_component.dart';
+import 'package:high_noon_chaos/game/components/player_component.dart';
 import 'package:high_noon_chaos/game/components/projectile_component.dart';
 import 'package:high_noon_chaos/game/high_noon_game.dart';
 import 'package:high_noon_chaos/game/world/infinite_desert_map.dart';
@@ -576,6 +577,143 @@ void main() {
         await _pumpFrames(tester, frames: 40);
         expect(tester.takeException(), isNull);
         expect(game.sessionState.runKills.value, 22);
+      },
+    );
+
+    testWidgets(
+      '8-Directional character animation maps all 8 octants cleanly with 512x512 sheets',
+      (tester) async {
+        final game = await _mountTestGame(tester);
+        await tester.runAsync(() async {
+          game.images.prefix = AssetPaths.flameImagesPrefix;
+          await AssetPaths.preloadAvailableFlameImages(game.images);
+        });
+
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        final player = game.playerComponent!;
+        final octantCases = <(Vector2, FacingDirection8)>[
+          (Vector2(0.0, 1.0), FacingDirection8.down),
+          (Vector2(1.0, 1.0), FacingDirection8.downRight),
+          (Vector2(1.0, 0.0), FacingDirection8.right),
+          (Vector2(1.0, -1.0), FacingDirection8.upRight),
+          (Vector2(0.0, -1.0), FacingDirection8.up),
+          (Vector2(-1.0, -1.0), FacingDirection8.upLeft),
+          (Vector2(-1.0, 0.0), FacingDirection8.left),
+          (Vector2(-1.0, 1.0), FacingDirection8.downLeft),
+        ];
+
+        for (final (vec, expectedDir) in octantCases) {
+          player.setSyntheticInput(vec);
+          await _pumpFrames(tester, frames: 3);
+          expect(player.facingDirection8, expectedDir);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
+    testWidgets(
+      '4 Newly Playable Cowboys (Yango, Gringo, Mariachi, Jinete) execute unique weapons and passives',
+      (tester) async {
+        final game = await _mountTestGame(tester);
+
+        // 1. Yango el Desencadenado: Doble Revólver + Furia Desencadenada (missing HP scales fire-rate & crit)
+        game.startNewRun(
+          characterId: CharacterModel.idYangoDesencadenado,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        final yango = game.playerComponent!;
+        final fullHpFireRate = yango.effectiveFireRateMultiplier;
+        final fullHpCrit = yango.effectiveCritChance;
+        yango.takeDamage(60.0, allowDodge: false);
+        expect(yango.effectiveFireRateMultiplier, greaterThan(fullHpFireRate));
+        expect(yango.effectiveCritChance, greaterThan(fullHpCrit));
+
+        // 2. Gringo el Camaleón: Lengüetazo Rápido + +20% Gold + Dodge
+        game.startNewRun(
+          characterId: CharacterModel.idGringoCamaleon,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        expect(game.awardRunGold(100), 120);
+        final gringoTarget = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.mutantCactus,
+            spawnPosition: Vector2(110.0, 0.0),
+            elapsedMinutes: 1.0,
+          );
+        var magneticPulses = 0;
+        game.onMagneticPulse = (_, _) => magneticPulses += 1;
+        await _pumpFrames(tester, frames: 30);
+        expect(gringoTarget.currentHp, lessThan(gringoTarget.maxHp));
+        expect(magneticPulses, greaterThan(0));
+
+        // 3. El Mariachi Solitario: Estuche Lanzacohetes + +25% Area + Fiesta Shockwave every 4 volleys
+        game.startNewRun(
+          characterId: CharacterModel.idMariachiSolitario,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        expect(game.weaponManager.areaMultiplier, closeTo(1.25, 0.001));
+        final bossDummy = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bossScorpionKing,
+            spawnPosition: Vector2(125.0, 0.0),
+            elapsedMinutes: 6.0,
+          );
+        var sawFiestaShockwave = false;
+        for (var i = 0; i < 160; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          if (game.world.children.whereType<FiestaShockwaveComponent>().isNotEmpty) {
+            sawFiestaShockwave = true;
+            break;
+          }
+        }
+        expect(bossDummy.currentHp, lessThan(bossDummy.maxHp));
+        expect(sawFiestaShockwave, isTrue);
+
+        // 4. El Jinete Calavera: Cadena de Fuego orbital burn + Espíritu de Venganza death blast
+        game.startNewRun(
+          characterId: CharacterModel.idJineteCalavera,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        final chains = game.world.children
+            .whereType<SpinningLassoComponent>()
+            .where((c) => c.isHellfireChain)
+            .toList();
+        expect(chains.length, 1);
+
+        final victim = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bandit,
+            spawnPosition: Vector2(88.0, 0.0),
+            elapsedMinutes: 0.0,
+          );
+        final bystander = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.mutantCactus,
+            spawnPosition: Vector2(115.0, 0.0),
+            elapsedMinutes: 2.0,
+          );
+        final bystanderStartHp = bystander.currentHp;
+        victim.takeDamage(999.0); // Triggers Jinete's vengeance ember explosion!
+        expect(bystander.currentHp, lessThan(bystanderStartHp));
+        expect(bystander.isBurning, isTrue);
       },
     );
   });

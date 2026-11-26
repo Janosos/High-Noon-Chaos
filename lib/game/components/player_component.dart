@@ -16,6 +16,53 @@ import 'enemy_component.dart';
 import 'floating_text_component.dart';
 import 'hazard_component.dart';
 
+/// 8-directional compass orientation matching the 8 rows (`0..7`) of each
+/// `512x512` playable cowboy spritesheet (`64x64` cells x 8 frames per row).
+enum FacingDirection8 {
+  down(0),
+  downRight(1),
+  right(2),
+  upRight(3),
+  up(4),
+  upLeft(5),
+  left(6),
+  downLeft(7);
+
+  const FacingDirection8(this.rowIndex);
+
+  final int rowIndex;
+
+  /// Resolves the closest 45-degree octant for any 2D movement vector [dir].
+  static FacingDirection8 fromVector(Vector2 dir) {
+    if (dir.length2 < 0.0001) {
+      return FacingDirection8.down;
+    }
+    final angle = atan2(dir.y, dir.x);
+    final octant = (angle / (pi / 4.0)).round();
+    switch (octant) {
+      case 0:
+        return FacingDirection8.right;
+      case 1:
+        return FacingDirection8.downRight;
+      case 2:
+        return FacingDirection8.down;
+      case 3:
+        return FacingDirection8.downLeft;
+      case 4:
+      case -4:
+        return FacingDirection8.left;
+      case -3:
+        return FacingDirection8.upLeft;
+      case -2:
+        return FacingDirection8.up;
+      case -1:
+        return FacingDirection8.upRight;
+      default:
+        return FacingDirection8.down;
+    }
+  }
+}
+
 class _WesternJoystickBase extends PositionComponent {
   _WesternJoystickBase() : super(size: Vector2.all(120.0));
 
@@ -42,10 +89,8 @@ class _WesternJoystickBase extends PositionComponent {
 class _WesternJoystickKnob extends PositionComponent {
   _WesternJoystickKnob() : super(size: Vector2.all(48.0));
 
-  static final Paint _fillPaint = Paint()
-    ..color = const Color(0xDDFFC933);
-  static final Paint _hiPaint = Paint()
-    ..color = const Color(0xAAFFF3D6);
+  static final Paint _fillPaint = Paint()..color = const Color(0xDDFFC933);
+  static final Paint _hiPaint = Paint()..color = const Color(0xAAFFF3D6);
   static final Paint _outlinePaint = Paint()
     ..color = WesternCartoonTheme.inkBlack
     ..style = PaintingStyle.stroke
@@ -62,8 +107,6 @@ class _WesternJoystickKnob extends PositionComponent {
 }
 
 /// Cartoon Wild West touch joystick mounted in `camera.viewport`.
-/// Automatically hides when the run is not in `GameRunPhase.playing` or when
-/// `metaProgression.virtualJoystickEnabled` is disabled.
 class WesternVirtualJoystick extends JoystickComponent {
   WesternVirtualJoystick({required this.hostGame})
     : super(
@@ -103,9 +146,13 @@ class WesternVirtualJoystick extends JoystickComponent {
 ///
 /// Implements:
 /// - Normalized 8-way / analog 360° movement + walking dust particles.
-/// - `64x64` x8 cartoon spritesheet animations (`0..3` idle, `4..7` walk, flip).
+/// - True 8-directional `512x512` (`8x8` `64x64` cells) cartoon spritesheet
+///   animations (`down`, `downRight`, `right`, `upRight`, `up`, `upLeft`,
+///   `left`, `downLeft`, with 4 idle + 4 walk frames per direction).
 /// - Contact hitbox, i-frame window, passive HP regeneration, and local HP bar.
-/// - Signature passives for `arturo_morgan`, `comisario_leno`, and `tipo_sin_apodo`.
+/// - Signature passives for all 7 playable cowboys (`arturo_morgan`,
+///   `comisario_leno`, `tipo_sin_apodo`, `yango_desencadenado`,
+///   `gringo_camaleon`, `mariachi_solitario`, `jinete_calavera`).
 class PlayerComponent extends PositionComponent
     with HasGameReference<HighNoonGame>, KeyboardHandler, CollisionCallbacks {
   PlayerComponent({required this._character})
@@ -116,6 +163,7 @@ class PlayerComponent extends PositionComponent
       );
 
   static const double contactInvulnerabilityDuration = 0.46;
+  static const double dodgeInvulnerabilityDuration = 0.28;
   static const double baseHpRegenPerSecond = 0.65;
 
   static final Paint _normalPaint = Paint()..filterQuality = FilterQuality.low;
@@ -143,6 +191,15 @@ class PlayerComponent extends PositionComponent
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.4;
 
+  // Unchained fury ("Furia Desencadenada" - Yango) aura paints
+  static final Paint _furyFillPaint = Paint()
+    ..color = const Color(0x34D93228)
+    ..style = PaintingStyle.fill;
+  static final Paint _furyRingPaint = Paint()
+    ..color = WesternCartoonTheme.sunsetOrange
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.5;
+
   // Local cartoon HP bar paints
   static final Paint _hpFramePaint = Paint()
     ..color = WesternCartoonTheme.inkBlack;
@@ -161,6 +218,10 @@ class PlayerComponent extends PositionComponent
     ..color = WesternCartoonTheme.inkBlack
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3.0;
+  static final Paint _fallbackDirPaint = Paint()
+    ..color = WesternCartoonTheme.sheriffGold
+    ..strokeWidth = 3.2
+    ..strokeCap = StrokeCap.round;
 
   late final CircleHitbox _hitbox = CircleHitbox(
     radius: 17.0,
@@ -180,9 +241,10 @@ class PlayerComponent extends PositionComponent
   Vector2? _syntheticInputOverride;
 
   final Vector2 _inputVector = Vector2.zero();
-  final Vector2 _facingDirection = Vector2(1.0, 0.0);
+  final Vector2 _facingDirection = Vector2(0.0, 1.0);
   final Vector2 _zeroPos = Vector2.zero();
 
+  FacingDirection8 _facingDirection8 = FacingDirection8.down;
   bool _facingLeft = false;
   bool _isMoving = false;
   bool _isDead = false;
@@ -198,12 +260,20 @@ class PlayerComponent extends PositionComponent
   double _stationarySeconds = 0.0;
   double _focusAuraAngle = 0.0;
   double _snakeSummonTimer = 10.0;
+  int _dodgesTriggered = 0;
 
-  SpriteAnimationTicker? _idleTicker;
-  SpriteAnimationTicker? _walkTicker;
+  // 8-directional animation tickers (index = FacingDirection8.rowIndex 0..7)
+  final List<SpriteAnimationTicker> _idleTickers8 = <SpriteAnimationTicker>[];
+  final List<SpriteAnimationTicker> _walkTickers8 = <SpriteAnimationTicker>[];
+  bool _has8DirectionalSheet = false;
+
+  // Legacy 1-row fallback tickers (if a 512x64 test sheet is used)
+  SpriteAnimationTicker? _legacyIdleTicker;
+  SpriteAnimationTicker? _legacyWalkTicker;
 
   CharacterModel get character => _character;
   Vector2 get facingDirection => _facingDirection;
+  FacingDirection8 get facingDirection8 => _facingDirection8;
   bool get facingLeft => _facingLeft;
   bool get isMoving => _isMoving;
   bool get isDead => _isDead;
@@ -211,15 +281,23 @@ class PlayerComponent extends PositionComponent
   double get currentHp => _currentHp;
   double get stationarySeconds => _stationarySeconds;
   bool get isInvulnerable => _invulnerabilityTimer > 0.0;
+  int get dodgesTriggered => _dodgesTriggered;
+
+  /// Missing HP fraction (`0.0` at full HP -> `1.0` near zero HP).
+  double get missingHpRatio =>
+      _maxHp <= 0.0 ? 0.0 : (1.0 - (_currentHp / _maxHp)).clamp(0.0, 1.0);
 
   /// True when `El Tipo Sin Apodo` has stood still >= 1.0s (*"Mirada de Acero"*).
   bool get isStationaryFocusActive =>
       _character.passive.hasStationaryFocus &&
       _stationarySeconds >= _character.passive.stationaryThresholdSeconds;
 
-  /// Effective enemy spawn density multiplier (`1.10` for Arturo Morgán).
+  /// Effective enemy spawn density multiplier (`1.10` for Arturo, `1.08` for Jinete).
   double get enemyDensityMultiplier =>
       1.0 + _character.passive.enemyDensityBonus;
+
+  /// Character passive bonus to AoE & orbital radii (`+0.25` for Mariachi).
+  double get characterAreaBonus => _character.passive.areaRadiusBonus;
 
   /// Effective movement speed combining hero base, Cantina, and `botas_espuelas`.
   double get effectiveMoveSpeed {
@@ -235,33 +313,41 @@ class PlayerComponent extends PositionComponent
     return _character.stats.damageMultiplier * (1.0 + cantina + passiveWhisky);
   }
 
-  /// Effective fire-rate multiplier (`x2.0` when *Mirada de Acero* is active).
+  /// Effective fire-rate multiplier (`x2.0` on *Mirada de Acero*, up to `+65%` on
+  /// *Furia Desencadenada* as Yango loses HP).
   double get effectiveFireRateMultiplier {
     final focusMult = isStationaryFocusActive
         ? _character.passive.stationaryFireRateMultiplier
         : 1.0;
-    return _character.stats.attackSpeedMultiplier * focusMult;
+    final furyMult = _character.passive.hasUnchainedFury
+        ? (1.0 + missingHpRatio * _character.passive.missingHpMaxFireRateBonus)
+        : 1.0;
+    return _character.stats.attackSpeedMultiplier * focusMult * furyMult;
   }
 
-  /// Effective critical hit probability (`0.0..0.85`).
-  double get effectiveCritChance =>
-      (_character.stats.critChance + game.weaponManager.critChanceBonus).clamp(
-        0.0,
-        0.85,
-      );
+  /// Effective critical hit probability (`0.0..0.90`), including Yango's missing-HP crit scaling.
+  double get effectiveCritChance {
+    final furyCrit = _character.passive.hasUnchainedFury
+        ? (missingHpRatio * _character.passive.missingHpMaxCritBonus)
+        : 0.0;
+    return (_character.stats.critChance +
+            game.weaponManager.critChanceBonus +
+            furyCrit)
+        .clamp(0.0, 0.90);
+  }
 
   /// Effective flat armor reducing contact damage.
   double get effectiveArmor =>
       _character.stats.armor + game.weaponManager.flatArmorBonus;
 
-  /// Effective pickup magnet radius (ready for Phase 4 XP stars & gold coins).
+  /// Effective pickup magnet radius.
   double get effectivePickupRadius {
     final cantina = game.metaProgression.statBonuses.magnetMultiplierBonus;
     final passiveMagnet = game.weaponManager.magnetRadiusBonus;
     return _character.stats.pickupRadius * (1.0 + cantina + passiveMagnet);
   }
 
-  /// Effective gold multiplier (`+15%` for Arturo Morgán + Cantina + `bolsa_pepitas`).
+  /// Effective gold multiplier (Arturo `+15%`, Gringo `+20%`, Cantina, `bolsa_pepitas`).
   double get effectiveGoldMultiplier {
     final cantina = game.metaProgression.statBonuses.goldMultiplierBonus;
     final passiveGold = game.weaponManager.goldBonus;
@@ -293,7 +379,8 @@ class PlayerComponent extends PositionComponent
     _rightPressed = false;
     _syntheticInputOverride = null;
     _inputVector.setZero();
-    _facingDirection.setValues(1.0, 0.0);
+    _facingDirection.setValues(0.0, 1.0);
+    _facingDirection8 = FacingDirection8.down;
     _facingLeft = false;
     _isMoving = false;
     _isDead = false;
@@ -303,6 +390,7 @@ class PlayerComponent extends PositionComponent
     _regenHealFeedbackAccumulator = 0.0;
     _stationarySeconds = 0.0;
     _focusAuraAngle = 0.0;
+    _dodgesTriggered = 0;
     _snakeSummonTimer = newCharacter.passive.summonsVenomSnake
         ? newCharacter.passive.snakeSummonIntervalSeconds
         : 0.0;
@@ -320,8 +408,7 @@ class PlayerComponent extends PositionComponent
     _bindCharacterAnimations();
   }
 
-  /// Recalculates `maxHp` when `placa_hierro` is upgraded mid-run, healing by
-  /// the newly added HP delta.
+  /// Recalculates `maxHp` when `placa_hierro` is upgraded mid-run.
   void refreshMaxHpFromPassives() {
     final cantinaHp = game.metaProgression.statBonuses.flatMaxHpBonus;
     final updatedMax =
@@ -336,8 +423,7 @@ class PlayerComponent extends PositionComponent
     game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
   }
 
-  /// Optional test helper to inject deterministic directional movement without
-  /// platform keyboard events.
+  /// Optional test helper to inject deterministic directional movement.
   void setSyntheticInput(Vector2? direction) {
     _syntheticInputOverride = direction?.clone();
   }
@@ -352,39 +438,77 @@ class PlayerComponent extends PositionComponent
   }
 
   void _bindCharacterAnimations() {
+    _idleTickers8.clear();
+    _walkTickers8.clear();
+    _has8DirectionalSheet = false;
+    _legacyIdleTicker = null;
+    _legacyWalkTicker = null;
+
     final key = AssetPaths.flamePath(
       AssetPaths.sheetForCharacter(_character.id),
     );
     if (!game.images.containsKey(key)) {
-      _idleTicker = null;
-      _walkTicker = null;
       return;
     }
 
     final sheet = game.images.fromCache(key);
     final frameVec = Vector2.all(AssetPaths.standardFrameSize);
-    final idle = SpriteAnimation.fromFrameData(
-      sheet,
-      SpriteAnimationData.sequenced(
-        amount: AssetPaths.idleFrameCount,
-        stepTime: 0.16,
-        textureSize: frameVec,
-      ),
-    );
-    final walk = SpriteAnimation.fromFrameData(
-      sheet,
-      SpriteAnimationData.sequenced(
-        amount: AssetPaths.walkFrameCount,
-        stepTime: 0.10,
-        textureSize: frameVec,
-        texturePosition: Vector2(
-          AssetPaths.walkStartFrame * AssetPaths.standardFrameSize,
-          0.0,
+    final required8DirHeight =
+        (AssetPaths.standardFrameSize * AssetPaths.characterDirectionRows)
+            .round();
+
+    if (sheet.height >= required8DirHeight) {
+      for (var row = 0; row < AssetPaths.characterDirectionRows; row++) {
+        final rowY = row * AssetPaths.standardFrameSize;
+        final idleAnim = SpriteAnimation.fromFrameData(
+          sheet,
+          SpriteAnimationData.sequenced(
+            amount: AssetPaths.idleFrameCount,
+            stepTime: 0.16,
+            textureSize: frameVec,
+            texturePosition: Vector2(0.0, rowY),
+          ),
+        );
+        final walkAnim = SpriteAnimation.fromFrameData(
+          sheet,
+          SpriteAnimationData.sequenced(
+            amount: AssetPaths.walkFrameCount,
+            stepTime: 0.10,
+            textureSize: frameVec,
+            texturePosition: Vector2(
+              AssetPaths.walkStartFrame * AssetPaths.standardFrameSize,
+              rowY,
+            ),
+          ),
+        );
+        _idleTickers8.add(idleAnim.createTicker());
+        _walkTickers8.add(walkAnim.createTicker());
+      }
+      _has8DirectionalSheet = true;
+    } else {
+      final idle = SpriteAnimation.fromFrameData(
+        sheet,
+        SpriteAnimationData.sequenced(
+          amount: AssetPaths.idleFrameCount,
+          stepTime: 0.16,
+          textureSize: frameVec,
         ),
-      ),
-    );
-    _idleTicker = idle.createTicker();
-    _walkTicker = walk.createTicker();
+      );
+      final walk = SpriteAnimation.fromFrameData(
+        sheet,
+        SpriteAnimationData.sequenced(
+          amount: AssetPaths.walkFrameCount,
+          stepTime: 0.10,
+          textureSize: frameVec,
+          texturePosition: Vector2(
+            AssetPaths.walkStartFrame * AssetPaths.standardFrameSize,
+            0.0,
+          ),
+        ),
+      );
+      _legacyIdleTicker = idle.createTicker();
+      _legacyWalkTicker = walk.createTicker();
+    }
   }
 
   @override
@@ -428,6 +552,7 @@ class PlayerComponent extends PositionComponent
       _facingDirection
         ..setFrom(_inputVector)
         ..normalize();
+      _facingDirection8 = FacingDirection8.fromVector(_facingDirection);
       if (_inputVector.x.abs() > 0.05) {
         _facingLeft = _inputVector.x < 0.0;
       }
@@ -438,12 +563,20 @@ class PlayerComponent extends PositionComponent
         _walkDustTimer = 0.20;
         game.juiceManager.emitWalkDust(position);
       }
-      _walkTicker?.update(dt);
+      if (_has8DirectionalSheet) {
+        _walkTickers8[_facingDirection8.rowIndex].update(dt);
+      } else {
+        _legacyWalkTicker?.update(dt);
+      }
     } else {
       _isMoving = false;
       _walkDustTimer = 0.04;
       _stationarySeconds += dt;
-      _idleTicker?.update(dt);
+      if (_has8DirectionalSheet) {
+        _idleTickers8[_facingDirection8.rowIndex].update(dt);
+      } else {
+        _legacyIdleTicker?.update(dt);
+      }
     }
 
     // Update "Mirada de Acero" (El Tipo Sin Apodo) focus state & aura.
@@ -453,6 +586,8 @@ class PlayerComponent extends PositionComponent
       if (active) {
         _focusAuraAngle += dt * 2.6;
       }
+    } else if (_character.passive.hasUnchainedFury && missingHpRatio >= 0.20) {
+      _focusAuraAngle += dt * 3.4;
     }
 
     // Update "Serpiente en la Bota" (El Comisario Leño) 10s ally summon.
@@ -533,7 +668,10 @@ class PlayerComponent extends PositionComponent
   VenomSnakeComponent summonVenomSnake() {
     final mult = effectiveDamageMultiplier;
     final snake = VenomSnakeComponent(
-      spawnPosition: Vector2(position.x + (_facingLeft ? -20.0 : 20.0), position.y + 16.0),
+      spawnPosition: Vector2(
+        position.x + (_facingLeft ? -20.0 : 20.0),
+        position.y + 16.0,
+      ),
       biteDamage: 18.0 * mult,
       venomDps: 14.0 * mult,
     )..game = game;
@@ -560,16 +698,32 @@ class PlayerComponent extends PositionComponent
     );
   }
 
-  /// Applies incoming contact or hazard damage respecting armor and i-frames.
+  /// Applies incoming contact or hazard damage respecting Gringo's dodge, armor, and i-frames.
   void takeDamage(
     double rawDamage, {
     bool inflictsVenom = false,
     Vector2? sourcePosition,
+    bool allowDodge = true,
   }) {
     if (_isDead ||
         _invulnerabilityTimer > 0.0 ||
         rawDamage <= 0.0 ||
         game.sessionState.phase.value != GameRunPhase.playing) {
+      return;
+    }
+
+    // Gringo el Camaleón ("Suerte Camaleónica"): roll agile dodge!
+    if (allowDodge &&
+        _character.passive.hasDodge &&
+        game.rollProbability(_character.passive.dodgeChance)) {
+      _dodgesTriggered += 1;
+      _invulnerabilityTimer = dodgeInvulnerabilityDuration;
+      game.spawnFloatingLabel(
+        label: '¡ESQUIVA!',
+        worldPosition: position,
+        kind: FloatingTextKind.heal,
+      );
+      game.juiceManager.emitHitSparks(position, isCrit: true);
       return;
     }
 
@@ -633,7 +787,7 @@ class PlayerComponent extends PositionComponent
   void render(Canvas canvas) {
     final halfW = size.x * 0.5;
 
-    // 1. "Mirada de Acero" cartoon duelist focus aura beneath boots.
+    // 1. "Mirada de Acero" or "Furia Desencadenada" cartoon aura beneath boots.
     if (isStationaryFocusActive) {
       final auraCenter = Offset(halfW, size.y * 0.84);
       final pulse = 30.0 + sin(_focusAuraAngle * 3.0) * 3.5;
@@ -652,6 +806,11 @@ class PlayerComponent extends PositionComponent
         );
       }
       canvas.restore();
+    } else if (_character.passive.hasUnchainedFury && missingHpRatio >= 0.20) {
+      final auraCenter = Offset(halfW, size.y * 0.84);
+      final pulse = 26.0 + missingHpRatio * 8.0 + sin(_focusAuraAngle * 4.0) * 3.0;
+      canvas.drawCircle(auraCenter, pulse, _furyFillPaint);
+      canvas.drawCircle(auraCenter, pulse, _furyRingPaint);
     }
 
     // 2. Cartoon ground shadow.
@@ -661,7 +820,7 @@ class PlayerComponent extends PositionComponent
     canvas.drawCircle(Offset.zero, 1.0, _shadowPaint);
     canvas.restore();
 
-    // 3. Cowboy character sprite (idle 0..3 / walk 4..7 + horizontal flip).
+    // 3. Cowboy character sprite (8-directional rows 0..7, or legacy 1-row fallback).
     final Paint spritePaint;
     if (_hurtFlashTimer > 0.0) {
       spritePaint = _hurtFlashPaint;
@@ -672,28 +831,45 @@ class PlayerComponent extends PositionComponent
       spritePaint = _normalPaint;
     }
 
-    final ticker = _isMoving
-        ? (_walkTicker ?? _idleTicker)
-        : (_idleTicker ?? _walkTicker);
-
-    if (ticker != null) {
-      final sprite = ticker.getSprite();
-      canvas.save();
-      if (_facingLeft) {
-        canvas.translate(size.x, 0.0);
-        canvas.scale(-1.0, 1.0);
-      }
-      sprite.render(
+    if (_has8DirectionalSheet) {
+      final rowIdx = _facingDirection8.rowIndex;
+      final ticker = _isMoving ? _walkTickers8[rowIdx] : _idleTickers8[rowIdx];
+      ticker.getSprite().render(
         canvas,
         position: _zeroPos,
         size: size,
         overridePaint: spritePaint,
       );
-      canvas.restore();
     } else {
-      final center = Offset(halfW, size.y * 0.52);
-      canvas.drawCircle(center, 18.0, _fallbackHeroPaint);
-      canvas.drawCircle(center, 18.0, _fallbackOutlinePaint);
+      final ticker = _isMoving
+          ? (_legacyWalkTicker ?? _legacyIdleTicker)
+          : (_legacyIdleTicker ?? _legacyWalkTicker);
+      if (ticker != null) {
+        canvas.save();
+        if (_facingLeft) {
+          canvas.translate(size.x, 0.0);
+          canvas.scale(-1.0, 1.0);
+        }
+        ticker.getSprite().render(
+          canvas,
+          position: _zeroPos,
+          size: size,
+          overridePaint: spritePaint,
+        );
+        canvas.restore();
+      } else {
+        final center = Offset(halfW, size.y * 0.52);
+        canvas.drawCircle(center, 18.0, _fallbackHeroPaint);
+        canvas.drawCircle(center, 18.0, _fallbackOutlinePaint);
+        canvas.drawLine(
+          center,
+          Offset(
+            center.dx + _facingDirection.x * 16.0,
+            center.dy + _facingDirection.y * 16.0,
+          ),
+          _fallbackDirPaint,
+        );
+      }
     }
 
     // 4. Crisp local cartoon HP bar under cowboy's boots.

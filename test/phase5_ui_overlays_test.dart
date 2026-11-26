@@ -60,6 +60,7 @@ Future<_Phase5Context> _mountAppAtSize(
   WidgetTester tester, {
   required Size size,
   int initialGold = 2500,
+  bool showIntroOnBoot = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -95,6 +96,7 @@ Future<_Phase5Context> _mountAppAtSize(
       game: game,
       metaProgression: meta,
       sessionState: session,
+      showIntroOnBoot: showIntroOnBoot,
     ),
   );
   await tester.pump();
@@ -260,7 +262,7 @@ void main() {
 
     for (final (label, resolution) in targetResolutions) {
       testWidgets(
-        'All 8 Overlays render with ZERO RenderFlex overflow on $label',
+        'All 9 Overlays (including Creator IntroSplash) render with ZERO RenderFlex overflow on $label',
         (tester) async {
           final flutterErrors = <FlutterErrorDetails>[];
           final prevOnError = FlutterError.onError;
@@ -271,7 +273,11 @@ void main() {
             FlutterError.onError = prevOnError;
           });
 
-          final ctx = await _mountAppAtSize(tester, size: resolution);
+          final ctx = await _mountAppAtSize(
+            tester,
+            size: resolution,
+            showIntroOnBoot: true,
+          );
           final game = ctx.game;
           final session = ctx.session;
 
@@ -292,6 +298,13 @@ void main() {
                   '${flutterErrors.map((e) => e.exceptionAsString()).join(" | ")}',
             );
           }
+
+          // 0. IntroSplashOverlay (Creator JANOSOS + avatar + auto-advance)
+          expect(game.overlays.isActive(HighNoonOverlays.introSplash), isTrue);
+          await tester.pump(const Duration(milliseconds: 450));
+          await verifyCleanFrame('IntroSplashOverlay');
+          game.finishIntroSplash();
+          await verifyCleanFrame('Transition Intro -> MainMenuOverlay');
 
           // 1. MainMenuOverlay (with animated desert tick)
           expect(game.overlays.isActive(HighNoonOverlays.mainMenu), isTrue);
@@ -358,12 +371,12 @@ void main() {
     }
 
     testWidgets(
-      'CharacterSelect ("SE BUSCA") shows 3 MVP + 4 Expansion heroes, unlocks with gold, and launches duel',
+      'CharacterSelect ("SE BUSCA") shows all 7 purchasable & playable heroes, unlocks with gold, and launches duel',
       (tester) async {
         final ctx = await _mountAppAtSize(
           tester,
           size: const Size(1280, 720),
-          initialGold: 900,
+          initialGold: 2600,
         );
 
         await tester.tap(find.text('VAQUEROS'));
@@ -372,7 +385,7 @@ void main() {
 
         expect(find.text('CARTELES SE BUSCA'), findsOneWidget);
 
-        // Verify 3 Playable MVP heroes and 4 Expansion heroes from characters.json
+        // Verify all 7 Playable cowboys from characters.json (zero locked behind PRÓXIMAMENTE)
         expect(find.text('Arturo Morgán'), findsWidgets);
         expect(find.text('El Comisario Leño'), findsWidgets);
         expect(find.text('El Tipo Sin Apodo'), findsWidgets);
@@ -380,7 +393,7 @@ void main() {
         expect(find.text('Gringo el Camaleón'), findsWidgets);
         expect(find.text('El Mariachi Solitario'), findsWidgets);
         expect(find.text('El Jinete Calavera'), findsWidgets);
-        expect(find.text('PRÓXIMAMENTE'), findsWidgets);
+        expect(find.text('PRÓXIMAMENTE'), findsNothing);
 
         // Unlock El Comisario Leño (250 Gold) via poster button
         expect(
@@ -395,7 +408,7 @@ void main() {
           isTrue,
         );
         expect(ctx.meta.selectedCharacterId, CharacterModel.idComisarioLeno);
-        expect(ctx.meta.totalGold, 900 - 250);
+        expect(ctx.meta.totalGold, 2600 - 250);
 
         // Launch duel directly with newly unlocked El Comisario Leño!
         await tester.tap(find.text('¡A DUELO!'));

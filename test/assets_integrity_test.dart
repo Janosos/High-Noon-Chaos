@@ -7,8 +7,9 @@ import 'package:high_noon_chaos/assets/asset_paths.dart';
 const List<int> _pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
 
 const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
-  // UI (10)
+  // UI (11)
   AssetPaths.logoHighNoonChaos: (800, 300),
+  AssetPaths.creatorAvatar: (512, 512),
   AssetPaths.menuDesertBg: (1280, 720),
   AssetPaths.btnWoodPlank: (360, 96),
   AssetPaths.wantedPosterFrame: (360, 480),
@@ -30,10 +31,14 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.desertSandTile: (256, 256),
   AssetPaths.desertMesaParallax: (1024, 256),
   AssetPaths.desertPropsSheet: (256, 64),
-  // Playable Character Spritesheets (3)
-  AssetPaths.arturoMorganSheet: (512, 64),
-  AssetPaths.comisarioLenoSheet: (512, 64),
-  AssetPaths.tipoSinApodoSheet: (512, 64),
+  // Playable Character 8-Directional Spritesheets (7 - 512x512 = 8x8 cells)
+  AssetPaths.arturoMorganSheet: (512, 512),
+  AssetPaths.comisarioLenoSheet: (512, 512),
+  AssetPaths.tipoSinApodoSheet: (512, 512),
+  AssetPaths.yangoDesencadenadoSheet: (512, 512),
+  AssetPaths.gringoCamaleonSheet: (512, 512),
+  AssetPaths.mariachiSolitarioSheet: (512, 512),
+  AssetPaths.jineteCalaveraSheet: (512, 512),
   // Enemy & Boss Spritesheets (7)
   AssetPaths.banditSheet: (512, 64),
   AssetPaths.scorpionSheet: (512, 64),
@@ -42,10 +47,14 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.vultureSheet: (512, 64),
   AssetPaths.bossSheriffSkullSheet: (768, 96),
   AssetPaths.bossScorpionKingSheet: (768, 96),
-  // Weapon, Passive & Evolution Icons (19)
+  // Weapon, Passive & Evolution Icons (23)
   AssetPaths.iconRevolverAccionSimple: (64, 64),
   AssetPaths.iconLazoGiratorio: (64, 64),
   AssetPaths.iconRifleFrancotirador: (64, 64),
+  AssetPaths.iconDobleRevolver: (64, 64),
+  AssetPaths.iconLenguetazoRapido: (64, 64),
+  AssetPaths.iconEstucheLanzacohetes: (64, 64),
+  AssetPaths.iconCadenaDeFuego: (64, 64),
   AssetPaths.iconDinamita: (64, 64),
   AssetPaths.iconBotellaTequila: (64, 64),
   AssetPaths.iconHerraduraSuerte: (64, 64),
@@ -62,9 +71,10 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.iconCoctelMolotov: (64, 64),
   AssetPaths.iconHerraduraMagnetica: (64, 64),
   AssetPaths.iconCactusGatling: (64, 64),
-  // Projectiles, Hazards & Pickups (20)
+  // Projectiles, Hazards & Pickups (21)
   AssetPaths.bullet: (32, 32),
   AssetPaths.sniperBullet: (48, 24),
+  AssetPaths.rocketWarhead: (48, 24),
   AssetPaths.lassoRing: (128, 128),
   AssetPaths.dynamite: (48, 48),
   AssetPaths.c4Pack: (48, 48),
@@ -86,10 +96,10 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
 };
 
 void main() {
-  test('All 69 AssetPaths.allImages exist as valid RGBA PNGs with exact dimensions', () {
+  test('All 79 AssetPaths.allImages exist as valid RGBA PNGs with exact dimensions', () {
     final all = AssetPaths.allImages;
-    expect(all.length, 69);
-    expect(_expectedDimensions.length, 69);
+    expect(all.length, 79);
+    expect(_expectedDimensions.length, 79);
     expect(all.toSet(), _expectedDimensions.keys.toSet());
 
     for (final relative in all) {
@@ -100,14 +110,12 @@ void main() {
       final bytes = file.readAsBytesSync();
       expect(bytes.length, greaterThan(64), reason: 'Empty or truncated PNG: $diskPath');
 
-      // Validate 8-byte PNG signature
       expect(
         bytes.sublist(0, 8),
         equals(_pngSignature),
         reason: 'Invalid PNG header signature in $diskPath',
       );
 
-      // Parse IHDR chunk (offset 12..16 == "IHDR", 16..20 width, 20..24 height, 24 bitDepth, 25 colorType)
       final ihdrTag = String.fromCharCodes(bytes.sublist(12, 16));
       expect(ihdrTag, 'IHDR', reason: 'First chunk must be IHDR in $diskPath');
 

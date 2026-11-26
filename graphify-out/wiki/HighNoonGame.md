@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **HighNoonGame** (18 connections) — `lib/game/high_noon_game.dart`
+- **HighNoonGame** (20 connections) — `lib/game/high_noon_game.dart`
 - **FlameGame** (2 connections) — `lib/game/high_noon_game.dart`
 - **_TestHarnessGame** (2 connections) — `test/phase3_gameplay_loop_test.dart`
 - **_Phase4HarnessGame** (2 connections) — `test/phase4_progression_and_evolutions_test.dart`
@@ -17,15 +17,15 @@
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
+- [PositionComponent](PositionComponent.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
-- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -36,7 +36,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 22 (100%)
+- EXTRACTED: 24 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

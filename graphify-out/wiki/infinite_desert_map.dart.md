@@ -44,7 +44,7 @@
 - [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
 
 ## Source Files
 

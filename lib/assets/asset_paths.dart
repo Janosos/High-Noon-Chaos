@@ -3,16 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Typed registry of all game assets (JSON catalogs, UI, portraits,
-/// environment tiles, character/enemy spritesheets, weapon icons, and
-/// projectiles/pickups).
-///
-/// ### Important Flame vs Flutter Path Convention
-/// - `Flame.images` uses `'assets/images/'` as its default prefix. Always pass
-///   `AssetPaths.flamePath(...)` when loading or retrieving from `Flame.images`
-///   or `game.images`.
-/// - Flutter widgets (`Image.asset`, `AssetImage`) require the full bundle key
-///   starting with `'assets/images/'`. Always pass `AssetPaths.flutterPath(...)`
-///   in Flutter UI overlays.
+/// environment tiles, 8-directional character sheets, enemy sheets, weapon
+/// icons, and projectiles/pickups).
 abstract final class AssetPaths {
   /// Default prefix configured on `Flame.images`.
   static const String flameImagesPrefix = 'assets/images/';
@@ -53,12 +45,16 @@ abstract final class AssetPaths {
   /// Boss spritesheet frame size (`96x96` px).
   static const double bossFrameSize = 96.0;
 
-  /// Total horizontal frames in character & enemy sheets (0..3 idle, 4..7 walk).
+  /// Total horizontal frames per row in character & enemy sheets (0..3 idle, 4..7 walk).
   static const int sheetTotalFrames = 8;
   static const int idleStartFrame = 0;
   static const int idleFrameCount = 4;
   static const int walkStartFrame = 4;
   static const int walkFrameCount = 4;
+
+  /// Total directional rows in playable character sheets (`512x512` = 8 dirs x 8 frames).
+  /// Row 0: down, 1: downRight, 2: right, 3: upRight, 4: up, 5: upLeft, 6: left, 7: downLeft.
+  static const int characterDirectionRows = 8;
 
   /// Environment props sheet (`256x64` = 4 horizontal cells of `64x64`).
   static const double desertPropFrameSize = 64.0;
@@ -76,6 +72,7 @@ abstract final class AssetPaths {
   // UI Assets (assets/images/ui/)
   // ---------------------------------------------------------------------------
   static const String logoHighNoonChaos = 'ui/logo_high_noon_chaos.png';
+  static const String creatorAvatar = 'ui/creator_janosos.png';
   static const String menuDesertBg = 'ui/menu_desert_bg.png';
   static const String btnWoodPlank = 'ui/btn_wood_plank.png';
   static const String wantedPosterFrame = 'ui/wanted_poster_frame.png';
@@ -87,7 +84,7 @@ abstract final class AssetPaths {
   static const String iconSkullKill = 'ui/icon_skull_kill.png';
 
   // ---------------------------------------------------------------------------
-  // Character Portraits (assets/images/ui/portraits/)
+  // Character Portraits (assets/images/ui/portraits/ - 512x512)
   // ---------------------------------------------------------------------------
   static const String portraitArturoMorgan = 'ui/portraits/arturo_morgan.png';
   static const String portraitComisarioLeno = 'ui/portraits/comisario_leno.png';
@@ -133,14 +130,22 @@ abstract final class AssetPaths {
   static const String desertPropsSheet = 'environment/desert_props_sheet.png';
 
   // ---------------------------------------------------------------------------
-  // Playable Character Spritesheets (assets/images/characters/ - 8x 64x64)
+  // Playable Character Spritesheets (assets/images/characters/ - 512x512 8-dir)
   // ---------------------------------------------------------------------------
   static const String arturoMorganSheet = 'characters/arturo_morgan_sheet.png';
   static const String comisarioLenoSheet =
       'characters/comisario_leno_sheet.png';
   static const String tipoSinApodoSheet = 'characters/tipo_sin_apodo_sheet.png';
+  static const String yangoDesencadenadoSheet =
+      'characters/yango_desencadenado_sheet.png';
+  static const String gringoCamaleonSheet =
+      'characters/gringo_camaleon_sheet.png';
+  static const String mariachiSolitarioSheet =
+      'characters/mariachi_solitario_sheet.png';
+  static const String jineteCalaveraSheet =
+      'characters/jinete_calavera_sheet.png';
 
-  /// Resolves the gameplay spritesheet for a playable character ID.
+  /// Resolves the 8-directional gameplay spritesheet for any playable character ID.
   static String sheetForCharacter(String characterId) {
     switch (characterId) {
       case 'arturo_morgan':
@@ -149,6 +154,15 @@ abstract final class AssetPaths {
         return comisarioLenoSheet;
       case 'tipo_sin_apodo':
         return tipoSinApodoSheet;
+      case 'yango':
+      case 'yango_desencadenado':
+        return yangoDesencadenadoSheet;
+      case 'gringo_camaleon':
+        return gringoCamaleonSheet;
+      case 'mariachi_solitario':
+        return mariachiSolitarioSheet;
+      case 'jinete_calavera':
+        return jineteCalaveraSheet;
       default:
         return arturoMorganSheet;
     }
@@ -171,14 +185,20 @@ abstract final class AssetPaths {
   // ---------------------------------------------------------------------------
   // Weapon, Passive & Evolution Icons (assets/images/weapons/icons/ - 64x64)
   // ---------------------------------------------------------------------------
-  // Starter weapons
+  // Starter weapons (7)
   static const String iconRevolverAccionSimple =
       'weapons/icons/revolver_accion_simple.png';
   static const String iconLazoGiratorio = 'weapons/icons/lazo_giratorio.png';
   static const String iconRifleFrancotirador =
       'weapons/icons/rifle_francotirador.png';
+  static const String iconDobleRevolver = 'weapons/icons/doble_revolver.png';
+  static const String iconLenguetazoRapido =
+      'weapons/icons/lenguetazo_rapido.png';
+  static const String iconEstucheLanzacohetes =
+      'weapons/icons/estuche_lanzacohetes.png';
+  static const String iconCadenaDeFuego = 'weapons/icons/cadena_de_fuego.png';
 
-  // Base combinable weapons
+  // Base combinable weapons (4)
   static const String iconDinamita = 'weapons/icons/dinamita.png';
   static const String iconBotellaTequila = 'weapons/icons/botella_tequila.png';
   static const String iconHerraduraSuerte =
@@ -211,6 +231,7 @@ abstract final class AssetPaths {
   // ---------------------------------------------------------------------------
   static const String bullet = 'weapons/projectiles/bullet.png';
   static const String sniperBullet = 'weapons/projectiles/sniper_bullet.png';
+  static const String rocketWarhead = 'weapons/projectiles/rocket_warhead.png';
   static const String lassoRing = 'weapons/projectiles/lasso_ring.png';
   static const String dynamite = 'weapons/projectiles/dynamite.png';
   static const String c4Pack = 'weapons/projectiles/c4_pack.png';
@@ -243,6 +264,10 @@ abstract final class AssetPaths {
     arturoMorganSheet,
     comisarioLenoSheet,
     tipoSinApodoSheet,
+    yangoDesencadenadoSheet,
+    gringoCamaleonSheet,
+    mariachiSolitarioSheet,
+    jineteCalaveraSheet,
     banditSheet,
     scorpionSheet,
     skeletonCowboySheet,
@@ -252,6 +277,7 @@ abstract final class AssetPaths {
     bossScorpionKingSheet,
     bullet,
     sniperBullet,
+    rocketWarhead,
     lassoRing,
     dynamite,
     c4Pack,
@@ -275,6 +301,7 @@ abstract final class AssetPaths {
   /// Complete manifest of UI & icon assets across the entire game.
   static const List<String> uiAndIconImages = <String>[
     logoHighNoonChaos,
+    creatorAvatar,
     menuDesertBg,
     btnWoodPlank,
     wantedPosterFrame,
@@ -294,6 +321,10 @@ abstract final class AssetPaths {
     iconRevolverAccionSimple,
     iconLazoGiratorio,
     iconRifleFrancotirador,
+    iconDobleRevolver,
+    iconLenguetazoRapido,
+    iconEstucheLanzacohetes,
+    iconCadenaDeFuego,
     iconDinamita,
     iconBotellaTequila,
     iconHerraduraSuerte,
@@ -312,7 +343,7 @@ abstract final class AssetPaths {
     iconCactusGatling,
   ];
 
-  /// All 69 expected image assets in Flame-relative format.
+  /// All 79 expected image assets in Flame-relative format.
   static List<String> get allImages => <String>[
     ...gameplayFlameImages,
     ...uiAndIconImages,

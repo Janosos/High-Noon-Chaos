@@ -109,14 +109,14 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
         return ('Lazo Giratorio', AssetPaths.iconLazoGiratorio);
       case WeaponDefinition.idRifleFrancotirador:
         return ('Rifle de Francotirador', AssetPaths.iconRifleFrancotirador);
-      case 'doble_revolver':
-        return ('Doble Revólver', AssetPaths.iconRevolverAccionSimple);
-      case 'lenguetazo_rapido':
-        return ('Lengüetazo Rápido', AssetPaths.iconLazoGiratorio);
-      case 'estuche_lanzacohetes':
-        return ('Estuche Lanzacohetes', AssetPaths.iconC4SigloXix);
-      case 'cadena_de_fuego':
-        return ('Cadena de Fuego', AssetPaths.iconCoctelMolotov);
+      case WeaponDefinition.idDobleRevolver:
+        return ('Doble Revólver', AssetPaths.iconDobleRevolver);
+      case WeaponDefinition.idLenguetazoRapido:
+        return ('Lengüetazo Rápido', AssetPaths.iconLenguetazoRapido);
+      case WeaponDefinition.idEstucheLanzacohetes:
+        return ('Estuche Lanzacohetes', AssetPaths.iconEstucheLanzacohetes);
+      case WeaponDefinition.idCadenaDeFuego:
+        return ('Cadena de Fuego', AssetPaths.iconCadenaDeFuego);
       default:
         return (
           hero.startingWeaponId.replaceAll('_', ' '),

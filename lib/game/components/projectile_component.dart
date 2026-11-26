@@ -18,6 +18,7 @@ enum ProjectileFlightMode {
   piercing,
   parabolicAoE,
   boomerang,
+  explosiveRocket,
 }
 
 /// Ground impact payload for `parabolicAoE` projectiles.
@@ -265,6 +266,49 @@ class ProjectileComponent extends PositionComponent
     _hitbox.collisionType = CollisionType.active;
   }
 
+  /// Configures a direct high-velocity `explosiveRocket` (`estuche_lanzacohetes`
+  /// -> `rocket_warhead.png`) that detonates on first enemy impact or max range.
+  void configureExplosiveRocket({
+    required Vector2 origin,
+    required Vector2 direction,
+    required double speed,
+    required double damage,
+    required bool isCritical,
+    required String spriteAsset,
+    required double blastRadius,
+    required double maxDuration,
+    double burnDps = 0.0,
+  }) {
+    _mode = ProjectileFlightMode.explosiveRocket;
+    _payloadKind = ParabolicPayloadKind.dynamiteExplosion;
+    _damage = damage;
+    _isCritical = isCritical;
+    _speed = speed;
+    _areaRadius = blastRadius;
+    _maxDuration = maxDuration;
+    _remainingPierce = 1;
+    _burnDps = burnDps;
+    _knockbackStrength = 225.0;
+    _sprite = _resolveSprite(spriteAsset);
+
+    size.setValues(44.0, 22.0);
+    position.setFrom(origin);
+    if (direction.length2 > 0.0001) {
+      _velocity
+        ..setFrom(direction)
+        ..normalize()
+        ..scale(speed);
+      angle = atan2(_velocity.y, _velocity.x);
+    } else {
+      _velocity.setValues(speed, 0.0);
+      angle = 0.0;
+    }
+
+    _hitbox.radius = 13.0;
+    _hitbox.position.setValues(size.x * 0.5, size.y * 0.5);
+    _hitbox.collisionType = CollisionType.active;
+  }
+
   @override
   void update(double dt) {
     if (!isPooledActive ||
@@ -280,6 +324,18 @@ class ProjectileComponent extends PositionComponent
         position.x += _velocity.x * dt;
         position.y += _velocity.y * dt;
         if (_elapsed >= _maxDuration) {
+          game.projectilePool.release(this);
+        }
+
+      case ProjectileFlightMode.explosiveRocket:
+        position.x += _velocity.x * dt;
+        position.y += _velocity.y * dt;
+        if ((_elapsed * 30.0).floor() != ((_elapsed - dt) * 30.0).floor()) {
+          game.juiceManager.emitFireEmbers(position, radius: 8.0, count: 1);
+        }
+        if (_elapsed >= _maxDuration) {
+          _targetPos.setFrom(position);
+          _detonateParabolicPayload();
           game.projectilePool.release(this);
         }
 
@@ -354,6 +410,13 @@ class ProjectileComponent extends PositionComponent
       return;
     }
     if (!_hitEnemySerials.add(other.spawnSerial)) {
+      return;
+    }
+
+    if (_mode == ProjectileFlightMode.explosiveRocket) {
+      _targetPos.setFrom(position);
+      _detonateParabolicPayload();
+      game.projectilePool.release(this);
       return;
     }
 

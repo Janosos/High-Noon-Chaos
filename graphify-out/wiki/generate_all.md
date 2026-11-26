@@ -1,18 +1,15 @@
 # generate_all()
 
-> God node · 30 connections · `tools/generate_cartoon_assets.py`
+> God node · 27 connections · `tools/generate_cartoon_assets.py`
 
 **Community:** [CartoonCanvas](CartoonCanvas.md)
 
 ## Connections by Relation
 
 ### calls
-- [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `EXTRACTED`
-- [generate_arturo_morgan_sheet()](generate_arturo_morgan_sheet.md) `EXTRACTED`
-- [generate_boss_sheriff_skull_sheet()](generate_boss_sheriff_skull_sheet.md) `EXTRACTED`
+- generate_logo_high_noon_chaos() `EXTRACTED`
+- generate_boss_sheriff_skull_sheet() `EXTRACTED`
 - generate_all_projectiles_and_pickups() `EXTRACTED`
-- generate_comisario_leno_sheet() `EXTRACTED`
-- generate_tipo_sin_apodo_sheet() `EXTRACTED`
 - generate_bandit_sheet() `EXTRACTED`
 - generate_skeleton_cowboy_sheet() `EXTRACTED`
 - generate_menu_desert_bg_if_needed() `EXTRACTED`
@@ -27,7 +24,10 @@
 - generate_btn_wood_plank() `EXTRACTED`
 - generate_xp_rail_bar() `EXTRACTED`
 - generate_hp_bar_frame() `EXTRACTED`
-- *…and 8 more `calls` connection(s) not listed (lowest-degree first to go)*
+- generate_all_portraits() `EXTRACTED`
+- generate_vulture_sheet() `EXTRACTED`
+- generate_icon_skull_kill() `EXTRACTED`
+- *…and 5 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - generate_cartoon_assets.py `EXTRACTED`

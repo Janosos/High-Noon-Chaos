@@ -11,13 +11,15 @@ import '../high_noon_game.dart';
 import 'enemy_component.dart';
 import 'floating_text_component.dart';
 
-/// Persistent orbital lasso (`lazo_giratorio` -> `lasso_ring.png`) rotating
-/// around the active cowboy, damaging and pushing back enemies on contact.
+/// Persistent orbital lasso (`lazo_giratorio`) or blazing hellfire chain
+/// (`cadena_de_fuego` for `El Jinete Calavera`), rotating around the active
+/// cowboy, damaging, knocking back, and (for hellfire chains) igniting enemies.
 class SpinningLassoComponent extends PositionComponent
     with HasGameReference<HighNoonGame> {
   SpinningLassoComponent({
     required this.orbitIndex,
     required this.totalOrbits,
+    this.isHellfireChain = false,
   }) : super(
          size: Vector2.all(64.0),
          anchor: Anchor.center,
@@ -26,8 +28,10 @@ class SpinningLassoComponent extends PositionComponent
 
   int orbitIndex;
   int totalOrbits;
+  final bool isHellfireChain;
 
   double damage = 16.0;
+  double burnDps = 0.0;
   double hitCooldown = 0.50;
   double orbitRadius = 82.0;
   double angularSpeed = 3.2;
@@ -36,6 +40,7 @@ class SpinningLassoComponent extends PositionComponent
   double _orbitAngle = 0.0;
   double _selfSpinAngle = 0.0;
   double _clock = 0.0;
+  double _emberTimer = 0.0;
   double _cleanupTimer = 0.0;
   final Map<int, double> _lastHitTimeBySerial = <int, double>{};
 
@@ -44,6 +49,12 @@ class SpinningLassoComponent extends PositionComponent
   final Vector2 _knockVec = Vector2.zero();
 
   static final Paint _spritePaint = Paint()..filterQuality = FilterQuality.low;
+  static final Paint _hellfireTintPaint = Paint()
+    ..colorFilter = const ColorFilter.mode(
+      Color(0x99FF5511),
+      BlendMode.srcATop,
+    )
+    ..filterQuality = FilterQuality.low;
   static final Paint _ropeOutlinePaint = Paint()
     ..color = WesternCartoonTheme.inkBlack
     ..strokeWidth = 4.6
@@ -52,6 +63,22 @@ class SpinningLassoComponent extends PositionComponent
     ..color = const Color(0xFFD9A85B)
     ..strokeWidth = 2.4
     ..strokeCap = StrokeCap.round;
+  static final Paint _fireChainGlowPaint = Paint()
+    ..color = const Color(0x88FF6B1A)
+    ..strokeWidth = 9.0
+    ..strokeCap = StrokeCap.round;
+  static final Paint _fireChainCorePaint = Paint()
+    ..color = const Color(0xFFFFD83B)
+    ..strokeWidth = 3.2
+    ..strokeCap = StrokeCap.round;
+  static final Paint _fireWeightPaint = Paint()
+    ..color = const Color(0xFFFF6E27);
+  static final Paint _fireWeightCorePaint = Paint()
+    ..color = const Color(0xFFFFEE55);
+  static final Paint _fireOutlinePaint = Paint()
+    ..color = WesternCartoonTheme.inkBlack
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 3.0;
   static final Paint _fallbackRingPaint = Paint()
     ..color = const Color(0xFFD9A85B)
     ..style = PaintingStyle.stroke
@@ -85,13 +112,21 @@ class SpinningLassoComponent extends PositionComponent
 
     final phaseOffset =
         (pi * 2.0 * orbitIndex) / (totalOrbits <= 0 ? 1 : totalOrbits);
-    final theta = _orbitAngle + phaseOffset;
+    final theta = _orbitAngle + phaseOffset + (isHellfireChain ? pi * 0.5 : 0.0);
     final center = game.followedTarget.position;
 
     position.setValues(
       center.x + cos(theta) * orbitRadius,
       center.y + sin(theta) * orbitRadius,
     );
+
+    if (isHellfireChain) {
+      _emberTimer -= dt;
+      if (_emberTimer <= 0.0) {
+        _emberTimer = 0.16;
+        game.juiceManager.emitFireEmbers(position, radius: 18.0, count: 1);
+      }
+    }
 
     final hitRadius = size.x * 0.44;
     for (final enemy in game.enemyPool.activeEntities) {
@@ -122,8 +157,14 @@ class SpinningLassoComponent extends PositionComponent
           enemy.takeDamage(
             roll.$1,
             isCritical: roll.$2,
+            textKind: isHellfireChain && !roll.$2
+                ? FloatingTextKind.burn
+                : FloatingTextKind.normal,
             knockbackImpulse: _knockVec,
           );
+          if (isHellfireChain && burnDps > 0.0 && enemy.isAlive) {
+            enemy.applyBurn(dps: burnDps, duration: 2.3);
+          }
         }
       }
     }
@@ -147,6 +188,38 @@ class SpinningLassoComponent extends PositionComponent
       size.y * 0.5 + (playerCenter.y - position.y),
     );
     final localCenter = Offset(size.x * 0.5, size.y * 0.5);
+
+    if (isHellfireChain) {
+      canvas.drawLine(relPlayer, localCenter, _fireChainGlowPaint);
+      canvas.drawLine(relPlayer, localCenter, _ropeOutlinePaint);
+      const links = 6;
+      for (var i = 1; i < links; i++) {
+        final t = i / links;
+        final lx = relPlayer.dx + (localCenter.dx - relPlayer.dx) * t;
+        final ly = relPlayer.dy + (localCenter.dy - relPlayer.dy) * t;
+        canvas.drawCircle(Offset(lx, ly), 4.2, _fireChainCorePaint);
+        canvas.drawCircle(Offset(lx, ly), 4.2, _fireOutlinePaint);
+      }
+
+      canvas.save();
+      canvas.translate(localCenter.dx, localCenter.dy);
+      canvas.rotate(_selfSpinAngle);
+      canvas.drawCircle(Offset.zero, 19.0, _fireWeightPaint);
+      canvas.drawCircle(Offset.zero, 11.0, _fireWeightCorePaint);
+      canvas.drawCircle(Offset.zero, 19.0, _fireOutlinePaint);
+      final sprite = _lassoSprite;
+      if (sprite != null) {
+        canvas.translate(-localCenter.dx, -localCenter.dy);
+        sprite.render(
+          canvas,
+          position: _zeroPos,
+          size: size,
+          overridePaint: _hellfireTintPaint,
+        );
+      }
+      canvas.restore();
+      return;
+    }
 
     // Taut cartoon rope tether back to the cowboy.
     canvas.drawLine(relPlayer, localCenter, _ropeOutlinePaint);
@@ -812,5 +885,287 @@ class VenomSnakeComponent extends PositionComponent
       canvas.drawCircle(center, 14.0, _fallbackPaint);
     }
     canvas.restore();
+  }
+}
+
+/// Elastic cartoon chameleon tongue lash (`lenguetazo_rapido` for
+/// `Gringo el Camaleón`) that snaps from the hero to [tipTarget], damaging up
+/// to [maxPierce] enemies along the segment AND pulsing magnetic loot pull!
+class ChameleonTongueWhipComponent extends PositionComponent
+    with HasGameReference<HighNoonGame> {
+  ChameleonTongueWhipComponent() : super(priority: 34);
+
+  static final List<ChameleonTongueWhipComponent> _freeList =
+      <ChameleonTongueWhipComponent>[];
+
+  static ChameleonTongueWhipComponent spawn({
+    required HighNoonGame game,
+    required Vector2 tipTarget,
+    required double damage,
+    required bool isCritical,
+    required int maxPierce,
+    required double magnetRadius,
+  }) {
+    ChameleonTongueWhipComponent instance;
+    if (_freeList.isNotEmpty &&
+        !_freeList.last.isMounted &&
+        !_freeList.last.isRemoving) {
+      instance = _freeList.removeLast();
+    } else {
+      instance = ChameleonTongueWhipComponent();
+    }
+    instance.game = game;
+    instance._configure(
+      tipTarget: tipTarget,
+      damage: damage,
+      isCritical: isCritical,
+      maxPierce: maxPierce,
+      magnetRadius: magnetRadius,
+    );
+    game.world.add(instance);
+    return instance;
+  }
+
+  static void clearPool() => _freeList.clear();
+
+  static const double _totalDuration = 0.20;
+  final Vector2 _tipTarget = Vector2.zero();
+  final Vector2 _currentTip = Vector2.zero();
+  final Vector2 _knockScratch = Vector2.zero();
+
+  double _elapsed = 0.0;
+  double _damage = 26.0;
+  bool _isCritical = false;
+  int _maxPierce = 3;
+  double _magnetRadius = 115.0;
+  bool _appliedImpact = false;
+
+  static final Paint _outlinePaint = Paint()
+    ..color = WesternCartoonTheme.inkBlack
+    ..strokeWidth = 11.5
+    ..strokeCap = StrokeCap.round;
+  static final Paint _tonguePaint = Paint()
+    ..color = const Color(0xFFFF6EA0)
+    ..strokeWidth = 6.8
+    ..strokeCap = StrokeCap.round;
+  static final Paint _highlightPaint = Paint()
+    ..color = const Color(0xFFFFB8D0)
+    ..strokeWidth = 2.4
+    ..strokeCap = StrokeCap.round;
+  static final Paint _tipFillPaint = Paint()..color = const Color(0xFFFF528C);
+  static final Paint _tipBorderPaint = Paint()
+    ..color = WesternCartoonTheme.inkBlack
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.6;
+
+  void _configure({
+    required Vector2 tipTarget,
+    required double damage,
+    required bool isCritical,
+    required int maxPierce,
+    required double magnetRadius,
+  }) {
+    _tipTarget.setFrom(tipTarget);
+    _currentTip.setFrom(game.followedTarget.position);
+    _elapsed = 0.0;
+    _damage = damage;
+    _isCritical = isCritical;
+    _maxPierce = max(1, maxPierce);
+    _magnetRadius = magnetRadius;
+    _appliedImpact = false;
+  }
+
+  @override
+  void update(double dt) {
+    if (game.sessionState.phase.value != GameRunPhase.playing) {
+      return;
+    }
+
+    _elapsed += dt;
+    if (_elapsed >= _totalDuration) {
+      removeFromParent();
+      if (_freeList.length < 16) {
+        _freeList.add(this);
+      }
+      return;
+    }
+
+    final origin = game.followedTarget.position;
+    final halfDur = _totalDuration * 0.45;
+    final double extendFrac;
+    if (_elapsed <= halfDur) {
+      extendFrac = (_elapsed / halfDur).clamp(0.0, 1.0);
+    } else {
+      extendFrac =
+          (1.0 - ((_elapsed - halfDur) / (_totalDuration - halfDur))).clamp(
+            0.0,
+            1.0,
+          );
+    }
+
+    _currentTip.setValues(
+      origin.x + (_tipTarget.x - origin.x) * extendFrac,
+      origin.y + (_tipTarget.y - origin.y) * extendFrac,
+    );
+
+    if (!_appliedImpact && _elapsed >= halfDur * 0.65) {
+      _appliedImpact = true;
+      _applySegmentHitsAndLootPull(origin, _tipTarget);
+    }
+  }
+
+  void _applySegmentHitsAndLootPull(Vector2 a, Vector2 b) {
+    final abx = b.x - a.x;
+    final aby = b.y - a.y;
+    final abLenSq = abx * abx + aby * aby;
+    final abLen = sqrt(max(1.0, abLenSq));
+
+    var hits = 0;
+    for (final enemy in game.enemyPool.activeEntities) {
+      if (!enemy.isAlive) {
+        continue;
+      }
+      final apx = enemy.position.x - a.x;
+      final apy = enemy.position.y - a.y;
+      final t = abLenSq > 0.01
+          ? ((apx * abx + apy * aby) / abLenSq).clamp(0.0, 1.0)
+          : 0.0;
+      final cx = a.x + abx * t;
+      final cy = a.y + aby * t;
+      final dx = enemy.position.x - cx;
+      final dy = enemy.position.y - cy;
+      final hitWidth = 22.0 + enemy.archetype.hitboxRadius;
+      if (dx * dx + dy * dy <= hitWidth * hitWidth) {
+        _knockScratch.setValues((abx / abLen) * 145.0, (aby / abLen) * 145.0);
+        enemy.takeDamage(
+          _damage,
+          isCritical: _isCritical,
+          knockbackImpulse: _knockScratch,
+        );
+        hits += 1;
+        if (hits >= _maxPierce) {
+          break;
+        }
+      }
+    }
+
+    game.juiceManager.emitHitSparks(b, isCrit: _isCritical);
+    game.triggerMagneticPulse(b, _magnetRadius);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final origin = game.followedTarget.position;
+    final p0 = Offset(origin.x, origin.y - 4.0);
+    final p1 = Offset(_currentTip.x, _currentTip.y);
+
+    canvas.drawLine(p0, p1, _outlinePaint);
+    canvas.drawLine(p0, p1, _tonguePaint);
+    canvas.drawLine(p0, p1, _highlightPaint);
+    canvas.drawCircle(p1, 7.5, _tipFillPaint);
+    canvas.drawCircle(p1, 7.5, _tipBorderPaint);
+  }
+}
+
+/// Festive golden musical shockwave (`serenata_explosiva` for
+/// `El Mariachi Solitario`) emitted every N volleys!
+class FiestaShockwaveComponent extends PositionComponent
+    with HasGameReference<HighNoonGame> {
+  FiestaShockwaveComponent() : super(anchor: Anchor.center, priority: 18);
+
+  static final List<FiestaShockwaveComponent> _freeList =
+      <FiestaShockwaveComponent>[];
+
+  static FiestaShockwaveComponent spawn({
+    required HighNoonGame game,
+    required Vector2 worldPosition,
+    required double maxRadius,
+    required double damage,
+  }) {
+    FiestaShockwaveComponent instance;
+    if (_freeList.isNotEmpty &&
+        !_freeList.last.isMounted &&
+        !_freeList.last.isRemoving) {
+      instance = _freeList.removeLast();
+    } else {
+      instance = FiestaShockwaveComponent();
+    }
+    instance.game = game;
+    instance._configure(worldPosition: worldPosition, maxRadius: maxRadius);
+    game.world.add(instance);
+    instance._applyImmediateWaveDamage(worldPosition, maxRadius, damage);
+    return instance;
+  }
+
+  static void clearPool() => _freeList.clear();
+
+  static const double _duration = 0.28;
+  double _elapsed = 0.0;
+  double _maxRadius = 135.0;
+  final Vector2 _knockScratch = Vector2.zero();
+
+  static final Paint _outerRingPaint = Paint()
+    ..color = WesternCartoonTheme.sheriffGold
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 5.0;
+  static final Paint _innerRingPaint = Paint()
+    ..color = WesternCartoonTheme.banditCrimson
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 3.0;
+  static final Paint _fillGlowPaint = Paint()
+    ..color = const Color(0x2EFFC933)
+    ..style = PaintingStyle.fill;
+
+  void _configure({
+    required Vector2 worldPosition,
+    required double maxRadius,
+  }) {
+    position.setFrom(worldPosition);
+    _maxRadius = maxRadius;
+    _elapsed = 0.0;
+    size.setAll(maxRadius * 2.0);
+  }
+
+  void _applyImmediateWaveDamage(
+    Vector2 center,
+    double radius,
+    double damage,
+  ) {
+    game.juiceManager.emitCelebrationBurst(center);
+    for (final enemy in game.enemyPool.activeEntities) {
+      if (!enemy.isAlive) {
+        continue;
+      }
+      final dx = enemy.position.x - center.x;
+      final dy = enemy.position.y - center.y;
+      final r = radius + enemy.archetype.hitboxRadius;
+      final distSq = dx * dx + dy * dy;
+      if (distSq <= r * r) {
+        final dist = sqrt(max(1.0, distSq));
+        _knockScratch.setValues((dx / dist) * 190.0, (dy / dist) * 190.0);
+        enemy.takeDamage(damage, knockbackImpulse: _knockScratch);
+      }
+    }
+  }
+
+  @override
+  void update(double dt) {
+    _elapsed += dt;
+    if (_elapsed >= _duration) {
+      removeFromParent();
+      if (_freeList.length < 12) {
+        _freeList.add(this);
+      }
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final progress = (_elapsed / _duration).clamp(0.0, 1.0);
+    final curR = _maxRadius * (0.30 + progress * 0.70);
+    final center = Offset(size.x * 0.5, size.y * 0.5);
+    canvas.drawCircle(center, curR, _fillGlowPaint);
+    canvas.drawCircle(center, curR, _outerRingPaint);
+    canvas.drawCircle(center, curR * 0.76, _innerRingPaint);
   }
 }

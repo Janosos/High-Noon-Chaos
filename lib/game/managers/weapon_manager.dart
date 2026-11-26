@@ -14,7 +14,9 @@ import '../high_noon_game.dart';
 /// Auto-Attack / Auto-Aim arsenal & passive relic coordinator.
 ///
 /// Supports:
-/// - Starter weapons: `revolver_accion_simple`, `lazo_giratorio`, `rifle_francotirador`
+/// - All 7 Starter weapons: `revolver_accion_simple`, `lazo_giratorio`,
+///   `rifle_francotirador`, `doble_revolver`, `lenguetazo_rapido`,
+///   `estuche_lanzacohetes`, `cadena_de_fuego`
 /// - Combinable base weapons: `dinamita`, `botella_tequila`, `herradura_suerte`, `cactus_maceta`
 /// - Evolved super-weapons: `c4_siglo_xix`, `coctel_molotov`, `herradura_magnetica`, `cactus_gatling`
 /// - All 8 passive relics (`reloj_bolsillo`, `cerillos`, `iman`, `fertilizante`,
@@ -31,13 +33,19 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   final Map<String, double> _cooldownTimers = <String, double>{};
 
   final List<SpinningLassoComponent> _activeLassos = <SpinningLassoComponent>[];
+  final List<SpinningLassoComponent> _activeHellfireChains =
+      <SpinningLassoComponent>[];
   final List<CactusTurretComponent> _activeTurrets = <CactusTurretComponent>[];
 
   final Vector2 _aimScratch = Vector2.zero();
   final Vector2 _spreadDirScratch = Vector2.zero();
+  final Vector2 _muzzleOriginScratch = Vector2.zero();
   final Vector2 _targetScratch = Vector2.zero();
 
-  Map<String, int> get weaponLevels => Map<String, int>.unmodifiable(_weaponLevels);
+  int _fiestaVolleyCounter = 0;
+
+  Map<String, int> get weaponLevels =>
+      Map<String, int>.unmodifiable(_weaponLevels);
   Map<String, int> get passiveLevels =>
       Map<String, int>.unmodifiable(_passiveLevels);
 
@@ -57,7 +65,8 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
   double get areaMultiplier {
     final lvl = _passiveLevels[PassiveDefinition.idCerillos] ?? 0;
-    return 1.0 + (lvl * 0.05);
+    final heroArea = game.playerComponent?.characterAreaBonus ?? 0.0;
+    return 1.0 + (lvl * 0.05) + heroArea;
   }
 
   double get magnetRadiusBonus {
@@ -125,6 +134,13 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     }
     _activeLassos.clear();
 
+    for (final chain in _activeHellfireChains) {
+      if (!chain.isRemoving) {
+        chain.removeFromParent();
+      }
+    }
+    _activeHellfireChains.clear();
+
     for (final turret in _activeTurrets) {
       if (!turret.isRemoving) {
         turret.removeFromParent();
@@ -138,12 +154,13 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     _weaponLevels.clear();
     _passiveLevels.clear();
     _cooldownTimers.clear();
+    _fiestaVolleyCounter = 0;
 
-    final starterDef = resolveWeaponDefinition(hero.startingWeaponId) ??
+    final starterDef =
+        resolveWeaponDefinition(hero.startingWeaponId) ??
         resolveWeaponDefinition(WeaponDefinition.idRevolverAccionSimple)!;
 
     _weaponLevels[starterDef.id] = 1;
-    // Slight initial readiness so the cowboy opens fire almost immediately.
     _cooldownTimers[starterDef.id] = 0.12;
 
     _syncOrbitalWeapons();
@@ -187,8 +204,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     return true;
   }
 
-  /// Replaces a Level-5 base weapon with its evolved super-weapon in the exact
-  /// same inventory slot position.
+  /// Replaces a Level-5 base weapon with its evolved super-weapon in place.
   bool evolveWeapon({
     required String baseWeaponId,
     required String evolvedWeaponId,
@@ -289,8 +305,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       return;
     }
 
-    // Keep orbital lassos dynamically scaled with live focus/damage/area buffs.
-    if (_activeLassos.isNotEmpty) {
+    if (_activeLassos.isNotEmpty || _activeHellfireChains.isNotEmpty) {
       _refreshActiveLassoStats();
     }
 
@@ -317,68 +332,129 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         final fireRate = max(0.25, player.effectiveFireRateMultiplier);
         final effectiveCd = max(0.08, (baseCooldown * cdrFactor) / fireRate);
         _cooldownTimers[weaponId] = effectiveCd;
+
+        // El Mariachi Solitario ("Serenata Explosiva"): every N volleys trigger a golden Fiesta Shockwave!
+        if (player.character.passive.hasFiestaShockwave) {
+          _fiestaVolleyCounter += 1;
+          if (_fiestaVolleyCounter >=
+              player.character.passive.fiestaShockwaveEveryNShots) {
+            _fiestaVolleyCounter = 0;
+            FiestaShockwaveComponent.spawn(
+              game: game,
+              worldPosition: player.position,
+              maxRadius: 138.0 * areaMultiplier,
+              damage: 28.0 * player.effectiveDamageMultiplier,
+            );
+          }
+        }
       } else {
-        // Re-poll target shortly without stalling cooldown completely.
         _cooldownTimers[weaponId] = 0.08;
       }
     }
   }
 
   void _syncOrbitalWeapons() {
-    final lassoLevel = _weaponLevels[WeaponDefinition.idLazoGiratorio] ?? 0;
-    if (lassoLevel <= 0) {
-      for (final lasso in _activeLassos) {
-        lasso.removeFromParent();
-      }
-      _activeLassos.clear();
-      return;
-    }
-
-    final def = resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
-    final stats = def.statsForLevel(lassoLevel);
-    final desiredCount = stats.projectileCount + extraProjectilesBonus;
-
-    while (_activeLassos.length > desiredCount) {
-      _activeLassos.removeLast().removeFromParent();
-    }
-    while (_activeLassos.length < desiredCount) {
-      final lasso = SpinningLassoComponent(
-        orbitIndex: _activeLassos.length,
-        totalOrbits: desiredCount,
-      )..game = game;
-      _activeLassos.add(lasso);
-      game.world.add(lasso);
-    }
-    for (var i = 0; i < _activeLassos.length; i++) {
-      _activeLassos[i].orbitIndex = i;
-      _activeLassos[i].totalOrbits = desiredCount;
-    }
+    _syncSingleOrbitalGroup(
+      weaponId: WeaponDefinition.idLazoGiratorio,
+      list: _activeLassos,
+      isHellfireChain: false,
+    );
+    _syncSingleOrbitalGroup(
+      weaponId: WeaponDefinition.idCadenaDeFuego,
+      list: _activeHellfireChains,
+      isHellfireChain: true,
+    );
     _refreshActiveLassoStats();
   }
 
-  void _refreshActiveLassoStats() {
-    final lassoLevel = _weaponLevels[WeaponDefinition.idLazoGiratorio] ?? 0;
-    if (lassoLevel <= 0) {
+  void _syncSingleOrbitalGroup({
+    required String weaponId,
+    required List<SpinningLassoComponent> list,
+    required bool isHellfireChain,
+  }) {
+    final level = _weaponLevels[weaponId] ?? 0;
+    if (level <= 0) {
+      for (final item in list) {
+        item.removeFromParent();
+      }
+      list.clear();
       return;
     }
-    final def = resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
-    final stats = def.statsForLevel(lassoLevel);
+
+    final def = resolveWeaponDefinition(weaponId);
+    if (def == null) {
+      return;
+    }
+    final stats = def.statsForLevel(level);
+    final desiredCount = stats.projectileCount + extraProjectilesBonus;
+
+    while (list.length > desiredCount) {
+      list.removeLast().removeFromParent();
+    }
+    while (list.length < desiredCount) {
+      final orbital = SpinningLassoComponent(
+        orbitIndex: list.length,
+        totalOrbits: desiredCount,
+        isHellfireChain: isHellfireChain,
+      )..game = game;
+      list.add(orbital);
+      game.world.add(orbital);
+    }
+    for (var i = 0; i < list.length; i++) {
+      list[i].orbitIndex = i;
+      list[i].totalOrbits = desiredCount;
+    }
+  }
+
+  void _refreshActiveLassoStats() {
+    _refreshOrbitalGroupStats(
+      weaponId: WeaponDefinition.idLazoGiratorio,
+      list: _activeLassos,
+      isHellfireChain: false,
+    );
+    _refreshOrbitalGroupStats(
+      weaponId: WeaponDefinition.idCadenaDeFuego,
+      list: _activeHellfireChains,
+      isHellfireChain: true,
+    );
+  }
+
+  void _refreshOrbitalGroupStats({
+    required String weaponId,
+    required List<SpinningLassoComponent> list,
+    required bool isHellfireChain,
+  }) {
+    if (list.isEmpty) {
+      return;
+    }
+    final level = _weaponLevels[weaponId] ?? 0;
+    final def = resolveWeaponDefinition(weaponId);
+    if (level <= 0 || def == null) {
+      return;
+    }
+
+    final stats = def.statsForLevel(level);
     final player = game.playerComponent;
     final dmgMult = player?.effectiveDamageMultiplier ?? 1.0;
     final fireRate = player?.effectiveFireRateMultiplier ?? 1.0;
     final orbitR = stats.areaRadius * areaMultiplier;
-    final angVel = (stats.projectileSpeed / max(45.0, orbitR)) *
-        (0.85 + 0.15 * fireRate);
+    final angVel =
+        (stats.projectileSpeed / max(45.0, orbitR)) * (0.85 + 0.15 * fireRate);
     final hitCd = max(
       0.14,
       (stats.cooldown * (1.0 - cooldownReduction)) / max(0.5, fireRate),
     );
+    final effectiveDmg = stats.damage * dmgMult;
+    final chainBurnDps = isHellfireChain
+        ? (effectiveDmg * 0.48) * burnDamageMultiplier
+        : 0.0;
 
-    for (final lasso in _activeLassos) {
-      lasso.damage = stats.damage * dmgMult;
-      lasso.orbitRadius = orbitR;
-      lasso.angularSpeed = angVel;
-      lasso.hitCooldown = hitCd;
+    for (final orbital in list) {
+      orbital.damage = effectiveDmg;
+      orbital.burnDps = chainBurnDps;
+      orbital.orbitRadius = orbitR;
+      orbital.angularSpeed = angVel;
+      orbital.hitCooldown = hitCd;
     }
   }
 
@@ -415,18 +491,32 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
         final isPiercingSniper =
             def.trajectory == WeaponTrajectoryType.piercing;
+        final isDualRevolver = def.id == WeaponDefinition.idDobleRevolver;
         final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
-        const fanStepRad = 0.13; // ~7.5 deg fan spread
+        final fanStepRad = isDualRevolver ? 0.08 : 0.13;
+        final perpX = -_aimScratch.y;
+        final perpY = _aimScratch.x;
 
         for (var i = 0; i < totalProjectiles; i++) {
           final centeredOffset =
               (i - (totalProjectiles - 1) * 0.5) * fanStepRad;
           final shotAngle = baseAngle + centeredOffset;
           _spreadDirScratch.setValues(cos(shotAngle), sin(shotAngle));
+
+          if (isDualRevolver) {
+            final handSign = i.isEven ? -1.0 : 1.0;
+            _muzzleOriginScratch.setValues(
+              origin.x + perpX * 9.0 * handSign,
+              origin.y + perpY * 9.0 * handSign,
+            );
+          } else {
+            _muzzleOriginScratch.setFrom(origin);
+          }
+
           final roll = game.rollCriticalDamage(baseDamage);
 
           game.spawnBallisticProjectile(
-            origin: origin,
+            origin: _muzzleOriginScratch,
             direction: _spreadDirScratch,
             speed: stats.projectileSpeed,
             damage: roll.$1,
@@ -443,8 +533,90 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         game.juiceManager.emitGunSmoke(
           origin,
           _aimScratch,
-          heavy: isPiercingSniper,
+          heavy: isPiercingSniper || isDualRevolver,
         );
+        return true;
+
+      case WeaponTrajectoryType.tongueWhip:
+        final reach = max(145.0, stats.areaRadius * areaMultiplier);
+        final candidates = _collectNearbyEnemies(
+          origin,
+          maxCount: max(4, totalProjectiles),
+          maxRange: reach + 42.0,
+        );
+        if (candidates.isEmpty) {
+          return false;
+        }
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final targetEnemy = candidates[i % candidates.length];
+          _aimScratch
+            ..setFrom(targetEnemy.position)
+            ..sub(origin);
+          final dist = _aimScratch.length;
+          if (dist > 0.01) {
+            _aimScratch.scale(1.0 / dist);
+          } else {
+            _aimScratch.setFrom(player.facingDirection);
+          }
+          final tipDist = min(reach, max(76.0, dist + 14.0));
+          _targetScratch.setValues(
+            origin.x + _aimScratch.x * tipDist,
+            origin.y + _aimScratch.y * tipDist,
+          );
+
+          final roll = game.rollCriticalDamage(baseDamage);
+          ChameleonTongueWhipComponent.spawn(
+            game: game,
+            tipTarget: _targetScratch,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            maxPierce: stats.pierceCount,
+            magnetRadius: 118.0 * areaMultiplier,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.explosiveRocket:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        final blastRadius = stats.areaRadius * areaMultiplier;
+        final burnDps = (baseDamage * 0.35) * burnDamageMultiplier;
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final spread = (i - (totalProjectiles - 1) * 0.5) * 0.16;
+          final shotAngle = baseAngle + spread;
+          _spreadDirScratch.setValues(cos(shotAngle), sin(shotAngle));
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          final proj = game.projectilePool.acquire(mountTo: game.world);
+          proj.configureExplosiveRocket(
+            origin: origin,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            blastRadius: blastRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            burnDps: (_passiveLevels[PassiveDefinition.idCerillos] ?? 0) > 0
+                ? burnDps
+                : 0.0,
+          );
+        }
+        game.juiceManager.emitGunSmoke(origin, _aimScratch, heavy: true);
         return true;
 
       case WeaponTrajectoryType.parabolicAoE:
@@ -471,7 +643,8 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
               targetEnemy.position.y + sin(jitterAngle) * jitterDist,
             );
           } else {
-            final angle = (pi * 2.0 * i / max(1, totalProjectiles)) +
+            final angle =
+                (pi * 2.0 * i / max(1, totalProjectiles)) +
                 _rng.nextDouble() * 0.5;
             final dist = 120.0 + _rng.nextDouble() * 95.0;
             _targetScratch.setValues(
@@ -612,9 +785,10 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   List<EnemyComponent> _collectNearbyEnemies(
     Vector2 origin, {
     required int maxCount,
+    double maxRange = 680.0,
   }) {
     final list = <EnemyComponent>[];
-    const rangeSq = 680.0 * 680.0;
+    final rangeSq = maxRange * maxRange;
     for (final enemy in game.enemyPool.activeEntities) {
       if (!enemy.isAlive) {
         continue;
@@ -807,9 +981,6 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         ),
       };
 
-  /// Built-in synchronous fallback definitions so headless unit tests that
-  /// invoke `startRun()` without async `rootBundle` loading still exercise
-  /// full weapon mechanics.
   static final Map<String, WeaponDefinition> _fallbackWeapons =
       <String, WeaponDefinition>{
         WeaponDefinition.idRevolverAccionSimple: const WeaponDefinition(
@@ -882,6 +1053,107 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
               areaRadius: 14.0,
               duration: 1.8,
               pierceCount: 4,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idDobleRevolver: const WeaponDefinition(
+          id: WeaponDefinition.idDobleRevolver,
+          name: 'Doble Revólver',
+          subtitle: 'Doble cañón de justicia',
+          description: 'Dispara ráfagas dobles con ambos revólveres.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.linear,
+          iconAsset: AssetPaths.iconDobleRevolver,
+          projectileAsset: AssetPaths.bullet,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 18.0,
+              cooldown: 0.68,
+              projectileCount: 2,
+              projectileSpeed: 560.0,
+              areaRadius: 12.0,
+              duration: 1.6,
+              pierceCount: 1,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idLenguetazoRapido: const WeaponDefinition(
+          id: WeaponDefinition.idLenguetazoRapido,
+          name: 'Lengüetazo Rápido',
+          subtitle: 'Latigazo reptiliano',
+          description: 'Lengüetazo elástico que daña y atrae botín.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.tongueWhip,
+          iconAsset: AssetPaths.iconLenguetazoRapido,
+          projectileAsset: AssetPaths.lassoRing,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 26.0,
+              cooldown: 0.72,
+              projectileCount: 1,
+              projectileSpeed: 640.0,
+              areaRadius: 165.0,
+              duration: 0.22,
+              pierceCount: 3,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idEstucheLanzacohetes: const WeaponDefinition(
+          id: WeaponDefinition.idEstucheLanzacohetes,
+          name: 'Estuche Lanzacohetes',
+          subtitle: 'Serenata de pólvora pesada',
+          description: 'Dispara cohetes explosivos directos.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.explosiveRocket,
+          iconAsset: AssetPaths.iconEstucheLanzacohetes,
+          projectileAsset: AssetPaths.rocketWarhead,
+          secondaryAsset: AssetPaths.explosionSheet,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 46.0,
+              cooldown: 1.45,
+              projectileCount: 1,
+              projectileSpeed: 490.0,
+              areaRadius: 72.0,
+              duration: 1.6,
+              pierceCount: 1,
+              bounceCount: 0,
+              description: '',
+            ),
+          ],
+        ),
+        WeaponDefinition.idCadenaDeFuego: const WeaponDefinition(
+          id: WeaponDefinition.idCadenaDeFuego,
+          name: 'Cadena de Fuego',
+          subtitle: 'Hierro infernal del más allá',
+          description: 'Cadena incandescente en órbita que incinera enemigos.',
+          category: WeaponCategory.starterWeapon,
+          trajectory: WeaponTrajectoryType.orbital,
+          iconAsset: AssetPaths.iconCadenaDeFuego,
+          projectileAsset: AssetPaths.lassoRing,
+          maxLevel: 5,
+          levels: <WeaponLevelStats>[
+            WeaponLevelStats(
+              level: 1,
+              damage: 20.0,
+              cooldown: 0.48,
+              projectileCount: 1,
+              projectileSpeed: 245.0,
+              areaRadius: 88.0,
+              duration: 999.0,
+              pierceCount: 99,
               bounceCount: 0,
               description: '',
             ),

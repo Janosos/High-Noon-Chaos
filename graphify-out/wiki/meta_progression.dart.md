@@ -39,7 +39,7 @@
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 
 ## Source Files
 

@@ -58,10 +58,11 @@ from _art_weapons_and_projectiles import (  # noqa: E402
     generate_all_weapon_icons,
 )
 
-# Exact expected `(width, height, frames, requires_transparent_corners)` for all 69 assets
+# Exact expected `(width, height, frames_x, requires_transparent_corners)` for all 79 assets
 EXPECTED_SPECS: dict[str, tuple[int, int, int, bool]] = {
-    # UI (10)
+    # UI (11)
     "ui/logo_high_noon_chaos.png": (800, 300, 1, True),
+    "ui/creator_janosos.png": (512, 512, 1, True),
     "ui/menu_desert_bg.png": (1280, 720, 1, False),
     "ui/btn_wood_plank.png": (360, 96, 1, True),
     "ui/wanted_poster_frame.png": (360, 480, 1, True),
@@ -83,10 +84,14 @@ EXPECTED_SPECS: dict[str, tuple[int, int, int, bool]] = {
     "environment/desert_sand_tile.png": (256, 256, 1, False),
     "environment/desert_mesa_parallax.png": (1024, 256, 1, True),
     "environment/desert_props_sheet.png": (256, 64, 4, True),
-    # Playable Character Spritesheets (3)
-    "characters/arturo_morgan_sheet.png": (512, 64, 8, True),
-    "characters/comisario_leno_sheet.png": (512, 64, 8, True),
-    "characters/tipo_sin_apodo_sheet.png": (512, 64, 8, True),
+    # Playable Character 8-Directional Spritesheets (7 - 512x512 = 8 dirs x 8 frames)
+    "characters/arturo_morgan_sheet.png": (512, 512, 8, True),
+    "characters/comisario_leno_sheet.png": (512, 512, 8, True),
+    "characters/tipo_sin_apodo_sheet.png": (512, 512, 8, True),
+    "characters/yango_desencadenado_sheet.png": (512, 512, 8, True),
+    "characters/gringo_camaleon_sheet.png": (512, 512, 8, True),
+    "characters/mariachi_solitario_sheet.png": (512, 512, 8, True),
+    "characters/jinete_calavera_sheet.png": (512, 512, 8, True),
     # Enemy & Boss Spritesheets (7)
     "enemies/bandit_sheet.png": (512, 64, 8, True),
     "enemies/scorpion_sheet.png": (512, 64, 8, True),
@@ -95,10 +100,14 @@ EXPECTED_SPECS: dict[str, tuple[int, int, int, bool]] = {
     "enemies/vulture_sheet.png": (512, 64, 8, True),
     "enemies/boss_sheriff_skull_sheet.png": (768, 96, 8, True),
     "enemies/boss_scorpion_king_sheet.png": (768, 96, 8, True),
-    # Weapon, Passive & Evolution Icons (19)
+    # Weapon, Passive & Evolution Icons (23)
     "weapons/icons/revolver_accion_simple.png": (64, 64, 1, True),
     "weapons/icons/lazo_giratorio.png": (64, 64, 1, True),
     "weapons/icons/rifle_francotirador.png": (64, 64, 1, True),
+    "weapons/icons/doble_revolver.png": (64, 64, 1, True),
+    "weapons/icons/lenguetazo_rapido.png": (64, 64, 1, True),
+    "weapons/icons/estuche_lanzacohetes.png": (64, 64, 1, True),
+    "weapons/icons/cadena_de_fuego.png": (64, 64, 1, True),
     "weapons/icons/dinamita.png": (64, 64, 1, True),
     "weapons/icons/botella_tequila.png": (64, 64, 1, True),
     "weapons/icons/herradura_suerte.png": (64, 64, 1, True),
@@ -115,9 +124,10 @@ EXPECTED_SPECS: dict[str, tuple[int, int, int, bool]] = {
     "weapons/icons/coctel_molotov.png": (64, 64, 1, True),
     "weapons/icons/herradura_magnetica.png": (64, 64, 1, True),
     "weapons/icons/cactus_gatling.png": (64, 64, 1, True),
-    # Projectiles, Hazards & Pickups (20)
+    # Projectiles, Hazards & Pickups (21)
     "weapons/projectiles/bullet.png": (32, 32, 1, True),
     "weapons/projectiles/sniper_bullet.png": (48, 24, 1, True),
+    "weapons/projectiles/rocket_warhead.png": (48, 24, 1, True),
     "weapons/projectiles/lasso_ring.png": (128, 128, 1, True),
     "weapons/projectiles/dynamite.png": (48, 48, 1, True),
     "weapons/projectiles/c4_pack.png": (48, 48, 1, True),
@@ -186,11 +196,12 @@ def generate_all(images_root: Path, *, force_bg: bool = False) -> None:
         print("[ArtGenerator] Generating 7 Character Wanted Portraits...", flush=True)
         generate_all_portraits(portraits_dir)
 
-    print("[ArtGenerator] Generating Playable Character Spritesheets (512x64)...", flush=True)
-    char_dir = images_root / "characters"
-    generate_arturo_morgan_sheet(char_dir / "arturo_morgan_sheet.png")
-    generate_comisario_leno_sheet(char_dir / "comisario_leno_sheet.png")
-    generate_tipo_sin_apodo_sheet(char_dir / "tipo_sin_apodo_sheet.png")
+    print("[ArtGenerator] Generating 7 Playable 8-Directional Character Sheets (512x512)...", flush=True)
+    import generate_8dir_character_sheets as gen8  # noqa: PLC0415
+    import generate_unique_portraits as genp  # noqa: PLC0415
+
+    genp.main()
+    gen8.main()
 
     print("[ArtGenerator] Generating Enemy & Boss Spritesheets (512x64 & 768x96)...", flush=True)
     enemy_dir = images_root / "enemies"
@@ -285,13 +296,16 @@ def verify_all(project_root: Path) -> int:
 
                 if frames > 1:
                     fw = exp_w // frames
-                    for f_idx in range(frames):
-                        cell = im.crop((f_idx * fw, 0, (f_idx + 1) * fw, exp_h))
-                        c_ext = cell.getchannel("A").getextrema()
-                        if c_ext[1] < 200:
-                            errors.append(f"{rel_path}: frame {f_idx} is blank!")
-                        if cell.getpixel((0, 0)) != (0, 0, 0, 0):
-                            errors.append(f"{rel_path}: frame {f_idx} top-left pixel not transparent!")
+                    rows = 8 if rel_path.startswith("characters/") else 1
+                    fh = exp_h // rows
+                    for r_idx in range(rows):
+                        for f_idx in range(frames):
+                            cell = im.crop((f_idx * fw, r_idx * fh, (f_idx + 1) * fw, (r_idx + 1) * fh))
+                            c_ext = cell.getchannel("A").getextrema()
+                            if c_ext[1] < 200:
+                                errors.append(f"{rel_path}: row {r_idx} frame {f_idx} is blank!")
+                            if cell.getpixel((0, 0)) != (0, 0, 0, 0):
+                                errors.append(f"{rel_path}: row {r_idx} frame {f_idx} top-left pixel not transparent!")
 
                 if rel_path == "environment/desert_sand_tile.png":
                     dx = _mean_border_diff_x(im)
@@ -315,7 +329,7 @@ def verify_all(project_root: Path) -> int:
         return 1
 
     print(
-        f"\n[ArtValidator] SUCCESS! All {len(EXPECTED_SPECS)}/69 RGBA PNG assets verified "
+        f"\n[ArtValidator] SUCCESS! All {len(EXPECTED_SPECS)}/79 RGBA PNG assets verified "
         f"(total {total_bytes / 1024:.1f} KB, 100% matching AssetPaths.allImages).",
         flush=True,
     )

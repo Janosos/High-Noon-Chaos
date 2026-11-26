@@ -33,7 +33,9 @@ enum WeaponTrajectoryType {
   orbital('orbital'),
   parabolicAoE('parabolic_aoe'),
   boomerangChain('boomerang_chain'),
-  turretDeploy('turret_deploy');
+  turretDeploy('turret_deploy'),
+  tongueWhip('tongue_whip'),
+  explosiveRocket('explosive_rocket');
 
   const WeaponTrajectoryType(this.jsonValue);
 
@@ -159,10 +161,15 @@ class WeaponDefinition {
     );
   }
 
-  // Starter weapon IDs
+  // Starter weapon IDs (7)
   static const String idRevolverAccionSimple = 'revolver_accion_simple';
   static const String idLazoGiratorio = 'lazo_giratorio';
+  static const String idRobleFrancotirador = 'rifle_francotirador';
   static const String idRifleFrancotirador = 'rifle_francotirador';
+  static const String idDobleRevolver = 'doble_revolver';
+  static const String idLenguetazoRapido = 'lenguetazo_rapido';
+  static const String idEstucheLanzacohetes = 'estuche_lanzacohetes';
+  static const String idCadenaDeFuego = 'cadena_de_fuego';
 
   // Base combinable weapon IDs
   static const String idDinamita = 'dinamita';

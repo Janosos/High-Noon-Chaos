@@ -59,6 +59,12 @@ class CharacterPassive {
     this.snakeSummonIntervalSeconds = 0.0,
     this.stationaryThresholdSeconds = 0.0,
     this.stationaryFireRateMultiplier = 1.0,
+    this.missingHpMaxFireRateBonus = 0.0,
+    this.missingHpMaxCritBonus = 0.0,
+    this.dodgeChance = 0.0,
+    this.areaRadiusBonus = 0.0,
+    this.fiestaShockwaveEveryNShots = 0,
+    this.vengeanceEmberExplosionDamage = 0.0,
   });
 
   factory CharacterPassive.fromJson(Map<String, dynamic> json) {
@@ -75,6 +81,16 @@ class CharacterPassive {
           (json['stationaryThresholdSeconds'] as num?)?.toDouble() ?? 0.0,
       stationaryFireRateMultiplier:
           (json['stationaryFireRateMultiplier'] as num?)?.toDouble() ?? 1.0,
+      missingHpMaxFireRateBonus:
+          (json['missingHpMaxFireRateBonus'] as num?)?.toDouble() ?? 0.0,
+      missingHpMaxCritBonus:
+          (json['missingHpMaxCritBonus'] as num?)?.toDouble() ?? 0.0,
+      dodgeChance: (json['dodgeChance'] as num?)?.toDouble() ?? 0.0,
+      areaRadiusBonus: (json['areaRadiusBonus'] as num?)?.toDouble() ?? 0.0,
+      fiestaShockwaveEveryNShots:
+          (json['fiestaShockwaveEveryNShots'] as num?)?.toInt() ?? 0,
+      vengeanceEmberExplosionDamage:
+          (json['vengeanceEmberExplosionDamage'] as num?)?.toDouble() ?? 0.0,
     );
   }
 
@@ -82,10 +98,10 @@ class CharacterPassive {
   final String name;
   final String description;
 
-  /// Arturo Morgán ("Tengo un Plan"): +15% gold earned (`0.15`).
+  /// Arturo Morgán ("Tengo un Plan") & Gringo ("Suerte"): bonus gold earned.
   final double goldMultiplierBonus;
 
-  /// Arturo Morgán ("Tengo un Plan"): +10% enemy spawn density (`0.10`).
+  /// Arturo Morgán ("Tengo un Plan") & Jinete: enemy spawn density modifier.
   final double enemyDensityBonus;
 
   /// El Comisario Leño ("Serpiente en la Bota"): summons venom snake every 10s.
@@ -97,9 +113,31 @@ class CharacterPassive {
   /// El Tipo Sin Apodo ("Mirada de Acero"): fire-rate multiplier (`2.0`).
   final double stationaryFireRateMultiplier;
 
+  /// Yango el Desencadenado ("Furia Desencadenada"): max bonus fire-rate at low HP.
+  final double missingHpMaxFireRateBonus;
+
+  /// Yango el Desencadenado ("Furia Desencadenada"): max bonus crit chance at low HP.
+  final double missingHpMaxCritBonus;
+
+  /// Gringo el Camaleón ("Suerte / Esquiva Alta"): chance (`0.0..0.60`) to evade contact hits.
+  final double dodgeChance;
+
+  /// El Mariachi Solitario ("Serenata Explosiva"): bonus AoE / orbital radius (`+25%`).
+  final double areaRadiusBonus;
+
+  /// El Mariachi Solitario ("Serenata Explosiva"): every N shots triggers a fiesta shockwave.
+  final int fiestaShockwaveEveryNShots;
+
+  /// El Jinete Calavera ("Espíritu de Venganza"): AoE fire blast damage when enemies die.
+  final double vengeanceEmberExplosionDamage;
+
   bool get summonsVenomSnake => snakeSummonIntervalSeconds > 0;
   bool get hasStationaryFocus =>
       stationaryThresholdSeconds > 0 && stationaryFireRateMultiplier > 1.0;
+  bool get hasUnchainedFury => missingHpMaxFireRateBonus > 0;
+  bool get hasDodge => dodgeChance > 0;
+  bool get hasFiestaShockwave => fiestaShockwaveEveryNShots > 0;
+  bool get hasVengeanceEmbers => vengeanceEmberExplosionDamage > 0;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -110,6 +148,12 @@ class CharacterPassive {
     'snakeSummonIntervalSeconds': snakeSummonIntervalSeconds,
     'stationaryThresholdSeconds': stationaryThresholdSeconds,
     'stationaryFireRateMultiplier': stationaryFireRateMultiplier,
+    'missingHpMaxFireRateBonus': missingHpMaxFireRateBonus,
+    'missingHpMaxCritBonus': missingHpMaxCritBonus,
+    'dodgeChance': dodgeChance,
+    'areaRadiusBonus': areaRadiusBonus,
+    'fiestaShockwaveEveryNShots': fiestaShockwaveEveryNShots,
+    'vengeanceEmberExplosionDamage': vengeanceEmberExplosionDamage,
   };
 }
 

@@ -6,45 +6,45 @@
     "semantic_hash": ""
   },
   "assets/data/characters.json": {
-    "mtime": 1795633686.6833367,
-    "seen": 1795634109.2511773,
-    "ast_hash": "ea2ae56431b4bd0eeab7e7a4f86430d5",
+    "mtime": 1795716428.8392103,
+    "seen": 1795716562.969606,
+    "ast_hash": "cb26433166349b42c644faa7b30e2861",
     "semantic_hash": ""
   },
   "assets/data/weapons_evolutions.json": {
-    "mtime": 1795633687.7050211,
-    "seen": 1795634109.251181,
-    "ast_hash": "6eadc0d1403160a84a8c235617e8410e",
+    "mtime": 1795715128.0492804,
+    "seen": 1795716562.9696124,
+    "ast_hash": "bc1058a4773fc3a1d38478ea3e69aa4e",
     "semantic_hash": ""
   },
   "lib/assets/asset_paths.dart": {
-    "mtime": 1795636191.8084576,
-    "seen": 1795636288.9141805,
-    "ast_hash": "81bff7a31c4d277c43b58e87a94ba6b8",
+    "mtime": 1795716430.0004878,
+    "seen": 1795716562.9696174,
+    "ast_hash": "eceb07656f36b406ab19cf5962ca41ba",
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1795638633.834215,
-    "seen": 1795651214.6211126,
-    "ast_hash": "b4b27aa992b1be1d35a96d483b441766",
+    "mtime": 1795716432.598548,
+    "seen": 1795716562.9696503,
+    "ast_hash": "caaa5018365416973626094c41769447",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
-    "mtime": 1795713335.3781872,
-    "seen": 1795713675.0315716,
+    "mtime": 1795713830.202042,
+    "seen": 1795716562.9696727,
     "ast_hash": "1b0cc36cc2fdfd2eadde2902d552a973",
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1795652172.2124097,
-    "seen": 1795652481.052256,
-    "ast_hash": "d6164ce4547aa65ab7dc667a7280f199",
+    "mtime": 1795716435.459398,
+    "seen": 1795716562.969682,
+    "ast_hash": "6280f329790204f13971037ceec074b6",
     "semantic_hash": ""
   },
   "lib/models/character_model.dart": {
-    "mtime": 1795633796.2440019,
-    "seen": 1795634109.2511897,
-    "ast_hash": "1e336e716d6d84539744f96517f9e9d4",
+    "mtime": 1795716435.9977105,
+    "seen": 1795716562.9696863,
+    "ast_hash": "25d7ac41aa20ea249c4fe94fe59f3ad1",
     "semantic_hash": ""
   },
   "lib/models/enemy_model.dart": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
-    "mtime": 1795638413.983986,
-    "seen": 1795651214.6211424,
-    "ast_hash": "ca2f784bd68c9a9c9bff4f12a191e18a",
+    "mtime": 1795716436.3920238,
+    "seen": 1795716562.9697058,
+    "ast_hash": "389307ae4950a77b69499941cc92a966",
     "semantic_hash": ""
   },
   "lib/ui/theme/western_cartoon_theme.dart": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "test/widget_test.dart": {
-    "mtime": 1795636192.561749,
-    "seen": 1795636288.9142208,
-    "ast_hash": "24c0af86f08ead9bdcaa94296063c433",
+    "mtime": 1795716438.1321723,
+    "seen": 1795716562.9698088,
+    "ast_hash": "693a881e57b26bf03606ba1b43e6bd21",
     "semantic_hash": ""
   },
   "README.md": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "test/assets_integrity_test.dart": {
-    "mtime": 1795713148.027809,
-    "seen": 1795713675.0316668,
-    "ast_hash": "5e94b8d5b1e58ea3aaa62b1a76ef2618",
+    "mtime": 1795716437.4270158,
+    "seen": 1795716562.9697902,
+    "ast_hash": "0cb3e8a5b961ce5919db8ff9f3e6bcff",
     "semantic_hash": ""
   },
   "tools/_art_actors_and_portraits.py": {
@@ -132,27 +132,27 @@
     "semantic_hash": ""
   },
   "tools/generate_cartoon_assets.py": {
-    "mtime": 1795713150.2028508,
-    "seen": 1795713675.0317197,
-    "ast_hash": "61a844dfe8e2b0f700df967d1d8aca8c",
+    "mtime": 1795716438.4372284,
+    "seen": 1795716562.96984,
+    "ast_hash": "23c071ea9a883c47fd6ae282510c9a47",
     "semantic_hash": ""
   },
   "assets/images/characters/arturo_morgan_sheet.png": {
-    "mtime": 1795636030.2408805,
-    "seen": 1795636112.3094492,
-    "ast_hash": "78382051bf575168f34235daa1350623",
+    "mtime": 1795714972.0454974,
+    "seen": 1795716562.9698682,
+    "ast_hash": "447b957e2e6beb17230a58d5c09fd976",
     "semantic_hash": ""
   },
   "assets/images/characters/comisario_leno_sheet.png": {
-    "mtime": 1795636030.4284089,
-    "seen": 1795636112.309451,
-    "ast_hash": "49814b8a28d2f3e071ca96568154e5fd",
+    "mtime": 1795714975.2806568,
+    "seen": 1795716562.9698722,
+    "ast_hash": "c31a89ba17e2b4bd564c2687f0e72467",
     "semantic_hash": ""
   },
   "assets/images/characters/tipo_sin_apodo_sheet.png": {
-    "mtime": 1795636030.5901964,
-    "seen": 1795636112.309453,
-    "ast_hash": "067b295bf79b59282e8b57fd9e9a3f24",
+    "mtime": 1795714979.413009,
+    "seen": 1795716562.9698884,
+    "ast_hash": "2ab4faf2bc4b60a6979e3c05fa584636",
     "semantic_hash": ""
   },
   "assets/images/enemies/bandit_sheet.png": {
@@ -264,45 +264,45 @@
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/arturo_morgan.png": {
-    "mtime": 1795713504.077441,
-    "seen": 1795713675.0318418,
+    "mtime": 1795715629.3994396,
+    "seen": 1795716562.9699955,
     "ast_hash": "1d21e374eb3c0374f4063f4fbf699ff0",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/comisario_leno.png": {
-    "mtime": 1795713509.9062226,
-    "seen": 1795713675.0318458,
-    "ast_hash": "747190e61f7139528ea533e9faadcd27",
+    "mtime": 1795715632.324985,
+    "seen": 1795716562.9700007,
+    "ast_hash": "5b4136c165fd38d30c4274ce27588f9f",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/gringo_camaleon.png": {
-    "mtime": 1795713504.3392708,
-    "seen": 1795713675.03185,
-    "ast_hash": "632dc1d526f136a7a9a585e9513965a2",
+    "mtime": 1795715641.823844,
+    "seen": 1795716562.970005,
+    "ast_hash": "1744f29113ccafc09ad8ddfd09733730",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/jinete_calavera.png": {
-    "mtime": 1795713504.5232525,
-    "seen": 1795713675.0318542,
-    "ast_hash": "5332ff9052c64729fbb50005b3758be0",
+    "mtime": 1795715647.6310353,
+    "seen": 1795716562.9700096,
+    "ast_hash": "a6bf84d9985eec080a0e964a4da564f8",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/mariachi_solitario.png": {
-    "mtime": 1795713504.426414,
-    "seen": 1795713675.0318582,
-    "ast_hash": "d44840840e8b041ad02d00788d5747ff",
+    "mtime": 1795715644.5133686,
+    "seen": 1795716562.970014,
+    "ast_hash": "41586fcab5bc8ec77585ab4e53f05c82",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/tipo_sin_apodo.png": {
-    "mtime": 1795713504.1547027,
-    "seen": 1795713675.031862,
-    "ast_hash": "6bd8dc629e53aa3810594773be969b67",
+    "mtime": 1795715635.616899,
+    "seen": 1795716562.9700184,
+    "ast_hash": "e438d32dfdbd4fc1917a9bf1c707ddd0",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/yango_desencadenado.png": {
-    "mtime": 1795713504.2542486,
-    "seen": 1795713675.031866,
-    "ast_hash": "1b8ced9482508ebefd69bb0c22e967e6",
+    "mtime": 1795716261.180029,
+    "seen": 1795716562.970023,
+    "ast_hash": "948474ec35efefe9e2deea5436535bcc",
     "semantic_hash": ""
   },
   "assets/images/ui/wanted_poster_frame.png": {
@@ -552,8 +552,8 @@
     "semantic_hash": ""
   },
   "lib/game/components/enemy_component.dart": {
-    "mtime": 1795713362.8482172,
-    "seen": 1795713675.031519,
+    "mtime": 1795713829.8170614,
+    "seen": 1795716562.9696221,
     "ast_hash": "2272998ae483546fb14d28277d18556e",
     "semantic_hash": ""
   },
@@ -564,21 +564,21 @@
     "semantic_hash": ""
   },
   "lib/game/components/hazard_component.dart": {
-    "mtime": 1795637759.8670676,
-    "seen": 1795638065.312208,
-    "ast_hash": "7bf5ce7eb38219075caa46db71516f02",
+    "mtime": 1795716430.8735676,
+    "seen": 1795716562.9696314,
+    "ast_hash": "2a9adeab072abe0f2030eb7520c477ea",
     "semantic_hash": ""
   },
   "lib/game/components/player_component.dart": {
-    "mtime": 1795637944.2499385,
-    "seen": 1795638065.3122098,
-    "ast_hash": "11c04dc1a7aeb0d8d857860a8d9c1a39",
+    "mtime": 1795716431.7260146,
+    "seen": 1795716562.969642,
+    "ast_hash": "0cda817683682691498444ba466c09d4",
     "semantic_hash": ""
   },
   "lib/game/components/projectile_component.dart": {
-    "mtime": 1795637271.5245793,
-    "seen": 1795638065.3122118,
-    "ast_hash": "7740948e78d25d841b8443a21cf11ccf",
+    "mtime": 1795716016.228797,
+    "seen": 1795716562.969646,
+    "ast_hash": "cd6559794ff6d3d12b46776a500872af",
     "semantic_hash": ""
   },
   "lib/game/managers/juice_manager.dart": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "lib/game/managers/weapon_manager.dart": {
-    "mtime": 1795713363.707973,
-    "seen": 1795713675.0315676,
-    "ast_hash": "af5bb6293224edda3299926c6733e1b3",
+    "mtime": 1795716435.0225544,
+    "seen": 1795716562.9696684,
+    "ast_hash": "f47e2d4dbfda5a89a29c9e65470c26de",
     "semantic_hash": ""
   },
   "lib/game/world/infinite_desert_map.dart": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "test/phase3_gameplay_loop_test.dart": {
-    "mtime": 1795713502.3167522,
-    "seen": 1795713675.0316715,
-    "ast_hash": "252c4fc89a7fd1f95e705617fef6f181",
+    "mtime": 1795716234.4858022,
+    "seen": 1795716562.969795,
+    "ast_hash": "f0027bce86698a6198cf7a9cbc41658f",
     "semantic_hash": ""
   },
   "lib/game/components/pickup_component.dart": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/character_select_overlay.dart": {
-    "mtime": 1795713336.3927162,
-    "seen": 1795713675.0316145,
-    "ast_hash": "2056fa1575ceb87f54cd2ae1caaec4e6",
+    "mtime": 1795716436.8044887,
+    "seen": 1795716562.9697292,
+    "ast_hash": "55a9354f8d7b120f982ee860e1cf3734",
     "semantic_hash": ""
   },
   "lib/ui/overlays/game_over_overlay.dart": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "test/phase5_ui_overlays_test.dart": {
-    "mtime": 1795652412.5197208,
-    "seen": 1795652481.0523036,
-    "ast_hash": "7279cfeb3d50e8d397f664d77126d657",
+    "mtime": 1795716437.9053638,
+    "seen": 1795716562.9698048,
+    "ast_hash": "938b2263b4897c045b6c47d9af80df9a",
     "semantic_hash": ""
   },
   "scripts/vercel_build.sh": {
@@ -699,6 +699,84 @@
     "mtime": 1795713479.5652492,
     "seen": 1795713675.0317245,
     "ast_hash": "9905ff72a02153575a5558b1d31ae50e",
+    "semantic_hash": ""
+  },
+  "lib/ui/overlays/intro_splash_overlay.dart": {
+    "mtime": 1795716024.813318,
+    "seen": 1795716562.9697518,
+    "ast_hash": "3d8bbc0feca46140d5dff7750d3c0d26",
+    "semantic_hash": ""
+  },
+  "tools/generate_8dir_character_sheets.py": {
+    "mtime": 1795714919.6599822,
+    "seen": 1795716562.9698353,
+    "ast_hash": "269dc6da885b057451fbabdf8c624baa",
+    "semantic_hash": ""
+  },
+  "tools/generate_unique_portraits.py": {
+    "mtime": 1795716178.602064,
+    "seen": 1795716562.9698439,
+    "ast_hash": "b5c92068c3a08a5d50c0153c797aa719",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/gringo_camaleon_sheet.png": {
+    "mtime": 1795714986.4406016,
+    "seen": 1795716562.969876,
+    "ast_hash": "309c9dc4af6b007150054ca986113bbb",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/jinete_calavera_sheet.png": {
+    "mtime": 1795714993.320547,
+    "seen": 1795716562.9698799,
+    "ast_hash": "efe3f991a129776bc9a22cdd012e824d",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/mariachi_solitario_sheet.png": {
+    "mtime": 1795714990.4073603,
+    "seen": 1795716562.9698837,
+    "ast_hash": "2649a16ce681bea42dafafb23e72e675",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/yango_desencadenado_sheet.png": {
+    "mtime": 1795714983.862569,
+    "seen": 1795716562.9698925,
+    "ast_hash": "f9765ba00a3436c8ca058a8149170a87",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/creator_janosos.png": {
+    "mtime": 1795715647.8078976,
+    "seen": 1795716562.969957,
+    "ast_hash": "3c411e0dddee2a7ca9d06d2710336b33",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/cadena_de_fuego.png": {
+    "mtime": 1795714993.5148454,
+    "seen": 1795716562.9700718,
+    "ast_hash": "f7872186ddcd943ca41433500865c989",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/doble_revolver.png": {
+    "mtime": 1795714993.3770106,
+    "seen": 1795716562.9700904,
+    "ast_hash": "65658e4e848556848db25f10ec8c482a",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/estuche_lanzacohetes.png": {
+    "mtime": 1795714993.4676085,
+    "seen": 1795716562.9700947,
+    "ast_hash": "07726b3949ae3340ee06fe1fb670563e",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/lenguetazo_rapido.png": {
+    "mtime": 1795714993.4257882,
+    "seen": 1795716562.9701242,
+    "ast_hash": "34cbccb9212c561317711bc978cb44e8",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/rocket_warhead.png": {
+    "mtime": 1795714993.5257823,
+    "seen": 1795716562.9702318,
+    "ast_hash": "3f4dfdf0b14ab6b154e08d73d5648c2e",
     "semantic_hash": ""
   }
 }

@@ -28,6 +28,7 @@ import 'world/infinite_desert_map.dart';
 /// Canonical overlay keys shared across `HighNoonGame`, `main.dart`, and all
 /// Flutter UI overlays in `lib/ui/overlays/`.
 abstract final class HighNoonOverlays {
+  static const String introSplash = 'IntroSplash';
   static const String mainMenu = 'MainMenu';
   static const String characterSelect = 'CharacterSelect';
   static const String cantina = 'Cantina';
@@ -38,6 +39,7 @@ abstract final class HighNoonOverlays {
   static const String gameOver = 'GameOver';
 
   static const List<String> all = <String>[
+    introSplash,
     mainMenu,
     characterSelect,
     cantina,
@@ -352,6 +354,17 @@ class HighNoonGame extends FlameGame
     return (baseDamage, false);
   }
 
+  /// Rolls a general probability check (`0.0..1.0`) using the run's RNG.
+  bool rollProbability(double probability) {
+    if (probability <= 0.0) {
+      return false;
+    }
+    if (probability >= 1.0) {
+      return true;
+    }
+    return _rng.nextDouble() < probability;
+  }
+
   /// Acquires and launches a `linear` or `piercing` shot from [projectilePool].
   ProjectileComponent spawnBallisticProjectile({
     required Vector2 origin,
@@ -470,6 +483,34 @@ class HighNoonGame extends FlameGame
 
     enemyPool.release(enemy);
 
+    // El Jinete Calavera ("Espíritu de Venganza"): fallen enemies erupt in hellfire embers!
+    final hero = playerComponent;
+    if (hero != null && !hero.isDead && hero.character.passive.hasVengeanceEmbers) {
+      final emberDmg =
+          hero.character.passive.vengeanceEmberExplosionDamage *
+          hero.effectiveDamageMultiplier;
+      final emberRadius = 76.0 * weaponManager.areaMultiplier;
+      juiceManager.emitFireEmbers(deathPos, radius: emberRadius * 0.7, count: 5);
+      for (final other in enemyPool.activeEntities) {
+        if (!other.isAlive) {
+          continue;
+        }
+        final dx = other.position.x - deathPos.x;
+        final dy = other.position.y - deathPos.y;
+        final r = emberRadius + other.archetype.hitboxRadius;
+        if (dx * dx + dy * dy <= r * r) {
+          other.takeDamage(
+            emberDmg,
+            textKind: FloatingTextKind.burn,
+            triggerFlash: false,
+          );
+          if (other.isAlive) {
+            other.applyBurn(dps: emberDmg * 0.45, duration: 2.0);
+          }
+        }
+      }
+    }
+
     if (arch.isBoss) {
       _refreshActiveBossBanner();
     }
@@ -513,7 +554,9 @@ class HighNoonGame extends FlameGame
           child is ExplosionEffectComponent ||
           child is VenomSnakeComponent ||
           child is CactusTurretComponent ||
-          child is SpinningLassoComponent) {
+          child is SpinningLassoComponent ||
+          child is ChameleonTongueWhipComponent ||
+          child is FiestaShockwaveComponent) {
         child.removeFromParent();
       }
     }
@@ -522,6 +565,9 @@ class HighNoonGame extends FlameGame
   // ---------------------------------------------------------------------------
   // Overlay & Run State Transitions
   // ---------------------------------------------------------------------------
+
+  /// Completes the opening Creator Intro screen and transitions to `MainMenu`.
+  void finishIntroSplash() => showMainMenu();
 
   void showMainMenu() {
     pauseEngine();

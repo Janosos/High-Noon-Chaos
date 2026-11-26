@@ -1,13 +1,14 @@
 # character_model.dart
 
-> 51 nodes · cohesion 0.04
+> 61 nodes · cohesion 0.03
 
 ## Key Concepts
 
-- **character_model.dart** (58 connections) — `lib/models/character_model.dart`
+- **character_model.dart** (68 connections) — `lib/models/character_model.dart`
 - **dart:convert** (2 connections)
 - **CharacterModel** (2 connections) — `lib/models/character_model.dart`
 - **all** (1 connections) — `lib/models/character_model.dart`
+- **areaRadiusBonus** (1 connections) — `lib/models/character_model.dart`
 - **armor** (1 connections) — `lib/models/character_model.dart`
 - **attackSpeedMultiplier** (1 connections) — `lib/models/character_model.dart`
 - **_byId** (1 connections) — `lib/models/character_model.dart`
@@ -16,20 +17,19 @@
 - **critChance** (1 connections) — `lib/models/character_model.dart`
 - **damageMultiplier** (1 connections) — `lib/models/character_model.dart`
 - **description** (1 connections) — `lib/models/character_model.dart`
+- **dodgeChance** (1 connections) — `lib/models/character_model.dart`
 - **enemyDensityBonus** (1 connections) — `lib/models/character_model.dart`
 - **expansionRoster** (1 connections) — `lib/models/character_model.dart`
 - **fallback** (1 connections) — `lib/models/character_model.dart`
+- **fiestaShockwaveEveryNShots** (1 connections) — `lib/models/character_model.dart`
 - **fromJson** (1 connections) — `lib/models/character_model.dart`
 - **fromJsonString** (1 connections) — `lib/models/character_model.dart`
 - **goldMultiplierBonus** (1 connections) — `lib/models/character_model.dart`
+- **hasDodge** (1 connections) — `lib/models/character_model.dart`
+- **hasFiestaShockwave** (1 connections) — `lib/models/character_model.dart`
 - **hasStationaryFocus** (1 connections) — `lib/models/character_model.dart`
-- **id** (1 connections) — `lib/models/character_model.dart`
-- **idArturoMorgan** (1 connections) — `lib/models/character_model.dart`
-- **idComisarioLeno** (1 connections) — `lib/models/character_model.dart`
-- **idGringoCamaleon** (1 connections) — `lib/models/character_model.dart`
-- **idJineteCalavera** (1 connections) — `lib/models/character_model.dart`
-- **idMariachiSolitario** (1 connections) — `lib/models/character_model.dart`
-- *... and 26 more nodes in this community*
+- **hasUnchainedFury** (1 connections) — `lib/models/character_model.dart`
+- *... and 36 more nodes in this community*
 
 ## Relationships
 
@@ -40,7 +40,7 @@
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 
 ## Source Files
@@ -49,7 +49,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 60 (100%)
+- EXTRACTED: 70 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

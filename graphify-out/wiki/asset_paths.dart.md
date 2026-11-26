@@ -1,10 +1,10 @@
 # asset_paths.dart
 
-> 97 nodes · cohesion 0.02
+> 108 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **asset_paths.dart** (103 connections) — `lib/assets/asset_paths.dart`
+- **asset_paths.dart** (114 connections) — `lib/assets/asset_paths.dart`
 - **allImages** (1 connections) — `lib/assets/asset_paths.dart`
 - **arturoMorganSheet** (1 connections) — `lib/assets/asset_paths.dart`
 - **banditSheet** (1 connections) — `lib/assets/asset_paths.dart`
@@ -18,8 +18,10 @@
 - **cactusGatling** (1 connections) — `lib/assets/asset_paths.dart`
 - **cactusSpine** (1 connections) — `lib/assets/asset_paths.dart`
 - **cactusTurret** (1 connections) — `lib/assets/asset_paths.dart`
+- **characterDirectionRows** (1 connections) — `lib/assets/asset_paths.dart`
 - **charactersJson** (1 connections) — `lib/assets/asset_paths.dart`
 - **comisarioLenoSheet** (1 connections) — `lib/assets/asset_paths.dart`
+- **creatorAvatar** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertMesaParallax** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertPropFrameSize** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertPropsCount** (1 connections) — `lib/assets/asset_paths.dart`
@@ -27,9 +29,7 @@
 - **desertSandTile** (1 connections) — `lib/assets/asset_paths.dart`
 - **dynamite** (1 connections) — `lib/assets/asset_paths.dart`
 - **explosionFrameCount** (1 connections) — `lib/assets/asset_paths.dart`
-- **explosionFrameSize** (1 connections) — `lib/assets/asset_paths.dart`
-- **explosionSheet** (1 connections) — `lib/assets/asset_paths.dart`
-- *... and 72 more nodes in this community*
+- *... and 83 more nodes in this community*
 
 ## Relationships
 
@@ -47,7 +47,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 103 (100%)
+- EXTRACTED: 114 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

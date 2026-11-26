@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "characters": [
     {
       "id": "arturo_morgan",
@@ -25,17 +25,14 @@
         "name": "Tengo un Plan",
         "description": "+15% oro ganado y +10% densidad de enemigos.",
         "goldMultiplierBonus": 0.15,
-        "enemyDensityBonus": 0.10,
-        "snakeSummonIntervalSeconds": 0.0,
-        "stationaryThresholdSeconds": 0.0,
-        "stationaryFireRateMultiplier": 1.0
+        "enemyDensityBonus": 0.10
       }
     },
     {
       "id": "comisario_leno",
       "name": "El Comisario Leño",
-      "title": "La Ley de Juguete",
-      "lore": "Un alguacil de madera tallada con cuerda en la espalda y demasiados reptiles en el calzado.",
+      "title": "La Ley del Lazo",
+      "lore": "Alguacil incansable con cuerda trenzada y reptiles venenosos escondidos en el calzado.",
       "isPlayableMvp": true,
       "unlockCost": 250,
       "startingWeaponId": "lazo_giratorio",
@@ -54,11 +51,7 @@
         "id": "serpiente_en_la_bota",
         "name": "Serpiente en la Bota",
         "description": "Cada 10s invoca una serpiente venenosa aliada que muerde enemigos cercanos.",
-        "goldMultiplierBonus": 0.0,
-        "enemyDensityBonus": 0.0,
-        "snakeSummonIntervalSeconds": 10.0,
-        "stationaryThresholdSeconds": 0.0,
-        "stationaryFireRateMultiplier": 1.0
+        "snakeSummonIntervalSeconds": 10.0
       }
     },
     {
@@ -84,9 +77,6 @@
         "id": "mirada_de_acero",
         "name": "Mirada de Acero",
         "description": "Al permanecer quieto 1s, obtiene x2 velocidad de disparo.",
-        "goldMultiplierBonus": 0.0,
-        "enemyDensityBonus": 0.0,
-        "snakeSummonIntervalSeconds": 0.0,
         "stationaryThresholdSeconds": 1.0,
         "stationaryFireRateMultiplier": 2.0
       }
@@ -95,12 +85,12 @@
       "id": "yango_desencadenado",
       "name": "Yango el Desencadenado",
       "title": "La D es Muda, el Plomo No",
-      "lore": "Cazarrecompensas implacable con dos revólveres humeantes y cero paciencia.",
-      "isPlayableMvp": false,
+      "lore": "Cazarrecompensas implacable con gafas doradas, dos revólveres humeantes y cero paciencia.",
+      "isPlayableMvp": true,
       "unlockCost": 750,
       "startingWeaponId": "doble_revolver",
       "portraitAsset": "ui/portraits/yango_desencadenado.png",
-      "spriteSheetAsset": "characters/arturo_morgan_sheet.png",
+      "spriteSheetAsset": "characters/yango_desencadenado_sheet.png",
       "stats": {
         "maxHp": 115.0,
         "moveSpeed": 172.0,
@@ -113,12 +103,9 @@
       "passive": {
         "id": "furia_desencadenada",
         "name": "Furia Desencadenada",
-        "description": "Aumenta la cadencia de tiro cuanto menor sea su salud actual.",
-        "goldMultiplierBonus": 0.0,
-        "enemyDensityBonus": 0.0,
-        "snakeSummonIntervalSeconds": 0.0,
-        "stationaryThresholdSeconds": 0.0,
-        "stationaryFireRateMultiplier": 1.0
+        "description": "Gana hasta +100% cadencia de tiro y +25% crítico según su salud faltante.",
+        "missingHpMaxFireRateBonus": 1.0,
+        "missingHpMaxCritBonus": 0.25
       }
     },
     {
@@ -126,15 +113,15 @@
       "name": "Gringo el Camaleón",
       "title": "Sheriff de Terrario",
       "lore": "Sobrevivió al mediodía solar pura y exclusivamente por suerte absurda y reflejos escamosos.",
-      "isPlayableMvp": false,
+      "isPlayableMvp": true,
       "unlockCost": 900,
       "startingWeaponId": "lenguetazo_rapido",
       "portraitAsset": "ui/portraits/gringo_camaleon.png",
-      "spriteSheetAsset": "characters/comisario_leno_sheet.png",
+      "spriteSheetAsset": "characters/gringo_camaleon_sheet.png",
       "stats": {
         "maxHp": 95.0,
         "moveSpeed": 188.0,
-        "damageMultiplier": 0.95,
+        "damageMultiplier": 0.98,
         "attackSpeedMultiplier": 1.10,
         "pickupRadius": 110.0,
         "armor": 0.0,
@@ -143,12 +130,9 @@
       "passive": {
         "id": "suerte_escamas",
         "name": "Suerte / Esquiva Alta",
-        "description": "+25% probabilidad de esquivar ataques y mejores hallazgos de oro.",
+        "description": "28% de probabilidad de esquivar golpes enemigos y +20% de oro obtenido.",
         "goldMultiplierBonus": 0.20,
-        "enemyDensityBonus": 0.0,
-        "snakeSummonIntervalSeconds": 0.0,
-        "stationaryThresholdSeconds": 0.0,
-        "stationaryFireRateMultiplier": 1.0
+        "dodgeChance": 0.28
       }
     },
     {
@@ -156,16 +140,16 @@
       "name": "El Mariachi Solitario",
       "title": "Balada de Pólvora",
       "lore": "Su estuche de guitarra nunca llevó cuerdas; lleva artillería pesada de fiesta.",
-      "isPlayableMvp": false,
+      "isPlayableMvp": true,
       "unlockCost": 1100,
       "startingWeaponId": "estuche_lanzacohetes",
       "portraitAsset": "ui/portraits/mariachi_solitario.png",
-      "spriteSheetAsset": "characters/arturo_morgan_sheet.png",
+      "spriteSheetAsset": "characters/mariachi_solitario_sheet.png",
       "stats": {
         "maxHp": 130.0,
         "moveSpeed": 160.0,
         "damageMultiplier": 1.20,
-        "attackSpeedMultiplier": 0.92,
+        "attackSpeedMultiplier": 0.95,
         "pickupRadius": 90.0,
         "armor": 1.0,
         "critChance": 0.10
@@ -173,24 +157,21 @@
       "passive": {
         "id": "serenata_explosiva",
         "name": "Serenata Explosiva",
-        "description": "+25% radio de explosión en todas las armas de área.",
-        "goldMultiplierBonus": 0.0,
-        "enemyDensityBonus": 0.0,
-        "snakeSummonIntervalSeconds": 0.0,
-        "stationaryThresholdSeconds": 0.0,
-        "stationaryFireRateMultiplier": 1.0
+        "description": "+25% radio de explosión global y onda expansiva musical cada 4 disparos.",
+        "areaRadiusBonus": 0.25,
+        "fiestaShockwaveEveryNShots": 4
       }
     },
     {
       "id": "jinete_calavera",
       "name": "El Jinete Calavera",
       "title": "Pacto de Medianoche",
-      "lore": "Un cazarrecompensas espectral envuelto en llamas azules del desierto maldito.",
-      "isPlayableMvp": false,
+      "lore": "Cazarrecompensas espectral envuelto en llamas malditas que purga el desierto con fuego.",
+      "isPlayableMvp": true,
       "unlockCost": 1500,
       "startingWeaponId": "cadena_de_fuego",
       "portraitAsset": "ui/portraits/jinete_calavera.png",
-      "spriteSheetAsset": "characters/tipo_sin_apodo_sheet.png",
+      "spriteSheetAsset": "characters/jinete_calavera_sheet.png",
       "stats": {
         "maxHp": 125.0,
         "moveSpeed": 182.0,
@@ -203,12 +184,9 @@
       "passive": {
         "id": "espiritu_de_venganza",
         "name": "Espíritu de Venganza",
-        "description": "Los enemigos derrotados estallan en brasas que queman a la horda cercana.",
-        "goldMultiplierBonus": 0.0,
+        "description": "Los enemigos derrotados estallan en brasas malditas quemando a la horda cercana.",
         "enemyDensityBonus": 0.05,
-        "snakeSummonIntervalSeconds": 0.0,
-        "stationaryThresholdSeconds": 0.0,
-        "stationaryFireRateMultiplier": 1.0
+        "vengeanceEmberExplosionDamage": 32.0
       }
     }
   ]

@@ -1,10 +1,12 @@
 # enemy_component.dart
 
-> 80 nodes · cohesion 0.03
+> 82 nodes · cohesion 0.02
 
 ## Key Concepts
 
 - **enemy_component.dart** (102 connections) — `lib/game/components/enemy_component.dart`
+- **floating_text_component.dart** (3 connections)
+- **package:flame/sprite.dart** (3 connections)
 - **SpriteAnimationTicker?** (3 connections)
 - **class EnemyComponent extends** (1 connections)
 - **EnemyArchetype get** (1 connections)
@@ -27,24 +29,22 @@
 - **_CachedEnemyAnimations** (1 connections) — `lib/game/components/enemy_component.dart`
 - **_computeSoftSeparation** (1 connections) — `lib/game/components/enemy_component.dart`
 - **_contactDamage** (1 connections) — `lib/game/components/enemy_component.dart`
-- **_currentHp** (1 connections) — `lib/game/components/enemy_component.dart`
-- **_desiredDir** (1 connections) — `lib/game/components/enemy_component.dart`
-- *... and 55 more nodes in this community*
+- *... and 57 more nodes in this community*
 
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (5 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (3 shared connections)
+- [player_component.dart](player_component.dart.md) (3 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (3 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
-- [player_component.dart](player_component.dart.md) (2 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [PositionComponent](PositionComponent.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 104 (100%)
+- EXTRACTED: 108 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -65,6 +65,90 @@
       ]
     },
     {
+      "id": "doble_revolver",
+      "name": "Doble Revólver",
+      "subtitle": "Dos cañones, cero piedad",
+      "description": "Dispara pares paralelos de balas de plata a gran cadencia con retroceso doble.",
+      "category": "starter_weapon",
+      "trajectory": "linear",
+      "iconAsset": "weapons/icons/doble_revolver.png",
+      "projectileAsset": "weapons/projectiles/bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 17.0, "cooldown": 0.68, "projectileCount": 2, "projectileSpeed": 560.0, "areaRadius": 12.0, "duration": 1.5, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 2 balas paralelas desde ambos revólveres." },
+        { "level": 2, "damage": 22.0, "cooldown": 0.62, "projectileCount": 2, "projectileSpeed": 590.0, "areaRadius": 12.0, "duration": 1.5, "pierceCount": 1, "bounceCount": 0, "description": "+5 daño por bala y desenfunde más rápido." },
+        { "level": 3, "damage": 26.0, "cooldown": 0.56, "projectileCount": 4, "projectileSpeed": 620.0, "areaRadius": 12.0, "duration": 1.6, "pierceCount": 1, "bounceCount": 0, "description": "Doble salva cruzada de 4 balas." },
+        { "level": 4, "damage": 31.0, "cooldown": 0.50, "projectileCount": 4, "projectileSpeed": 650.0, "areaRadius": 13.0, "duration": 1.6, "pierceCount": 2, "bounceCount": 0, "description": "Munición de plata perforante (2 objetivos)." },
+        { "level": 5, "damage": 38.0, "cooldown": 0.44, "projectileCount": 6, "projectileSpeed": 690.0, "areaRadius": 14.0, "duration": 1.7, "pierceCount": 2, "bounceCount": 0, "description": "Tormenta desencadenada de 6 balas perforantes." }
+      ]
+    },
+    {
+      "id": "lenguetazo_rapido",
+      "name": "Lengüetazo Rápido",
+      "subtitle": "Latigazo pegajoso de camaleón",
+      "description": "Azota instantáneamente a los enemigos cercanos, los empuja y atrapa estrellas de XP y oro al vuelo.",
+      "category": "starter_weapon",
+      "trajectory": "tongue_whip",
+      "iconAsset": "weapons/icons/lenguetazo_rapido.png",
+      "projectileAsset": "weapons/projectiles/lasso_ring.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 28.0, "cooldown": 0.82, "projectileCount": 1, "projectileSpeed": 700.0, "areaRadius": 165.0, "duration": 0.18, "pierceCount": 4, "bounceCount": 0, "description": "Latigazo elástico que golpea en línea y atrae botín cercano." },
+        { "level": 2, "damage": 35.0, "cooldown": 0.75, "projectileCount": 1, "projectileSpeed": 740.0, "areaRadius": 185.0, "duration": 0.18, "pierceCount": 5, "bounceCount": 0, "description": "+20 alcance de lengua y +7 daño." },
+        { "level": 3, "damage": 42.0, "cooldown": 0.68, "projectileCount": 2, "projectileSpeed": 780.0, "areaRadius": 205.0, "duration": 0.20, "pierceCount": 6, "bounceCount": 0, "description": "Doble lengüetazo relámpago." },
+        { "level": 4, "damage": 50.0, "cooldown": 0.60, "projectileCount": 2, "projectileSpeed": 820.0, "areaRadius": 230.0, "duration": 0.20, "pierceCount": 8, "bounceCount": 0, "description": "Mayor alcance elástico y golpe crítico potenciado." },
+        { "level": 5, "damage": 62.0, "cooldown": 0.52, "projectileCount": 3, "projectileSpeed": 860.0, "areaRadius": 255.0, "duration": 0.22, "pierceCount": 10, "bounceCount": 0, "description": "Triple latigazo supersónico que barre enemigos y botín." }
+      ]
+    },
+    {
+      "id": "estuche_lanzacohetes",
+      "name": "Estuche Lanzacohetes",
+      "subtitle": "Mariachi de artillería pesada",
+      "description": "Dispara cohetes directos desde el estuche de guitarra que detonan con gran explosión al impactar.",
+      "category": "starter_weapon",
+      "trajectory": "explosive_rocket",
+      "iconAsset": "weapons/icons/estuche_lanzacohetes.png",
+      "projectileAsset": "weapons/projectiles/rocket_warhead.png",
+      "secondaryAsset": "weapons/projectiles/explosion_sheet.png",
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 46.0, "cooldown": 1.65, "projectileCount": 1, "projectileSpeed": 470.0, "areaRadius": 74.0, "duration": 1.8, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 1 cohete directo que explota al primer impacto." },
+        { "level": 2, "damage": 58.0, "cooldown": 1.52, "projectileCount": 1, "projectileSpeed": 500.0, "areaRadius": 84.0, "duration": 1.8, "pierceCount": 1, "bounceCount": 0, "description": "+12 daño y mayor onda explosiva." },
+        { "level": 3, "damage": 70.0, "cooldown": 1.40, "projectileCount": 2, "projectileSpeed": 525.0, "areaRadius": 92.0, "duration": 1.9, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 2 cohetes de serenata por ráfaga." },
+        { "level": 4, "damage": 85.0, "cooldown": 1.28, "projectileCount": 2, "projectileSpeed": 555.0, "areaRadius": 104.0, "duration": 1.9, "pierceCount": 1, "bounceCount": 0, "description": "Ojivas incendiarias (+15 daño y mayor radio)." },
+        { "level": 5, "damage": 105.0, "cooldown": 1.14, "projectileCount": 3, "projectileSpeed": 590.0, "areaRadius": 118.0, "duration": 2.0, "pierceCount": 1, "bounceCount": 0, "description": "Andanada triple de cohetes demoledores." }
+      ]
+    },
+    {
+      "id": "cadena_de_fuego",
+      "name": "Cadena de Fuego",
+      "subtitle": "Eslabones del inframundo",
+      "description": "Azota cadenas ardientes en órbita amplia que golpean e incendian a todos los enemigos cercanos.",
+      "category": "starter_weapon",
+      "trajectory": "orbital",
+      "iconAsset": "weapons/icons/cadena_de_fuego.png",
+      "projectileAsset": "weapons/projectiles/lasso_ring.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        { "level": 1, "damage": 20.0, "cooldown": 0.48, "projectileCount": 1, "projectileSpeed": 250.0, "areaRadius": 94.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "1 cadena infernal giratoria que quema al contacto." },
+        { "level": 2, "damage": 26.0, "cooldown": 0.44, "projectileCount": 1, "projectileSpeed": 275.0, "areaRadius": 106.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño y quemadura más intensa." },
+        { "level": 3, "damage": 32.0, "cooldown": 0.40, "projectileCount": 2, "projectileSpeed": 300.0, "areaRadius": 116.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "2 cadenas de fuego cruzadas." },
+        { "level": 4, "damage": 40.0, "cooldown": 0.36, "projectileCount": 2, "projectileSpeed": 325.0, "areaRadius": 128.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Radio infernal ampliado y mayor velocidad de giro." },
+        { "level": 5, "damage": 50.0, "cooldown": 0.30, "projectileCount": 3, "projectileSpeed": 360.0, "areaRadius": 142.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "3 cadenas volcánicas que calcinan todo alrededor." }
+      ]
+    },
+    {
       "id": "dinamita",
       "name": "Dinamita",
       "subtitle": "Minería aplicada a bandidos",

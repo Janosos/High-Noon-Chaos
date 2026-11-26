@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **List** (8 connections)
+- **List** (9 connections)
 - **assets_integrity_test.dart** (7 connections) — `test/assets_integrity_test.dart`
 - **dart:io** (5 connections)
 - **package:flutter_test/flutter_test.dart** (5 connections)
@@ -19,6 +19,7 @@
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (3 shared connections)
 - [widget_test.dart](widget_test.dart.md) (3 shared connections)
 - [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (2 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
@@ -33,7 +34,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 25 (100%)
+- EXTRACTED: 26 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

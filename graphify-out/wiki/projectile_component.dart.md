@@ -1,10 +1,10 @@
 # projectile_component.dart
 
-> 58 nodes · cohesion 0.03
+> 59 nodes · cohesion 0.03
 
 ## Key Concepts
 
-- **projectile_component.dart** (71 connections) — `lib/game/components/projectile_component.dart`
+- **projectile_component.dart** (72 connections) — `lib/game/components/projectile_component.dart`
 - **CircleHitbox** (3 connections)
 - **enemy_component.dart** (3 connections)
 - **package:flame/collisions.dart** (3 connections)
@@ -16,6 +16,7 @@
 - **_burnDps** (1 connections) — `lib/game/components/projectile_component.dart`
 - **configureBallistic** (1 connections) — `lib/game/components/projectile_component.dart`
 - **configureBoomerang** (1 connections) — `lib/game/components/projectile_component.dart`
+- **configureExplosiveRocket** (1 connections) — `lib/game/components/projectile_component.dart`
 - **configureParabolicAoE** (1 connections) — `lib/game/components/projectile_component.dart`
 - **_damage** (1 connections) — `lib/game/components/projectile_component.dart`
 - **_detonateParabolicPayload** (1 connections) — `lib/game/components/projectile_component.dart`
@@ -28,8 +29,7 @@
 - **_hitEnemySerials** (1 connections) — `lib/game/components/projectile_component.dart`
 - **_isCritical** (1 connections) — `lib/game/components/projectile_component.dart`
 - **_isEvolvedPayload** (1 connections) — `lib/game/components/projectile_component.dart`
-- **_isMagneticEvolution** (1 connections) — `lib/game/components/projectile_component.dart`
-- *... and 33 more nodes in this community*
+- *... and 34 more nodes in this community*
 
 ## Relationships
 
@@ -38,13 +38,13 @@
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [PositionComponent](PositionComponent.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 78 (100%)
+- EXTRACTED: 79 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
