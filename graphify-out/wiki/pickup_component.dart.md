@@ -1,0 +1,59 @@
+# pickup_component.dart
+
+> 47 nodes · cohesion 0.04
+
+## Key Concepts
+
+- **pickup_component.dart** (64 connections) — `lib/game/components/pickup_component.dart`
+- **class PickupComponent extends** (1 connections)
+- **absorbMergedXp** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_age** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_amount** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_applyStarVisuals** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_bobPhase** (1 connections) — `lib/game/components/pickup_component.dart`
+- **bossChestCollectionRadius** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_chestBeaconFillPaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_chestBeaconStrokePaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_collect** (1 connections) — `lib/game/components/pickup_component.dart`
+- **collectionRadius** (1 connections) — `lib/game/components/pickup_component.dart`
+- **configureBossChest** (1 connections) — `lib/game/components/pickup_component.dart`
+- **configureGoldCoin** (1 connections) — `lib/game/components/pickup_component.dart`
+- **configureXpStar** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_fallbackBronzePaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_fallbackChestPaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_fallbackGoldPaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_fallbackSilverPaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_glintPaint** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_homingSpeed** (1 connections) — `lib/game/components/pickup_component.dart`
+- **isActivePickup** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_isCollected** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_isMagnetized** (1 connections) — `lib/game/components/pickup_component.dart`
+- **_kickbackDir** (1 connections) — `lib/game/components/pickup_component.dart`
+- *... and 22 more nodes in this community*
+
+## Relationships
+
+- [wave_director.dart](wave_director.dart.md) (5 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (3 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
+- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
+- [PositionComponent](PositionComponent.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+
+## Source Files
+
+- `lib/game/components/pickup_component.dart`
+
+## Audit Trail
+
+- EXTRACTED: 64 (100%)
+- INFERRED: 0 (0%)
+- AMBIGUOUS: 0 (0%)
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*

@@ -33,9 +33,8 @@
 
 ## Relationships
 
+- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [AssetPaths](AssetPaths.md) (1 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (1 shared connections)

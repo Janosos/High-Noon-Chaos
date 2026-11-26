@@ -328,7 +328,15 @@ class UpgradeChoice {
     required this.category,
     this.replacesWeaponId,
     this.synergyPassiveId,
+    this.synergyHint,
+    this.hasSynergyOwned = false,
+    this.isFallbackReward = false,
+    this.fallbackGoldAmount = 0,
+    this.fallbackHealAmount = 0.0,
   });
+
+  static const String idFallbackGoldPouch = 'fallback_gold_pouch';
+  static const String idFallbackSarsaparillaHeal = 'fallback_sarsaparilla_heal';
 
   final String itemId;
   final String title;
@@ -341,9 +349,21 @@ class UpgradeChoice {
   final String? replacesWeaponId;
   final String? synergyPassiveId;
 
+  /// Human-readable synergy / evolution recipe hint displayed on Poker cards.
+  final String? synergyHint;
+
+  /// True when the player already owns the matching partner weapon or catalyst passive.
+  final bool hasSynergyOwned;
+
+  /// True for max-loadout fallback rewards (*Bolsa de Pepitas de Oro* / *Zarzaparrilla Curativa*).
+  final bool isFallbackReward;
+  final int fallbackGoldAmount;
+  final double fallbackHealAmount;
+
   bool get isEvolution => category == WeaponCategory.evolvedWeapon;
   bool get isPassive => category == WeaponCategory.passive;
-  bool get isNewAcquisition => currentLevel == 0 && !isEvolution;
+  bool get isNewAcquisition =>
+      currentLevel == 0 && !isEvolution && !isFallbackReward;
 
   String get iconFlutterPath => AssetPaths.flutterPath(iconAsset);
 }

@@ -139,8 +139,8 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     _passiveLevels.clear();
     _cooldownTimers.clear();
 
-    final starterDef = _resolveWeaponDefinition(hero.startingWeaponId) ??
-        _resolveWeaponDefinition(WeaponDefinition.idRevolverAccionSimple)!;
+    final starterDef = resolveWeaponDefinition(hero.startingWeaponId) ??
+        resolveWeaponDefinition(WeaponDefinition.idRevolverAccionSimple)!;
 
     _weaponLevels[starterDef.id] = 1;
     // Slight initial readiness so the cowboy opens fire almost immediately.
@@ -151,7 +151,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   bool equipOrUpgradeWeapon(String weaponId) {
-    final def = _resolveWeaponDefinition(weaponId);
+    final def = resolveWeaponDefinition(weaponId);
     if (def == null) {
       return false;
     }
@@ -170,7 +170,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   bool equipOrUpgradePassive(String passiveId) {
-    final def = game.weaponCatalog.passiveById(passiveId);
+    final def = resolvePassiveDefinition(passiveId);
     final maxLvl = def?.maxLevel ?? 5;
     final current = _passiveLevels[passiveId] ?? 0;
     if (current == 0 &&
@@ -187,18 +187,33 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     return true;
   }
 
-  /// Replaces a Level-5 base weapon with its evolved super-weapon.
+  /// Replaces a Level-5 base weapon with its evolved super-weapon in the exact
+  /// same inventory slot position.
   bool evolveWeapon({
     required String baseWeaponId,
     required String evolvedWeaponId,
   }) {
-    final evolvedDef = _resolveWeaponDefinition(evolvedWeaponId);
+    final evolvedDef = resolveWeaponDefinition(evolvedWeaponId);
     if (evolvedDef == null) {
       return false;
     }
-    _weaponLevels.remove(baseWeaponId);
+
+    final snapshot = _weaponLevels.entries.toList(growable: false);
+    _weaponLevels.clear();
+    var replacedInPlace = false;
+    for (final entry in snapshot) {
+      if (entry.key == baseWeaponId) {
+        _weaponLevels[evolvedWeaponId] = 1;
+        replacedInPlace = true;
+      } else if (entry.key != evolvedWeaponId) {
+        _weaponLevels[entry.key] = entry.value;
+      }
+    }
+    if (!replacedInPlace) {
+      _weaponLevels[evolvedWeaponId] = 1;
+    }
+
     _cooldownTimers.remove(baseWeaponId);
-    _weaponLevels[evolvedWeaponId] = 1;
     _cooldownTimers[evolvedWeaponId] = 0.08;
 
     _syncOrbitalWeapons();
@@ -225,7 +240,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   void _syncSessionLoadout() {
     final weaponSlots = <EquippedSlotInfo>[];
     _weaponLevels.forEach((id, lvl) {
-      final def = _resolveWeaponDefinition(id);
+      final def = resolveWeaponDefinition(id);
       if (def != null) {
         weaponSlots.add(
           EquippedSlotInfo(
@@ -242,7 +257,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
     final passiveSlots = <EquippedSlotInfo>[];
     _passiveLevels.forEach((id, lvl) {
-      final def = game.weaponCatalog.passiveById(id);
+      final def = resolvePassiveDefinition(id);
       passiveSlots.add(
         EquippedSlotInfo(
           id: id,
@@ -284,7 +299,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     for (final entry in _weaponLevels.entries) {
       final weaponId = entry.key;
       final level = entry.value;
-      final def = _resolveWeaponDefinition(weaponId);
+      final def = resolveWeaponDefinition(weaponId);
       if (def == null || def.trajectory == WeaponTrajectoryType.orbital) {
         continue;
       }
@@ -319,7 +334,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       return;
     }
 
-    final def = _resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
+    final def = resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
     final stats = def.statsForLevel(lassoLevel);
     final desiredCount = stats.projectileCount + extraProjectilesBonus;
 
@@ -346,7 +361,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     if (lassoLevel <= 0) {
       return;
     }
-    final def = _resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
+    final def = resolveWeaponDefinition(WeaponDefinition.idLazoGiratorio)!;
     final stats = def.statsForLevel(lassoLevel);
     final player = game.playerComponent;
     final dmgMult = player?.effectiveDamageMultiplier ?? 1.0;
@@ -616,13 +631,181 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     return list;
   }
 
-  WeaponDefinition? _resolveWeaponDefinition(String weaponId) {
+  WeaponDefinition? resolveWeaponDefinition(String weaponId) {
     final fromCatalog = game.weaponCatalog.weaponById(weaponId);
     if (fromCatalog != null) {
       return fromCatalog;
     }
     return _fallbackWeapons[weaponId];
   }
+
+  PassiveDefinition? resolvePassiveDefinition(String passiveId) {
+    final fromCatalog = game.weaponCatalog.passiveById(passiveId);
+    if (fromCatalog != null) {
+      return fromCatalog;
+    }
+    return _fallbackPassives[passiveId];
+  }
+
+  /// All non-evolved weapons (starter + combinable base weapons).
+  Iterable<WeaponDefinition> get allStandardWeapons {
+    if (game.weaponCatalog.weapons.isNotEmpty) {
+      return game.weaponCatalog.weapons.where((w) => !w.isEvolved);
+    }
+    return _fallbackWeapons.values.where((w) => !w.isEvolved);
+  }
+
+  /// All 8 passive relics.
+  Iterable<PassiveDefinition> get allPassives {
+    if (game.weaponCatalog.passives.isNotEmpty) {
+      return game.weaponCatalog.passives;
+    }
+    return _fallbackPassives.values;
+  }
+
+  /// All 4 weapon evolution recipes.
+  List<EvolutionRecipe> get allEvolutionRecipes {
+    if (game.weaponCatalog.evolutions.isNotEmpty) {
+      return game.weaponCatalog.evolutions;
+    }
+    return _fallbackEvolutions;
+  }
+
+  static const List<EvolutionRecipe> _fallbackEvolutions = <EvolutionRecipe>[
+    EvolutionRecipe(
+      evolvedWeaponId: WeaponDefinition.idC4SigloXix,
+      baseWeaponId: WeaponDefinition.idDinamita,
+      requiredPassiveId: PassiveDefinition.idRelojBolsillo,
+      requiredWeaponLevel: 5,
+      description: 'Dinamita (Nvl 5) + Reloj de Bolsillo -> C4 del Siglo XIX',
+    ),
+    EvolutionRecipe(
+      evolvedWeaponId: WeaponDefinition.idCoctelMolotov,
+      baseWeaponId: WeaponDefinition.idBotellaTequila,
+      requiredPassiveId: PassiveDefinition.idCerillos,
+      requiredWeaponLevel: 5,
+      description: 'Botella de Tequila (Nvl 5) + Cerillos -> Cóctel Molotov',
+    ),
+    EvolutionRecipe(
+      evolvedWeaponId: WeaponDefinition.idHerraduraMagnetica,
+      baseWeaponId: WeaponDefinition.idHerraduraSuerte,
+      requiredPassiveId: PassiveDefinition.idIman,
+      requiredWeaponLevel: 5,
+      description:
+          'Herradura de la Suerte (Nvl 5) + Imán -> Herradura Magnética',
+    ),
+    EvolutionRecipe(
+      evolvedWeaponId: WeaponDefinition.idCactusGatling,
+      baseWeaponId: WeaponDefinition.idCactusMaceta,
+      requiredPassiveId: PassiveDefinition.idFertilizante,
+      requiredWeaponLevel: 5,
+      description: 'Cactus en Maceta (Nvl 5) + Fertilizante -> Cactus Gatling',
+    ),
+  ];
+
+  static final Map<String, PassiveDefinition> _fallbackPassives =
+      <String, PassiveDefinition>{
+        PassiveDefinition.idRelojBolsillo: const PassiveDefinition(
+          id: PassiveDefinition.idRelojBolsillo,
+          name: 'Reloj de Bolsillo',
+          subtitle: 'Catalizador de Dinamita',
+          description: '-8% tiempo de recarga por nivel.',
+          iconAsset: AssetPaths.iconRelojBolsillo,
+          statType: PassiveStatType.cooldownReduction,
+          maxLevel: 5,
+          bonusPerLevel: 0.08,
+          secondaryBonusPerLevel: 0.0,
+          evolvesWeaponId: WeaponDefinition.idDinamita,
+          levelDescriptions: <String>['-8% tiempo de recarga global.'],
+        ),
+        PassiveDefinition.idCerillos: const PassiveDefinition(
+          id: PassiveDefinition.idCerillos,
+          name: 'Cerillos',
+          subtitle: 'Catalizador de Botella de Tequila',
+          description: '+15% daño ígneo y +5% área por nivel.',
+          iconAsset: AssetPaths.iconCerillos,
+          statType: PassiveStatType.burnDamage,
+          maxLevel: 5,
+          bonusPerLevel: 0.15,
+          secondaryBonusPerLevel: 0.05,
+          evolvesWeaponId: WeaponDefinition.idBotellaTequila,
+          levelDescriptions: <String>['+15% daño ígneo y +5% área.'],
+        ),
+        PassiveDefinition.idIman: const PassiveDefinition(
+          id: PassiveDefinition.idIman,
+          name: 'Imán',
+          subtitle: 'Catalizador de Herradura de la Suerte',
+          description: '+25% radio magnético por nivel.',
+          iconAsset: AssetPaths.iconIman,
+          statType: PassiveStatType.magnetRadius,
+          maxLevel: 5,
+          bonusPerLevel: 0.25,
+          secondaryBonusPerLevel: 0.0,
+          evolvesWeaponId: WeaponDefinition.idHerraduraSuerte,
+          levelDescriptions: <String>['+25% rango magnético de recolección.'],
+        ),
+        PassiveDefinition.idFertilizante: const PassiveDefinition(
+          id: PassiveDefinition.idFertilizante,
+          name: 'Fertilizante',
+          subtitle: 'Catalizador de Cactus en Maceta',
+          description: 'Añade proyectiles extra y duración.',
+          iconAsset: AssetPaths.iconFertilizante,
+          statType: PassiveStatType.extraProjectiles,
+          maxLevel: 5,
+          bonusPerLevel: 1.0,
+          secondaryBonusPerLevel: 0.10,
+          evolvesWeaponId: WeaponDefinition.idCactusMaceta,
+          levelDescriptions: <String>['+1 proyectil en ráfagas principales.'],
+        ),
+        PassiveDefinition.idBotasEspuelas: const PassiveDefinition(
+          id: PassiveDefinition.idBotasEspuelas,
+          name: 'Botas con Espuelas',
+          subtitle: 'Paso ligero en la arena',
+          description: '+8% velocidad de movimiento por nivel.',
+          iconAsset: AssetPaths.iconBotasEspuelas,
+          statType: PassiveStatType.moveSpeed,
+          maxLevel: 5,
+          bonusPerLevel: 0.08,
+          secondaryBonusPerLevel: 0.0,
+          levelDescriptions: <String>['+8% velocidad de movimiento.'],
+        ),
+        PassiveDefinition.idPlacaHierro: const PassiveDefinition(
+          id: PassiveDefinition.idPlacaHierro,
+          name: 'Placa de Hierro',
+          subtitle: 'Blindaje bajo el poncho',
+          description: '+20 Vida Máx y +1 Armadura por nivel.',
+          iconAsset: AssetPaths.iconPlacaHierro,
+          statType: PassiveStatType.maxHpAndArmor,
+          maxLevel: 5,
+          bonusPerLevel: 20.0,
+          secondaryBonusPerLevel: 1.0,
+          levelDescriptions: <String>['+20 Vida Máx y +1 Armadura.'],
+        ),
+        PassiveDefinition.idWhiskyAnejo: const PassiveDefinition(
+          id: PassiveDefinition.idWhiskyAnejo,
+          name: 'Whisky Añejo',
+          subtitle: 'Coraje líquido',
+          description: '+10% Daño global y +3% Crítico por nivel.',
+          iconAsset: AssetPaths.iconWhiskyAnejo,
+          statType: PassiveStatType.damageAndCrit,
+          maxLevel: 5,
+          bonusPerLevel: 0.10,
+          secondaryBonusPerLevel: 0.03,
+          levelDescriptions: <String>['+10% Daño global y +3% Crítico.'],
+        ),
+        PassiveDefinition.idBolsaPepitas: const PassiveDefinition(
+          id: PassiveDefinition.idBolsaPepitas,
+          name: 'Bolsa de Pepitas',
+          subtitle: 'Fiebre del oro portátil',
+          description: '+12% Oro y +8% Experiencia por nivel.',
+          iconAsset: AssetPaths.iconBolsaPepitas,
+          statType: PassiveStatType.goldAndXp,
+          maxLevel: 5,
+          bonusPerLevel: 0.12,
+          secondaryBonusPerLevel: 0.08,
+          levelDescriptions: <String>['+12% Oro y +8% Experiencia.'],
+        ),
+      };
 
   /// Built-in synchronous fallback definitions so headless unit tests that
   /// invoke `startRun()` without async `rootBundle` loading still exercise

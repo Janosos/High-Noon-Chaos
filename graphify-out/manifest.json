@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1795637638.1123128,
-    "seen": 1795638065.312214,
-    "ast_hash": "7d7b148caf0259394bf5f1aaf7a8e192",
+    "mtime": 1795638633.834215,
+    "seen": 1795651214.6211126,
+    "ast_hash": "b4b27aa992b1be1d35a96d483b441766",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
-    "mtime": 1795633797.1378672,
-    "seen": 1795634109.2511964,
-    "ast_hash": "9110cb27d3c1a64baf57d53b8573381e",
+    "mtime": 1795638413.983986,
+    "seen": 1795651214.6211424,
+    "ast_hash": "ca2f784bd68c9a9c9bff4f12a191e18a",
     "semantic_hash": ""
   },
   "lib/ui/theme/western_cartoon_theme.dart": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "lib/game/managers/juice_manager.dart": {
-    "mtime": 1795637079.0033028,
-    "seen": 1795638065.3122156,
-    "ast_hash": "66b837a173011b0d0c3fe34f985f9fa0",
+    "mtime": 1795638524.2571013,
+    "seen": 1795651214.621115,
+    "ast_hash": "5d17a1219fa963732fcbe0b22b6844de",
     "semantic_hash": ""
   },
   "lib/game/managers/wave_director.dart": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "lib/game/managers/weapon_manager.dart": {
-    "mtime": 1795637638.9995358,
-    "seen": 1795638065.3122187,
-    "ast_hash": "21f270203038b88508e65c9d1967b21b",
+    "mtime": 1795638621.7508137,
+    "seen": 1795651214.6211224,
+    "ast_hash": "f6def7a8a149b07adfec50cd3fd18378",
     "semantic_hash": ""
   },
   "lib/game/world/infinite_desert_map.dart": {
@@ -609,6 +609,24 @@
     "mtime": 1795638002.056429,
     "seen": 1795638065.3122437,
     "ast_hash": "abc91466eac60d1ef2f16f4d5f536f98",
+    "semantic_hash": ""
+  },
+  "lib/game/components/pickup_component.dart": {
+    "mtime": 1795638529.179403,
+    "seen": 1795651214.6211033,
+    "ast_hash": "9351f28a73bceae2d41f8fecb95765b1",
+    "semantic_hash": ""
+  },
+  "lib/game/managers/progression_manager.dart": {
+    "mtime": 1795638534.5684016,
+    "seen": 1795651214.6211169,
+    "ast_hash": "944fed04e3988e08b25f79a179a9c69f",
+    "semantic_hash": ""
+  },
+  "test/phase4_progression_and_evolutions_test.dart": {
+    "mtime": 1795638713.582466,
+    "seen": 1795651214.6211545,
+    "ast_hash": "975b6a4be38d0fa1819003413349e20f",
     "semantic_hash": ""
   }
 }

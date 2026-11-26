@@ -1,13 +1,14 @@
 # HighNoonGame
 
-> 6 nodes · cohesion 0.33
+> 7 nodes · cohesion 0.29
 
 ## Key Concepts
 
-- **HighNoonGame** (8 connections) — `lib/game/high_noon_game.dart`
+- **HighNoonGame** (9 connections) — `lib/game/high_noon_game.dart`
 - **EnemyDeathBurst** (2 connections)
 - **FlameGame** (2 connections) — `lib/game/high_noon_game.dart`
 - **_TestHarnessGame** (2 connections) — `test/phase3_gameplay_loop_test.dart`
+- **_Phase4HarnessGame** (2 connections) — `test/phase4_progression_and_evolutions_test.dart`
 - **HasCollisionDetection** (1 connections)
 - **HasKeyboardHandlerComponents** (1 connections)
 
@@ -18,15 +19,17 @@
 - [main.dart](main.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
+- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (1 shared connections)
 
 ## Source Files
 
 - `lib/game/high_noon_game.dart`
 - `test/phase3_gameplay_loop_test.dart`
+- `test/phase4_progression_and_evolutions_test.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 11 (100%)
+- EXTRACTED: 13 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

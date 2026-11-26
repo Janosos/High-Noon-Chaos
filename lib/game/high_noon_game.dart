@@ -15,9 +15,11 @@ import '../ui/theme/western_cartoon_theme.dart';
 import 'components/enemy_component.dart';
 import 'components/floating_text_component.dart';
 import 'components/hazard_component.dart';
+import 'components/pickup_component.dart';
 import 'components/player_component.dart';
 import 'components/projectile_component.dart';
 import 'managers/juice_manager.dart';
+import 'managers/progression_manager.dart';
 import 'managers/wave_director.dart';
 import 'managers/weapon_manager.dart';
 import 'pools/object_pool.dart';
@@ -72,6 +74,7 @@ class HighNoonGame extends FlameGame
 
   static const int prewarmEnemyCapacity = 96;
   static const int prewarmProjectileCapacity = 128;
+  static const int prewarmPickupCapacity = 160;
   static const int prewarmFloatingTextCapacity = 64;
 
   final MetaProgression metaProgression;
@@ -84,6 +87,7 @@ class HighNoonGame extends FlameGame
 
   late final EntityPool<EnemyComponent> enemyPool;
   late final EntityPool<ProjectileComponent> projectilePool;
+  late final EntityPool<PickupComponent> pickupPool;
   late final EntityPool<FloatingTextComponent> floatingTextPool;
 
   late final InfiniteDesertMap desertMap = InfiniteDesertMap()..game = this;
@@ -94,6 +98,9 @@ class HighNoonGame extends FlameGame
   late final WaveDirector waveDirector = WaveDirector(rng: _rng)..game = this;
   late final WeaponManager weaponManager = WeaponManager(rng: _rng)
     ..game = this;
+  late final ProgressionManager progressionManager = ProgressionManager(
+    rng: _rng,
+  )..game = this;
   late final JuiceManager juiceManager = JuiceManager(rng: _rng)..game = this;
 
   PlayerComponent? playerComponent;
@@ -137,6 +144,15 @@ class HighNoonGame extends FlameGame
         factory: () => ProjectileComponent()..game = this,
         initialCapacity: prewarmProjectileCapacity,
         maxIdleCapacity: 768,
+      ),
+    );
+    pickupPool = pools.register<PickupComponent>(
+      PoolRegistry.keyPickups,
+      EntityPool<PickupComponent>(
+        name: PoolRegistry.keyPickups,
+        factory: () => PickupComponent()..game = this,
+        initialCapacity: prewarmPickupCapacity,
+        maxIdleCapacity: 640,
       ),
     );
     floatingTextPool = pools.register<FloatingTextComponent>(
@@ -204,6 +220,9 @@ class HighNoonGame extends FlameGame
     if (!weaponManager.isMounted) {
       await world.add(weaponManager);
     }
+    if (!progressionManager.isMounted) {
+      await world.add(progressionManager);
+    }
     if (!waveDirector.isMounted) {
       await world.add(waveDirector);
     }
@@ -242,6 +261,9 @@ class HighNoonGame extends FlameGame
     }
     if (weaponManager.parent == null) {
       world.add(weaponManager);
+    }
+    if (progressionManager.parent == null) {
+      world.add(progressionManager);
     }
     if (waveDirector.parent == null) {
       world.add(waveDirector);
@@ -361,6 +383,27 @@ class HighNoonGame extends FlameGame
     return proj;
   }
 
+  /// Spawns a custom cartoon floating label from [floatingTextPool] when
+  /// `metaProgression.damageNumbersEnabled` is active.
+  FloatingTextComponent? spawnFloatingLabel({
+    required String label,
+    required Vector2 worldPosition,
+    FloatingTextKind kind = FloatingTextKind.normal,
+  }) {
+    if (!metaProgression.damageNumbersEnabled) {
+      return null;
+    }
+    final textComp = floatingTextPool.acquire(mountTo: world);
+    textComp.configure(
+      label: label,
+      worldPosition: worldPosition,
+      textKind: kind,
+      driftX: (_rng.nextDouble() - 0.5) * 32.0,
+      onFinished: floatingTextPool.release,
+    );
+    return textComp;
+  }
+
   /// Spawns a cartoon floating combat number from [floatingTextPool] when
   /// `metaProgression.damageNumbersEnabled` is active.
   FloatingTextComponent? spawnFloatingDamage({
@@ -385,16 +428,11 @@ class HighNoonGame extends FlameGame
       case FloatingTextKind.burn:
         label = '$displayInt';
     }
-
-    final textComp = floatingTextPool.acquire(mountTo: world);
-    textComp.configure(
+    return spawnFloatingLabel(
       label: label,
       worldPosition: worldPosition,
-      textKind: kind,
-      driftX: (_rng.nextDouble() - 0.5) * 32.0,
-      onFinished: floatingTextPool.release,
+      kind: kind,
     );
-    return textComp;
   }
 
   /// Awards run gold scaled by cowboy passive (*"Tengo un Plan"*), Cantina, and
@@ -409,8 +447,9 @@ class HighNoonGame extends FlameGame
     return scaled;
   }
 
-  /// Handles enemy defeat, boss HUD cleanup, particle burst, Phase 4
-  /// [onEnemyKilled] hook dispatch, and recycling into [enemyPool].
+  /// Handles enemy defeat, boss HUD cleanup, particle burst, pooled loot drops
+  /// via [progressionManager], optional [onEnemyKilled] observer dispatch, and
+  /// recycling into [enemyPool].
   void handleEnemyKilled(EnemyComponent enemy) {
     final deathPos = enemy.position.clone();
     final arch = enemy.archetype;
@@ -435,13 +474,8 @@ class HighNoonGame extends FlameGame
       _refreshActiveBossBanner();
     }
 
-    final hook = onEnemyKilled;
-    if (hook != null) {
-      hook(event);
-    } else if (_rng.nextDouble() < event.goldDropChance) {
-      // Fallback gold grant before Phase 4 PickupPool hooks attach.
-      awardRunGold(event.goldAmount);
-    }
+    progressionManager.handleEnemyKilled(event);
+    onEnemyKilled?.call(event);
   }
 
   void _refreshActiveBossBanner() {
@@ -458,6 +492,7 @@ class HighNoonGame extends FlameGame
   }
 
   void triggerMagneticPulse(Vector2 center, double radius) {
+    progressionManager.handleMagneticPulse(center, radius);
     onMagneticPulse?.call(center, radius);
   }
 
@@ -468,6 +503,7 @@ class HighNoonGame extends FlameGame
   void _cleanupTransientArenaEntities() {
     pools.releaseAll();
     weaponManager.clearAllActiveConstructs();
+    progressionManager.resetForRun();
     juiceManager.reset();
     playerComponent?.clearInputState();
 
@@ -544,6 +580,7 @@ class HighNoonGame extends FlameGame
     );
 
     weaponManager.resetForHero(hero);
+    progressionManager.resetForRun();
     playerComponent!.resetForRun(hero);
     followPlayer(playerComponent!, snap: true);
     camera.viewfinder.position.setZero();
@@ -600,10 +637,17 @@ class HighNoonGame extends FlameGame
     _safeAddOverlay(HighNoonOverlays.levelUp);
   }
 
-  /// Applies the chosen Poker-card upgrade and resumes combat.
+  /// Applies the chosen Poker-card upgrade; if more level-ups are queued,
+  /// immediately drafts the next 3 cards, otherwise resumes combat.
   void selectUpgradeChoice(UpgradeChoice choice) {
-    weaponManager.applyUpgradeChoice(choice);
+    progressionManager.applySelectedChoice(choice);
     onUpgradeSelected?.call(choice);
+
+    if (progressionManager.advanceQueuedLevelUpIfAny()) {
+      _safeAddOverlay(HighNoonOverlays.levelUp);
+      return;
+    }
+
     _safeRemoveOverlay(HighNoonOverlays.levelUp);
     sessionState.clearUpgradeChoicesAndResume();
     resumeEngine();

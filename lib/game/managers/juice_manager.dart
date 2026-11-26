@@ -325,6 +325,40 @@ class JuiceManager extends Component with HasGameReference<HighNoonGame> {
     }
   }
 
+  void emitCelebrationBurst(Vector2 pos, {bool isEvolutionOrChest = false}) {
+    if (isEvolutionOrChest) {
+      triggerScreenShake(intensity: 7.0, duration: 0.24);
+    }
+    final count = isEvolutionOrChest ? 20 : 12;
+    for (var i = 0; i < count; i++) {
+      final angle = (pi * 2.0 * i / count) + (_rng.nextDouble() - 0.5) * 0.25;
+      final speed =
+          (isEvolutionOrChest ? 115.0 : 80.0) + _rng.nextDouble() * 85.0;
+      final p = _nextSlot();
+      p.active = true;
+      p.x = pos.x;
+      p.y = pos.y;
+      p.vx = cos(angle) * speed;
+      p.vy = sin(angle) * speed - 20.0;
+      p.gravityY = 40.0;
+      p.drag = 0.90;
+      p.startRadius = (isEvolutionOrChest ? 6.4 : 4.8) + _rng.nextDouble() * 2.2;
+      p.endRadius = 0.8;
+      p.elapsed = 0.0;
+      p.lifetime = 0.36 + _rng.nextDouble() * 0.18;
+      if (i % 3 == 0) {
+        p.fillColor = WesternCartoonTheme.sheriffGold;
+      } else if (i % 3 == 1) {
+        p.fillColor = isEvolutionOrChest
+            ? WesternCartoonTheme.evolvedViolet
+            : WesternCartoonTheme.parchmentCream;
+      } else {
+        p.fillColor = WesternCartoonTheme.skyTurquoise;
+      }
+      p.drawOutline = true;
+    }
+  }
+
   _CartoonParticle _nextSlot() {
     final slot = _particles[_cursor];
     _cursor = (_cursor + 1) % _maxParticles;

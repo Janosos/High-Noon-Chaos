@@ -1,0 +1,545 @@
+import 'dart:io';
+
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:high_noon_chaos/game/components/pickup_component.dart';
+import 'package:high_noon_chaos/game/high_noon_game.dart';
+import 'package:high_noon_chaos/main.dart';
+import 'package:high_noon_chaos/models/character_model.dart';
+import 'package:high_noon_chaos/models/enemy_model.dart';
+import 'package:high_noon_chaos/models/game_session_state.dart';
+import 'package:high_noon_chaos/models/meta_progression.dart';
+import 'package:high_noon_chaos/models/weapon_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Phase4HarnessGame extends HighNoonGame {
+  _Phase4HarnessGame({
+    required super.metaProgression,
+    required super.sessionState,
+    required CharacterCatalog preloadedCharacters,
+    required WeaponCatalog preloadedWeapons,
+  }) {
+    characterCatalog = preloadedCharacters;
+    weaponCatalog = preloadedWeapons;
+  }
+
+  @override
+  Future<void> onLoad() async {
+    camera.viewfinder.anchor = Anchor.center;
+    camera.viewfinder.zoom = 1.0;
+
+    await camera.backdrop.add(mesaBackdrop);
+    await camera.viewport.add(horizonStrip);
+    await world.add(desertMap);
+    await world.add(playerCameraAnchor);
+    await world.add(weaponManager);
+    await world.add(progressionManager);
+    await world.add(waveDirector);
+    await world.add(juiceManager);
+  }
+}
+
+Future<_Phase4HarnessGame> _mountPhase4Game(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1280, 720);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final meta = MetaProgression();
+  await meta.load();
+  await meta.addGold(5000);
+
+  final charRaw = File('assets/data/characters.json').readAsStringSync();
+  final weaponRaw =
+      File('assets/data/weapons_evolutions.json').readAsStringSync();
+  final charCatalog = CharacterCatalog.fromJsonString(charRaw);
+  final weaponCatalog = WeaponCatalog.fromJsonString(weaponRaw);
+
+  for (final hero in charCatalog.playableMvp) {
+    await meta.unlockCharacter(hero);
+  }
+  await meta.selectCharacter(CharacterModel.idArturoMorgan);
+
+  final session = GameSessionState();
+  final game = _Phase4HarnessGame(
+    metaProgression: meta,
+    sessionState: session,
+    preloadedCharacters: charCatalog,
+    preloadedWeapons: weaponCatalog,
+  );
+
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        width: 1280,
+        height: 720,
+        child: GameWidget<_Phase4HarnessGame>(game: game),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 16));
+  return game;
+}
+
+Future<void> _pumpFrames(
+  WidgetTester tester, {
+  required int frames,
+  Duration step = const Duration(milliseconds: 16),
+}) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(step);
+  }
+}
+
+void main() {
+  group('Phase 4 In-Run Progression, Pickups, Magnet & Evolutions', () {
+    testWidgets(
+      'PickupPool recycles XP stars & gold coins, applies Imán radius, and compacts offscreen stars',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+        expect(
+          game.pickupPool.totalCreated,
+          HighNoonGame.prewarmPickupCapacity,
+        );
+
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        // Defeating an enemy drops a pooled XP star outside Arturo's base 85px pickup radius.
+        final bandit = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bandit,
+            spawnPosition: Vector2(130, 0),
+            elapsedMinutes: 0.0,
+          );
+        await _pumpFrames(tester, frames: 2);
+        bandit.takeDamage(500.0);
+        await _pumpFrames(tester, frames: 3);
+
+        final star = game.pickupPool.activeEntities
+            .firstWhere((p) => p.kind == PickupKind.xpStar);
+        expect(star.isMagnetized, isFalse);
+
+        // Equipping 3 levels of Imán (+75% radius -> 85 * 1.75 = 148.75px) pulls the star at ~130px!
+        for (var i = 0; i < 3; i++) {
+          game.weaponManager.equipOrUpgradePassive(PassiveDefinition.idIman);
+        }
+        await _pumpFrames(tester, frames: 35);
+
+        expect(game.sessionState.currentXp.value, greaterThanOrEqualTo(6));
+
+        // Spawn a gold coin directly within magnet range and verify +15% Arturo Morgán bonus.
+        final goldBefore = game.sessionState.runGold.value;
+        game.progressionManager.spawnGoldCoin(
+          worldPosition: Vector2(40, 0),
+          goldAmount: 20,
+        );
+        await _pumpFrames(tester, frames: 30);
+        expect(game.sessionState.runGold.value - goldBefore, 23); // 20 * 1.15
+
+        // Verify off-screen star merging preserves 100% XP while promoting bronze -> gold tier.
+        for (var i = 0; i < 8; i++) {
+          game.progressionManager.spawnXpStar(
+            worldPosition: Vector2(900.0 + i * 12.0, 900.0),
+            xpAmount: 12,
+            tier: XpStarTier.bronze,
+          );
+        }
+        final activeBeforeMerge = game.pickupPool.activeCount;
+        final merged = game.progressionManager.compactOffscreenXpStars();
+        expect(merged, 7);
+        expect(game.pickupPool.activeCount, activeBeforeMerge - 7);
+
+        final mergedStar = game.pickupPool.activeEntities.firstWhere(
+          (p) => p.position.x > 800.0,
+        );
+        expect(mergedStar.amount, 8 * 12); // 96 XP preserved!
+        expect(mergedStar.xpTier, XpStarTier.gold);
+
+        expect(
+          game.pickupPool.totalCreated,
+          HighNoonGame.prewarmPickupCapacity,
+          reason: 'PickupPool must recycle pre-warmed instances with 0 new allocations',
+        );
+      },
+    );
+
+    testWidgets(
+      'Herradura Magnética bounce pulse magnetizes distant XP stars and gold coins into player',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+        game.startNewRun(spawnInitialWave: false);
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        // Place distant XP star and Gold Coin at (420, 0), well outside passive magnet radius.
+        final farStar = game.progressionManager.spawnXpStar(
+          worldPosition: Vector2(420, 15),
+          xpAmount: 10,
+        );
+        final farCoin = game.progressionManager.spawnGoldCoin(
+          worldPosition: Vector2(430, -15),
+          goldAmount: 10,
+        );
+        await _pumpFrames(tester, frames: 3);
+        expect(farStar.isMagnetized, isFalse);
+        expect(farCoin.isMagnetized, isFalse);
+
+        // Trigger magnetic bounce pulse centered at (400, 0) with radius 190px.
+        game.triggerMagneticPulse(Vector2(400, 0), 190.0);
+        expect(farStar.isMagnetized, isTrue);
+        expect(farCoin.isMagnetized, isTrue);
+
+        // Pump until both fly all the way across the desert into the cowboy!
+        await _pumpFrames(
+          tester,
+          frames: 45,
+          step: const Duration(milliseconds: 25),
+        );
+        expect(farStar.isPooledActive, isFalse);
+        expect(farCoin.isPooledActive, isFalse);
+        expect(game.sessionState.currentXp.value, 10);
+        expect(game.sessionState.runGold.value, greaterThanOrEqualTo(11));
+      },
+    );
+
+    testWidgets(
+      '5 bandits trigger Level 2, multi-level XP bursts queue consecutive drafts, and _BootstrapLevelUpOverlay works',
+      (tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final meta = MetaProgression();
+        await meta.load();
+        final session = GameSessionState();
+
+        final charCatalog = CharacterCatalog.fromJsonString(
+          File('assets/data/characters.json').readAsStringSync(),
+        );
+        final weaponCatalog = WeaponCatalog.fromJsonString(
+          File('assets/data/weapons_evolutions.json').readAsStringSync(),
+        );
+        final game = _Phase4HarnessGame(
+          metaProgression: meta,
+          sessionState: session,
+          preloadedCharacters: charCatalog,
+          preloadedWeapons: weaponCatalog,
+        );
+
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          HighNoonChaosApp(
+            game: game,
+            metaProgression: meta,
+            sessionState: session,
+          ),
+        );
+        await tester.pump();
+
+        game.startNewRun(spawnInitialWave: false);
+        game.waveDirector.removeFromParent();
+        await tester.pump(const Duration(milliseconds: 16));
+
+        // 5 initial bandits * 6 XP = 30 XP >= 25 XP -> Level 2!
+        final gained = game.progressionManager.collectXp(30);
+        expect(gained, 1);
+        expect(session.playerLevel.value, 2);
+        expect(session.phase.value, GameRunPhase.levelUp);
+        expect(game.paused, isTrue);
+        expect(session.pendingUpgradeChoices.value.length, 3);
+
+        await tester.pump();
+        expect(find.text('¡SUBIDA DE NIVEL! ELIGE TU CARTA'), findsOneWidget);
+
+        // Tap the first Poker card widget in _BootstrapLevelUpOverlay!
+        final firstChoiceTitle = session.pendingUpgradeChoices.value.first.title;
+        await tester.tap(find.text(firstChoiceTitle).first);
+        await tester.pump();
+
+        expect(session.phase.value, GameRunPhase.playing);
+        expect(game.paused, isFalse);
+
+        // Now grant a massive XP burst (+160 XP -> jumps multiple levels at once!).
+        final multiLevels = game.progressionManager.collectXp(160);
+        expect(multiLevels, greaterThanOrEqualTo(2));
+        expect(session.phase.value, GameRunPhase.levelUp);
+        expect(
+          game.progressionManager.pendingLevelUps,
+          multiLevels - 1,
+        );
+
+        // Resolve all queued level-ups one by one.
+        for (var i = 0; i < multiLevels; i++) {
+          expect(session.phase.value, GameRunPhase.levelUp);
+          final card = session.pendingUpgradeChoices.value.first;
+          game.selectUpgradeChoice(card);
+        }
+
+        expect(game.progressionManager.pendingLevelUps, 0);
+        expect(session.phase.value, GameRunPhase.playing);
+        expect(game.paused, isFalse);
+      },
+    );
+
+    testWidgets(
+      'All 4 exact Weapon Evolution recipes appear at Lvl 5 + Catalyst and replace base weapon in-place',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+
+        const recipesToVerify = <(String, String, String)>[
+          (
+            WeaponDefinition.idDinamita,
+            PassiveDefinition.idRelojBolsillo,
+            WeaponDefinition.idC4SigloXix,
+          ),
+          (
+            WeaponDefinition.idBotellaTequila,
+            PassiveDefinition.idCerillos,
+            WeaponDefinition.idCoctelMolotov,
+          ),
+          (
+            WeaponDefinition.idHerraduraSuerte,
+            PassiveDefinition.idIman,
+            WeaponDefinition.idHerraduraMagnetica,
+          ),
+          (
+            WeaponDefinition.idCactusMaceta,
+            PassiveDefinition.idFertilizante,
+            WeaponDefinition.idCactusGatling,
+          ),
+        ];
+
+        for (final (baseId, passiveId, evolvedId) in recipesToVerify) {
+          game.startNewRun(
+            characterId: CharacterModel.idArturoMorgan,
+            spawnInitialWave: false,
+          );
+          game.waveDirector.removeFromParent();
+          await _pumpFrames(tester, frames: 2);
+
+          // Equip base weapon to Level 4 + catalyst passive Level 1 -> NOT ready yet!
+          for (var lvl = 0; lvl < 4; lvl++) {
+            expect(game.weaponManager.equipOrUpgradeWeapon(baseId), isTrue);
+          }
+          expect(game.weaponManager.equipOrUpgradePassive(passiveId), isTrue);
+
+          final choicesAtLvl4 = game.progressionManager.generateUpgradeChoices();
+          expect(
+            choicesAtLvl4.any((c) => c.itemId == evolvedId),
+            isFalse,
+            reason: '$evolvedId must NOT appear before $baseId reaches Level 5',
+          );
+
+          // Upgrade base weapon to Level 5 (slot index 1, after starter Revolver at index 0).
+          expect(game.weaponManager.equipOrUpgradeWeapon(baseId), isTrue);
+          // Also equip a 3rd weapon at slot index 2 so we verify exact in-place slot preservation!
+          expect(
+            game.weaponManager.equipOrUpgradeWeapon(
+              WeaponDefinition.idLazoGiratorio,
+            ),
+            isTrue,
+          );
+          expect(game.sessionState.equippedWeapons.value[1].id, baseId);
+
+          final choicesAtLvl5 = game.progressionManager.generateUpgradeChoices();
+          final evoCard = choicesAtLvl5.firstWhere(
+            (c) => c.itemId == evolvedId,
+          );
+          expect(evoCard.isEvolution, isTrue);
+          expect(evoCard.replacesWeaponId, baseId);
+          expect(evoCard.synergyHint, isNotNull);
+
+          // Select the golden Evolution card -> replaces slot index 1 in-place!
+          game.progressionManager.applySelectedChoice(evoCard);
+          final slotsAfter = game.sessionState.equippedWeapons.value;
+          expect(slotsAfter.length, 3);
+          expect(slotsAfter[1].id, evolvedId);
+          expect(slotsAfter[1].isEvolved, isTrue);
+
+          // Ensure the base weapon is never re-offered after evolving!
+          for (var k = 0; k < 10; k++) {
+            final subsequent = game.progressionManager.generateUpgradeChoices();
+            expect(subsequent.any((c) => c.itemId == baseId), isFalse);
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'Enforces max 6 weapons + max 6 passives and falls back to Gold Pouch / Sarsaparilla when maxed',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        // Fill all 6 weapon slots (Revolver already in slot 0 + 5 more).
+        final extraWeapons = <String>[
+          WeaponDefinition.idLazoGiratorio,
+          WeaponDefinition.idRifleFrancotirador,
+          WeaponDefinition.idDinamita,
+          WeaponDefinition.idBotellaTequila,
+          WeaponDefinition.idHerraduraSuerte,
+        ];
+        for (final wid in extraWeapons) {
+          expect(game.weaponManager.equipOrUpgradeWeapon(wid), isTrue);
+        }
+        // 7th distinct weapon must be rejected!
+        expect(
+          game.weaponManager.equipOrUpgradeWeapon(
+            WeaponDefinition.idCactusMaceta,
+          ),
+          isFalse,
+        );
+        expect(game.weaponManager.weaponLevels.length, 6);
+
+        // Fill all 6 passive slots.
+        final sixPassives = <String>[
+          PassiveDefinition.idBotasEspuelas,
+          PassiveDefinition.idPlacaHierro,
+          PassiveDefinition.idWhiskyAnejo,
+          PassiveDefinition.idBolsaPepitas,
+          PassiveDefinition.idRelojBolsillo,
+          PassiveDefinition.idCerillos,
+        ];
+        for (final pid in sixPassives) {
+          expect(game.weaponManager.equipOrUpgradePassive(pid), isTrue);
+        }
+        // 7th passive must be rejected!
+        expect(
+          game.weaponManager.equipOrUpgradePassive(PassiveDefinition.idIman),
+          isFalse,
+        );
+        expect(game.weaponManager.passiveLevels.length, 6);
+
+        // Draft must NOT contain any unowned 7th weapon or 7th passive.
+        final cappedDraft = game.progressionManager.generateUpgradeChoices();
+        for (final card in cappedDraft) {
+          expect(card.isNewAcquisition, isFalse);
+        }
+
+        // Max out all 6 weapons & 6 passives, and complete the 2 ready evolutions (C4 & Molotov).
+        for (final wid in List<String>.from(game.weaponManager.weaponLevels.keys)) {
+          for (var i = 0; i < 5; i++) {
+            game.weaponManager.equipOrUpgradeWeapon(wid);
+          }
+        }
+        for (final pid in sixPassives) {
+          for (var i = 0; i < 5; i++) {
+            game.weaponManager.equipOrUpgradePassive(pid);
+          }
+        }
+        game.weaponManager.evolveWeapon(
+          baseWeaponId: WeaponDefinition.idDinamita,
+          evolvedWeaponId: WeaponDefinition.idC4SigloXix,
+        );
+        game.weaponManager.evolveWeapon(
+          baseWeaponId: WeaponDefinition.idBotellaTequila,
+          evolvedWeaponId: WeaponDefinition.idCoctelMolotov,
+        );
+
+        // Now every single equipped slot is 100% maxed -> fallback cards must appear!
+        final maxedDraft = game.progressionManager.generateUpgradeChoices();
+        expect(maxedDraft.every((c) => c.isFallbackReward), isTrue);
+        expect(
+          maxedDraft.map((c) => c.itemId),
+          containsAll(<String>[
+            UpgradeChoice.idFallbackGoldPouch,
+            UpgradeChoice.idFallbackSarsaparillaHeal,
+          ]),
+        );
+
+        // Hurt player slightly, then apply both fallbacks to verify gold & heal!
+        final player = game.playerComponent!;
+        player.takeDamage(55.0);
+        final hpAfterHit = player.currentHp;
+        final goldBefore = game.sessionState.runGold.value;
+
+        for (final card in maxedDraft) {
+          game.progressionManager.applySelectedChoice(card);
+        }
+        expect(game.sessionState.runGold.value, greaterThan(goldBefore + 45));
+        expect(player.currentHp, greaterThan(hpAfterHit));
+      },
+    );
+
+    testWidgets(
+      'Boss defeat drops Boss Chest (boss_chest.png) which auto-evolves ready weapon, heals, and grants gold',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        // Prepare Dinamita Nvl 5 + Reloj de Bolsillo Nvl 1 ready for C4 evolution!
+        for (var i = 0; i < 5; i++) {
+          game.weaponManager.equipOrUpgradeWeapon(WeaponDefinition.idDinamita);
+        }
+        game.weaponManager.equipOrUpgradePassive(
+          PassiveDefinition.idRelojBolsillo,
+        );
+
+        final player = game.playerComponent!;
+        player.takeDamage(40.0);
+        final damagedHp = player.currentHp;
+        final initialGold = game.sessionState.runGold.value;
+
+        // Spawn & defeat Sheriff Calavera right next to the cowboy!
+        final boss = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bossSheriffSkull,
+            spawnPosition: Vector2(20, 0),
+            elapsedMinutes: 3.0,
+          );
+        await _pumpFrames(tester, frames: 2);
+        boss.takeDamage(99999.0);
+
+        // Verify boss dropped a Boss Chest in pickupPool!
+        final hasChest = game.pickupPool.activeEntities.any(
+          (p) => p.kind == PickupKind.bossChest,
+        );
+        expect(hasChest, isTrue);
+
+        // Step frames so cowboy collects the Boss Chest at (20, -8)!
+        await _pumpFrames(tester, frames: 5);
+
+        expect(
+          game.weaponManager.weaponLevels.containsKey(
+            WeaponDefinition.idC4SigloXix,
+          ),
+          isTrue,
+          reason: 'Boss Chest must automatically evolve ready Dinamita -> C4 del Siglo XIX',
+        );
+        expect(
+          game.weaponManager.weaponLevels.containsKey(
+            WeaponDefinition.idDinamita,
+          ),
+          isFalse,
+        );
+        expect(player.currentHp, greaterThan(damagedHp + 20.0));
+        expect(game.sessionState.runGold.value, greaterThan(initialGold + 60));
+      },
+    );
+  });
+}

@@ -37,7 +37,7 @@
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [GameSessionState](GameSessionState.md) (1 shared connections)
-- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 
 ## Source Files

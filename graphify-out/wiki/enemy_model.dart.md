@@ -5,8 +5,8 @@
 ## Key Concepts
 
 - **enemy_model.dart** (51 connections) — `lib/models/enemy_model.dart`
+- **XpStarTier** (3 connections) — `lib/models/enemy_model.dart`
 - **EnemyArchetype** (2 connections) — `lib/models/enemy_model.dart`
-- **XpStarTier** (2 connections) — `lib/models/enemy_model.dart`
 - **all** (1 connections) — `lib/models/enemy_model.dart`
 - **bandit** (1 connections) — `lib/models/enemy_model.dart`
 - **baseContactDamage** (1 connections) — `lib/models/enemy_model.dart`
@@ -36,7 +36,8 @@
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -44,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 53 (100%)
+- EXTRACTED: 54 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

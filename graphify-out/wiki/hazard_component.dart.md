@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **hazard_component.dart** (100 connections) — `lib/game/components/hazard_component.dart`
-- **floating_text_component.dart** (3 connections)
+- **SpriteAnimationTicker?** (3 connections)
 - **class CactusTurretComponent extends** (1 connections)
 - **class ExplosionEffectComponent extends** (1 connections)
 - **class FirePuddleComponent extends** (1 connections)
@@ -33,16 +33,18 @@
 
 ## Relationships
 
-- [HasGameReference](HasGameReference.md) (5 shared connections)
-- [wave_director.dart](wave_director.dart.md) (4 shared connections)
+- [PositionComponent](PositionComponent.md) (4 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (2 shared connections)
 - [main.dart](main.dart.md) (2 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,0 +1,59 @@
+# progression_manager.dart
+
+> 35 nodes · cohesion 0.06
+
+## Key Concepts
+
+- **progression_manager.dart** (48 connections) — `lib/game/managers/progression_manager.dart`
+- **../components/floating_text_component.dart** (2 connections)
+- **../components/pickup_component.dart** (2 connections)
+- **UpgradeChoice** (2 connections) — `lib/models/weapon_model.dart`
+- **advanceQueuedLevelUpIfAny** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **applySelectedChoice** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_buildFallbackChoices** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_buildPassiveSynergyHint** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_buildWeaponSynergyHint** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **choice** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **collectXp** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_compactionTimer** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **compactOffscreenXpStars** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_dropPosScratch** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **fallbackGoldPouchReward** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **fallbackHealReward** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **findReadyEvolutionRecipes** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **generateUpgradeChoices** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_grantInstantOwnedUpgrade** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **handleEnemyKilled** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **handleMagneticPulse** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **handlePickupCollected** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **offscreenMergeThreshold** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **openBossChest** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **_pendingLevelUps** (1 connections) — `lib/game/managers/progression_manager.dart`
+- *... and 10 more nodes in this community*
+
+## Relationships
+
+- [wave_director.dart](wave_director.dart.md) (7 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
+- [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
+- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+
+## Source Files
+
+- `lib/game/managers/progression_manager.dart`
+- `lib/models/weapon_model.dart`
+
+## Audit Trail
+
+- EXTRACTED: 51 (100%)
+- INFERRED: 0 (0%)
+- AMBIGUOUS: 0 (0%)
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*
