@@ -1,55 +1,55 @@
 # CartoonCanvas
 
-> 147 nodes · cohesion 0.06
+> 36 nodes · cohesion 0.16
 
 ## Key Concepts
 
-- **CartoonCanvas** (56 connections) — `tools/_art_core.py`
-- **generate_cartoon_assets.py** (42 connections) — `tools/generate_cartoon_assets.py`
-- **P** (41 connections) — `tools/_art_core.py`
-- **save_png()** (36 connections) — `tools/_art_core.py`
-- **_art_environment_and_ui.py** (34 connections) — `tools/_art_environment_and_ui.py`
-- **.finalize()** (30 connections) — `tools/_art_core.py`
-- **.composite()** (27 connections) — `tools/_art_core.py`
-- **generate_all()** (27 connections) — `tools/generate_cartoon_assets.py`
-- **_art_actors_and_portraits.py** (26 connections) — `tools/_art_actors_and_portraits.py`
-- **.new_layer()** (25 connections) — `tools/_art_core.py`
-- **with_alpha()** (23 connections) — `tools/_art_core.py`
-- **_art_core.py** (21 connections) — `tools/_art_core.py`
-- **math** (20 connections)
-- **generate_8dir_character_sheets.py** (18 connections) — `tools/generate_8dir_character_sheets.py`
-- **.ground_shadow()** (17 connections) — `tools/_art_core.py`
-- **_art_weapons_and_projectiles.py** (17 connections) — `tools/_art_weapons_and_projectiles.py`
-- **generate_boss_sheriff_skull_sheet()** (16 connections) — `tools/_art_actors_and_portraits.py`
-- **star_polygon()** (16 connections) — `tools/_art_core.py`
-- **generate_logo_high_noon_chaos()** (16 connections) — `tools/_art_environment_and_ui.py`
-- **generate_all_projectiles_and_pickups()** (16 connections) — `tools/_art_weapons_and_projectiles.py`
-- **generate_arturo_morgan_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
-- **generate_bandit_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
-- **generate_skeleton_cowboy_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
-- **generate_comisario_leno_sheet()** (14 connections) — `tools/_art_actors_and_portraits.py`
-- **generate_tipo_sin_apodo_sheet()** (14 connections) — `tools/_art_actors_and_portraits.py`
-- *... and 122 more nodes in this community*
+- **CartoonCanvas** (71 connections) — `tools/_art_core.py`
+- **.cel_poly()** (19 connections) — `tools/_art_core.py`
+- **.cel_ellipse()** (18 connections) — `tools/_art_core.py`
+- **_create_western_portrait_base()** (16 connections) — `tools/generate_expansion_22_assets.py`
+- **.stroke_polyline()** (15 connections) — `tools/_art_core.py`
+- **.s()** (13 connections) — `tools/_art_core.py`
+- **.cel_capsule()** (12 connections) — `tools/_art_core.py`
+- **RGBA** (12 connections)
+- **_draw_portrait_head_and_eyes()** (12 connections) — `tools/generate_expansion_22_assets.py`
+- **.cel_round_rect()** (11 connections) — `tools/_art_core.py`
+- **_draw_portrait_hand_and_revolver()** (11 connections) — `tools/generate_expansion_22_assets.py`
+- **_draw_bullet_hole()** (10 connections) — `tools/_art_environment_and_ui.py`
+- **_draw_crossed_revolver()** (10 connections) — `tools/_art_environment_and_ui.py`
+- **_draw_portrait_cowboy_hat()** (10 connections) — `tools/generate_expansion_22_assets.py`
+- **_draw_weapon_prop()** (9 connections) — `tools/generate_8dir_character_sheets.py`
+- **.draw_epic_halo()** (8 connections) — `tools/_art_core.py`
+- **_draw_expansion_weapon_prop()** (8 connections) — `tools/generate_expansion_22_assets.py`
+- **_draw_portrait_shoulders()** (8 connections) — `tools/generate_expansion_22_assets.py`
+- **Point** (6 connections)
+- **.outlined_text()** (6 connections) — `tools/_art_core.py`
+- **.spts()** (6 connections) — `tools/_art_core.py`
+- **RGBA** (6 connections)
+- **.draw_sheriff_star()** (5 connections) — `tools/_art_core.py`
+- **.sp()** (3 connections) — `tools/_art_core.py`
+- **FreeTypeFont** (2 connections)
+- *... and 11 more nodes in this community*
 
 ## Relationships
 
-- [install_character_portraits.py](install_character_portraits.py.md) (4 shared connections)
-- [sync_graphify.py](sync_graphify.py.md) (4 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
+- [P](P.md) (44 shared connections)
+- [.finalize](finalize.md) (28 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (23 shared connections)
+- [math](math.md) (20 shared connections)
+- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (5 shared connections)
 
 ## Source Files
 
-- `tools/_art_actors_and_portraits.py`
 - `tools/_art_core.py`
 - `tools/_art_environment_and_ui.py`
-- `tools/_art_weapons_and_projectiles.py`
 - `tools/generate_8dir_character_sheets.py`
-- `tools/generate_cartoon_assets.py`
+- `tools/generate_expansion_22_assets.py`
 
 ## Audit Trail
 
-- EXTRACTED: 457 (75%)
-- INFERRED: 156 (25%)
+- EXTRACTED: 143 (65%)
+- INFERRED: 77 (35%)
 - AMBIGUOUS: 0 (0%)
 
 ---

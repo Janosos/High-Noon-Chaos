@@ -1,48 +1,50 @@
 # meta_progression.dart
 
-> 88 nodes · cohesion 0.02
+> 104 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **meta_progression.dart** (101 connections) — `lib/models/meta_progression.dart`
+- **meta_progression.dart** (120 connections) — `lib/models/meta_progression.dart`
 - **CantinaStatBonuses get** (1 connections)
 - **DisplayAndAudioSettings get** (1 connections)
+- **addCasinoTokens** (1 connections) — `lib/models/meta_progression.dart`
 - **addGold** (1 connections) — `lib/models/meta_progression.dart`
 - **all** (1 connections) — `lib/models/meta_progression.dart`
 - **_allKnownCharacterIds** (1 connections) — `lib/models/meta_progression.dart`
 - **baseCost** (1 connections) — `lib/models/meta_progression.dart`
 - **_bestSurvivalSeconds** (1 connections) — `lib/models/meta_progression.dart`
+- **bonusGoldAwarded** (1 connections) — `lib/models/meta_progression.dart`
 - **bonusPerLevel** (1 connections) — `lib/models/meta_progression.dart`
 - **byWeaponId** (1 connections) — `lib/models/meta_progression.dart`
 - **canAffordCantinaUpgrade** (1 connections) — `lib/models/meta_progression.dart`
 - **canAffordCrossWeapon** (1 connections) — `lib/models/meta_progression.dart`
+- **canAffordSlotSpin** (1 connections) — `lib/models/meta_progression.dart`
+- **canSpinWithTokens** (1 connections) — `lib/models/meta_progression.dart`
 - **CantinaCrossWeaponOffer** (1 connections) — `lib/models/meta_progression.dart`
 - **cantinaLevel** (1 connections) — `lib/models/meta_progression.dart`
 - **_cantinaLevelsByChar** (1 connections) — `lib/models/meta_progression.dart`
 - **CantinaStatBonuses** (1 connections) — `lib/models/meta_progression.dart`
 - **CantinaUpgradeType** (1 connections) — `lib/models/meta_progression.dart`
+- **_casinoTokens** (1 connections) — `lib/models/meta_progression.dart`
 - **_charCantinaStatKey** (1 connections) — `lib/models/meta_progression.dart`
 - **_charCrossWeaponsKey** (1 connections) — `lib/models/meta_progression.dart`
 - **copyWith** (1 connections) — `lib/models/meta_progression.dart`
-- **costForNextLevel** (1 connections) — `lib/models/meta_progression.dart`
-- **costStep** (1 connections) — `lib/models/meta_progression.dart`
-- **crossWeaponCost** (1 connections) — `lib/models/meta_progression.dart`
-- **damageMultiplierBonus** (1 connections) — `lib/models/meta_progression.dart`
-- **damageNumbersEnabled** (1 connections) — `lib/models/meta_progression.dart`
-- *... and 63 more nodes in this community*
+- *... and 79 more nodes in this community*
 
 ## Relationships
 
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (2 shared connections)
-- [wave_director.dart](wave_director.dart.md) (2 shared connections)
-- [game_session_state.dart](game_session_state.dart.md) (2 shared connections)
+- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [List](List.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
+- [GameSessionState](GameSessionState.md) (1 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -50,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 101 (100%)
+- EXTRACTED: 120 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

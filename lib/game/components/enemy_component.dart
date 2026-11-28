@@ -25,6 +25,7 @@ class EnemyKilledEvent {
     required this.goldAmount,
     required this.isBoss,
     required this.dropsBossChest,
+    this.enemySerial = 0,
   });
 
   final EnemyArchetype archetype;
@@ -35,6 +36,7 @@ class EnemyKilledEvent {
   final int goldAmount;
   final bool isBoss;
   final bool dropsBossChest;
+  final int enemySerial;
 }
 
 class _CachedEnemyAnimations {
@@ -89,6 +91,18 @@ class EnemyComponent extends PositionComponent
       BlendMode.srcATop,
     )
     ..filterQuality = FilterQuality.low;
+  static final Paint _stunTintPaint = Paint()
+    ..colorFilter = const ColorFilter.mode(
+      Color(0x70FFF066),
+      BlendMode.srcATop,
+    )
+    ..filterQuality = FilterQuality.low;
+  static final Paint _stunHaloPaint = Paint()
+    ..color = WesternCartoonTheme.sheriffGold
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.0;
+  static final Paint _stunStarPaint = Paint()
+    ..color = const Color(0xFFFFF799);
 
   static final Paint _shadowPaint = Paint()..color = const Color(0x3D1E120A);
   static final Paint _fallbackFillPaint = Paint()
@@ -148,6 +162,8 @@ class EnemyComponent extends PositionComponent
   double _venomDps = 0.0;
   double _venomTickAccumulator = 0.0;
 
+  double _stunRemaining = 0.0;
+
   SpriteAnimationTicker? _idleTicker;
   SpriteAnimationTicker? _walkTicker;
   bool _isMoving = true;
@@ -166,6 +182,8 @@ class EnemyComponent extends PositionComponent
   bool get isFlashingWhite => _hitFlashTimer > 0.0;
   bool get isPoisoned => _venomRemaining > 0.0;
   bool get isBurning => _burnRemaining > 0.0;
+  bool get isStunned => _stunRemaining > 0.0;
+  double get stunRemaining => _stunRemaining;
 
   @override
   Future<void> onLoad() async {
@@ -191,6 +209,7 @@ class EnemyComponent extends PositionComponent
     _venomRemaining = 0.0;
     _venomDps = 0.0;
     _venomTickAccumulator = 0.0;
+    _stunRemaining = 0.0;
   }
 
   @override
@@ -199,6 +218,7 @@ class EnemyComponent extends PositionComponent
     _hitFlashTimer = 0.0;
     _burnRemaining = 0.0;
     _venomRemaining = 0.0;
+    _stunRemaining = 0.0;
     _knockbackVelocity.setZero();
     _hitbox.collisionType = CollisionType.inactive;
   }
@@ -293,7 +313,11 @@ class EnemyComponent extends PositionComponent
       return;
     }
 
-    _currentHp = max(0.0, _currentHp - rawDamage);
+    final effectiveDamage =
+        game.playerComponent?.modifyDamageAgainstEnemy(this, rawDamage) ??
+        rawDamage;
+
+    _currentHp = max(0.0, _currentHp - effectiveDamage);
     if (triggerFlash) {
       _hitFlashTimer = hitFlashDurationSeconds;
     }
@@ -304,7 +328,7 @@ class EnemyComponent extends PositionComponent
 
     final effectiveKind = isCritical ? FloatingTextKind.critical : textKind;
     game.spawnFloatingDamage(
-      amount: rawDamage,
+      amount: effectiveDamage,
       worldPosition: position,
       kind: effectiveKind,
     );
@@ -355,6 +379,14 @@ class EnemyComponent extends PositionComponent
     _venomRemaining = max(_venomRemaining, duration);
   }
 
+  /// Stuns this enemy for [duration] seconds (e.g. `jessie_mediodia` flashbang).
+  void applyStun(double duration) {
+    if (!isAlive || duration <= 0.0) {
+      return;
+    }
+    _stunRemaining = max(_stunRemaining, duration);
+  }
+
   void _die() {
     if (!_isAlive) {
       return;
@@ -390,6 +422,10 @@ class EnemyComponent extends PositionComponent
   }
 
   void _updateStatusEffects(double dt) {
+    if (_stunRemaining > 0.0) {
+      _stunRemaining = max(0.0, _stunRemaining - dt);
+    }
+
     if (_burnRemaining > 0.0) {
       _burnRemaining = max(0.0, _burnRemaining - dt);
       _burnTickAccumulator += dt;
@@ -433,6 +469,15 @@ class EnemyComponent extends PositionComponent
     final dx = targetPos.x - position.x;
     final dy = targetPos.y - position.y;
     final distSq = dx * dx + dy * dy;
+
+    if (_stunRemaining > 0.0) {
+      // Stunned enemies cannot advance or wind up dashes; only residual knockback decays.
+      position.x += _knockbackVelocity.x * dt;
+      position.y += _knockbackVelocity.y * dt;
+      _knockbackVelocity.scale(exp(-10.0 * dt));
+      _isMoving = false;
+      return;
+    }
 
     var speedMultiplier = _venomRemaining > 0.0 ? 0.82 : 1.0;
 
@@ -561,6 +606,8 @@ class EnemyComponent extends PositionComponent
     final Paint activePaint;
     if (_hitFlashTimer > 0.0) {
       activePaint = _whiteFlashPaint;
+    } else if (_stunRemaining > 0.0) {
+      activePaint = _stunTintPaint;
     } else if (_bossWindupTimer > 0.0) {
       activePaint = _bossWindupPaint;
     } else if (_burnRemaining > 0.0) {
@@ -609,6 +656,21 @@ class EnemyComponent extends PositionComponent
         Rect.fromLTWH(barX + 1.0, barY + 1.0, (barW - 2.0) * hpRatio, barH - 2.0),
         _hpFillPaint,
       );
+    }
+
+    if (_stunRemaining > 0.0) {
+      final haloY = 4.0;
+      canvas.save();
+      canvas.translate(halfW, haloY);
+      canvas.scale(14.0, 5.0);
+      canvas.drawCircle(Offset.zero, 1.0, _stunHaloPaint);
+      canvas.restore();
+      for (var i = 0; i < 3; i++) {
+        final a = _aiTime * 7.5 + (i * pi * 2.0 / 3.0);
+        final sx = halfW + cos(a) * 14.0;
+        final sy = haloY + sin(a) * 5.0;
+        canvas.drawCircle(Offset(sx, sy), 2.8, _stunStarPaint);
+      }
     }
   }
 }

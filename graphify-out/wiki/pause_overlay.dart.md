@@ -35,9 +35,8 @@
 
 - [hud_overlay.dart](hud_overlay.dart.md) (5 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
-- [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)

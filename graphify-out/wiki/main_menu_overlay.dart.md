@@ -1,11 +1,10 @@
 # main_menu_overlay.dart
 
-> 27 nodes · cohesion 0.07
+> 26 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- **main_menu_overlay.dart** (38 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **AnimationController** (2 connections)
+- **main_menu_overlay.dart** (39 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **_ambientController** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseX** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseY** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
@@ -29,20 +28,22 @@
 - **radius** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **_resolveStarterWeapon** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **shouldRepaint** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- *... and 2 more nodes in this community*
+- **speedX** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- *... and 1 more nodes in this community*
 
 ## Relationships
 
-- [_IntroSplashOverlayState](_IntroSplashOverlayState.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
-- [cantina_overlay.dart](cantina_overlay.dart.md) (2 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [State](State.md) (2 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [List](List.md) (1 shared connections)
-- [_DesertAtmospherePainter](_DesertAtmospherePainter.md) (1 shared connections)
+- [CustomPainter](CustomPainter.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
 
 ## Source Files
 

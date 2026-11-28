@@ -5,8 +5,8 @@
 ## Key Concepts
 
 - **infinite_desert_map.dart** (54 connections) — `lib/game/world/infinite_desert_map.dart`
-- **static final Paint** (7 connections)
-- **Sprite?** (4 connections)
+- **static final Paint** (9 connections)
+- **Sprite?** (5 connections)
 - **cactusBaseHitRadius** (1 connections) — `lib/game/world/infinite_desert_map.dart`
 - **_cactusCollisionPos** (1 connections) — `lib/game/world/infinite_desert_map.dart`
 - **cactusDamageAmount** (1 connections) — `lib/game/world/infinite_desert_map.dart`
@@ -34,7 +34,8 @@
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (3 shared connections)
-- [PositionComponent](PositionComponent.md) (3 shared connections)
+- [HasGameReference](HasGameReference.md) (3 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (2 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
@@ -44,7 +45,6 @@
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
-- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 63 (100%)
+- EXTRACTED: 66 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

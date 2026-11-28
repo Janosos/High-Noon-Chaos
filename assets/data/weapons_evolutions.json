@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "weapons": [
     {
       "id": "revolver_accion_simple",
@@ -15,11 +15,66 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 22.0, "cooldown": 0.85, "projectileCount": 1, "projectileSpeed": 520.0, "areaRadius": 12.0, "duration": 1.6, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 1 bala de plomo al enemigo más cercano." },
-        { "level": 2, "damage": 27.0, "cooldown": 0.78, "projectileCount": 1, "projectileSpeed": 550.0, "areaRadius": 12.0, "duration": 1.6, "pierceCount": 1, "bounceCount": 0, "description": "+5 daño y recarga más ágil." },
-        { "level": 3, "damage": 30.0, "cooldown": 0.74, "projectileCount": 2, "projectileSpeed": 570.0, "areaRadius": 12.0, "duration": 1.7, "pierceCount": 1, "bounceCount": 0, "description": "Ráfaga doble (+1 proyectil por disparo)." },
-        { "level": 4, "damage": 36.0, "cooldown": 0.66, "projectileCount": 2, "projectileSpeed": 600.0, "areaRadius": 12.0, "duration": 1.7, "pierceCount": 2, "bounceCount": 0, "description": "Balas perforantes (atraviesan 2 objetivos) y +6 daño." },
-        { "level": 5, "damage": 44.0, "cooldown": 0.56, "projectileCount": 3, "projectileSpeed": 640.0, "areaRadius": 14.0, "duration": 1.8, "pierceCount": 2, "bounceCount": 0, "description": "Abanico de 3 balas perforantes a máxima cadencia." }
+        {
+          "level": 1,
+          "damage": 22.0,
+          "cooldown": 0.85,
+          "projectileCount": 1,
+          "projectileSpeed": 520.0,
+          "areaRadius": 12.0,
+          "duration": 1.6,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Dispara 1 bala de plomo al enemigo más cercano."
+        },
+        {
+          "level": 2,
+          "damage": 27.0,
+          "cooldown": 0.78,
+          "projectileCount": 1,
+          "projectileSpeed": 550.0,
+          "areaRadius": 12.0,
+          "duration": 1.6,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "+5 daño y recarga más ágil."
+        },
+        {
+          "level": 3,
+          "damage": 30.0,
+          "cooldown": 0.74,
+          "projectileCount": 2,
+          "projectileSpeed": 570.0,
+          "areaRadius": 12.0,
+          "duration": 1.7,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Ráfaga doble (+1 proyectil por disparo)."
+        },
+        {
+          "level": 4,
+          "damage": 36.0,
+          "cooldown": 0.66,
+          "projectileCount": 2,
+          "projectileSpeed": 600.0,
+          "areaRadius": 12.0,
+          "duration": 1.7,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Balas perforantes (atraviesan 2 objetivos) y +6 daño."
+        },
+        {
+          "level": 5,
+          "damage": 44.0,
+          "cooldown": 0.56,
+          "projectileCount": 3,
+          "projectileSpeed": 640.0,
+          "areaRadius": 14.0,
+          "duration": 1.8,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Abanico de 3 balas perforantes a máxima cadencia."
+        }
       ]
     },
     {
@@ -36,11 +91,66 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 16.0, "cooldown": 0.95, "projectileCount": 1, "projectileSpeed": 205.0, "areaRadius": 78.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Órbita cercana de cuerda que daña y empuja enemigos." },
-        { "level": 2, "damage": 20.0, "cooldown": 0.88, "projectileCount": 1, "projectileSpeed": 225.0, "areaRadius": 90.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+15% radio del lazo y +4 daño." },
-        { "level": 3, "damage": 24.0, "cooldown": 0.82, "projectileCount": 2, "projectileSpeed": 245.0, "areaRadius": 98.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Añade un segundo lazo opuesto en órbita." },
-        { "level": 4, "damage": 30.0, "cooldown": 0.76, "projectileCount": 2, "projectileSpeed": 265.0, "areaRadius": 110.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Mayor radio orbital y empuje reforzado." },
-        { "level": 5, "damage": 38.0, "cooldown": 0.70, "projectileCount": 3, "projectileSpeed": 285.0, "areaRadius": 124.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Torbellino triple de lazos con daño continuo demoledor." }
+        {
+          "level": 1,
+          "damage": 16.0,
+          "cooldown": 0.95,
+          "projectileCount": 1,
+          "projectileSpeed": 205.0,
+          "areaRadius": 78.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Órbita cercana de cuerda que daña y empuja enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 20.0,
+          "cooldown": 0.88,
+          "projectileCount": 1,
+          "projectileSpeed": 225.0,
+          "areaRadius": 90.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "+15% radio del lazo y +4 daño."
+        },
+        {
+          "level": 3,
+          "damage": 24.0,
+          "cooldown": 0.82,
+          "projectileCount": 2,
+          "projectileSpeed": 245.0,
+          "areaRadius": 98.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Añade un segundo lazo opuesto en órbita."
+        },
+        {
+          "level": 4,
+          "damage": 30.0,
+          "cooldown": 0.76,
+          "projectileCount": 2,
+          "projectileSpeed": 265.0,
+          "areaRadius": 110.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mayor radio orbital y empuje reforzado."
+        },
+        {
+          "level": 5,
+          "damage": 38.0,
+          "cooldown": 0.7,
+          "projectileCount": 3,
+          "projectileSpeed": 285.0,
+          "areaRadius": 124.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Torbellino triple de lazos con daño continuo demoledor."
+        }
       ]
     },
     {
@@ -57,11 +167,66 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 52.0, "cooldown": 1.55, "projectileCount": 1, "projectileSpeed": 860.0, "areaRadius": 14.0, "duration": 1.8, "pierceCount": 4, "bounceCount": 0, "description": "Bala pesada que perfora hasta 4 enemigos." },
-        { "level": 2, "damage": 66.0, "cooldown": 1.42, "projectileCount": 1, "projectileSpeed": 900.0, "areaRadius": 14.0, "duration": 1.8, "pierceCount": 5, "bounceCount": 0, "description": "+14 daño y perfora 5 enemigos." },
-        { "level": 3, "damage": 80.0, "cooldown": 1.30, "projectileCount": 1, "projectileSpeed": 940.0, "areaRadius": 16.0, "duration": 1.9, "pierceCount": 7, "bounceCount": 0, "description": "Calibre pesado (+14 daño, atraviesa 7 enemigos)." },
-        { "level": 4, "damage": 94.0, "cooldown": 1.18, "projectileCount": 2, "projectileSpeed": 980.0, "areaRadius": 16.0, "duration": 2.0, "pierceCount": 8, "bounceCount": 0, "description": "Doble cañón de precisión (+1 proyectil)." },
-        { "level": 5, "damage": 115.0, "cooldown": 1.04, "projectileCount": 2, "projectileSpeed": 1050.0, "areaRadius": 18.0, "duration": 2.1, "pierceCount": 12, "bounceCount": 0, "description": "Perforación masiva de 12 objetivos con daño letal." }
+        {
+          "level": 1,
+          "damage": 52.0,
+          "cooldown": 1.55,
+          "projectileCount": 1,
+          "projectileSpeed": 860.0,
+          "areaRadius": 14.0,
+          "duration": 1.8,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Bala pesada que perfora hasta 4 enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 66.0,
+          "cooldown": 1.42,
+          "projectileCount": 1,
+          "projectileSpeed": 900.0,
+          "areaRadius": 14.0,
+          "duration": 1.8,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "+14 daño y perfora 5 enemigos."
+        },
+        {
+          "level": 3,
+          "damage": 80.0,
+          "cooldown": 1.3,
+          "projectileCount": 1,
+          "projectileSpeed": 940.0,
+          "areaRadius": 16.0,
+          "duration": 1.9,
+          "pierceCount": 7,
+          "bounceCount": 0,
+          "description": "Calibre pesado (+14 daño, atraviesa 7 enemigos)."
+        },
+        {
+          "level": 4,
+          "damage": 94.0,
+          "cooldown": 1.18,
+          "projectileCount": 2,
+          "projectileSpeed": 980.0,
+          "areaRadius": 16.0,
+          "duration": 2.0,
+          "pierceCount": 8,
+          "bounceCount": 0,
+          "description": "Doble cañón de precisión (+1 proyectil)."
+        },
+        {
+          "level": 5,
+          "damage": 115.0,
+          "cooldown": 1.04,
+          "projectileCount": 2,
+          "projectileSpeed": 1050.0,
+          "areaRadius": 18.0,
+          "duration": 2.1,
+          "pierceCount": 12,
+          "bounceCount": 0,
+          "description": "Perforación masiva de 12 objetivos con daño letal."
+        }
       ]
     },
     {
@@ -78,11 +243,66 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 17.0, "cooldown": 0.68, "projectileCount": 2, "projectileSpeed": 560.0, "areaRadius": 12.0, "duration": 1.5, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 2 balas paralelas desde ambos revólveres." },
-        { "level": 2, "damage": 22.0, "cooldown": 0.62, "projectileCount": 2, "projectileSpeed": 590.0, "areaRadius": 12.0, "duration": 1.5, "pierceCount": 1, "bounceCount": 0, "description": "+5 daño por bala y desenfunde más rápido." },
-        { "level": 3, "damage": 26.0, "cooldown": 0.56, "projectileCount": 4, "projectileSpeed": 620.0, "areaRadius": 12.0, "duration": 1.6, "pierceCount": 1, "bounceCount": 0, "description": "Doble salva cruzada de 4 balas." },
-        { "level": 4, "damage": 31.0, "cooldown": 0.50, "projectileCount": 4, "projectileSpeed": 650.0, "areaRadius": 13.0, "duration": 1.6, "pierceCount": 2, "bounceCount": 0, "description": "Munición de plata perforante (2 objetivos)." },
-        { "level": 5, "damage": 38.0, "cooldown": 0.44, "projectileCount": 6, "projectileSpeed": 690.0, "areaRadius": 14.0, "duration": 1.7, "pierceCount": 2, "bounceCount": 0, "description": "Tormenta desencadenada de 6 balas perforantes." }
+        {
+          "level": 1,
+          "damage": 17.0,
+          "cooldown": 0.68,
+          "projectileCount": 2,
+          "projectileSpeed": 560.0,
+          "areaRadius": 12.0,
+          "duration": 1.5,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Dispara 2 balas paralelas desde ambos revólveres."
+        },
+        {
+          "level": 2,
+          "damage": 22.0,
+          "cooldown": 0.62,
+          "projectileCount": 2,
+          "projectileSpeed": 590.0,
+          "areaRadius": 12.0,
+          "duration": 1.5,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "+5 daño por bala y desenfunde más rápido."
+        },
+        {
+          "level": 3,
+          "damage": 26.0,
+          "cooldown": 0.56,
+          "projectileCount": 4,
+          "projectileSpeed": 620.0,
+          "areaRadius": 12.0,
+          "duration": 1.6,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Doble salva cruzada de 4 balas."
+        },
+        {
+          "level": 4,
+          "damage": 31.0,
+          "cooldown": 0.5,
+          "projectileCount": 4,
+          "projectileSpeed": 650.0,
+          "areaRadius": 13.0,
+          "duration": 1.6,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Munición de plata perforante (2 objetivos)."
+        },
+        {
+          "level": 5,
+          "damage": 38.0,
+          "cooldown": 0.44,
+          "projectileCount": 6,
+          "projectileSpeed": 690.0,
+          "areaRadius": 14.0,
+          "duration": 1.7,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Tormenta desencadenada de 6 balas perforantes."
+        }
       ]
     },
     {
@@ -99,11 +319,66 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 28.0, "cooldown": 0.82, "projectileCount": 1, "projectileSpeed": 700.0, "areaRadius": 165.0, "duration": 0.18, "pierceCount": 4, "bounceCount": 0, "description": "Latigazo elástico que golpea en línea y atrae botín cercano." },
-        { "level": 2, "damage": 35.0, "cooldown": 0.75, "projectileCount": 1, "projectileSpeed": 740.0, "areaRadius": 185.0, "duration": 0.18, "pierceCount": 5, "bounceCount": 0, "description": "+20 alcance de lengua y +7 daño." },
-        { "level": 3, "damage": 42.0, "cooldown": 0.68, "projectileCount": 2, "projectileSpeed": 780.0, "areaRadius": 205.0, "duration": 0.20, "pierceCount": 6, "bounceCount": 0, "description": "Doble lengüetazo relámpago." },
-        { "level": 4, "damage": 50.0, "cooldown": 0.60, "projectileCount": 2, "projectileSpeed": 820.0, "areaRadius": 230.0, "duration": 0.20, "pierceCount": 8, "bounceCount": 0, "description": "Mayor alcance elástico y golpe crítico potenciado." },
-        { "level": 5, "damage": 62.0, "cooldown": 0.52, "projectileCount": 3, "projectileSpeed": 860.0, "areaRadius": 255.0, "duration": 0.22, "pierceCount": 10, "bounceCount": 0, "description": "Triple latigazo supersónico que barre enemigos y botín." }
+        {
+          "level": 1,
+          "damage": 28.0,
+          "cooldown": 0.82,
+          "projectileCount": 1,
+          "projectileSpeed": 700.0,
+          "areaRadius": 165.0,
+          "duration": 0.18,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Latigazo elástico que golpea en línea y atrae botín cercano."
+        },
+        {
+          "level": 2,
+          "damage": 35.0,
+          "cooldown": 0.75,
+          "projectileCount": 1,
+          "projectileSpeed": 740.0,
+          "areaRadius": 185.0,
+          "duration": 0.18,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "+20 alcance de lengua y +7 daño."
+        },
+        {
+          "level": 3,
+          "damage": 42.0,
+          "cooldown": 0.68,
+          "projectileCount": 2,
+          "projectileSpeed": 780.0,
+          "areaRadius": 205.0,
+          "duration": 0.2,
+          "pierceCount": 6,
+          "bounceCount": 0,
+          "description": "Doble lengüetazo relámpago."
+        },
+        {
+          "level": 4,
+          "damage": 50.0,
+          "cooldown": 0.6,
+          "projectileCount": 2,
+          "projectileSpeed": 820.0,
+          "areaRadius": 230.0,
+          "duration": 0.2,
+          "pierceCount": 8,
+          "bounceCount": 0,
+          "description": "Mayor alcance elástico y golpe crítico potenciado."
+        },
+        {
+          "level": 5,
+          "damage": 62.0,
+          "cooldown": 0.52,
+          "projectileCount": 3,
+          "projectileSpeed": 860.0,
+          "areaRadius": 255.0,
+          "duration": 0.22,
+          "pierceCount": 10,
+          "bounceCount": 0,
+          "description": "Triple latigazo supersónico que barre enemigos y botín."
+        }
       ]
     },
     {
@@ -120,11 +395,66 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 46.0, "cooldown": 1.65, "projectileCount": 1, "projectileSpeed": 470.0, "areaRadius": 74.0, "duration": 1.8, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 1 cohete directo que explota al primer impacto." },
-        { "level": 2, "damage": 58.0, "cooldown": 1.52, "projectileCount": 1, "projectileSpeed": 500.0, "areaRadius": 84.0, "duration": 1.8, "pierceCount": 1, "bounceCount": 0, "description": "+12 daño y mayor onda explosiva." },
-        { "level": 3, "damage": 70.0, "cooldown": 1.40, "projectileCount": 2, "projectileSpeed": 525.0, "areaRadius": 92.0, "duration": 1.9, "pierceCount": 1, "bounceCount": 0, "description": "Dispara 2 cohetes de serenata por ráfaga." },
-        { "level": 4, "damage": 85.0, "cooldown": 1.28, "projectileCount": 2, "projectileSpeed": 555.0, "areaRadius": 104.0, "duration": 1.9, "pierceCount": 1, "bounceCount": 0, "description": "Ojivas incendiarias (+15 daño y mayor radio)." },
-        { "level": 5, "damage": 105.0, "cooldown": 1.14, "projectileCount": 3, "projectileSpeed": 590.0, "areaRadius": 118.0, "duration": 2.0, "pierceCount": 1, "bounceCount": 0, "description": "Andanada triple de cohetes demoledores." }
+        {
+          "level": 1,
+          "damage": 46.0,
+          "cooldown": 1.65,
+          "projectileCount": 1,
+          "projectileSpeed": 470.0,
+          "areaRadius": 74.0,
+          "duration": 1.8,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Dispara 1 cohete directo que explota al primer impacto."
+        },
+        {
+          "level": 2,
+          "damage": 58.0,
+          "cooldown": 1.52,
+          "projectileCount": 1,
+          "projectileSpeed": 500.0,
+          "areaRadius": 84.0,
+          "duration": 1.8,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "+12 daño y mayor onda explosiva."
+        },
+        {
+          "level": 3,
+          "damage": 70.0,
+          "cooldown": 1.4,
+          "projectileCount": 2,
+          "projectileSpeed": 525.0,
+          "areaRadius": 92.0,
+          "duration": 1.9,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Dispara 2 cohetes de serenata por ráfaga."
+        },
+        {
+          "level": 4,
+          "damage": 85.0,
+          "cooldown": 1.28,
+          "projectileCount": 2,
+          "projectileSpeed": 555.0,
+          "areaRadius": 104.0,
+          "duration": 1.9,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Ojivas incendiarias (+15 daño y mayor radio)."
+        },
+        {
+          "level": 5,
+          "damage": 105.0,
+          "cooldown": 1.14,
+          "projectileCount": 3,
+          "projectileSpeed": 590.0,
+          "areaRadius": 118.0,
+          "duration": 2.0,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Andanada triple de cohetes demoledores."
+        }
       ]
     },
     {
@@ -141,11 +471,1738 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 20.0, "cooldown": 0.90, "projectileCount": 1, "projectileSpeed": 235.0, "areaRadius": 94.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "1 cadena infernal giratoria que quema al contacto." },
-        { "level": 2, "damage": 26.0, "cooldown": 0.84, "projectileCount": 1, "projectileSpeed": 255.0, "areaRadius": 106.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño y quemadura más intensa." },
-        { "level": 3, "damage": 32.0, "cooldown": 0.78, "projectileCount": 2, "projectileSpeed": 275.0, "areaRadius": 116.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "2 cadenas de fuego cruzadas." },
-        { "level": 4, "damage": 40.0, "cooldown": 0.72, "projectileCount": 2, "projectileSpeed": 295.0, "areaRadius": 128.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "Radio infernal ampliado y mayor velocidad de giro." },
-        { "level": 5, "damage": 50.0, "cooldown": 0.66, "projectileCount": 3, "projectileSpeed": 320.0, "areaRadius": 142.0, "duration": 999.0, "pierceCount": 99, "bounceCount": 0, "description": "3 cadenas volcánicas que calcinan todo alrededor." }
+        {
+          "level": 1,
+          "damage": 20.0,
+          "cooldown": 0.9,
+          "projectileCount": 1,
+          "projectileSpeed": 235.0,
+          "areaRadius": 94.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "1 cadena infernal giratoria que quema al contacto."
+        },
+        {
+          "level": 2,
+          "damage": 26.0,
+          "cooldown": 0.84,
+          "projectileCount": 1,
+          "projectileSpeed": 255.0,
+          "areaRadius": 106.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "+6 daño y quemadura más intensa."
+        },
+        {
+          "level": 3,
+          "damage": 32.0,
+          "cooldown": 0.78,
+          "projectileCount": 2,
+          "projectileSpeed": 275.0,
+          "areaRadius": 116.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "2 cadenas de fuego cruzadas."
+        },
+        {
+          "level": 4,
+          "damage": 40.0,
+          "cooldown": 0.72,
+          "projectileCount": 2,
+          "projectileSpeed": 295.0,
+          "areaRadius": 128.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Radio infernal ampliado y mayor velocidad de giro."
+        },
+        {
+          "level": 5,
+          "damage": 50.0,
+          "cooldown": 0.66,
+          "projectileCount": 3,
+          "projectileSpeed": 320.0,
+          "areaRadius": 142.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "3 cadenas volcánicas que calcinan todo alrededor."
+        }
+      ]
+    },
+    {
+      "id": "escopeta_recortada",
+      "name": "Escopeta Recortada",
+      "subtitle": "Dos cañones a quemarropa",
+      "description": "Dispara perdigones pesados en cono corto con altísimo retroceso contra la horda.",
+      "category": "starter_weapon",
+      "trajectory": "shotgun_cone",
+      "iconAsset": "weapons/icons/escopeta_recortada.png",
+      "projectileAsset": "weapons/projectiles/shotgun_pellet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 18.0,
+          "cooldown": 1.08,
+          "projectileCount": 4,
+          "projectileSpeed": 500.0,
+          "areaRadius": 14.0,
+          "duration": 0.55,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Cono de 4 perdigones pesados con gran empuje."
+        },
+        {
+          "level": 2,
+          "damage": 23.0,
+          "cooldown": 1.0,
+          "projectileCount": 5,
+          "projectileSpeed": 522.0,
+          "areaRadius": 15.0,
+          "duration": 0.61,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "5 perdigones y +5 daño por posta."
+        },
+        {
+          "level": 3,
+          "damage": 28.0,
+          "cooldown": 0.92,
+          "projectileCount": 6,
+          "projectileSpeed": 544.0,
+          "areaRadius": 16.0,
+          "duration": 0.67,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "6 perdigones perforantes (2 objetivos)."
+        },
+        {
+          "level": 4,
+          "damage": 33.0,
+          "cooldown": 0.84,
+          "projectileCount": 7,
+          "projectileSpeed": 566.0,
+          "areaRadius": 17.0,
+          "duration": 0.73,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "7 perdigones con recarga rápida."
+        },
+        {
+          "level": 5,
+          "damage": 38.0,
+          "cooldown": 0.76,
+          "projectileCount": 8,
+          "projectileSpeed": 588.0,
+          "areaRadius": 18.0,
+          "duration": 0.79,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Perdigonada brutal de 8 postas de alto impacto."
+        }
+      ]
+    },
+    {
+      "id": "grito_yodel",
+      "name": "Grito Yodel",
+      "subtitle": "Acordes alpinos supersónicos",
+      "description": "Emite ondas sónicas en círculo alrededor de la vaquerita dañando y empujando enemigos.",
+      "category": "starter_weapon",
+      "trajectory": "sonic_nova",
+      "iconAsset": "weapons/icons/grito_yodel.png",
+      "projectileAsset": "weapons/projectiles/lasso_ring.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 22.0,
+          "cooldown": 1.35,
+          "projectileCount": 1,
+          "projectileSpeed": 260.0,
+          "areaRadius": 108.0,
+          "duration": 0.36,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Pulso sónico circular que empuja enemigos cercanos."
+        },
+        {
+          "level": 2,
+          "damage": 29.0,
+          "cooldown": 1.25,
+          "projectileCount": 1,
+          "projectileSpeed": 280.0,
+          "areaRadius": 124.0,
+          "duration": 0.42,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mayor radio acústico y +7 daño."
+        },
+        {
+          "level": 3,
+          "damage": 36.0,
+          "cooldown": 1.15,
+          "projectileCount": 2,
+          "projectileSpeed": 300.0,
+          "areaRadius": 140.0,
+          "duration": 0.48,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Doble eco Yodel resonante."
+        },
+        {
+          "level": 4,
+          "damage": 43.0,
+          "cooldown": 1.05,
+          "projectileCount": 2,
+          "projectileSpeed": 320.0,
+          "areaRadius": 156.0,
+          "duration": 0.54,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Onda ampliada de alta frecuencia."
+        },
+        {
+          "level": 5,
+          "damage": 50.0,
+          "cooldown": 0.95,
+          "projectileCount": 3,
+          "projectileSpeed": 340.0,
+          "areaRadius": 172.0,
+          "duration": 0.6,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Triple sinfonía sónica que despeja toda el área."
+        }
+      ]
+    },
+    {
+      "id": "dobles_pistolas_retroceso",
+      "name": "Dobles Pistolas de Retroceso",
+      "subtitle": "Pólvora negra sobrecargada",
+      "description": "Dispara cañonazos dobles al frente que impulsan a Sam ligeramente hacia atrás.",
+      "category": "starter_weapon",
+      "trajectory": "recoil_pistols",
+      "iconAsset": "weapons/icons/dobles_pistolas_retroceso.png",
+      "projectileAsset": "weapons/projectiles/shotgun_pellet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 21.0,
+          "cooldown": 0.88,
+          "projectileCount": 2,
+          "projectileSpeed": 540.0,
+          "areaRadius": 14.0,
+          "duration": 1.25,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Doble disparo explosivo con impulso hacia atrás."
+        },
+        {
+          "level": 2,
+          "damage": 27.0,
+          "cooldown": 0.81,
+          "projectileCount": 2,
+          "projectileSpeed": 565.0,
+          "areaRadius": 15.0,
+          "duration": 1.31,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Balas perforantes y +6 daño."
+        },
+        {
+          "level": 3,
+          "damage": 33.0,
+          "cooldown": 0.74,
+          "projectileCount": 3,
+          "projectileSpeed": 590.0,
+          "areaRadius": 16.0,
+          "duration": 1.37,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "3 disparos pesados por salva."
+        },
+        {
+          "level": 4,
+          "damage": 39.0,
+          "cooldown": 0.67,
+          "projectileCount": 4,
+          "projectileSpeed": 615.0,
+          "areaRadius": 17.0,
+          "duration": 1.43,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "4 disparos con mayor cadencia."
+        },
+        {
+          "level": 5,
+          "damage": 45.0,
+          "cooldown": 0.6,
+          "projectileCount": 5,
+          "projectileSpeed": 640.0,
+          "areaRadius": 18.0,
+          "duration": 1.49,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "5 cañonazos de pólvora negra perforantes."
+        }
+      ]
+    },
+    {
+      "id": "escopeta_abanico",
+      "name": "Escopeta de Abanico",
+      "subtitle": "Cinco rosas de plomo",
+      "description": "Abre un abanico amplio de 5 perdigones veloces que cubren todo el frente.",
+      "category": "starter_weapon",
+      "trajectory": "shotgun_cone",
+      "iconAsset": "weapons/icons/escopeta_abanico.png",
+      "projectileAsset": "weapons/projectiles/shotgun_pellet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 15.0,
+          "cooldown": 0.96,
+          "projectileCount": 5,
+          "projectileSpeed": 530.0,
+          "areaRadius": 13.0,
+          "duration": 0.95,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Abanico ancho de 5 perdigones."
+        },
+        {
+          "level": 2,
+          "damage": 19.5,
+          "cooldown": 0.89,
+          "projectileCount": 5,
+          "projectileSpeed": 554.0,
+          "areaRadius": 14.0,
+          "duration": 1.01,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "+4.5 daño y mayor alcance."
+        },
+        {
+          "level": 3,
+          "damage": 24.0,
+          "cooldown": 0.82,
+          "projectileCount": 6,
+          "projectileSpeed": 578.0,
+          "areaRadius": 15.0,
+          "duration": 1.07,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "6 perdigones que atraviesan 2 objetivos."
+        },
+        {
+          "level": 4,
+          "damage": 28.5,
+          "cooldown": 0.75,
+          "projectileCount": 7,
+          "projectileSpeed": 602.0,
+          "areaRadius": 16.0,
+          "duration": 1.13,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Abanico de 7 perdigones."
+        },
+        {
+          "level": 5,
+          "damage": 33.0,
+          "cooldown": 0.68,
+          "projectileCount": 9,
+          "projectileSpeed": 626.0,
+          "areaRadius": 17.0,
+          "duration": 1.19,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Cortina rosa de 9 perdigones perforantes."
+        }
+      ]
+    },
+    {
+      "id": "rafaga_seis_balas",
+      "name": "Ráfaga de 6 Balas",
+      "subtitle": "Tambor completo en línea",
+      "description": "Descarga 6 balas seguidas en línea recta hacia el objetivo más cercano.",
+      "category": "starter_weapon",
+      "trajectory": "burst_line",
+      "iconAsset": "weapons/icons/rafaga_seis_balas.png",
+      "projectileAsset": "weapons/projectiles/bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 11.0,
+          "cooldown": 1.15,
+          "projectileCount": 6,
+          "projectileSpeed": 640.0,
+          "areaRadius": 11.0,
+          "duration": 1.35,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Ráfaga lineal de 6 tiros veloces."
+        },
+        {
+          "level": 2,
+          "damage": 14.5,
+          "cooldown": 1.06,
+          "projectileCount": 6,
+          "projectileSpeed": 670.0,
+          "areaRadius": 11.5,
+          "duration": 1.41,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "+3.5 daño por bala y menor recarga."
+        },
+        {
+          "level": 3,
+          "damage": 18.0,
+          "cooldown": 0.97,
+          "projectileCount": 7,
+          "projectileSpeed": 700.0,
+          "areaRadius": 12.0,
+          "duration": 1.47,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "7 tiros con perforación doble."
+        },
+        {
+          "level": 4,
+          "damage": 21.5,
+          "cooldown": 0.88,
+          "projectileCount": 8,
+          "projectileSpeed": 730.0,
+          "areaRadius": 12.5,
+          "duration": 1.53,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "8 tiros de alta velocidad."
+        },
+        {
+          "level": 5,
+          "damage": 25.0,
+          "cooldown": 0.79,
+          "projectileCount": 10,
+          "projectileSpeed": 760.0,
+          "areaRadius": 13.0,
+          "duration": 1.59,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Descarga reluciente de 10 balas perforantes."
+        }
+      ]
+    },
+    {
+      "id": "rifle_repeticion",
+      "name": "Rifle de Repetición",
+      "subtitle": "Palanca veloz implacable",
+      "description": "Dispara proyectiles veloces de calibre medio con cadencia sostenida y perforación.",
+      "category": "starter_weapon",
+      "trajectory": "piercing",
+      "iconAsset": "weapons/icons/rifle_repeticion.png",
+      "projectileAsset": "weapons/projectiles/sniper_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 30.0,
+          "cooldown": 0.92,
+          "projectileCount": 1,
+          "projectileSpeed": 760.0,
+          "areaRadius": 13.0,
+          "duration": 1.65,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Tiro rápido que perfora 2 enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 38.5,
+          "cooldown": 0.84,
+          "projectileCount": 1,
+          "projectileSpeed": 795.0,
+          "areaRadius": 14.0,
+          "duration": 1.71,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Perfora 3 enemigos y +8.5 daño."
+        },
+        {
+          "level": 3,
+          "damage": 47.0,
+          "cooldown": 0.76,
+          "projectileCount": 2,
+          "projectileSpeed": 830.0,
+          "areaRadius": 15.0,
+          "duration": 1.77,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Doble tiro de palanca."
+        },
+        {
+          "level": 4,
+          "damage": 55.5,
+          "cooldown": 0.68,
+          "projectileCount": 2,
+          "projectileSpeed": 865.0,
+          "areaRadius": 16.0,
+          "duration": 1.83,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Perfora 4 enemigos con mayor cadencia."
+        },
+        {
+          "level": 5,
+          "damage": 64.0,
+          "cooldown": 0.6,
+          "projectileCount": 3,
+          "projectileSpeed": 900.0,
+          "areaRadius": 17.0,
+          "duration": 1.89,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "Triple ráfaga perforante de 5 objetivos."
+        }
+      ]
+    },
+    {
+      "id": "disparo_relampago",
+      "name": "Disparo Relámpago",
+      "subtitle": "Más veloz que el parpadeo",
+      "description": "Bala dorada ultraveloz que atraviesa enemigos casi instantáneamente.",
+      "category": "starter_weapon",
+      "trajectory": "piercing",
+      "iconAsset": "weapons/icons/disparo_relampago.png",
+      "projectileAsset": "weapons/projectiles/silver_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 34.0,
+          "cooldown": 0.72,
+          "projectileCount": 1,
+          "projectileSpeed": 1080.0,
+          "areaRadius": 13.0,
+          "duration": 1.4,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Disparo relámpago que atraviesa 3 blancos."
+        },
+        {
+          "level": 2,
+          "damage": 43.5,
+          "cooldown": 0.66,
+          "projectileCount": 2,
+          "projectileSpeed": 1125.0,
+          "areaRadius": 14.0,
+          "duration": 1.46,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Doble relámpago de plomo."
+        },
+        {
+          "level": 3,
+          "damage": 53.0,
+          "cooldown": 0.6,
+          "projectileCount": 2,
+          "projectileSpeed": 1170.0,
+          "areaRadius": 15.0,
+          "duration": 1.52,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Perfora 4 objetivos con +9.5 daño."
+        },
+        {
+          "level": 4,
+          "damage": 62.5,
+          "cooldown": 0.54,
+          "projectileCount": 3,
+          "projectileSpeed": 1215.0,
+          "areaRadius": 16.0,
+          "duration": 1.58,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "Triple tiro supersónico."
+        },
+        {
+          "level": 5,
+          "damage": 72.0,
+          "cooldown": 0.48,
+          "projectileCount": 4,
+          "projectileSpeed": 1260.0,
+          "areaRadius": 17.0,
+          "duration": 1.64,
+          "pierceCount": 6,
+          "bounceCount": 0,
+          "description": "Cuádruple descarga relámpago perforante."
+        }
+      ]
+    },
+    {
+      "id": "granada_cegadora",
+      "name": "Granada Cegadora",
+      "subtitle": "Destello del mediodía",
+      "description": "Arroja granadas lumínicas que explotan dañando y aturdiendo a las hordas.",
+      "category": "starter_weapon",
+      "trajectory": "flashbang_aoe",
+      "iconAsset": "weapons/icons/granada_cegadora.png",
+      "projectileAsset": "weapons/projectiles/flashbang_grenade.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 28.0,
+          "cooldown": 2.35,
+          "projectileCount": 1,
+          "projectileSpeed": 350.0,
+          "areaRadius": 84.0,
+          "duration": 0.65,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Aturde por 1.5s y daña en área."
+        },
+        {
+          "level": 2,
+          "damage": 36.0,
+          "cooldown": 2.19,
+          "projectileCount": 1,
+          "projectileSpeed": 370.0,
+          "areaRadius": 94.0,
+          "duration": 0.71,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mayor radio cegador y +8 daño."
+        },
+        {
+          "level": 3,
+          "damage": 44.0,
+          "cooldown": 2.03,
+          "projectileCount": 2,
+          "projectileSpeed": 390.0,
+          "areaRadius": 104.0,
+          "duration": 0.77,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Lanza 2 granadas cegadoras."
+        },
+        {
+          "level": 4,
+          "damage": 52.0,
+          "cooldown": 1.87,
+          "projectileCount": 2,
+          "projectileSpeed": 410.0,
+          "areaRadius": 114.0,
+          "duration": 0.83,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Destello prolongado y menor enfriamiento."
+        },
+        {
+          "level": 5,
+          "damage": 60.0,
+          "cooldown": 1.71,
+          "projectileCount": 3,
+          "projectileSpeed": 430.0,
+          "areaRadius": 124.0,
+          "duration": 0.89,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "3 granadas solares que paralizan hordas enteras."
+        }
+      ]
+    },
+    {
+      "id": "garras_mordidas",
+      "name": "Garras y Mordidas",
+      "subtitle": "Furia críptida nocturna",
+      "description": "Desgarra en arco cercano frente y alrededor del Chupacabras con daño feroz.",
+      "category": "starter_weapon",
+      "trajectory": "melee_claws",
+      "iconAsset": "weapons/icons/garras_mordidas.png",
+      "projectileAsset": "weapons/projectiles/lasso_ring.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 32.0,
+          "cooldown": 0.68,
+          "projectileCount": 1,
+          "projectileSpeed": 420.0,
+          "areaRadius": 88.0,
+          "duration": 0.24,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Zarpazo salvaje en área corta."
+        },
+        {
+          "level": 2,
+          "damage": 41.0,
+          "cooldown": 0.63,
+          "projectileCount": 2,
+          "projectileSpeed": 440.0,
+          "areaRadius": 98.0,
+          "duration": 0.3,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Doble zarpazo y mordida."
+        },
+        {
+          "level": 3,
+          "damage": 50.0,
+          "cooldown": 0.58,
+          "projectileCount": 2,
+          "projectileSpeed": 460.0,
+          "areaRadius": 108.0,
+          "duration": 0.36,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mayor alcance de garras y +9 daño."
+        },
+        {
+          "level": 4,
+          "damage": 59.0,
+          "cooldown": 0.53,
+          "projectileCount": 3,
+          "projectileSpeed": 480.0,
+          "areaRadius": 118.0,
+          "duration": 0.42,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Triple tajo frenético."
+        },
+        {
+          "level": 5,
+          "damage": 68.0,
+          "cooldown": 0.48,
+          "projectileCount": 4,
+          "projectileSpeed": 500.0,
+          "areaRadius": 128.0,
+          "duration": 0.48,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Tormenta cuádruple de garras y colmillos."
+        }
+      ]
+    },
+    {
+      "id": "bolsas_dinero_explosivas",
+      "name": "Bolsas de Dinero Explosivas",
+      "subtitle": "Inversión de alto calibre",
+      "description": "Lanza pesadas bolsas de monedas con dinamita que estallan en metralla dorada.",
+      "category": "starter_weapon",
+      "trajectory": "parabolic_aoe",
+      "iconAsset": "weapons/icons/bolsas_dinero_explosivas.png",
+      "projectileAsset": "weapons/projectiles/money_bag_bomb.png",
+      "secondaryAsset": "weapons/projectiles/explosion_sheet.png",
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 38.0,
+          "cooldown": 2.15,
+          "projectileCount": 1,
+          "projectileSpeed": 340.0,
+          "areaRadius": 76.0,
+          "duration": 0.7,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Arroja 1 bolsa explosiva de monedas."
+        },
+        {
+          "level": 2,
+          "damage": 48.0,
+          "cooldown": 2.01,
+          "projectileCount": 2,
+          "projectileSpeed": 358.0,
+          "areaRadius": 85.0,
+          "duration": 0.76,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "2 bolsas explosivas por lanzamiento."
+        },
+        {
+          "level": 3,
+          "damage": 58.0,
+          "cooldown": 1.87,
+          "projectileCount": 2,
+          "projectileSpeed": 376.0,
+          "areaRadius": 94.0,
+          "duration": 0.82,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mayor onda expansiva dorada."
+        },
+        {
+          "level": 4,
+          "damage": 68.0,
+          "cooldown": 1.73,
+          "projectileCount": 3,
+          "projectileSpeed": 394.0,
+          "areaRadius": 103.0,
+          "duration": 0.88,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "3 bolsas con mecha rápida."
+        },
+        {
+          "level": 5,
+          "damage": 78.0,
+          "cooldown": 1.59,
+          "projectileCount": 4,
+          "projectileSpeed": 412.0,
+          "areaRadius": 112.0,
+          "duration": 0.94,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Lluvia opulenta de 4 bolsas explosivas."
+        }
+      ]
+    },
+    {
+      "id": "banjo_revolver_espejo",
+      "name": "Banjo y Revólver de Espejo",
+      "subtitle": "Balada con rebote",
+      "description": "Dispara balas cantarinas que rebotan entre enemigos al compás del banjo.",
+      "category": "starter_weapon",
+      "trajectory": "boomerang_chain",
+      "iconAsset": "weapons/icons/banjo_revolver_espejo.png",
+      "projectileAsset": "weapons/projectiles/silver_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 24.0,
+          "cooldown": 0.86,
+          "projectileCount": 1,
+          "projectileSpeed": 560.0,
+          "areaRadius": 15.0,
+          "duration": 1.7,
+          "pierceCount": 1,
+          "bounceCount": 2,
+          "description": "Tiro de espejo con 2 rebotes."
+        },
+        {
+          "level": 2,
+          "damage": 30.5,
+          "cooldown": 0.8,
+          "projectileCount": 2,
+          "projectileSpeed": 586.0,
+          "areaRadius": 16.0,
+          "duration": 1.76,
+          "pierceCount": 1,
+          "bounceCount": 3,
+          "description": "2 proyectiles con 3 rebotes."
+        },
+        {
+          "level": 3,
+          "damage": 37.0,
+          "cooldown": 0.74,
+          "projectileCount": 2,
+          "projectileSpeed": 612.0,
+          "areaRadius": 17.0,
+          "duration": 1.82,
+          "pierceCount": 1,
+          "bounceCount": 4,
+          "description": "4 rebotes musicales y +6.5 daño."
+        },
+        {
+          "level": 4,
+          "damage": 43.5,
+          "cooldown": 0.68,
+          "projectileCount": 3,
+          "projectileSpeed": 638.0,
+          "areaRadius": 18.0,
+          "duration": 1.88,
+          "pierceCount": 1,
+          "bounceCount": 5,
+          "description": "3 proyectiles con 5 rebotes."
+        },
+        {
+          "level": 5,
+          "damage": 50.0,
+          "cooldown": 0.62,
+          "projectileCount": 3,
+          "projectileSpeed": 664.0,
+          "areaRadius": 19.0,
+          "duration": 1.94,
+          "pierceCount": 1,
+          "bounceCount": 6,
+          "description": "Serenata virtuosa con 6 rebotes encadenados."
+        }
+      ]
+    },
+    {
+      "id": "balas_de_plata",
+      "name": "Balas de Plata",
+      "subtitle": "Purgatorio de monstruos",
+      "description": "Munición bendecida de plata que perfora objetivos y castiga seres sobrenaturales.",
+      "category": "starter_weapon",
+      "trajectory": "piercing",
+      "iconAsset": "weapons/icons/balas_de_plata.png",
+      "projectileAsset": "weapons/projectiles/silver_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 32.0,
+          "cooldown": 0.8,
+          "projectileCount": 1,
+          "projectileSpeed": 720.0,
+          "areaRadius": 13.0,
+          "duration": 1.6,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Bala de plata que perfora 2 enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 41.0,
+          "cooldown": 0.74,
+          "projectileCount": 2,
+          "projectileSpeed": 752.0,
+          "areaRadius": 14.0,
+          "duration": 1.66,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Par de balas de plata perforantes."
+        },
+        {
+          "level": 3,
+          "damage": 50.0,
+          "cooldown": 0.68,
+          "projectileCount": 2,
+          "projectileSpeed": 784.0,
+          "areaRadius": 15.0,
+          "duration": 1.72,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Perfora 4 enemigos con brillo puro."
+        },
+        {
+          "level": 4,
+          "damage": 59.0,
+          "cooldown": 0.62,
+          "projectileCount": 3,
+          "projectileSpeed": 816.0,
+          "areaRadius": 16.0,
+          "duration": 1.78,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "3 balas bendecidas de alta velocidad."
+        },
+        {
+          "level": 5,
+          "damage": 68.0,
+          "cooldown": 0.56,
+          "projectileCount": 4,
+          "projectileSpeed": 848.0,
+          "areaRadius": 17.0,
+          "duration": 1.84,
+          "pierceCount": 6,
+          "bounceCount": 0,
+          "description": "4 balas de plata que atraviesan 6 enemigos."
+        }
+      ]
+    },
+    {
+      "id": "winchester_giratorio",
+      "name": "Winchester Giratorio",
+      "subtitle": "Recarga a una mano",
+      "description": "Gira el rifle disparando postas pesadas en múltiples ángulos alrededor del alguacil.",
+      "category": "starter_weapon",
+      "trajectory": "shotgun_cone",
+      "iconAsset": "weapons/icons/winchester_giratorio.png",
+      "projectileAsset": "weapons/projectiles/sniper_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 29.0,
+          "cooldown": 0.98,
+          "projectileCount": 2,
+          "projectileSpeed": 620.0,
+          "areaRadius": 14.0,
+          "duration": 1.4,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Doble disparo pesado de Winchester."
+        },
+        {
+          "level": 2,
+          "damage": 37.0,
+          "cooldown": 0.91,
+          "projectileCount": 3,
+          "projectileSpeed": 646.0,
+          "areaRadius": 15.0,
+          "duration": 1.46,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Triple disparo giratorio."
+        },
+        {
+          "level": 3,
+          "damage": 45.0,
+          "cooldown": 0.84,
+          "projectileCount": 4,
+          "projectileSpeed": 672.0,
+          "areaRadius": 16.0,
+          "duration": 1.52,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "4 proyectiles que perforan 3 blancos."
+        },
+        {
+          "level": 4,
+          "damage": 53.0,
+          "cooldown": 0.77,
+          "projectileCount": 5,
+          "projectileSpeed": 698.0,
+          "areaRadius": 17.0,
+          "duration": 1.58,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "5 disparos de alto empuje."
+        },
+        {
+          "level": 5,
+          "damage": 61.0,
+          "cooldown": 0.7,
+          "projectileCount": 6,
+          "projectileSpeed": 724.0,
+          "areaRadius": 18.0,
+          "duration": 1.64,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Giro completo de 6 tiros perforantes."
+        }
+      ]
+    },
+    {
+      "id": "espada_y_latigo",
+      "name": "Espada y Látigo",
+      "subtitle": "Estocada caballeresca",
+      "description": "Combina veloces estocadas de florete y latigazos amplios que marcan a la horda.",
+      "category": "starter_weapon",
+      "trajectory": "rapier_whip",
+      "iconAsset": "weapons/icons/espada_y_latigo.png",
+      "projectileAsset": "weapons/projectiles/lasso_ring.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 34.0,
+          "cooldown": 0.7,
+          "projectileCount": 1,
+          "projectileSpeed": 680.0,
+          "areaRadius": 135.0,
+          "duration": 0.22,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "Estocada relámpago y chasquido de látigo."
+        },
+        {
+          "level": 2,
+          "damage": 43.5,
+          "cooldown": 0.65,
+          "projectileCount": 2,
+          "projectileSpeed": 705.0,
+          "areaRadius": 149.0,
+          "duration": 0.28,
+          "pierceCount": 6,
+          "bounceCount": 0,
+          "description": "Doble tajo cruzado."
+        },
+        {
+          "level": 3,
+          "damage": 53.0,
+          "cooldown": 0.6,
+          "projectileCount": 2,
+          "projectileSpeed": 730.0,
+          "areaRadius": 163.0,
+          "duration": 0.34,
+          "pierceCount": 7,
+          "bounceCount": 0,
+          "description": "Mayor alcance de látigo y +9.5 daño."
+        },
+        {
+          "level": 4,
+          "damage": 62.5,
+          "cooldown": 0.55,
+          "projectileCount": 3,
+          "projectileSpeed": 755.0,
+          "areaRadius": 177.0,
+          "duration": 0.4,
+          "pierceCount": 8,
+          "bounceCount": 0,
+          "description": "Triple ofensiva de esgrima."
+        },
+        {
+          "level": 5,
+          "damage": 72.0,
+          "cooldown": 0.5,
+          "projectileCount": 4,
+          "projectileSpeed": 780.0,
+          "areaRadius": 191.0,
+          "duration": 0.46,
+          "pierceCount": 10,
+          "bounceCount": 0,
+          "description": "Danza maestra cuádruple de florete y látigo."
+        }
+      ]
+    },
+    {
+      "id": "patineta_flotante",
+      "name": "Patineta Flotante",
+      "subtitle": "Tecnología del futuro",
+      "description": "Tabla aerodeslizante que orbita a gran velocidad golpeando y electrocutando enemigos.",
+      "category": "starter_weapon",
+      "trajectory": "hoverboard_aura",
+      "iconAsset": "weapons/icons/patineta_flotante.png",
+      "projectileAsset": "weapons/projectiles/hoverboard_disc.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 24.0,
+          "cooldown": 0.56,
+          "projectileCount": 1,
+          "projectileSpeed": 310.0,
+          "areaRadius": 86.0,
+          "duration": 999.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "1 patineta flotante orbital de contacto."
+        },
+        {
+          "level": 2,
+          "damage": 31.0,
+          "cooldown": 0.52,
+          "projectileCount": 2,
+          "projectileSpeed": 336.0,
+          "areaRadius": 96.0,
+          "duration": 999.06,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "2 patinetas futuristas en órbita."
+        },
+        {
+          "level": 3,
+          "damage": 38.0,
+          "cooldown": 0.48,
+          "projectileCount": 2,
+          "projectileSpeed": 362.0,
+          "areaRadius": 106.0,
+          "duration": 999.12,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mayor radio y velocidad de derrape."
+        },
+        {
+          "level": 4,
+          "damage": 45.0,
+          "cooldown": 0.44,
+          "projectileCount": 3,
+          "projectileSpeed": 388.0,
+          "areaRadius": 116.0,
+          "duration": 999.18,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "3 tablas neón de alto voltaje."
+        },
+        {
+          "level": 5,
+          "damage": 52.0,
+          "cooldown": 0.4,
+          "projectileCount": 4,
+          "projectileSpeed": 414.0,
+          "areaRadius": 126.0,
+          "duration": 999.24,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Escuadrón de 4 patinetas supersónicas."
+        }
+      ]
+    },
+    {
+      "id": "moneda_de_rebote",
+      "name": "Moneda de Rebote",
+      "subtitle": "Cara o plomo",
+      "description": "Dispara proyectiles precisos que buscan monedas en el aire para multiplicar su impacto.",
+      "category": "starter_weapon",
+      "trajectory": "trick_coin_ricochet",
+      "iconAsset": "weapons/icons/moneda_de_rebote.png",
+      "projectileAsset": "weapons/projectiles/trick_coin.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 36.0,
+          "cooldown": 0.84,
+          "projectileCount": 1,
+          "projectileSpeed": 760.0,
+          "areaRadius": 14.0,
+          "duration": 1.6,
+          "pierceCount": 2,
+          "bounceCount": 1,
+          "description": "Disparo trucado con rebote crítico."
+        },
+        {
+          "level": 2,
+          "damage": 46.0,
+          "cooldown": 0.78,
+          "projectileCount": 2,
+          "projectileSpeed": 792.0,
+          "areaRadius": 15.0,
+          "duration": 1.66,
+          "pierceCount": 2,
+          "bounceCount": 2,
+          "description": "Doble tiro buscador de monedas."
+        },
+        {
+          "level": 3,
+          "damage": 56.0,
+          "cooldown": 0.72,
+          "projectileCount": 2,
+          "projectileSpeed": 824.0,
+          "areaRadius": 16.0,
+          "duration": 1.72,
+          "pierceCount": 3,
+          "bounceCount": 2,
+          "description": "+10 daño y mayor perforación."
+        },
+        {
+          "level": 4,
+          "damage": 66.0,
+          "cooldown": 0.66,
+          "projectileCount": 3,
+          "projectileSpeed": 856.0,
+          "areaRadius": 17.0,
+          "duration": 1.78,
+          "pierceCount": 3,
+          "bounceCount": 3,
+          "description": "Triple disparo de precisión letal."
+        },
+        {
+          "level": 5,
+          "damage": 76.0,
+          "cooldown": 0.6,
+          "projectileCount": 4,
+          "projectileSpeed": 888.0,
+          "areaRadius": 18.0,
+          "duration": 1.84,
+          "pierceCount": 4,
+          "bounceCount": 4,
+          "description": "Cuádruple rebote maestro infalible."
+        }
+      ]
+    },
+    {
+      "id": "doble_derringer",
+      "name": "Doble Derringer",
+      "subtitle": "As bajo el chaleco",
+      "description": "Pistolas gemelas de bolsillo con cadencia endemoniada a corta y media distancia.",
+      "category": "starter_weapon",
+      "trajectory": "burst_line",
+      "iconAsset": "weapons/icons/doble_derringer.png",
+      "projectileAsset": "weapons/projectiles/silver_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 19.0,
+          "cooldown": 0.42,
+          "projectileCount": 2,
+          "projectileSpeed": 680.0,
+          "areaRadius": 12.0,
+          "duration": 0.65,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Doble disparo ultrarrápido a corta distancia."
+        },
+        {
+          "level": 2,
+          "damage": 24.5,
+          "cooldown": 0.39,
+          "projectileCount": 3,
+          "projectileSpeed": 708.0,
+          "areaRadius": 12.5,
+          "duration": 0.71,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "3 tiros relámpago por ráfaga."
+        },
+        {
+          "level": 3,
+          "damage": 30.0,
+          "cooldown": 0.36,
+          "projectileCount": 4,
+          "projectileSpeed": 736.0,
+          "areaRadius": 13.0,
+          "duration": 0.77,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "4 tiros perforantes."
+        },
+        {
+          "level": 4,
+          "damage": 35.5,
+          "cooldown": 0.33,
+          "projectileCount": 5,
+          "projectileSpeed": 764.0,
+          "areaRadius": 13.5,
+          "duration": 0.83,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "5 disparos de cadencia vertiginosa."
+        },
+        {
+          "level": 5,
+          "damage": 41.0,
+          "cooldown": 0.3,
+          "projectileCount": 6,
+          "projectileSpeed": 792.0,
+          "areaRadius": 14.0,
+          "duration": 0.89,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "6 tiros críticos en un parpadeo."
+        }
+      ]
+    },
+    {
+      "id": "pistola_fantasma",
+      "name": "Pistola Fantasma",
+      "subtitle": "El Emperador Espectral",
+      "description": "Dispara balas etéreas que curvan su vuelo en el aire para perseguir enemigos vivos.",
+      "category": "starter_weapon",
+      "trajectory": "homing_phantom",
+      "iconAsset": "weapons/icons/pistola_fantasma.png",
+      "projectileAsset": "weapons/projectiles/ghost_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 28.0,
+          "cooldown": 0.78,
+          "projectileCount": 1,
+          "projectileSpeed": 520.0,
+          "areaRadius": 14.0,
+          "duration": 2.0,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "1 bala fantasma teledirigida."
+        },
+        {
+          "level": 2,
+          "damage": 36.0,
+          "cooldown": 0.72,
+          "projectileCount": 2,
+          "projectileSpeed": 546.0,
+          "areaRadius": 15.0,
+          "duration": 2.06,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "2 balas espectrales curvas."
+        },
+        {
+          "level": 3,
+          "damage": 44.0,
+          "cooldown": 0.66,
+          "projectileCount": 3,
+          "projectileSpeed": 572.0,
+          "areaRadius": 16.0,
+          "duration": 2.12,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "3 proyectiles que persiguen y perforan."
+        },
+        {
+          "level": 4,
+          "damage": 52.0,
+          "cooldown": 0.6,
+          "projectileCount": 3,
+          "projectileSpeed": 598.0,
+          "areaRadius": 17.0,
+          "duration": 2.18,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Mayor giro en el aire y +8 daño."
+        },
+        {
+          "level": 5,
+          "damage": 60.0,
+          "cooldown": 0.54,
+          "projectileCount": 4,
+          "projectileSpeed": 624.0,
+          "areaRadius": 18.0,
+          "duration": 2.24,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "4 balas fantasma implacables."
+        }
+      ]
+    },
+    {
+      "id": "revolver_colosal",
+      "name": "Revólver Colosal",
+      "subtitle": "Cañón de plata largo",
+      "description": "Dispara proyectiles masivos de calibre colosal que atraviesan filas enteras con onda de choque.",
+      "category": "starter_weapon",
+      "trajectory": "piercing",
+      "iconAsset": "weapons/icons/revolver_colosal.png",
+      "projectileAsset": "weapons/projectiles/silver_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 54.0,
+          "cooldown": 0.96,
+          "projectileCount": 1,
+          "projectileSpeed": 880.0,
+          "areaRadius": 18.0,
+          "duration": 1.8,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "Bala colosal que atraviesa 5 enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 68.0,
+          "cooldown": 0.89,
+          "projectileCount": 2,
+          "projectileSpeed": 915.0,
+          "areaRadius": 19.5,
+          "duration": 1.86,
+          "pierceCount": 6,
+          "bounceCount": 0,
+          "description": "Doble disparo colosal."
+        },
+        {
+          "level": 3,
+          "damage": 82.0,
+          "cooldown": 0.82,
+          "projectileCount": 2,
+          "projectileSpeed": 950.0,
+          "areaRadius": 21.0,
+          "duration": 1.92,
+          "pierceCount": 8,
+          "bounceCount": 0,
+          "description": "Perfora 8 enemigos con +14 daño."
+        },
+        {
+          "level": 4,
+          "damage": 96.0,
+          "cooldown": 0.75,
+          "projectileCount": 3,
+          "projectileSpeed": 985.0,
+          "areaRadius": 22.5,
+          "duration": 1.98,
+          "pierceCount": 10,
+          "bounceCount": 0,
+          "description": "Triple cañonazo de largo alcance."
+        },
+        {
+          "level": 5,
+          "damage": 110.0,
+          "cooldown": 0.68,
+          "projectileCount": 4,
+          "projectileSpeed": 1020.0,
+          "areaRadius": 24.0,
+          "duration": 2.04,
+          "pierceCount": 14,
+          "bounceCount": 0,
+          "description": "Cuádruple impacto legendario (14 perforaciones)."
+        }
+      ]
+    },
+    {
+      "id": "canon_brazo_cyborg",
+      "name": "Cañón de Brazo Cyborg",
+      "subtitle": "Artillería biomecánica",
+      "description": "Dispara pulsos de plasma cibernético que detonan al impactar, priorizando blancos marcados.",
+      "category": "starter_weapon",
+      "trajectory": "explosive_rocket",
+      "iconAsset": "weapons/icons/canon_brazo_cyborg.png",
+      "projectileAsset": "weapons/projectiles/plasma_bolt.png",
+      "secondaryAsset": "weapons/projectiles/explosion_sheet.png",
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 48.0,
+          "cooldown": 1.05,
+          "projectileCount": 1,
+          "projectileSpeed": 640.0,
+          "areaRadius": 68.0,
+          "duration": 1.6,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Pulso de plasma explosivo directo."
+        },
+        {
+          "level": 2,
+          "damage": 61.0,
+          "cooldown": 0.97,
+          "projectileCount": 2,
+          "projectileSpeed": 670.0,
+          "areaRadius": 76.0,
+          "duration": 1.66,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Doble descarga cibernética."
+        },
+        {
+          "level": 3,
+          "damage": 74.0,
+          "cooldown": 0.89,
+          "projectileCount": 2,
+          "projectileSpeed": 700.0,
+          "areaRadius": 84.0,
+          "duration": 1.72,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Mayor radio de plasma y +13 daño."
+        },
+        {
+          "level": 4,
+          "damage": 87.0,
+          "cooldown": 0.81,
+          "projectileCount": 3,
+          "projectileSpeed": 730.0,
+          "areaRadius": 92.0,
+          "duration": 1.78,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Triple cañonazo de energía."
+        },
+        {
+          "level": 5,
+          "damage": 100.0,
+          "cooldown": 0.73,
+          "projectileCount": 4,
+          "projectileSpeed": 760.0,
+          "areaRadius": 100.0,
+          "duration": 1.84,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Sobrecarga cuádruple de brazo cyborg."
+        }
+      ]
+    },
+    {
+      "id": "pistola_galactica_patada",
+      "name": "Pistola Galáctica y Patada",
+      "subtitle": "Bebop del Viejo Oeste",
+      "description": "Alterna precisos disparos galácticos con una patada giratoria cercana de gran empuje.",
+      "category": "starter_weapon",
+      "trajectory": "galactic_kick_gun",
+      "iconAsset": "weapons/icons/pistola_galactica_patada.png",
+      "projectileAsset": "weapons/projectiles/plasma_bolt.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 35.0,
+          "cooldown": 0.66,
+          "projectileCount": 2,
+          "projectileSpeed": 720.0,
+          "areaRadius": 84.0,
+          "duration": 1.5,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Doble tiro galáctico + barrido marcial cercano."
+        },
+        {
+          "level": 2,
+          "damage": 44.5,
+          "cooldown": 0.61,
+          "projectileCount": 2,
+          "projectileSpeed": 748.0,
+          "areaRadius": 92.0,
+          "duration": 1.56,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "+9.5 daño y mayor empuje de patada."
+        },
+        {
+          "level": 3,
+          "damage": 54.0,
+          "cooldown": 0.56,
+          "projectileCount": 3,
+          "projectileSpeed": 776.0,
+          "areaRadius": 100.0,
+          "duration": 1.62,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "3 disparos + patada giratoria ampliada."
+        },
+        {
+          "level": 4,
+          "damage": 63.5,
+          "cooldown": 0.51,
+          "projectileCount": 4,
+          "projectileSpeed": 804.0,
+          "areaRadius": 108.0,
+          "duration": 1.68,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "4 disparos veloces con perforación."
+        },
+        {
+          "level": 5,
+          "damage": 73.0,
+          "cooldown": 0.46,
+          "projectileCount": 5,
+          "projectileSpeed": 832.0,
+          "areaRadius": 116.0,
+          "duration": 1.74,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "Combo maestro de 5 tiros y patada ciclón."
+        }
+      ]
+    },
+    {
+      "id": "doble_carrillera_carabina",
+      "name": "Doble Carrillera / Carabina",
+      "subtitle": "Fuego de la División",
+      "description": "Descarga ráfagas cruzadas desde ambas carrilleras con munición pesada perforante.",
+      "category": "starter_weapon",
+      "trajectory": "burst_line",
+      "iconAsset": "weapons/icons/doble_carrillera_carabina.png",
+      "projectileAsset": "weapons/projectiles/sniper_bullet.png",
+      "secondaryAsset": null,
+      "maxLevel": 5,
+      "evolvesWithPassiveId": null,
+      "evolvesIntoWeaponId": null,
+      "levels": [
+        {
+          "level": 1,
+          "damage": 28.0,
+          "cooldown": 0.82,
+          "projectileCount": 3,
+          "projectileSpeed": 740.0,
+          "areaRadius": 14.0,
+          "duration": 1.55,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Ráfaga de 3 tiros pesados de carabina."
+        },
+        {
+          "level": 2,
+          "damage": 36.0,
+          "cooldown": 0.76,
+          "projectileCount": 4,
+          "projectileSpeed": 768.0,
+          "areaRadius": 15.0,
+          "duration": 1.61,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "4 tiros que perforan 3 enemigos."
+        },
+        {
+          "level": 3,
+          "damage": 44.0,
+          "cooldown": 0.7,
+          "projectileCount": 5,
+          "projectileSpeed": 796.0,
+          "areaRadius": 16.0,
+          "duration": 1.67,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "5 disparos de carrillera cruzada."
+        },
+        {
+          "level": 4,
+          "damage": 52.0,
+          "cooldown": 0.64,
+          "projectileCount": 6,
+          "projectileSpeed": 824.0,
+          "areaRadius": 17.0,
+          "duration": 1.73,
+          "pierceCount": 4,
+          "bounceCount": 0,
+          "description": "6 tiros con perforación cuádruple."
+        },
+        {
+          "level": 5,
+          "damage": 60.0,
+          "cooldown": 0.58,
+          "projectileCount": 8,
+          "projectileSpeed": 852.0,
+          "areaRadius": 18.0,
+          "duration": 1.79,
+          "pierceCount": 5,
+          "bounceCount": 0,
+          "description": "Andanada revolucionaria de 8 tiros letales."
+        }
       ]
     },
     {
@@ -162,11 +2219,66 @@
       "evolvesWithPassiveId": "reloj_bolsillo",
       "evolvesIntoWeaponId": "c4_siglo_xix",
       "levels": [
-        { "level": 1, "damage": 40.0, "cooldown": 3.10, "projectileCount": 1, "projectileSpeed": 310.0, "areaRadius": 68.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 1 cartucho explosivo hacia grupos enemigos." },
-        { "level": 2, "damage": 52.0, "cooldown": 2.90, "projectileCount": 1, "projectileSpeed": 325.0, "areaRadius": 78.0, "duration": 0.85, "pierceCount": 99, "bounceCount": 0, "description": "+12 daño y +15% radio de explosión." },
-        { "level": 3, "damage": 60.0, "cooldown": 2.70, "projectileCount": 2, "projectileSpeed": 340.0, "areaRadius": 84.0, "duration": 0.80, "pierceCount": 99, "bounceCount": 0, "description": "Lanza 2 cartuchos de dinamita simultáneos." },
-        { "level": 4, "damage": 74.0, "cooldown": 2.50, "projectileCount": 2, "projectileSpeed": 355.0, "areaRadius": 94.0, "duration": 0.78, "pierceCount": 99, "bounceCount": 0, "description": "Mecha corta y pólvora concentrada (+14 daño)." },
-        { "level": 5, "damage": 90.0, "cooldown": 2.30, "projectileCount": 3, "projectileSpeed": 370.0, "areaRadius": 106.0, "duration": 0.75, "pierceCount": 99, "bounceCount": 0, "description": "3 cartuchos de gran radio. Lista para evolucionar con Reloj de Bolsillo." }
+        {
+          "level": 1,
+          "damage": 40.0,
+          "cooldown": 3.1,
+          "projectileCount": 1,
+          "projectileSpeed": 310.0,
+          "areaRadius": 68.0,
+          "duration": 0.85,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Lanza 1 cartucho explosivo hacia grupos enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 52.0,
+          "cooldown": 2.9,
+          "projectileCount": 1,
+          "projectileSpeed": 325.0,
+          "areaRadius": 78.0,
+          "duration": 0.85,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "+12 daño y +15% radio de explosión."
+        },
+        {
+          "level": 3,
+          "damage": 60.0,
+          "cooldown": 2.7,
+          "projectileCount": 2,
+          "projectileSpeed": 340.0,
+          "areaRadius": 84.0,
+          "duration": 0.8,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Lanza 2 cartuchos de dinamita simultáneos."
+        },
+        {
+          "level": 4,
+          "damage": 74.0,
+          "cooldown": 2.5,
+          "projectileCount": 2,
+          "projectileSpeed": 355.0,
+          "areaRadius": 94.0,
+          "duration": 0.78,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Mecha corta y pólvora concentrada (+14 daño)."
+        },
+        {
+          "level": 5,
+          "damage": 90.0,
+          "cooldown": 2.3,
+          "projectileCount": 3,
+          "projectileSpeed": 370.0,
+          "areaRadius": 106.0,
+          "duration": 0.75,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "3 cartuchos de gran radio. Lista para evolucionar con Reloj de Bolsillo."
+        }
       ]
     },
     {
@@ -183,11 +2295,66 @@
       "evolvesWithPassiveId": "cerillos",
       "evolvesIntoWeaponId": "coctel_molotov",
       "levels": [
-        { "level": 1, "damage": 18.0, "cooldown": 3.20, "projectileCount": 1, "projectileSpeed": 290.0, "areaRadius": 58.0, "duration": 2.0, "pierceCount": 99, "bounceCount": 0, "description": "Rompe 1 botella creando una zona dañina temporal." },
-        { "level": 2, "damage": 23.0, "cooldown": 3.00, "projectileCount": 1, "projectileSpeed": 305.0, "areaRadius": 66.0, "duration": 2.3, "pierceCount": 99, "bounceCount": 0, "description": "Charco más amplio y duradero (+0.3s)." },
-        { "level": 3, "damage": 27.0, "cooldown": 2.80, "projectileCount": 2, "projectileSpeed": 315.0, "areaRadius": 72.0, "duration": 2.6, "pierceCount": 99, "bounceCount": 0, "description": "Arroja 2 botellas en direcciones distintas." },
-        { "level": 4, "damage": 33.0, "cooldown": 2.60, "projectileCount": 2, "projectileSpeed": 325.0, "areaRadius": 80.0, "duration": 2.9, "pierceCount": 99, "bounceCount": 0, "description": "+6 daño por pulso y mayor cobertura." },
-        { "level": 5, "damage": 40.0, "cooldown": 2.40, "projectileCount": 3, "projectileSpeed": 340.0, "areaRadius": 90.0, "duration": 3.2, "pierceCount": 99, "bounceCount": 0, "description": "3 botellas de alta graduación. Lista para evolucionar con Cerillos." }
+        {
+          "level": 1,
+          "damage": 18.0,
+          "cooldown": 3.2,
+          "projectileCount": 1,
+          "projectileSpeed": 290.0,
+          "areaRadius": 58.0,
+          "duration": 2.0,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Rompe 1 botella creando una zona dañina temporal."
+        },
+        {
+          "level": 2,
+          "damage": 23.0,
+          "cooldown": 3.0,
+          "projectileCount": 1,
+          "projectileSpeed": 305.0,
+          "areaRadius": 66.0,
+          "duration": 2.3,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Charco más amplio y duradero (+0.3s)."
+        },
+        {
+          "level": 3,
+          "damage": 27.0,
+          "cooldown": 2.8,
+          "projectileCount": 2,
+          "projectileSpeed": 315.0,
+          "areaRadius": 72.0,
+          "duration": 2.6,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Arroja 2 botellas en direcciones distintas."
+        },
+        {
+          "level": 4,
+          "damage": 33.0,
+          "cooldown": 2.6,
+          "projectileCount": 2,
+          "projectileSpeed": 325.0,
+          "areaRadius": 80.0,
+          "duration": 2.9,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "+6 daño por pulso y mayor cobertura."
+        },
+        {
+          "level": 5,
+          "damage": 40.0,
+          "cooldown": 2.4,
+          "projectileCount": 3,
+          "projectileSpeed": 340.0,
+          "areaRadius": 90.0,
+          "duration": 3.2,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "3 botellas de alta graduación. Lista para evolucionar con Cerillos."
+        }
       ]
     },
     {
@@ -204,11 +2371,66 @@
       "evolvesWithPassiveId": "iman",
       "evolvesIntoWeaponId": "herradura_magnetica",
       "levels": [
-        { "level": 1, "damage": 24.0, "cooldown": 2.20, "projectileCount": 1, "projectileSpeed": 430.0, "areaRadius": 18.0, "duration": 2.2, "pierceCount": 1, "bounceCount": 3, "description": "Lanza 1 herradura que rebota entre 3 enemigos." },
-        { "level": 2, "damage": 30.0, "cooldown": 2.05, "projectileCount": 1, "projectileSpeed": 455.0, "areaRadius": 18.0, "duration": 2.3, "pierceCount": 1, "bounceCount": 4, "description": "+1 rebote adicional y +6 daño." },
-        { "level": 3, "damage": 34.0, "cooldown": 1.90, "projectileCount": 2, "projectileSpeed": 475.0, "areaRadius": 20.0, "duration": 2.4, "pierceCount": 1, "bounceCount": 5, "description": "Lanza 2 herraduras que rebotan 5 veces." },
-        { "level": 4, "damage": 41.0, "cooldown": 1.75, "projectileCount": 2, "projectileSpeed": 500.0, "areaRadius": 20.0, "duration": 2.5, "pierceCount": 1, "bounceCount": 6, "description": "+7 daño y hasta 6 rebotes encadenados." },
-        { "level": 5, "damage": 50.0, "cooldown": 1.60, "projectileCount": 2, "projectileSpeed": 530.0, "areaRadius": 22.0, "duration": 2.7, "pierceCount": 1, "bounceCount": 7, "description": "7 rebotes veloces. Lista para evolucionar con Imán." }
+        {
+          "level": 1,
+          "damage": 24.0,
+          "cooldown": 2.2,
+          "projectileCount": 1,
+          "projectileSpeed": 430.0,
+          "areaRadius": 18.0,
+          "duration": 2.2,
+          "pierceCount": 1,
+          "bounceCount": 3,
+          "description": "Lanza 1 herradura que rebota entre 3 enemigos."
+        },
+        {
+          "level": 2,
+          "damage": 30.0,
+          "cooldown": 2.05,
+          "projectileCount": 1,
+          "projectileSpeed": 455.0,
+          "areaRadius": 18.0,
+          "duration": 2.3,
+          "pierceCount": 1,
+          "bounceCount": 4,
+          "description": "+1 rebote adicional y +6 daño."
+        },
+        {
+          "level": 3,
+          "damage": 34.0,
+          "cooldown": 1.9,
+          "projectileCount": 2,
+          "projectileSpeed": 475.0,
+          "areaRadius": 20.0,
+          "duration": 2.4,
+          "pierceCount": 1,
+          "bounceCount": 5,
+          "description": "Lanza 2 herraduras que rebotan 5 veces."
+        },
+        {
+          "level": 4,
+          "damage": 41.0,
+          "cooldown": 1.75,
+          "projectileCount": 2,
+          "projectileSpeed": 500.0,
+          "areaRadius": 20.0,
+          "duration": 2.5,
+          "pierceCount": 1,
+          "bounceCount": 6,
+          "description": "+7 daño y hasta 6 rebotes encadenados."
+        },
+        {
+          "level": 5,
+          "damage": 50.0,
+          "cooldown": 1.6,
+          "projectileCount": 2,
+          "projectileSpeed": 530.0,
+          "areaRadius": 22.0,
+          "duration": 2.7,
+          "pierceCount": 1,
+          "bounceCount": 7,
+          "description": "7 rebotes veloces. Lista para evolucionar con Imán."
+        }
       ]
     },
     {
@@ -225,11 +2447,66 @@
       "evolvesWithPassiveId": "fertilizante",
       "evolvesIntoWeaponId": "cactus_gatling",
       "levels": [
-        { "level": 1, "damage": 15.0, "cooldown": 5.60, "projectileCount": 4, "projectileSpeed": 390.0, "areaRadius": 28.0, "duration": 5.5, "pierceCount": 1, "bounceCount": 0, "description": "Planta 1 cactus que dispara 4 espinas periódicamente." },
-        { "level": 2, "damage": 19.0, "cooldown": 5.20, "projectileCount": 4, "projectileSpeed": 410.0, "areaRadius": 28.0, "duration": 6.0, "pierceCount": 1, "bounceCount": 0, "description": "+4 daño por espina y mayor duración de torreta." },
-        { "level": 3, "damage": 23.0, "cooldown": 4.85, "projectileCount": 6, "projectileSpeed": 430.0, "areaRadius": 30.0, "duration": 6.6, "pierceCount": 1, "bounceCount": 0, "description": "Cada cactus dispara anillos de 6 espinas." },
-        { "level": 4, "damage": 28.0, "cooldown": 4.50, "projectileCount": 6, "projectileSpeed": 455.0, "areaRadius": 30.0, "duration": 7.2, "pierceCount": 2, "bounceCount": 0, "description": "Espinas endurecidas (perforan 2 objetivos)." },
-        { "level": 5, "damage": 34.0, "cooldown": 4.20, "projectileCount": 8, "projectileSpeed": 480.0, "areaRadius": 32.0, "duration": 7.8, "pierceCount": 2, "bounceCount": 0, "description": "Dispara 8 espinas perforantes. Lista para evolucionar con Fertilizante." }
+        {
+          "level": 1,
+          "damage": 15.0,
+          "cooldown": 5.6,
+          "projectileCount": 4,
+          "projectileSpeed": 390.0,
+          "areaRadius": 28.0,
+          "duration": 5.5,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Planta 1 cactus que dispara 4 espinas periódicamente."
+        },
+        {
+          "level": 2,
+          "damage": 19.0,
+          "cooldown": 5.2,
+          "projectileCount": 4,
+          "projectileSpeed": 410.0,
+          "areaRadius": 28.0,
+          "duration": 6.0,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "+4 daño por espina y mayor duración de torreta."
+        },
+        {
+          "level": 3,
+          "damage": 23.0,
+          "cooldown": 4.85,
+          "projectileCount": 6,
+          "projectileSpeed": 430.0,
+          "areaRadius": 30.0,
+          "duration": 6.6,
+          "pierceCount": 1,
+          "bounceCount": 0,
+          "description": "Cada cactus dispara anillos de 6 espinas."
+        },
+        {
+          "level": 4,
+          "damage": 28.0,
+          "cooldown": 4.5,
+          "projectileCount": 6,
+          "projectileSpeed": 455.0,
+          "areaRadius": 30.0,
+          "duration": 7.2,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Espinas endurecidas (perforan 2 objetivos)."
+        },
+        {
+          "level": 5,
+          "damage": 34.0,
+          "cooldown": 4.2,
+          "projectileCount": 8,
+          "projectileSpeed": 480.0,
+          "areaRadius": 32.0,
+          "duration": 7.8,
+          "pierceCount": 2,
+          "bounceCount": 0,
+          "description": "Dispara 8 espinas perforantes. Lista para evolucionar con Fertilizante."
+        }
       ]
     },
     {
@@ -246,7 +2523,18 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 155.0, "cooldown": 1.85, "projectileCount": 3, "projectileSpeed": 420.0, "areaRadius": 140.0, "duration": 0.60, "pierceCount": 99, "bounceCount": 0, "description": "Detonaciones masivas triples que sacuden todo el cañón." }
+        {
+          "level": 1,
+          "damage": 155.0,
+          "cooldown": 1.85,
+          "projectileCount": 3,
+          "projectileSpeed": 420.0,
+          "areaRadius": 140.0,
+          "duration": 0.6,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Detonaciones masivas triples que sacuden todo el cañón."
+        }
       ]
     },
     {
@@ -263,7 +2551,18 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 56.0, "cooldown": 2.35, "projectileCount": 3, "projectileSpeed": 360.0, "areaRadius": 115.0, "duration": 3.8, "pierceCount": 99, "bounceCount": 0, "description": "Charcos infernales persistentes con quemadura acumulada." }
+        {
+          "level": 1,
+          "damage": 56.0,
+          "cooldown": 2.35,
+          "projectileCount": 3,
+          "projectileSpeed": 360.0,
+          "areaRadius": 115.0,
+          "duration": 3.8,
+          "pierceCount": 99,
+          "bounceCount": 0,
+          "description": "Charcos infernales persistentes con quemadura acumulada."
+        }
       ]
     },
     {
@@ -280,7 +2579,18 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 82.0, "cooldown": 1.55, "projectileCount": 2, "projectileSpeed": 640.0, "areaRadius": 28.0, "duration": 3.0, "pierceCount": 1, "bounceCount": 10, "description": "Rebota entre 10 enemigos y succiona todo el botín cercano." }
+        {
+          "level": 1,
+          "damage": 82.0,
+          "cooldown": 1.55,
+          "projectileCount": 2,
+          "projectileSpeed": 640.0,
+          "areaRadius": 28.0,
+          "duration": 3.0,
+          "pierceCount": 1,
+          "bounceCount": 10,
+          "description": "Rebota entre 10 enemigos y succiona todo el botín cercano."
+        }
       ]
     },
     {
@@ -297,7 +2607,18 @@
       "evolvesWithPassiveId": null,
       "evolvesIntoWeaponId": null,
       "levels": [
-        { "level": 1, "damage": 48.0, "cooldown": 4.20, "projectileCount": 8, "projectileSpeed": 560.0, "areaRadius": 36.0, "duration": 8.5, "pierceCount": 3, "bounceCount": 0, "description": "Torreta Gatling que ametralla espinas en 8 direcciones." }
+        {
+          "level": 1,
+          "damage": 48.0,
+          "cooldown": 4.2,
+          "projectileCount": 8,
+          "projectileSpeed": 560.0,
+          "areaRadius": 36.0,
+          "duration": 8.5,
+          "pierceCount": 3,
+          "bounceCount": 0,
+          "description": "Torreta Gatling que ametralla espinas en 8 direcciones."
+        }
       ]
     }
   ],
@@ -368,7 +2689,7 @@
       "statType": "extra_projectiles",
       "maxLevel": 5,
       "bonusPerLevel": 1.0,
-      "secondaryBonusPerLevel": 0.10,
+      "secondaryBonusPerLevel": 0.1,
       "evolvesWeaponId": "cactus_maceta",
       "levelDescriptions": [
         "+1 proyectil en ráfagas principales.",
@@ -424,7 +2745,7 @@
       "iconAsset": "weapons/icons/whisky_anejo.png",
       "statType": "damage_and_crit",
       "maxLevel": 5,
-      "bonusPerLevel": 0.10,
+      "bonusPerLevel": 0.1,
       "secondaryBonusPerLevel": 0.03,
       "evolvesWeaponId": null,
       "levelDescriptions": [

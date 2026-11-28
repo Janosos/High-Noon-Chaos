@@ -1,15 +1,15 @@
 # high_noon_game.dart
 
-> 93 nodes · cohesion 0.02
+> 95 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **high_noon_game.dart** (135 connections) — `lib/game/high_noon_game.dart`
+- **high_noon_game.dart** (140 connections) — `lib/game/high_noon_game.dart`
 - **CharacterModel get** (2 connections)
+- **components/player_component.dart** (2 connections)
 - **package:flame/events.dart** (2 connections)
 - **world/infinite_desert_map.dart** (2 connections)
 - **class HighNoonGame extends** (1 connections)
-- **components/player_component.dart** (1 connections)
 - **all** (1 connections) — `lib/game/high_noon_game.dart`
 - **awardRunGold** (1 connections) — `lib/game/high_noon_game.dart`
 - **backgroundColor** (1 connections) — `lib/game/high_noon_game.dart`
@@ -29,22 +29,22 @@
 - **floatingTextPool** (1 connections) — `lib/game/high_noon_game.dart`
 - **_followedTarget** (1 connections) — `lib/game/high_noon_game.dart`
 - **followPlayer** (1 connections) — `lib/game/high_noon_game.dart`
-- *... and 68 more nodes in this community*
+- *... and 70 more nodes in this community*
 
 ## Relationships
 
-- [PositionComponent](PositionComponent.md) (14 shared connections)
-- [main.dart](main.dart.md) (4 shared connections)
+- [PositionComponent](PositionComponent.md) (7 shared connections)
+- [HasGameReference](HasGameReference.md) (7 shared connections)
 - [player_component.dart](player_component.dart.md) (3 shared connections)
 - [object_pool.dart](object_pool.dart.md) (3 shared connections)
-- [wave_director.dart](wave_director.dart.md) (3 shared connections)
+- [GameSessionState](GameSessionState.md) (3 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (3 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (2 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (2 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
-- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
-- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 138 (100%)
+- EXTRACTED: 144 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

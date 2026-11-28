@@ -64,6 +64,7 @@ flutter:
     - assets/data/
     - assets/images/ui/
     - assets/images/ui/portraits/new_portraits/
+    - assets/images/ui/portraits/new_character_portraits/
     - assets/images/environment/
     - assets/images/characters/
     - assets/images/enemies/

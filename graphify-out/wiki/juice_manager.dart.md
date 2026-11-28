@@ -5,6 +5,7 @@
 ## Key Concepts
 
 - **juice_manager.dart** (56 connections) — `lib/game/managers/juice_manager.dart`
+- **Paint** (2 connections)
 - **Vector2 get** (2 connections)
 - **active** (1 connections) — `lib/game/managers/juice_manager.dart`
 - **applyCameraShake** (1 connections) — `lib/game/managers/juice_manager.dart`
@@ -28,20 +29,21 @@
 - **gravityY** (1 connections) — `lib/game/managers/juice_manager.dart`
 - **isShaking** (1 connections) — `lib/game/managers/juice_manager.dart`
 - **_lastShakeOffset** (1 connections) — `lib/game/managers/juice_manager.dart`
-- **lifetime** (1 connections) — `lib/game/managers/juice_manager.dart`
 - *... and 19 more nodes in this community*
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (4 shared connections)
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [PositionComponent](PositionComponent.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
+- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 
 ## Source Files
@@ -50,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 57 (100%)
+- EXTRACTED: 58 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -35,7 +35,18 @@ enum WeaponTrajectoryType {
   boomerangChain('boomerang_chain'),
   turretDeploy('turret_deploy'),
   tongueWhip('tongue_whip'),
-  explosiveRocket('explosive_rocket');
+  explosiveRocket('explosive_rocket'),
+  shotgunCone('shotgun_cone'),
+  sonicNova('sonic_nova'),
+  recoilPistols('recoil_pistols'),
+  burstLine('burst_line'),
+  flashbangAoE('flashbang_aoe'),
+  meleeClaws('melee_claws'),
+  rapierWhip('rapier_whip'),
+  hoverboardAura('hoverboard_aura'),
+  trickCoinRicochet('trick_coin_ricochet'),
+  homingPhantom('homing_phantom'),
+  galacticKickGun('galactic_kick_gun');
 
   const WeaponTrajectoryType(this.jsonValue);
 
@@ -161,7 +172,7 @@ class WeaponDefinition {
     );
   }
 
-  // Starter weapon IDs (7)
+  // Classic Starter weapon IDs (7)
   static const String idRevolverAccionSimple = 'revolver_accion_simple';
   static const String idLazoGiratorio = 'lazo_giratorio';
   static const String idRobleFrancotirador = 'rifle_francotirador';
@@ -170,6 +181,31 @@ class WeaponDefinition {
   static const String idLenguetazoRapido = 'lenguetazo_rapido';
   static const String idEstucheLanzacohetes = 'estuche_lanzacohetes';
   static const String idCadenaDeFuego = 'cadena_de_fuego';
+
+  // Expansion Starter weapon IDs (22)
+  static const String idEscopetaRecortada = 'escopeta_recortada';
+  static const String idGritoYodel = 'grito_yodel';
+  static const String idDoblesPistolasRetroceso = 'dobles_pistolas_retroceso';
+  static const String idEscopetaAbanico = 'escopeta_abanico';
+  static const String idRafagaSeisBalas = 'rafaga_seis_balas';
+  static const String idRifleRepeticion = 'rifle_repeticion';
+  static const String idDisparoRelampago = 'disparo_relampago';
+  static const String idGranadaCegadora = 'granada_cegadora';
+  static const String idGarrasMordidas = 'garras_mordidas';
+  static const String idGarrasYMordidas = 'garras_mordidas';
+  static const String idBolsasDineroExplosivas = 'bolsas_dinero_explosivas';
+  static const String idBanjoRevolverEspejo = 'banjo_revolver_espejo';
+  static const String idBalasDePlata = 'balas_de_plata';
+  static const String idWinchesterGiratorio = 'winchester_giratorio';
+  static const String idEspadaYLatigo = 'espada_y_latigo';
+  static const String idPatinetaFlotante = 'patineta_flotante';
+  static const String idMonedaDeRebote = 'moneda_de_rebote';
+  static const String idDobleDerringer = 'doble_derringer';
+  static const String idPistolaFantasma = 'pistola_fantasma';
+  static const String idRevolverColosal = 'revolver_colosal';
+  static const String idCanonBrazoCyborg = 'canon_brazo_cyborg';
+  static const String idPistolaGalacticaPatada = 'pistola_galactica_patada';
+  static const String idDobleCarrilleraCarabina = 'doble_carrillera_carabina';
 
   // Base combinable weapon IDs
   static const String idDinamita = 'dinamita';
@@ -420,7 +456,10 @@ class WeaponCatalog {
 
   static Future<WeaponCatalog> load({AssetBundle? bundle}) async {
     final assetBundle = bundle ?? rootBundle;
-    final raw = await assetBundle.loadString(AssetPaths.weaponsEvolutionsJson);
+    final data = await assetBundle.load(AssetPaths.weaponsEvolutionsJson);
+    final raw = utf8.decode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
     return WeaponCatalog.fromJsonString(raw);
   }
 

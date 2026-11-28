@@ -294,9 +294,29 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
               ),
             ],
           ),
-          WesternGoldBadge(
-            gold: widget.game.metaProgression.totalGold,
-            compact: compact,
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              WesternPlankButton(
+                label: 'TRAGAPERRAS',
+                icon: Icons.casino_rounded,
+                fillColor: WesternCartoonTheme.evolvedViolet,
+                compact: true,
+                onPressed: widget.game.openSlotMachine,
+              ),
+              WesternStatPill(
+                assetIcon: AssetPaths.iconCasinoToken,
+                value: '${widget.game.metaProgression.casinoTokens} Fichas',
+                accentColor: WesternCartoonTheme.sheriffGold,
+                compact: compact,
+              ),
+              WesternGoldBadge(
+                gold: widget.game.metaProgression.totalGold,
+                compact: compact,
+              ),
+            ],
           ),
         ],
       ),
@@ -505,7 +525,8 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
           ),
           _BonusPillText(
             label: 'Cartas Extra',
-            value: '$unlockedExtraCards/6',
+            value:
+                '$unlockedExtraCards/${CantinaCrossWeaponOffer.all.length - 1}',
           ),
         ],
       ),

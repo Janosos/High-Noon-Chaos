@@ -1,10 +1,10 @@
 # weapon_model.dart
 
-> 104 nodes · cohesion 0.02
+> 127 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **weapon_model.dart** (115 connections) — `lib/models/weapon_model.dart`
+- **weapon_model.dart** (138 connections) — `lib/models/weapon_model.dart`
 - **areaRadius** (1 connections) — `lib/models/weapon_model.dart`
 - **baseWeaponId** (1 connections) — `lib/models/weapon_model.dart`
 - **bonusPerLevel** (1 connections) — `lib/models/weapon_model.dart`
@@ -29,18 +29,17 @@
 - **fallbackGoldAmount** (1 connections) — `lib/models/weapon_model.dart`
 - **fallbackHealAmount** (1 connections) — `lib/models/weapon_model.dart`
 - **findReadyEvolutions** (1 connections) — `lib/models/weapon_model.dart`
-- *... and 79 more nodes in this community*
+- *... and 102 more nodes in this community*
 
 ## Relationships
 
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (2 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 
@@ -50,7 +49,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 115 (100%)
+- EXTRACTED: 138 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

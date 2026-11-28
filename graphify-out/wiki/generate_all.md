@@ -2,13 +2,13 @@
 
 > God node · 27 connections · `tools/generate_cartoon_assets.py`
 
-**Community:** [CartoonCanvas](CartoonCanvas.md)
+**Community:** [generate_cartoon_assets.py](generate_cartoon_assets.py.md)
 
 ## Connections by Relation
 
 ### calls
 - [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `EXTRACTED`
-- [generate_boss_sheriff_skull_sheet()](generate_boss_sheriff_skull_sheet.md) `EXTRACTED`
+- generate_boss_sheriff_skull_sheet() `EXTRACTED`
 - generate_all_projectiles_and_pickups() `EXTRACTED`
 - generate_bandit_sheet() `EXTRACTED`
 - generate_skeleton_cowboy_sheet() `EXTRACTED`
@@ -30,7 +30,7 @@
 - *…and 5 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- generate_cartoon_assets.py `EXTRACTED`
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) `EXTRACTED`
 
 ### references
 - Path `EXTRACTED`

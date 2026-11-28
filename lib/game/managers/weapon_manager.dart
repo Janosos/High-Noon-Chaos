@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flame/components.dart';
 
@@ -6,6 +7,7 @@ import '../../assets/asset_paths.dart';
 import '../../models/character_model.dart';
 import '../../models/game_session_state.dart';
 import '../../models/weapon_model.dart';
+import '../abilities/expansion_constructs.dart';
 import '../components/enemy_component.dart';
 import '../components/hazard_component.dart';
 import '../components/projectile_component.dart';
@@ -35,14 +37,15 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   final List<SpinningLassoComponent> _activeLassos = <SpinningLassoComponent>[];
   final List<SpinningLassoComponent> _activeHellfireChains =
       <SpinningLassoComponent>[];
+  final List<HoverboardOrbitalComponent> _activeHoverboards =
+      <HoverboardOrbitalComponent>[];
   final List<CactusTurretComponent> _activeTurrets = <CactusTurretComponent>[];
 
   final Vector2 _aimScratch = Vector2.zero();
   final Vector2 _spreadDirScratch = Vector2.zero();
   final Vector2 _muzzleOriginScratch = Vector2.zero();
   final Vector2 _targetScratch = Vector2.zero();
-
-  int _fiestaVolleyCounter = 0;
+  final Vector2 _lastVolleyAim = Vector2(1.0, 0.0);
 
   Map<String, int> get weaponLevels =>
       Map<String, int>.unmodifiable(_weaponLevels);
@@ -125,6 +128,14 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   // Loadout & Evolution Lifecycle
   // ---------------------------------------------------------------------------
 
+  /// Immediately resets all active weapon cooldowns to `0.0` so every equipped
+  /// weapon fires on the next frame (used by `botas_acero`'s *Duelo 1v1*).
+  void resetAllCooldownsInstant() {
+    for (final weaponId in _weaponLevels.keys) {
+      _cooldownTimers[weaponId] = 0.0;
+    }
+  }
+
   void clearAllActiveConstructs() {
     for (final lasso in _activeLassos) {
       if (!lasso.isRemoving) {
@@ -140,6 +151,11 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     }
     _activeHellfireChains.clear();
 
+    for (final board in _activeHoverboards) {
+      board.recycleToPool();
+    }
+    _activeHoverboards.clear();
+
     for (final turret in _activeTurrets) {
       if (!turret.isRemoving) {
         turret.removeFromParent();
@@ -153,7 +169,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     _weaponLevels.clear();
     _passiveLevels.clear();
     _cooldownTimers.clear();
-    _fiestaVolleyCounter = 0;
+    _lastVolleyAim.setValues(1.0, 0.0);
 
     final starterDef =
         resolveWeaponDefinition(hero.startingWeaponId) ??
@@ -304,7 +320,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       return;
     }
 
-    if (_activeLassos.isNotEmpty || _activeHellfireChains.isNotEmpty) {
+    if (_activeLassos.isNotEmpty ||
+        _activeHellfireChains.isNotEmpty ||
+        _activeHoverboards.isNotEmpty) {
       _refreshActiveLassoStats();
     }
 
@@ -314,7 +332,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       final weaponId = entry.key;
       final level = entry.value;
       final def = resolveWeaponDefinition(weaponId);
-      if (def == null || def.trajectory == WeaponTrajectoryType.orbital) {
+      if (def == null ||
+          def.trajectory == WeaponTrajectoryType.orbital ||
+          def.trajectory == WeaponTrajectoryType.hoverboardAura) {
         continue;
       }
 
@@ -331,21 +351,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         final fireRate = max(0.25, player.effectiveFireRateMultiplier);
         final effectiveCd = max(0.08, (baseCooldown * cdrFactor) / fireRate);
         _cooldownTimers[weaponId] = effectiveCd;
-
-        // El Mariachi Solitario ("Serenata Explosiva"): every N volleys trigger a golden Fiesta Shockwave!
-        if (player.character.passive.hasFiestaShockwave) {
-          _fiestaVolleyCounter += 1;
-          if (_fiestaVolleyCounter >=
-              player.character.passive.fiestaShockwaveEveryNShots) {
-            _fiestaVolleyCounter = 0;
-            FiestaShockwaveComponent.spawn(
-              game: game,
-              worldPosition: player.position,
-              maxRadius: 138.0 * areaMultiplier,
-              damage: 28.0 * player.effectiveDamageMultiplier,
-            );
-          }
-        }
+        player.notifyWeaponFired(def, level, _lastVolleyAim);
       } else {
         _cooldownTimers[weaponId] = 0.08;
       }
@@ -363,7 +369,42 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       list: _activeHellfireChains,
       isHellfireChain: true,
     );
+    _syncHoverboardGroup();
     _refreshActiveLassoStats();
+  }
+
+  void _syncHoverboardGroup() {
+    final level = _weaponLevels[WeaponDefinition.idPatinetaFlotante] ?? 0;
+    if (level <= 0) {
+      for (final board in _activeHoverboards) {
+        board.recycleToPool();
+      }
+      _activeHoverboards.clear();
+      return;
+    }
+
+    final def = resolveWeaponDefinition(WeaponDefinition.idPatinetaFlotante);
+    if (def == null) {
+      return;
+    }
+    final stats = def.statsForLevel(level);
+    final desiredCount = stats.projectileCount + extraProjectilesBonus;
+
+    while (_activeHoverboards.length > desiredCount) {
+      _activeHoverboards.removeLast().recycleToPool();
+    }
+    while (_activeHoverboards.length < desiredCount) {
+      final board = HoverboardOrbitalComponent.acquire(
+        game: game,
+        orbitIndex: _activeHoverboards.length,
+        totalOrbits: desiredCount,
+      );
+      _activeHoverboards.add(board);
+    }
+    for (var i = 0; i < _activeHoverboards.length; i++) {
+      _activeHoverboards[i].orbitIndex = i;
+      _activeHoverboards[i].totalOrbits = desiredCount;
+    }
   }
 
   void _syncSingleOrbitalGroup({
@@ -416,6 +457,37 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       list: _activeHellfireChains,
       isHellfireChain: true,
     );
+    _refreshHoverboardStats();
+  }
+
+  void _refreshHoverboardStats() {
+    if (_activeHoverboards.isEmpty) {
+      return;
+    }
+    final level = _weaponLevels[WeaponDefinition.idPatinetaFlotante] ?? 0;
+    final def = resolveWeaponDefinition(WeaponDefinition.idPatinetaFlotante);
+    if (level <= 0 || def == null) {
+      return;
+    }
+    final stats = def.statsForLevel(level);
+    final player = game.playerComponent;
+    final dmgMult = player?.effectiveDamageMultiplier ?? 1.0;
+    final fireRate = player?.effectiveFireRateMultiplier ?? 1.0;
+    final orbitR = stats.areaRadius * areaMultiplier;
+    final angVel =
+        (stats.projectileSpeed / max(45.0, orbitR)) * (0.85 + 0.15 * fireRate);
+    final hitCd = max(
+      0.36,
+      (stats.cooldown * (1.0 - cooldownReduction)) / max(0.5, fireRate),
+    );
+    final effectiveDmg = stats.damage * dmgMult;
+
+    for (final board in _activeHoverboards) {
+      board.damage = effectiveDmg;
+      board.orbitRadius = orbitR;
+      board.angularSpeed = angVel;
+      board.hitCooldown = hitCd;
+    }
   }
 
   void _refreshOrbitalGroupStats({
@@ -487,9 +559,11 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         } else {
           _aimScratch.normalize();
         }
+        _lastVolleyAim.setFrom(_aimScratch);
 
         final isPiercingSniper =
             def.trajectory == WeaponTrajectoryType.piercing;
+        final isColossalRevolver = def.id == WeaponDefinition.idRevolverColosal;
         final isDualRevolver = def.id == WeaponDefinition.idDobleRevolver;
         final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
         final fanStepRad = isDualRevolver ? 0.08 : 0.13;
@@ -524,7 +598,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
             hitboxRadius: stats.areaRadius,
             maxDuration: stats.duration * durationMultiplier,
             pierceCount: stats.pierceCount,
-            knockbackStrength: isPiercingSniper ? 185.0 : 110.0,
+            knockbackStrength: isColossalRevolver
+                ? 245.0
+                : (isPiercingSniper ? 185.0 : 110.0),
             piercingArchetype: isPiercingSniper,
           );
         }
@@ -589,6 +665,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         } else {
           _aimScratch.normalize();
         }
+        _lastVolleyAim.setFrom(_aimScratch);
 
         final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
         final blastRadius = stats.areaRadius * areaMultiplier;
@@ -756,14 +833,503 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         _activeTurrets.add(turret);
         game.world.add(turret);
         return true;
+
+      case WeaponTrajectoryType.shotgunCone:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        final isFanShotgun = def.id == WeaponDefinition.idEscopetaAbanico;
+        final isSawedOff = def.id == WeaponDefinition.idEscopetaRecortada;
+        final isSpinningWinchester =
+            def.id == WeaponDefinition.idWinchesterGiratorio;
+        final coneArc = isFanShotgun ? 0.96 : 0.62;
+        final knockback = isSawedOff
+            ? 260.0
+            : (isSpinningWinchester ? 210.0 : 175.0);
+        final tint = isFanShotgun ? const Color(0x8CFF4FA3) : null;
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        final step = totalProjectiles <= 1
+            ? 0.0
+            : coneArc / (totalProjectiles - 1);
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final double shotAngle;
+          if (isSpinningWinchester && totalProjectiles > 1) {
+            // Shot 0 locks onto primary target; extra shots spin radially across all angles!
+            shotAngle = baseAngle + (pi * 2.0 * i) / totalProjectiles;
+          } else {
+            final offset = totalProjectiles <= 1
+                ? 0.0
+                : -coneArc * 0.5 + (i * step);
+            shotAngle = baseAngle + offset;
+          }
+          _spreadDirScratch.setValues(cos(shotAngle), sin(shotAngle));
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          game.spawnBallisticProjectile(
+            origin: origin,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            pierceCount: stats.pierceCount,
+            knockbackStrength: knockback,
+            piercingArchetype: stats.pierceCount > 1,
+            tintColor: tint,
+          );
+        }
+        game.juiceManager.emitGunSmoke(origin, _aimScratch, heavy: true);
+        return true;
+
+      case WeaponTrajectoryType.sonicNova:
+        final novaRadius = stats.areaRadius * areaMultiplier;
+        final nearest = findNearestEnemy(
+          origin,
+          maxRange: max(novaRadius + 160.0, 420.0),
+        );
+        if (nearest == null) {
+          return false;
+        }
+        _lastVolleyAim.setFrom(player.facingDirection);
+        final waveDur = max(0.26, stats.duration * durationMultiplier);
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final roll = game.rollCriticalDamage(baseDamage);
+          SonicNovaWaveComponent.spawn(
+            game: game,
+            origin: origin,
+            maxRadius: novaRadius * (1.0 + i * 0.08),
+            duration: waveDur,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            delaySeconds: i * 0.11,
+            knockbackStrength: 220.0,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.recoilPistols:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        final perpX = -_aimScratch.y;
+        final perpY = _aimScratch.x;
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final spread = (i - (totalProjectiles - 1) * 0.5) * 0.12;
+          final a = baseAngle + spread;
+          _spreadDirScratch.setValues(cos(a), sin(a));
+          final side = i.isEven ? -1.0 : 1.0;
+          _muzzleOriginScratch.setValues(
+            origin.x + perpX * 8.5 * side,
+            origin.y + perpY * 8.5 * side,
+          );
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          game.spawnBallisticProjectile(
+            origin: _muzzleOriginScratch,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            pierceCount: stats.pierceCount,
+            knockbackStrength: 185.0,
+            piercingArchetype: stats.pierceCount > 1,
+          );
+        }
+
+        // Push Sam Bigotes backward ~14px from black-powder recoil!
+        player.position.x -= _aimScratch.x * 14.0;
+        player.position.y -= _aimScratch.y * 14.0;
+        game.juiceManager.emitGunSmoke(origin, _aimScratch, heavy: true);
+        return true;
+
+      case WeaponTrajectoryType.burstLine:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        final perpX = -_aimScratch.y;
+        final perpY = _aimScratch.x;
+        final isTwinStream =
+            def.id == WeaponDefinition.idDobleDerringer ||
+            def.id == WeaponDefinition.idDobleCarrilleraCarabina;
+        final spacingPx = 18.0;
+        final baseDur = stats.duration * durationMultiplier;
+        final safeSpeed = max(220.0, stats.projectileSpeed);
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final lateral = isTwinStream ? (i.isEven ? -5.0 : 5.0) : 0.0;
+          final backStep = i * spacingPx;
+          _muzzleOriginScratch.setValues(
+            origin.x - _aimScratch.x * backStep + perpX * lateral,
+            origin.y - _aimScratch.y * backStep + perpY * lateral,
+          );
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          game.spawnBallisticProjectile(
+            origin: _muzzleOriginScratch,
+            direction: _aimScratch,
+            speed: safeSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: baseDur + (backStep / safeSpeed),
+            pierceCount: stats.pierceCount,
+            knockbackStrength: 115.0,
+            piercingArchetype: stats.pierceCount > 1,
+          );
+        }
+        game.juiceManager.emitGunSmoke(origin, _aimScratch, heavy: false);
+        return true;
+
+      case WeaponTrajectoryType.flashbangAoE:
+        final effectiveArea = stats.areaRadius * areaMultiplier;
+        final candidates = _collectNearbyEnemies(origin, maxCount: 8);
+        if (candidates.isEmpty) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(candidates.first.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final targetEnemy = candidates[i % candidates.length];
+          final jitterAngle = _rng.nextDouble() * pi * 2.0;
+          final jitterDist = i == 0 ? 0.0 : (16.0 + _rng.nextDouble() * 28.0);
+          _targetScratch.setValues(
+            targetEnemy.position.x + cos(jitterAngle) * jitterDist,
+            targetEnemy.position.y + sin(jitterAngle) * jitterDist,
+          );
+
+          final dist = origin.distanceTo(_targetScratch);
+          final flightSecs = (dist / max(220.0, stats.projectileSpeed)).clamp(
+            0.28,
+            0.72,
+          );
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          final proj = game.projectilePool.acquire(mountTo: game.world);
+          proj.configureParabolicAoE(
+            origin: origin,
+            target: _targetScratch,
+            flightDuration: flightSecs,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            areaRadius: effectiveArea,
+            payloadKind: ParabolicPayloadKind.flashbangStun,
+            stunDuration: 1.5,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.meleeClaws:
+        final slashRadius = stats.areaRadius * areaMultiplier;
+        final nearest = findNearestEnemy(
+          origin,
+          maxRange: max(slashRadius + 95.0, 260.0),
+        );
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        for (var i = 0; i < totalProjectiles; i++) {
+          final arcAngle = baseAngle + (i.isEven ? 0.0 : (i == 1 ? 0.55 : -0.55));
+          _spreadDirScratch.setValues(cos(arcAngle), sin(arcAngle));
+          final roll = game.rollCriticalDamage(baseDamage);
+          MeleeClawSlashComponent.spawn(
+            game: game,
+            origin: origin,
+            direction: _spreadDirScratch,
+            radius: slashRadius,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            delaySeconds: i * 0.07,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.rapierWhip:
+        final reach = max(130.0, stats.areaRadius * areaMultiplier);
+        final candidates = _collectNearbyEnemies(
+          origin,
+          maxCount: max(4, totalProjectiles),
+          maxRange: reach + 56.0,
+        );
+        if (candidates.isEmpty) {
+          return false;
+        }
+
+        for (var i = 0; i < totalProjectiles; i++) {
+          final targetEnemy = candidates[i % candidates.length];
+          _aimScratch
+            ..setFrom(targetEnemy.position)
+            ..sub(origin);
+          final dist = _aimScratch.length;
+          if (dist > 0.01) {
+            _aimScratch.scale(1.0 / dist);
+          } else {
+            _aimScratch.setFrom(player.facingDirection);
+          }
+          if (i == 0) {
+            _lastVolleyAim.setFrom(_aimScratch);
+          }
+          final tipDist = min(reach, max(78.0, dist + 18.0));
+          _targetScratch.setValues(
+            origin.x + _aimScratch.x * tipDist,
+            origin.y + _aimScratch.y * tipDist,
+          );
+
+          final roll = game.rollCriticalDamage(baseDamage);
+          RapierWhipStrikeComponent.spawn(
+            game: game,
+            tipTarget: _targetScratch,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            maxPierce: stats.pierceCount,
+            delaySeconds: i * 0.06,
+          );
+        }
+        return true;
+
+      case WeaponTrajectoryType.hoverboardAura:
+        return true;
+
+      case WeaponTrajectoryType.trickCoinRicochet:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null && TrickCoinTargetComponent.activeCoins.isEmpty) {
+          return false;
+        }
+
+        // Ensure at least one spinning trick coin is active for the ricochet shot!
+        if (TrickCoinTargetComponent.activeCoins.isEmpty && nearest != null) {
+          _aimScratch
+            ..setFrom(nearest.position)
+            ..sub(origin);
+          if (_aimScratch.length2 > 1.0) {
+            _aimScratch.normalize();
+          } else {
+            _aimScratch.setValues(1.0, 0.0);
+          }
+          _targetScratch.setValues(
+            origin.x + _aimScratch.x * 96.0,
+            origin.y + _aimScratch.y * 96.0,
+          );
+          TrickCoinTargetComponent.spawn(
+            game: game,
+            startOrigin: origin,
+            targetPosition: _targetScratch,
+            lifetime: 4.5,
+          );
+        }
+
+        final coins = TrickCoinTargetComponent.activeCoins;
+        for (var i = 0; i < totalProjectiles; i++) {
+          if (i < coins.length && coins[i].isCoinLive) {
+            _aimScratch
+              ..setFrom(coins[i].position)
+              ..sub(origin);
+          } else if (nearest != null) {
+            _aimScratch
+              ..setFrom(nearest.position)
+              ..sub(origin);
+          } else {
+            _aimScratch.setFrom(player.facingDirection);
+          }
+
+          if (_aimScratch.length2 < 0.001) {
+            _aimScratch.setValues(1.0, 0.0);
+          } else {
+            _aimScratch.normalize();
+          }
+          if (i == 0) {
+            _lastVolleyAim.setFrom(_aimScratch);
+          }
+
+          final roll = game.rollCriticalDamage(baseDamage);
+          game.spawnBallisticProjectile(
+            origin: origin,
+            direction: _aimScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            pierceCount: stats.pierceCount,
+            knockbackStrength: 150.0,
+            piercingArchetype: stats.pierceCount > 1,
+          );
+        }
+        game.juiceManager.emitGunSmoke(origin, _lastVolleyAim, heavy: false);
+        return true;
+
+      case WeaponTrajectoryType.homingPhantom:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        for (var i = 0; i < totalProjectiles; i++) {
+          final spread = (i - (totalProjectiles - 1) * 0.5) * 0.24;
+          final shotAngle = baseAngle + spread;
+          _spreadDirScratch.setValues(cos(shotAngle), sin(shotAngle));
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          game.spawnBallisticProjectile(
+            origin: origin,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: stats.areaRadius,
+            maxDuration: stats.duration * durationMultiplier,
+            pierceCount: stats.pierceCount,
+            knockbackStrength: 120.0,
+            piercingArchetype: stats.pierceCount > 1,
+            homing: true,
+          );
+        }
+        game.juiceManager.emitGunSmoke(origin, _aimScratch, heavy: false);
+        return true;
+
+      case WeaponTrajectoryType.galacticKickGun:
+        final nearest = findNearestEnemy(origin, maxRange: autoAimMaxRange);
+        if (nearest == null) {
+          return false;
+        }
+        _aimScratch
+          ..setFrom(nearest.position)
+          ..sub(origin);
+        if (_aimScratch.length2 < 0.001) {
+          _aimScratch.setFrom(player.facingDirection);
+        } else {
+          _aimScratch.normalize();
+        }
+        _lastVolleyAim.setFrom(_aimScratch);
+
+        // 1. Fire galactic plasma bolts along aim fan.
+        final baseAngle = atan2(_aimScratch.y, _aimScratch.x);
+        for (var i = 0; i < totalProjectiles; i++) {
+          final spread = (i - (totalProjectiles - 1) * 0.5) * 0.14;
+          final shotAngle = baseAngle + spread;
+          _spreadDirScratch.setValues(cos(shotAngle), sin(shotAngle));
+          final roll = game.rollCriticalDamage(baseDamage);
+
+          game.spawnBallisticProjectile(
+            origin: origin,
+            direction: _spreadDirScratch,
+            speed: stats.projectileSpeed,
+            damage: roll.$1,
+            isCritical: roll.$2,
+            spriteAsset: def.projectileAsset,
+            hitboxRadius: 14.0,
+            maxDuration: stats.duration * durationMultiplier,
+            pierceCount: stats.pierceCount,
+            knockbackStrength: 145.0,
+            piercingArchetype: stats.pierceCount > 1,
+          );
+        }
+
+        // 2. Unleash close-range roundhouse kick shockwave around Espike!
+        final kickRadius = max(84.0, stats.areaRadius * areaMultiplier);
+        final kickRoll = game.rollCriticalDamage(baseDamage * 1.15);
+        GalacticKickWaveComponent.spawn(
+          game: game,
+          origin: origin,
+          direction: _aimScratch,
+          radius: kickRadius,
+          damage: kickRoll.$1,
+          isCritical: kickRoll.$2,
+        );
+        game.juiceManager.emitGunSmoke(origin, _aimScratch, heavy: false);
+        return true;
     }
   }
 
-  /// Finds the nearest living [EnemyComponent] within [maxRange] of [origin].
+  /// Finds the priority duel target (if alive & within [maxRange]) or the
+  /// nearest living [EnemyComponent] within [maxRange] of [origin].
   EnemyComponent? findNearestEnemy(
     Vector2 origin, {
     double maxRange = autoAimMaxRange,
   }) {
+    final priority = game.playerComponent?.priorityTarget;
+    if (priority != null && priority.isAlive) {
+      final pdx = priority.position.x - origin.x;
+      final pdy = priority.position.y - origin.y;
+      if (pdx * pdx + pdy * pdy <= maxRange * maxRange) {
+        return priority;
+      }
+    }
+
     EnemyComponent? closest;
     var bestDistSq = maxRange * maxRange;
     for (final enemy in game.enemyPool.activeEntities) {
@@ -788,8 +1354,17 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }) {
     final list = <EnemyComponent>[];
     final rangeSq = maxRange * maxRange;
+    final priority = game.playerComponent?.priorityTarget;
+    if (priority != null && priority.isAlive) {
+      final pdx = priority.position.x - origin.x;
+      final pdy = priority.position.y - origin.y;
+      if (pdx * pdx + pdy * pdy <= rangeSq) {
+        list.add(priority);
+      }
+    }
+
     for (final enemy in game.enemyPool.activeEntities) {
-      if (!enemy.isAlive) {
+      if (!enemy.isAlive || identical(enemy, priority)) {
         continue;
       }
       final dx = enemy.position.x - origin.x;

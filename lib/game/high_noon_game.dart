@@ -10,7 +10,9 @@ import '../assets/asset_paths.dart';
 import '../models/character_model.dart';
 import '../models/game_session_state.dart';
 import '../models/meta_progression.dart';
+import '../models/saloon_slot_machine_service.dart';
 import '../models/weapon_model.dart';
+import 'abilities/expansion_constructs.dart';
 import 'components/enemy_component.dart';
 import 'components/floating_text_component.dart';
 import 'components/hazard_component.dart';
@@ -31,6 +33,7 @@ abstract final class HighNoonOverlays {
   static const String mainMenu = 'MainMenu';
   static const String characterSelect = 'CharacterSelect';
   static const String cantina = 'Cantina';
+  static const String slotMachine = 'SlotMachine';
   static const String settings = 'Settings';
   static const String hud = 'Hud';
   static const String levelUp = 'LevelUp';
@@ -42,6 +45,7 @@ abstract final class HighNoonOverlays {
     mainMenu,
     characterSelect,
     cantina,
+    slotMachine,
     settings,
     hud,
     levelUp,
@@ -82,6 +86,8 @@ class HighNoonGame extends FlameGame
   final GameSessionState sessionState;
   final PoolRegistry pools = PoolRegistry();
   final Random _rng;
+  late final SaloonSlotMachineService slotMachineService =
+      SaloonSlotMachineService(metaProgression: metaProgression, rng: _rng);
 
   CharacterCatalog characterCatalog = CharacterCatalog.fallback();
   WeaponCatalog weaponCatalog = WeaponCatalog.empty();
@@ -126,7 +132,6 @@ class HighNoonGame extends FlameGame
   );
 
   PositionComponent? _followedTarget;
-  double _vengeanceEmberCooldown = 0.0;
 
   /// Callback hook invoked when a new run begins.
   void Function(CharacterModel selectedHero)? onRunStarted;
@@ -340,9 +345,6 @@ class HighNoonGame extends FlameGame
     super.update(dt);
 
     if (sessionState.phase.value == GameRunPhase.playing) {
-      if (_vengeanceEmberCooldown > 0.0) {
-        _vengeanceEmberCooldown = max(0.0, _vengeanceEmberCooldown - dt);
-      }
       sessionState.advanceClock(dt);
       juiceManager.applyCameraShake(dt);
 
@@ -407,7 +409,7 @@ class HighNoonGame extends FlameGame
     return _rng.nextDouble() < probability;
   }
 
-  /// Acquires and launches a `linear` or `piercing` shot from [projectilePool].
+  /// Acquires and launches a `linear`, `piercing`, or `homingPhantom` shot from [projectilePool].
   ProjectileComponent spawnBallisticProjectile({
     required Vector2 origin,
     required Vector2 direction,
@@ -420,7 +422,11 @@ class HighNoonGame extends FlameGame
     required int pierceCount,
     double knockbackStrength = 115.0,
     bool piercingArchetype = false,
+    bool homing = false,
+    Color? tintColor,
   }) {
+    final effectiveHoming =
+        homing || (playerComponent?.enablesHomingBallistics ?? false);
     final proj = projectilePool.acquire(mountTo: world);
     proj.configureBallistic(
       origin: origin,
@@ -434,6 +440,8 @@ class HighNoonGame extends FlameGame
       pierceCount: pierceCount,
       knockbackStrength: knockbackStrength,
       piercingArchetype: piercingArchetype,
+      homing: effectiveHoming,
+      tintColor: tintColor,
     );
     return proj;
   }
@@ -521,40 +529,14 @@ class HighNoonGame extends FlameGame
       goldAmount: enemy.goldAmount,
       isBoss: arch.isBoss,
       dropsBossChest: arch.dropsBossChest,
+      enemySerial: enemy.spawnSerial,
     );
 
     enemyPool.release(enemy);
 
-    // El Jinete Calavera ("Espíritu de Venganza"): fallen enemies erupt in hellfire embers (with internal cooldown)!
     final hero = playerComponent;
-    if (hero != null &&
-        !hero.isDead &&
-        hero.character.passive.hasVengeanceEmbers &&
-        _vengeanceEmberCooldown <= 0.0) {
-      _vengeanceEmberCooldown = 1.35;
-      final emberDmg =
-          hero.character.passive.vengeanceEmberExplosionDamage *
-          hero.effectiveDamageMultiplier;
-      final emberRadius = 76.0 * weaponManager.areaMultiplier;
-      juiceManager.emitFireEmbers(deathPos, radius: emberRadius * 0.7, count: 5);
-      for (final other in enemyPool.activeEntities) {
-        if (!other.isAlive) {
-          continue;
-        }
-        final dx = other.position.x - deathPos.x;
-        final dy = other.position.y - deathPos.y;
-        final r = emberRadius + other.archetype.hitboxRadius;
-        if (dx * dx + dy * dy <= r * r) {
-          other.takeDamage(
-            emberDmg,
-            textKind: FloatingTextKind.burn,
-            triggerFlash: false,
-          );
-          if (other.isAlive) {
-            other.applyBurn(dps: emberDmg * 0.45, duration: 2.0);
-          }
-        }
-      }
+    if (hero != null && !hero.isDead) {
+      hero.notifyEnemyKilled(event);
     }
 
     if (arch.isBoss) {
@@ -596,7 +578,9 @@ class HighNoonGame extends FlameGame
 
     // Remove any lingering transient hazards or allied summons in `world`.
     for (final child in world.children.toList(growable: false)) {
-      if (child is FirePuddleComponent ||
+      if (child is PooledConstructComponent) {
+        child.recycleToPool();
+      } else if (child is FirePuddleComponent ||
           child is ExplosionEffectComponent ||
           child is VenomSnakeComponent ||
           child is CactusTurretComponent ||
@@ -606,6 +590,7 @@ class HighNoonGame extends FlameGame
         child.removeFromParent();
       }
     }
+    ExpansionConstructPools.clearAllPools();
   }
 
   // ---------------------------------------------------------------------------
@@ -631,6 +616,10 @@ class HighNoonGame extends FlameGame
 
   void openCantina() {
     _setExclusiveOverlays(const <String>[HighNoonOverlays.cantina]);
+  }
+
+  void openSlotMachine() {
+    _setExclusiveOverlays(const <String>[HighNoonOverlays.slotMachine]);
   }
 
   void openSettings({bool fromPause = false}) {
@@ -659,7 +648,6 @@ class HighNoonGame extends FlameGame
     );
     final bonuses = metaProgression.statBonusesFor(hero.id);
     final initialMaxHp = hero.stats.maxHp + bonuses.flatMaxHpBonus;
-    _vengeanceEmberCooldown = 0.0;
 
     _cleanupTransientArenaEntities();
     _ensureCoreComponentsAttachedSync(hero);

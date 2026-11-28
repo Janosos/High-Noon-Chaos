@@ -7,6 +7,7 @@ import 'package:flame/components.dart';
 import '../../assets/asset_paths.dart';
 import '../../models/game_session_state.dart';
 import '../../ui/theme/western_cartoon_theme.dart';
+import '../abilities/expansion_constructs.dart';
 import '../high_noon_game.dart';
 import '../pools/object_pool.dart';
 import 'enemy_component.dart';
@@ -19,6 +20,7 @@ enum ProjectileFlightMode {
   parabolicAoE,
   boomerang,
   explosiveRocket,
+  homingPhantom,
 }
 
 /// Ground impact payload for `parabolicAoE` projectiles.
@@ -26,6 +28,7 @@ enum ParabolicPayloadKind {
   none,
   dynamiteExplosion,
   incendiaryPuddle,
+  flashbangStun,
 }
 
 /// Recycled projectile entity (`PoolRegistry.keyProjectiles`) supporting:
@@ -53,6 +56,9 @@ class ProjectileComponent extends PositionComponent
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.4;
 
+  final Paint _tintedSpritePaint = Paint()..filterQuality = FilterQuality.low;
+  final Paint _tintedFallbackPaint = Paint();
+
   late final CircleHitbox _hitbox = CircleHitbox(
     radius: 10.0,
     anchor: Anchor.center,
@@ -71,6 +77,7 @@ class ProjectileComponent extends PositionComponent
   ProjectileFlightMode _mode = ProjectileFlightMode.linear;
   ParabolicPayloadKind _payloadKind = ParabolicPayloadKind.none;
   Sprite? _sprite;
+  Color? _tintColor;
 
   double _damage = 20.0;
   bool _isCritical = false;
@@ -86,11 +93,14 @@ class ProjectileComponent extends PositionComponent
   double _arcPeakHeight = 76.0;
   double _puddleDuration = 2.5;
   double _burnDps = 0.0;
+  double _stunDuration = 0.0;
   bool _isEvolvedPayload = false;
 
-  // Boomerang / Ricochet fields
+  // Boomerang / Ricochet / Trick Coin fields
   bool _returningToPlayer = false;
   bool _isMagneticEvolution = false;
+  bool _hasRicochetedOffCoin = false;
+  EnemyComponent? _coinRicochetTarget;
   double _visualSpinAngle = 0.0;
 
   ProjectileFlightMode get flightMode => _mode;
@@ -110,8 +120,12 @@ class ProjectileComponent extends PositionComponent
     _elapsed = 0.0;
     _returningToPlayer = false;
     _isMagneticEvolution = false;
+    _hasRicochetedOffCoin = false;
+    _coinRicochetTarget = null;
     _isEvolvedPayload = false;
+    _stunDuration = 0.0;
     _visualSpinAngle = 0.0;
+    _tintColor = null;
     angle = 0.0;
   }
 
@@ -120,6 +134,9 @@ class ProjectileComponent extends PositionComponent
     _hitEnemySerials.clear();
     _velocity.setZero();
     _hitbox.collisionType = CollisionType.inactive;
+    _hasRicochetedOffCoin = false;
+    _coinRicochetTarget = null;
+    _tintColor = null;
     angle = 0.0;
   }
 
@@ -137,7 +154,7 @@ class ProjectileComponent extends PositionComponent
     return null;
   }
 
-  /// Configures a `linear` or `piercing` ballistic projectile.
+  /// Configures a `linear`, `piercing`, or `homingPhantom` ballistic projectile.
   void configureBallistic({
     required Vector2 origin,
     required Vector2 direction,
@@ -150,10 +167,16 @@ class ProjectileComponent extends PositionComponent
     required int pierceCount,
     double knockbackStrength = 115.0,
     bool piercingArchetype = false,
+    bool homing = false,
+    Color? tintColor,
   }) {
-    _mode = piercingArchetype
-        ? ProjectileFlightMode.piercing
-        : ProjectileFlightMode.linear;
+    if (homing) {
+      _mode = ProjectileFlightMode.homingPhantom;
+    } else {
+      _mode = piercingArchetype
+          ? ProjectileFlightMode.piercing
+          : ProjectileFlightMode.linear;
+    }
     _payloadKind = ParabolicPayloadKind.none;
     _damage = damage;
     _isCritical = isCritical;
@@ -161,10 +184,24 @@ class ProjectileComponent extends PositionComponent
     _maxDuration = maxDuration;
     _remainingPierce = max(1, pierceCount);
     _knockbackStrength = knockbackStrength;
+    _tintColor = tintColor;
+    if (tintColor != null) {
+      _tintedSpritePaint.colorFilter = ColorFilter.mode(
+        tintColor,
+        BlendMode.srcATop,
+      );
+      _tintedFallbackPaint.color = tintColor;
+    }
     _sprite = _resolveSprite(spriteAsset);
 
     if (spriteAsset == AssetPaths.sniperBullet) {
       size.setValues(44.0, 22.0);
+    } else if (spriteAsset == AssetPaths.silverBullet ||
+        spriteAsset == AssetPaths.ghostBullet ||
+        spriteAsset == AssetPaths.plasmaBolt) {
+      size.setValues(36.0, 22.0);
+    } else if (spriteAsset == AssetPaths.shotgunPellet) {
+      size.setAll(24.0);
     } else {
       size.setAll(28.0);
     }
@@ -186,7 +223,7 @@ class ProjectileComponent extends PositionComponent
     _hitbox.collisionType = CollisionType.active;
   }
 
-  /// Configures a `parabolicAoE` lobbed explosive or incendiary bottle.
+  /// Configures a `parabolicAoE` lobbed explosive, incendiary bottle, or flashbang.
   void configureParabolicAoE({
     required Vector2 origin,
     required Vector2 target,
@@ -198,6 +235,7 @@ class ProjectileComponent extends PositionComponent
     required ParabolicPayloadKind payloadKind,
     double puddleDuration = 2.6,
     double burnDps = 14.0,
+    double stunDuration = 0.0,
     bool isEvolved = false,
   }) {
     _mode = ProjectileFlightMode.parabolicAoE;
@@ -208,6 +246,7 @@ class ProjectileComponent extends PositionComponent
     _areaRadius = areaRadius;
     _puddleDuration = puddleDuration;
     _burnDps = burnDps;
+    _stunDuration = stunDuration;
     _isEvolvedPayload = isEvolved;
     _sprite = _resolveSprite(spriteAsset);
 
@@ -321,8 +360,33 @@ class ProjectileComponent extends PositionComponent
     switch (_mode) {
       case ProjectileFlightMode.linear:
       case ProjectileFlightMode.piercing:
+      case ProjectileFlightMode.homingPhantom:
+        if (_coinRicochetTarget != null) {
+          final locked = _coinRicochetTarget!;
+          if (locked.isAlive && !_hitEnemySerials.contains(locked.spawnSerial)) {
+            _steerVelocityToward(locked.position, turnRateRadPerSec: 18.0, dt: dt);
+          } else {
+            _coinRicochetTarget = null;
+          }
+        } else if (_mode == ProjectileFlightMode.homingPhantom) {
+          final homingTarget = _findRicochetTarget(maxRange: 760.0);
+          if (homingTarget != null) {
+            _steerVelocityToward(
+              homingTarget.position,
+              turnRateRadPerSec: 9.2,
+              dt: dt,
+            );
+          }
+        }
+
         position.x += _velocity.x * dt;
         position.y += _velocity.y * dt;
+
+        if (!_hasRicochetedOffCoin &&
+            TrickCoinTargetComponent.activeCoins.isNotEmpty) {
+          _checkTrickCoinRicochet();
+        }
+
         if (_elapsed >= _maxDuration) {
           game.projectilePool.release(this);
         }
@@ -489,6 +553,90 @@ class ProjectileComponent extends PositionComponent
     return best;
   }
 
+  void _steerVelocityToward(
+    Vector2 targetWorldPos, {
+    required double turnRateRadPerSec,
+    required double dt,
+  }) {
+    final dx = targetWorldPos.x - position.x;
+    final dy = targetWorldPos.y - position.y;
+    if (dx * dx + dy * dy < 4.0) {
+      return;
+    }
+    final currentAngle = atan2(_velocity.y, _velocity.x);
+    final desiredAngle = atan2(dy, dx);
+    var deltaAngle = desiredAngle - currentAngle;
+    while (deltaAngle > pi) {
+      deltaAngle -= pi * 2.0;
+    }
+    while (deltaAngle < -pi) {
+      deltaAngle += pi * 2.0;
+    }
+    final maxTurn = turnRateRadPerSec * dt;
+    final newAngle =
+        currentAngle + deltaAngle.clamp(-maxTurn, maxTurn);
+    _velocity.setValues(cos(newAngle) * _speed, sin(newAngle) * _speed);
+    angle = newAngle;
+  }
+
+  void _checkTrickCoinRicochet() {
+    for (var i = TrickCoinTargetComponent.activeCoins.length - 1; i >= 0; i--) {
+      final coin = TrickCoinTargetComponent.activeCoins[i];
+      if (!coin.isCoinLive) {
+        continue;
+      }
+      final dx = coin.position.x - position.x;
+      final dy = coin.position.y - position.y;
+      final hitR = coin.hitRadius + _hitbox.radius;
+      if (dx * dx + dy * dy <= hitR * hitR) {
+        _hasRicochetedOffCoin = true;
+        position.setFrom(coin.position);
+        coin.consumeRicochet();
+
+        _damage *= 1.8;
+        _isCritical = true;
+        _speed = max(_speed * 1.45, 980.0);
+        _maxDuration = max(_maxDuration, _elapsed + 1.65);
+
+        final priorityEnemy = _findBossOrHighestHpEnemy();
+        if (priorityEnemy != null) {
+          _coinRicochetTarget = priorityEnemy;
+          final tx = priorityEnemy.position.x - position.x;
+          final ty = priorityEnemy.position.y - position.y;
+          final len = sqrt(max(0.01, tx * tx + ty * ty));
+          _velocity.setValues((tx / len) * _speed, (ty / len) * _speed);
+          angle = atan2(_velocity.y, _velocity.x);
+        } else {
+          _velocity.scaleTo(_speed);
+        }
+        return;
+      }
+    }
+  }
+
+  EnemyComponent? _findBossOrHighestHpEnemy() {
+    EnemyComponent? bestBoss;
+    var bestBossHp = -1.0;
+    EnemyComponent? bestRegular;
+    var bestRegularHp = -1.0;
+
+    for (final candidate in game.enemyPool.activeEntities) {
+      if (!candidate.isAlive) {
+        continue;
+      }
+      if (candidate.archetype.isBoss) {
+        if (candidate.currentHp > bestBossHp) {
+          bestBossHp = candidate.currentHp;
+          bestBoss = candidate;
+        }
+      } else if (candidate.currentHp > bestRegularHp) {
+        bestRegularHp = candidate.currentHp;
+        bestRegular = candidate;
+      }
+    }
+    return bestBoss ?? bestRegular;
+  }
+
   void _detonateParabolicPayload() {
     switch (_payloadKind) {
       case ParabolicPayloadKind.none:
@@ -570,6 +718,37 @@ class ProjectileComponent extends PositionComponent
           burnDps: _burnDps,
           isMolotov: _isEvolvedPayload,
         );
+
+      case ParabolicPayloadKind.flashbangStun:
+        ExplosionEffectComponent.spawn(
+          game: game,
+          worldPosition: _targetPos,
+          blastRadius: _areaRadius * 0.85,
+        );
+        game.juiceManager.emitCelebrationBurst(_targetPos);
+
+        final effStun = _stunDuration > 0.0 ? _stunDuration : 1.5;
+        for (final enemy in game.enemyPool.activeEntities) {
+          if (!enemy.isAlive) {
+            continue;
+          }
+          final dx = enemy.position.x - _targetPos.x;
+          final dy = enemy.position.y - _targetPos.y;
+          final r = _areaRadius + enemy.archetype.hitboxRadius;
+          final distSq = dx * dx + dy * dy;
+          if (distSq <= r * r) {
+            final dist = sqrt(max(1.0, distSq));
+            _knockbackScratch.setValues((dx / dist) * 145.0, (dy / dist) * 145.0);
+            enemy.takeDamage(
+              _damage,
+              isCritical: _isCritical,
+              knockbackImpulse: _knockbackScratch,
+            );
+            if (enemy.isAlive) {
+              enemy.applyStun(effStun);
+            }
+          }
+        }
     }
   }
 
@@ -610,10 +789,14 @@ class ProjectileComponent extends PositionComponent
         canvas,
         position: _zeroPos,
         size: size,
-        overridePaint: _spritePaint,
+        overridePaint: _tintColor != null ? _tintedSpritePaint : _spritePaint,
       );
     } else {
-      canvas.drawCircle(localCenter, size.x * 0.32, _fallbackBulletPaint);
+      canvas.drawCircle(
+        localCenter,
+        size.x * 0.32,
+        _tintColor != null ? _tintedFallbackPaint : _fallbackBulletPaint,
+      );
       canvas.drawCircle(localCenter, size.x * 0.32, _outlinePaint);
     }
     canvas.restore();

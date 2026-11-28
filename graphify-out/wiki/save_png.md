@@ -2,12 +2,12 @@
 
 > God node · 36 connections · `tools/_art_core.py`
 
-**Community:** [CartoonCanvas](CartoonCanvas.md)
+**Community:** [generate_cartoon_assets.py](generate_cartoon_assets.py.md)
 
 ## Connections by Relation
 
 ### calls
-- [generate_boss_sheriff_skull_sheet()](generate_boss_sheriff_skull_sheet.md) `EXTRACTED`
+- generate_boss_sheriff_skull_sheet() `EXTRACTED`
 - [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `EXTRACTED`
 - generate_all_projectiles_and_pickups() `EXTRACTED`
 - generate_arturo_morgan_sheet() `EXTRACTED`
@@ -35,7 +35,7 @@
 ### imports
 - _art_environment_and_ui.py `EXTRACTED`
 - _art_actors_and_portraits.py `EXTRACTED`
-- generate_8dir_character_sheets.py `EXTRACTED`
+- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) `EXTRACTED`
 - _art_weapons_and_projectiles.py `EXTRACTED`
 
 ### rationale_for

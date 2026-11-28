@@ -13,6 +13,7 @@ import 'ui/overlays/level_up_overlay.dart';
 import 'ui/overlays/main_menu_overlay.dart';
 import 'ui/overlays/pause_overlay.dart';
 import 'ui/overlays/settings_overlay.dart';
+import 'ui/overlays/slot_machine_overlay.dart';
 import 'ui/theme/western_cartoon_theme.dart';
 
 void main() {
@@ -106,6 +107,8 @@ class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
                     CharacterSelectOverlay(game: game),
                 HighNoonOverlays.cantina: (context, game) =>
                     CantinaOverlay(game: game),
+                HighNoonOverlays.slotMachine: (context, game) =>
+                    SlotMachineOverlay(game: game),
                 HighNoonOverlays.settings: (context, game) =>
                     SettingsOverlay(game: game),
                 HighNoonOverlays.hud: (context, game) => HudOverlay(game: game),

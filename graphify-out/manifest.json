@@ -6,27 +6,27 @@
     "semantic_hash": ""
   },
   "assets/data/characters.json": {
-    "mtime": 1795734524.950586,
-    "seen": 1795736053.7396533,
-    "ast_hash": "5b23825c5fcde830078dfdc0ae7dee81",
+    "mtime": 1795887407.0254045,
+    "seen": 1795888015.7078016,
+    "ast_hash": "7d11536b21abc0bfa6ac83bef8449b4b",
     "semantic_hash": ""
   },
   "assets/data/weapons_evolutions.json": {
-    "mtime": 1795734532.4836626,
-    "seen": 1795736053.7396781,
-    "ast_hash": "806876c9840013f136b5ef2d138c2a06",
+    "mtime": 1795887407.02763,
+    "seen": 1795888015.7078075,
+    "ast_hash": "0f5287fceff6e0b60338fc556301cbda",
     "semantic_hash": ""
   },
   "lib/assets/asset_paths.dart": {
-    "mtime": 1795719789.4507234,
-    "seen": 1795720632.3602967,
-    "ast_hash": "85bcdc86097b893efa87bbf4a2272cc6",
+    "mtime": 1795887340.242282,
+    "seen": 1795888015.7078118,
+    "ast_hash": "e6c0b8d9b7c4c66ec4705123ddccb19f",
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1795735092.2933512,
-    "seen": 1795736053.7397473,
-    "ast_hash": "f4b1ac990387c9c6e2561b97effe03a4",
+    "mtime": 1795807426.108319,
+    "seen": 1795807705.3618848,
+    "ast_hash": "cddcf278dba095e85cd99827a2719191",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -36,39 +36,39 @@
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1795720505.8224072,
-    "seen": 1795720632.3603802,
-    "ast_hash": "34a8265296814fcdc942404d8dfc3a21",
+    "mtime": 1795806717.4554496,
+    "seen": 1795807705.3619108,
+    "ast_hash": "889f8228f1e255bce662f60c0d7d319e",
     "semantic_hash": ""
   },
   "lib/models/character_model.dart": {
-    "mtime": 1795716435.9977105,
-    "seen": 1795716562.9696863,
-    "ast_hash": "25d7ac41aa20ea249c4fe94fe59f3ad1",
+    "mtime": 1795808426.3814409,
+    "seen": 1795888015.7078736,
+    "ast_hash": "1995a7a466e66268eafec001240ac878",
     "semantic_hash": ""
   },
   "lib/models/enemy_model.dart": {
-    "mtime": 1795633798.0979836,
-    "seen": 1795634109.2511914,
-    "ast_hash": "52e1778e7a5398f67c80c05389dbb5c8",
+    "mtime": 1795806988.510215,
+    "seen": 1795807705.3619177,
+    "ast_hash": "bcc8935055a63ef341ed2a9ecddb61ca",
     "semantic_hash": ""
   },
   "lib/models/game_session_state.dart": {
-    "mtime": 1795734513.0301714,
-    "seen": 1795736053.7397957,
+    "mtime": 1795796542.7513957,
+    "seen": 1795807705.3619213,
     "ast_hash": "1278c2ac9325ac1aeb8e13d59d7b2ab3",
     "semantic_hash": ""
   },
   "lib/models/meta_progression.dart": {
-    "mtime": 1795734495.060574,
-    "seen": 1795736053.7397997,
-    "ast_hash": "26b3e78f142b83ed3041f615bf061d01",
+    "mtime": 1795807909.9770472,
+    "seen": 1795888015.707884,
+    "ast_hash": "e21bb00854a894b02da5c16b58875335",
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
-    "mtime": 1795716436.3920238,
-    "seen": 1795716562.9697058,
-    "ast_hash": "389307ae4950a77b69499941cc92a966",
+    "mtime": 1795808427.8326187,
+    "seen": 1795888015.707891,
+    "ast_hash": "6353e3b361d4a7a04ce194e536801446",
     "semantic_hash": ""
   },
   "lib/ui/theme/western_cartoon_theme.dart": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1795719792.6626017,
-    "seen": 1795720632.3604755,
-    "ast_hash": "87a042fbdab25b5c0bcde95217f46f49",
+    "mtime": 1795887338.747373,
+    "seen": 1795888015.7079313,
+    "ast_hash": "fce44122fa03cc6ed172f7dfb86fb534",
     "semantic_hash": ""
   },
   "test/widget_test.dart": {
-    "mtime": 1795719793.8562703,
-    "seen": 1795720632.3605072,
-    "ast_hash": "b4c09d3014869c54ead323529fb0372c",
+    "mtime": 1795887168.0084264,
+    "seen": 1795888015.7079535,
+    "ast_hash": "a8ae227bdf14e1c6994a2404b4ba3c59",
     "semantic_hash": ""
   },
   "README.md": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "test/assets_integrity_test.dart": {
-    "mtime": 1795719793.4099886,
-    "seen": 1795720632.360486,
-    "ast_hash": "14317fe1e86f931ad616802553bcdf3c",
+    "mtime": 1795887346.6275065,
+    "seen": 1795888015.7079387,
+    "ast_hash": "247e017ae2d0956f3450cf0a87b91207",
     "semantic_hash": ""
   },
   "tools/_art_actors_and_portraits.py": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "lib/game/components/enemy_component.dart": {
-    "mtime": 1795713829.8170614,
-    "seen": 1795716562.9696221,
-    "ast_hash": "2272998ae483546fb14d28277d18556e",
+    "mtime": 1795807000.6604905,
+    "seen": 1795807705.3618596,
+    "ast_hash": "b09f1bfb5751a73ed567b01c7876fb46",
     "semantic_hash": ""
   },
   "lib/game/components/floating_text_component.dart": {
@@ -522,21 +522,21 @@
     "semantic_hash": ""
   },
   "lib/game/components/hazard_component.dart": {
-    "mtime": 1795734694.3997107,
-    "seen": 1795736053.7397213,
+    "mtime": 1795796540.746218,
+    "seen": 1795807705.361869,
     "ast_hash": "23893610a2197703761ac286393e7d38",
     "semantic_hash": ""
   },
   "lib/game/components/player_component.dart": {
-    "mtime": 1795735649.7305017,
-    "seen": 1795736053.739735,
-    "ast_hash": "1e9db3dd99098526de4a0b930d59af90",
+    "mtime": 1795806753.3463051,
+    "seen": 1795807705.361878,
+    "ast_hash": "0038cba439a11bc78648558312a15750",
     "semantic_hash": ""
   },
   "lib/game/components/projectile_component.dart": {
-    "mtime": 1795716016.228797,
-    "seen": 1795716562.969646,
-    "ast_hash": "cd6559794ff6d3d12b46776a500872af",
+    "mtime": 1795807359.7435484,
+    "seen": 1795807705.3618813,
+    "ast_hash": "00ae5d59dd7568041387ba1976eb31f5",
     "semantic_hash": ""
   },
   "lib/game/managers/juice_manager.dart": {
@@ -552,21 +552,21 @@
     "semantic_hash": ""
   },
   "lib/game/managers/weapon_manager.dart": {
-    "mtime": 1795734678.714648,
-    "seen": 1795736053.7397673,
-    "ast_hash": "e1a2765aa90d58cfb6bbd43d03f0d5dd",
+    "mtime": 1795807705.524915,
+    "seen": 1795807903.0880537,
+    "ast_hash": "8759116170430a94f9f155b3019fd687",
     "semantic_hash": ""
   },
   "lib/game/world/infinite_desert_map.dart": {
-    "mtime": 1795734517.4930553,
-    "seen": 1795736053.7397768,
+    "mtime": 1795796542.4470067,
+    "seen": 1795807705.3619075,
     "ast_hash": "99c7534397b7bab46eb1df27ab03be8a",
     "semantic_hash": ""
   },
   "test/phase3_gameplay_loop_test.dart": {
-    "mtime": 1795735650.3030608,
-    "seen": 1795736053.7398772,
-    "ast_hash": "db690ea6c2ac39e5ab8c30a4779667c5",
+    "mtime": 1795808184.0222142,
+    "seen": 1795888015.7079413,
+    "ast_hash": "c86327783dad9e6dac3a30587718b8e2",
     "semantic_hash": ""
   },
   "lib/game/components/pickup_component.dart": {
@@ -576,32 +576,32 @@
     "semantic_hash": ""
   },
   "lib/game/managers/progression_manager.dart": {
-    "mtime": 1795734697.6334321,
-    "seen": 1795736053.739757,
+    "mtime": 1795796541.7157025,
+    "seen": 1795807705.3618927,
     "ast_hash": "6725a54cc09787a24aa6ba9348285175",
     "semantic_hash": ""
   },
   "test/phase4_progression_and_evolutions_test.dart": {
-    "mtime": 1795735469.253241,
-    "seen": 1795736053.7398822,
-    "ast_hash": "81a2bb97de41dcf5fa4d5c9b38429cc9",
+    "mtime": 1795808184.481467,
+    "seen": 1795888015.7079442,
+    "ast_hash": "5418a51f1a5c034439fcc500b1bacd45",
     "semantic_hash": ""
   },
   "lib/ui/overlays/cantina_overlay.dart": {
-    "mtime": 1795735094.3184566,
-    "seen": 1795736053.7398093,
-    "ast_hash": "920fa2966bd2b293242909c2895cdfd8",
+    "mtime": 1795806671.617364,
+    "seen": 1795807705.361936,
+    "ast_hash": "516d57068e0f0a235e49ef82ef96c520",
     "semantic_hash": ""
   },
   "lib/ui/overlays/character_select_overlay.dart": {
-    "mtime": 1795719791.621422,
-    "seen": 1795720632.3604193,
-    "ast_hash": "87791c64e7135c175be2e5458b0dad5a",
+    "mtime": 1795887343.366438,
+    "seen": 1795888015.7078974,
+    "ast_hash": "415807684d34056b625766d18b05e80d",
     "semantic_hash": ""
   },
   "lib/ui/overlays/game_over_overlay.dart": {
-    "mtime": 1795735106.7445016,
-    "seen": 1795736053.7398174,
+    "mtime": 1795796543.579477,
+    "seen": 1795807705.3619432,
     "ast_hash": "6615c257c7c0cb387c91b451551c455f",
     "semantic_hash": ""
   },
@@ -618,14 +618,14 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/main_menu_overlay.dart": {
-    "mtime": 1795651720.4381745,
-    "seen": 1795652481.0522845,
-    "ast_hash": "4691f9efd07ff1362e9df05e0efc938e",
+    "mtime": 1795806715.4287086,
+    "seen": 1795807705.36196,
+    "ast_hash": "3a5de75cf98a25ff99efc47cb344bc9d",
     "semantic_hash": ""
   },
   "lib/ui/overlays/pause_overlay.dart": {
-    "mtime": 1795735097.6557448,
-    "seen": 1795736053.73985,
+    "mtime": 1795796543.780725,
+    "seen": 1795807705.3619635,
     "ast_hash": "4b53f7eda9da2c76212419e99f477cf0",
     "semantic_hash": ""
   },
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "test/phase5_ui_overlays_test.dart": {
-    "mtime": 1795735118.3793216,
-    "seen": 1795736053.739886,
-    "ast_hash": "e998191935ca5410ad93bba8189978e5",
+    "mtime": 1795808184.9321558,
+    "seen": 1795888015.707947,
+    "ast_hash": "d2b7669db3ffe697fc264b0065d552bb",
     "semantic_hash": ""
   },
   "scripts/vercel_build.sh": {
@@ -771,6 +771,540 @@
     "mtime": 1795718331.3475807,
     "seen": 1795719723.2283795,
     "ast_hash": "f827c4b8c204222822603a27883d7742",
+    "semantic_hash": ""
+  },
+  "lib/game/abilities/expansion_constructs.dart": {
+    "mtime": 1795807635.4489229,
+    "seen": 1795807705.361852,
+    "ast_hash": "fd3e42507896246db458e99265ab2f1d",
+    "semantic_hash": ""
+  },
+  "lib/game/abilities/hero_passive_behaviors.dart": {
+    "mtime": 1795807700.2478848,
+    "seen": 1795807705.361856,
+    "ast_hash": "4e579f6085010ddca51db277c83328bd",
+    "semantic_hash": ""
+  },
+  "lib/models/saloon_slot_machine_service.dart": {
+    "mtime": 1795805761.0456636,
+    "seen": 1795807705.3619282,
+    "ast_hash": "5ed613bd2bd9946d7be05dc9a626d5f8",
+    "semantic_hash": ""
+  },
+  "lib/ui/overlays/slot_machine_overlay.dart": {
+    "mtime": 1795806529.4506488,
+    "seen": 1795807705.3619704,
+    "ast_hash": "8e021c1966f2749c84acb6792e55c81f",
+    "semantic_hash": ""
+  },
+  "tools/build_catalogs_json.py": {
+    "mtime": 1795887341.8913183,
+    "seen": 1795888015.7079709,
+    "ast_hash": "48e6e977df9be08f77c56ebc505b995c",
+    "semantic_hash": ""
+  },
+  "tools/generate_expansion_22_assets.py": {
+    "mtime": 1795887383.6133294,
+    "seen": 1795888015.707981,
+    "ast_hash": "cf37f6020a97277d14ac32e013bc4a83",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/botas_acero_sheet.png": {
+    "mtime": 1795807376.33242,
+    "seen": 1795807705.3620555,
+    "ast_hash": "ce0b4086342ad531d059d5cb075a6a8f",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/buster_cantante_sheet.png": {
+    "mtime": 1795807359.2286906,
+    "seen": 1795807705.362059,
+    "ast_hash": "651424ed93be42b98ce395d9379356f2",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/caballo_entero_sheet.png": {
+    "mtime": 1795807372.4222372,
+    "seen": 1795807705.3620625,
+    "ast_hash": "942b6b2b61b7a6b0a07816baee0e8d27",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/chupacabras_sheet.png": {
+    "mtime": 1795807354.7112246,
+    "seen": 1795807705.3620653,
+    "ast_hash": "345bc50c34612dca1b2caf52f6f0d203",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/cormano_rosa_sheet.png": {
+    "mtime": 1795807344.9576068,
+    "seen": 1795807705.3620732,
+    "ast_hash": "9154ba62d452b42a0c4a9d8f25480233",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/doc_feriado_sheet.png": {
+    "mtime": 1795807370.867016,
+    "seen": 1795807705.3620765,
+    "ast_hash": "4035b6540dca30b6cd6adaee70b5f1c4",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/don_centauro_sheet.png": {
+    "mtime": 1795807379.6895735,
+    "seen": 1795807705.36208,
+    "ast_hash": "19b08560c32b217f2230292ec4bdaf31",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/don_planes_sheet.png": {
+    "mtime": 1795807357.3376124,
+    "seen": 1795807705.362083,
+    "ast_hash": "301581429a34934c2bb0ffb9f9655c44",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/el_zorrillo_sheet.png": {
+    "mtime": 1795807365.1075773,
+    "seen": 1795807705.3620863,
+    "ast_hash": "b26097c58cd8b81d13bbbf1a688fb40e",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/espike_espacial_sheet.png": {
+    "mtime": 1795807377.7959337,
+    "seen": 1795807705.3620894,
+    "ast_hash": "df1d43ec4b9bb9ffb0ff40dc20457f97",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/fierro_negro_sheet.png": {
+    "mtime": 1795807369.049919,
+    "seen": 1795807705.3620927,
+    "ast_hash": "3ebf3d49bd8b0990a647a12ff359efeb",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/gallo_tuerto_sheet.png": {
+    "mtime": 1795807363.5989943,
+    "seen": 1795807705.3620963,
+    "ast_hash": "97fc85d9a99d2eedcb042141b6018e3c",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/jessie_mediodia_sheet.png": {
+    "mtime": 1795807352.950693,
+    "seen": 1795807705.3621037,
+    "ast_hash": "8420853e1ceca922bced09a642376f09",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/juan_marston_sheet.png": {
+    "mtime": 1795807337.4168718,
+    "seen": 1795807705.3621113,
+    "ast_hash": "08e8f3e990b88a94a1f1b958e814049b",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/lucas_suertudo_sheet.png": {
+    "mtime": 1795807351.0459926,
+    "seen": 1795807705.3621142,
+    "ast_hash": "bc885fb644532d13f0eef6d8c302a627",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/martin_futuro_sheet.png": {
+    "mtime": 1795807366.6896696,
+    "seen": 1795807705.3621216,
+    "ast_hash": "d0e30164e92e64d69515fd9540bcfcec",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/polt_galan_sheet.png": {
+    "mtime": 1795807347.0124452,
+    "seen": 1795807705.3621247,
+    "ast_hash": "81bde1775ff6c8a48032245069b4982f",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/sam_bigotes_sheet.png": {
+    "mtime": 1795807342.0959032,
+    "seen": 1795807705.3621285,
+    "ast_hash": "9d9f8820ad5ab51dd5f4898c2297cd2b",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/sara_furia_sheet.png": {
+    "mtime": 1795807348.4786532,
+    "seen": 1795807705.3621325,
+    "ast_hash": "6759097d0eab3ce838407cdbd75c2cc2",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/tifon_rojo_sheet.png": {
+    "mtime": 1795807374.5985065,
+    "seen": 1795807705.362136,
+    "ast_hash": "e77ebe7f5b53c50d8ff7b434072f17c1",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/vaquerita_yodel_sheet.png": {
+    "mtime": 1795807340.110909,
+    "seen": 1795807705.3621433,
+    "ast_hash": "a688993097e82ef34d680f85c056bff5",
+    "semantic_hash": ""
+  },
+  "assets/images/characters/vaquero_antifaz_sheet.png": {
+    "mtime": 1795807361.2141325,
+    "seen": 1795807705.3621466,
+    "ast_hash": "35c5e25471b3b0c20f74da4d55170f76",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/slot_lever_ball.png": {
+    "mtime": 1795807500.1887445,
+    "seen": 1795807705.3623402,
+    "ast_hash": "e5ffc1d4685b17f494a6661c26516cee",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/slot_machine_cabinet.png": {
+    "mtime": 1795807506.4496531,
+    "seen": 1795807705.362343,
+    "ast_hash": "548a7f924af938c6daf60ddde9e18433",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/slot_reels_sheet.png": {
+    "mtime": 1795807499.8118222,
+    "seen": 1795807705.3623464,
+    "ast_hash": "62ee3cba0bb21592a50b14f957d3ed1d",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/wanted_frame_common.png": {
+    "mtime": 1795807287.3476067,
+    "seen": 1795807705.3623497,
+    "ast_hash": "28717506e176cba600afdd0098332e82",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/wanted_frame_epic.png": {
+    "mtime": 1795807290.5291848,
+    "seen": 1795807705.362353,
+    "ast_hash": "927efc9aaf56462c83ce6015cb30643f",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/wanted_frame_legendary.png": {
+    "mtime": 1795807291.6987796,
+    "seen": 1795807705.3623562,
+    "ast_hash": "bd98826e9ab1af2ed27ca5ecc97f397e",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/wanted_frame_rare.png": {
+    "mtime": 1795807288.4591994,
+    "seen": 1795807705.3623595,
+    "ast_hash": "d38e3a28449c77c9ead4ec3179b0ef58",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/balas_de_plata.png": {
+    "mtime": 1795807380.8483331,
+    "seen": 1795807705.3623717,
+    "ast_hash": "51688e8558cfafa2b818f7e25255d9ca",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/banjo_revolver_espejo.png": {
+    "mtime": 1795807380.7663407,
+    "seen": 1795807705.362375,
+    "ast_hash": "7f5fbdec3039f977701f9b77dae1ac30",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/bolsas_dinero_explosivas.png": {
+    "mtime": 1795807380.6759145,
+    "seen": 1795807705.3623824,
+    "ast_hash": "89f5eb2316c15444afcd1ae3e4b65a86",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/canon_brazo_cyborg.png": {
+    "mtime": 1795807381.4435594,
+    "seen": 1795807705.3624172,
+    "ast_hash": "bf648c7835ff50d92a370d751ca205b2",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/disparo_relampago.png": {
+    "mtime": 1795807380.399954,
+    "seen": 1795807705.3624334,
+    "ast_hash": "d6d0f91a22901f2b5496832827605148",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/doble_carrillera_carabina.png": {
+    "mtime": 1795807381.555704,
+    "seen": 1795807705.3624365,
+    "ast_hash": "10d85fef703454a23e1456b7f7663638",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/doble_derringer.png": {
+    "mtime": 1795807381.296281,
+    "seen": 1795807705.3624396,
+    "ast_hash": "69fb4435ab3dab6ec16132b9dc10eaa1",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/dobles_pistolas_retroceso.png": {
+    "mtime": 1795807379.9456758,
+    "seen": 1795807705.362447,
+    "ast_hash": "e336639b49f5b9bb09c47c1869e3725f",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/escopeta_abanico.png": {
+    "mtime": 1795807380.1208987,
+    "seen": 1795807705.3624501,
+    "ast_hash": "fe21702f1949a90704dbe8b4ee1a3365",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/escopeta_recortada.png": {
+    "mtime": 1795807379.770886,
+    "seen": 1795807705.362453,
+    "ast_hash": "0f7cb11607ea4be2c05c37c0b7cf6915",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/espada_y_latigo.png": {
+    "mtime": 1795807380.996094,
+    "seen": 1795807705.3624566,
+    "ast_hash": "4f8b6e451c3014a1af4471bea366dec5",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/garras_mordidas.png": {
+    "mtime": 1795807380.5421717,
+    "seen": 1795807705.3624678,
+    "ast_hash": "9c2717b9e57ea97d3c750373e79608f7",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/granada_cegadora.png": {
+    "mtime": 1795807380.4823709,
+    "seen": 1795807705.3624709,
+    "ast_hash": "bc768ecc9a8f254c6704f017105e1e84",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/grito_yodel.png": {
+    "mtime": 1795807379.8465886,
+    "seen": 1795807705.362474,
+    "ast_hash": "2ccd30a0dcb15580ac783d772d0253f0",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/moneda_de_rebote.png": {
+    "mtime": 1795807381.1818876,
+    "seen": 1795807705.362497,
+    "ast_hash": "7961883d3165b43846289f7508bf7d64",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/patineta_flotante.png": {
+    "mtime": 1795807381.0987473,
+    "seen": 1795807705.3625004,
+    "ast_hash": "8b4417ddbab68978d992a7cea2dee199",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/pistola_fantasma.png": {
+    "mtime": 1795807381.3451006,
+    "seen": 1795807705.3625035,
+    "ast_hash": "019863e5183f778f57f51ac4c4b465c0",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/pistola_galactica_patada.png": {
+    "mtime": 1795807381.509802,
+    "seen": 1795807705.3625062,
+    "ast_hash": "8fb18da467992fbac3c5cccf166b5bb5",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/rafaga_seis_balas.png": {
+    "mtime": 1795807380.2247708,
+    "seen": 1795807705.3625133,
+    "ast_hash": "0fc6cbef742a3050828e45e7cf25de66",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/revolver_colosal.png": {
+    "mtime": 1795807381.3987281,
+    "seen": 1795807705.3625247,
+    "ast_hash": "2552ab8e762c195d9f5b362aba02bdc8",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/rifle_repeticion.png": {
+    "mtime": 1795807380.3062296,
+    "seen": 1795807705.3625324,
+    "ast_hash": "2a590d3557f6500d0ef83f74d87a8ac6",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/icons/winchester_giratorio.png": {
+    "mtime": 1795807380.9386287,
+    "seen": 1795807705.3625395,
+    "ast_hash": "0ba2389c97f094fc5329d4d17ba71ba0",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/flashbang_grenade.png": {
+    "mtime": 1795807381.607573,
+    "seen": 1795807705.3625786,
+    "ast_hash": "352febd8c38aa6d5282ac1c49f1b1d5f",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/ghost_bullet.png": {
+    "mtime": 1795807381.5819457,
+    "seen": 1795807705.3625822,
+    "ast_hash": "599ba5613f2bad7c74994a0618907470",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/hoverboard_disc.png": {
+    "mtime": 1795807381.6612718,
+    "seen": 1795807705.362594,
+    "ast_hash": "a67b2d6afcea84d7c3a33a1a9f9c7d0a",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/money_bag_bomb.png": {
+    "mtime": 1795807381.624642,
+    "seen": 1795807705.3626087,
+    "ast_hash": "90613f5aa0f9d7960f34355b5eb2d6c6",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/plasma_bolt.png": {
+    "mtime": 1795807381.59641,
+    "seen": 1795807705.3626118,
+    "ast_hash": "4549e89040cc76729b7e593eefea1c72",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/shotgun_pellet.png": {
+    "mtime": 1795807381.5621843,
+    "seen": 1795807705.3626182,
+    "ast_hash": "70ad58d1b64b7876439c7c5c038e8cc8",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/silver_bullet.png": {
+    "mtime": 1795807381.573915,
+    "seen": 1795807705.362621,
+    "ast_hash": "d5187f7f74311a3546b2d1dbfad4fb5a",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/stampede_horse.png": {
+    "mtime": 1795807381.7090886,
+    "seen": 1795807705.3626275,
+    "ast_hash": "3f2ebecf06ad059d76af0a39a8bf3444",
+    "semantic_hash": ""
+  },
+  "assets/images/weapons/projectiles/trick_coin.png": {
+    "mtime": 1795807381.6387882,
+    "seen": 1795807705.362634,
+    "ast_hash": "b8ecb94760d91fef69d7236cd67510f2",
+    "semantic_hash": ""
+  },
+  "test/phase6_expansion_and_slot_machine_test.dart": {
+    "mtime": 1795887776.545137,
+    "seen": 1795888015.70795,
+    "ast_hash": "87209d3b0f49d3eb6f53b2666327a820",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/Botas de acero.png": {
+    "mtime": 1795810258.9662068,
+    "seen": 1795888015.7081602,
+    "ast_hash": "ac3071d1183f3a2ebeff958e74ffe236",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/Chupacabras.png": {
+    "mtime": 1795808873.7188911,
+    "seen": 1795888015.708163,
+    "ast_hash": "f01f58094e6295389f3f53ec62c858fa",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/Don centauro.png": {
+    "mtime": 1795810533.9457521,
+    "seen": 1795888015.7081656,
+    "ast_hash": "9d9cd0ea005e879ddfccefd9d4146305",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/La Vaquerita Yodel.png": {
+    "mtime": 1795808339.448879,
+    "seen": 1795888015.7081683,
+    "ast_hash": "7b1fda24879eb7cfd703991ef652f452",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/Lucas.png": {
+    "mtime": 1795808759.476658,
+    "seen": 1795888015.708171,
+    "ast_hash": "50ae94760f9f674a887631690b37d0b5",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/Polt.png": {
+    "mtime": 1795808636.712595,
+    "seen": 1795888015.7081738,
+    "ast_hash": "a76ee36d58d6cf8463e758431ff6b78d",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/buster.png": {
+    "mtime": 1795809069.8744833,
+    "seen": 1795888015.7081761,
+    "ast_hash": "33eac6ab2bcc7d73ca2896a3ff1b75b4",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/caballo entero.png": {
+    "mtime": 1795810095.4938524,
+    "seen": 1795888015.7081792,
+    "ast_hash": "3498a19d9c1cd199f2d1a5f1b6c0ab5d",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/cormano.png": {
+    "mtime": 1795808572.9609253,
+    "seen": 1795888015.7081816,
+    "ast_hash": "98b8ce51464019afedb18b418c96e485",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/doc feriado.png": {
+    "mtime": 1795810002.9150755,
+    "seen": 1795888015.708184,
+    "ast_hash": "fe21fe0e7d936a3d1f0c43a5ea3fc867",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/don planes.png": {
+    "mtime": 1795808920.8509226,
+    "seen": 1795888015.7081866,
+    "ast_hash": "70beccab03e5f8c34a93d955c81db830",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/el vaquero antifaz.png": {
+    "mtime": 1795809128.1506946,
+    "seen": 1795888015.7081892,
+    "ast_hash": "4641510a9c0b7dc842ec3202bc395203",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/espike el espacial.png": {
+    "mtime": 1795810493.456596,
+    "seen": 1795888015.7081916,
+    "ast_hash": "7988d88a00d7f975e50f1956c21bc627",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/fierro negro.png": {
+    "mtime": 1795809927.4833467,
+    "seen": 1795888015.7081945,
+    "ast_hash": "ff5b66faae1e033f83fd3cc5248a9469",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/gallo tuerto.png": {
+    "mtime": 1795809197.1958685,
+    "seen": 1795888015.708197,
+    "ast_hash": "d9ecfcbb7827c109f2d9953402640522",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/jessie mediodia.png": {
+    "mtime": 1795808819.1495838,
+    "seen": 1795888015.7081997,
+    "ast_hash": "9c11f164ac793069be97282fc60ce133",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/marston.png": {
+    "mtime": 1795808253.8191843,
+    "seen": 1795888015.7082021,
+    "ast_hash": "a1009ca4065b55c4f3ad1326696d677f",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/martin del futuro.png": {
+    "mtime": 1795809805.951321,
+    "seen": 1795888015.7082047,
+    "ast_hash": "1fa65b8d8d6673735d6105c5843a3c00",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/sam bigotes.png": {
+    "mtime": 1795808524.1426785,
+    "seen": 1795888015.7082074,
+    "ast_hash": "2fecd375ee32e0625daf9f1f1c8bc961",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/sara furia.png": {
+    "mtime": 1795808676.2680345,
+    "seen": 1795888015.70821,
+    "ast_hash": "0ac9b00d46312d215f8a769f02748afe",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/tifon rojo.png": {
+    "mtime": 1795810172.0219512,
+    "seen": 1795888015.7082124,
+    "ast_hash": "9ad26c5a5d411060dfc4c6c2a9e846ce",
+    "semantic_hash": ""
+  },
+  "assets/images/ui/portraits/new_character_portraits/zorrillo.png": {
+    "mtime": 1795809336.4909723,
+    "seen": 1795888015.708215,
+    "ast_hash": "7ac4bffe53aca43a32f42c413bb900cc",
     "semantic_hash": ""
   }
 }

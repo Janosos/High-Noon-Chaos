@@ -5,8 +5,8 @@
 ## Key Concepts
 
 - **object_pool.dart** (45 connections) — `lib/game/pools/object_pool.dart`
+- **Map** (7 connections)
 - **static const String** (6 connections)
-- **Set** (3 connections)
 - **EntityPool** (2 connections) — `lib/game/pools/object_pool.dart`
 - **PoolRegistry** (2 connections) — `lib/game/pools/object_pool.dart`
 - **Iterable** (1 connections)
@@ -34,17 +34,17 @@
 ## Relationships
 
 - [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
+- [List](List.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
-- [List](List.md) (1 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (2 shared connections)
+- [character_model.dart](character_model.dart.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [PositionComponent](PositionComponent.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
-- [character_model.dart](character_model.dart.md) (1 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 54 (100%)
+- EXTRACTED: 58 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

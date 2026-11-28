@@ -315,9 +315,19 @@ void main() {
           game.openCharacterSelect();
           await verifyCleanFrame('CharacterSelectOverlay');
 
-          // 3. CantinaOverlay (all 5 permanent upgrades)
+          // 3. CantinaOverlay (all 5 permanent upgrades + Slot Machine shortcut)
           game.openCantina();
           await verifyCleanFrame('CantinaOverlay');
+
+          // 3b. SlotMachineOverlay (idle + spinning + 3D card reveal)
+          game.openSlotMachine();
+          await verifyCleanFrame('SlotMachineOverlay (Idle)');
+          await game.slotMachineService.startSpin(ctx.charCatalog);
+          await verifyCleanFrame('SlotMachineOverlay (Spinning)');
+          game.slotMachineService.revealOutcomeCard();
+          await verifyCleanFrame('SlotMachineOverlay (RevealingCard)');
+          game.slotMachineService.dismissRevealAndReset();
+          await verifyCleanFrame('SlotMachineOverlay (Reset Idle)');
 
           // 4. SettingsOverlay (from MainMenu + reset confirmation state)
           game.openSettings();
@@ -371,12 +381,12 @@ void main() {
     }
 
     testWidgets(
-      'CharacterSelect ("SE BUSCA") shows all 7 purchasable & playable heroes, unlocks with gold, and launches duel',
+      'CharacterSelect ("SE BUSCA") shows mysterious silhouettes with rarity tags, zero gold prices, and unlocks via Slot Machine',
       (tester) async {
         final ctx = await _mountAppAtSize(
           tester,
           size: const Size(1280, 720),
-          initialGold: 2600,
+          initialGold: 600,
         );
 
         await tester.tap(find.text('VAQUEROS'));
@@ -385,44 +395,47 @@ void main() {
 
         expect(find.text('CARTELES SE BUSCA'), findsOneWidget);
 
-        // Top character-name pills removed -> each hero name appears once (in its poster card), and zero JUGAR button!
+        // Arturo Morgán is unlocked; locked cowboys show mysterious silhouettes, rarity badges, and zero direct gold purchase buttons!
         expect(find.text('Arturo Morgán'), findsOneWidget);
-        expect(find.text('El Comisario Leño'), findsOneWidget);
-        expect(find.text('El Tipo Sin Apodo'), findsOneWidget);
-        expect(find.text('Yango el Desencadenado'), findsOneWidget);
-        expect(find.text('Gringo el Camaleón'), findsOneWidget);
-        expect(find.text('El Mariachi Solitario'), findsOneWidget);
-        expect(find.text('El Jinete Calavera'), findsOneWidget);
-        expect(find.text('PRÓXIMAMENTE'), findsNothing);
+        expect(find.text('SILUETA MISTERIOSA'), findsWidgets);
+        expect(find.text('VAQUERO MISTERIOSO'), findsWidgets);
+        expect(find.text('COMÚN'), findsWidgets);
+        expect(find.text('DESBLOQUEAR'), findsNothing);
         expect(find.text('JUGAR'), findsNothing);
+        expect(find.text('IR A TRAGAPERRAS'), findsWidgets);
 
-        // Step 1: Unlock El Comisario Leño (250 Gold) -> unlocked, still must be chosen via ELEGIR first!
-        expect(
-          ctx.meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
-          isFalse,
-        );
-        await tester.tap(find.text('DESBLOQUEAR').first);
+        // Navigate directly from a locked poster to the Vintage Saloon Slot Machine!
+        await tester.tap(find.text('IR A TRAGAPERRAS').first);
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
 
         expect(
-          ctx.meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
+          ctx.game.overlays.isActive(HighNoonOverlays.slotMachine),
           isTrue,
         );
-        expect(ctx.meta.selectedCharacterId, CharacterModel.idArturoMorgan);
-        expect(ctx.meta.totalGold, 2600 - 250);
-        expect(find.text('JUGAR'), findsNothing);
+        expect(find.text('TRAGAPERRAS DE LA CANTINA'), findsOneWidget);
 
-        // Step 2: Explicitly select El Comisario Leño via ELEGIR
-        await tester.tap(find.text('ELEGIR').first);
+        // Pull lever via button (150 gold), fast-forward reel animation, and equip & play the newly unlocked cowboy!
+        await tester.tap(find.text('¡JALAR PALANCA!'));
         await tester.pump();
-        expect(ctx.meta.selectedCharacterId, CharacterModel.idComisarioLeno);
+        await tester.pump(const Duration(milliseconds: 100));
 
-        // Step 3: Launch duel via ¡A DUELO!
-        await tester.tap(find.text('¡A DUELO!'));
+        await tester.tap(find.text('SALTAR ANIMACIÓN'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+
+        final outcome = ctx.game.slotMachineService.lastOutcome;
+        expect(outcome, isNotNull);
+        expect(outcome!.isNewUnlock, isTrue);
+        expect(ctx.meta.isCharacterUnlocked(outcome.character.id), isTrue);
+        expect(ctx.meta.totalGold, 600 - MetaProgression.slotSpinGoldCost);
+        expect(find.text('¡NUEVO VAQUERO DESBLOQUEADO!'), findsOneWidget);
+
+        await tester.tap(find.text('EQUIPAR Y JUGAR'));
         await tester.pump();
 
         expect(ctx.session.phase.value, GameRunPhase.playing);
-        expect(ctx.session.activeCharacterId, CharacterModel.idComisarioLeno);
+        expect(ctx.session.activeCharacterId, outcome.character.id);
         expect(ctx.game.overlays.isActive(HighNoonOverlays.hud), isTrue);
       },
     );
@@ -433,12 +446,16 @@ void main() {
         final ctx = await _mountAppAtSize(
           tester,
           size: const Size(1280, 720),
-          initialGold: 1200,
+          initialGold: 950,
         );
 
-        // Unlock El Comisario Leño (250 gold -> 950 left) so we can verify per-character independence in UI!
-        final leno = ctx.charCatalog.byId(CharacterModel.idComisarioLeno);
-        expect(await ctx.meta.unlockCharacter(leno), isTrue);
+        // Unlock El Comisario Leño via Slot Machine grant so we can verify per-character independence in UI!
+        expect(
+          await ctx.meta.unlockCharacterFromSlot(
+            CharacterModel.idComisarioLeno,
+          ),
+          isTrue,
+        );
         expect(ctx.meta.totalGold, 950);
 
         await tester.tap(find.text('CANTINA'));

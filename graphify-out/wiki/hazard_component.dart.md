@@ -5,6 +5,7 @@
 ## Key Concepts
 
 - **hazard_component.dart** (129 connections) — `lib/game/components/hazard_component.dart`
+- **static final List** (2 connections)
 - **class CactusTurretComponent extends** (1 connections)
 - **class ChameleonTongueWhipComponent extends** (1 connections)
 - **class ExplosionEffectComponent extends** (1 connections)
@@ -28,23 +29,22 @@
 - **_clock** (1 connections) — `lib/game/components/hazard_component.dart`
 - **_configure** (1 connections) — `lib/game/components/hazard_component.dart`
 - **_currentTip** (1 connections) — `lib/game/components/hazard_component.dart`
-- **damage** (1 connections) — `lib/game/components/hazard_component.dart`
 - *... and 82 more nodes in this community*
 
 ## Relationships
 
-- [PositionComponent](PositionComponent.md) (7 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (3 shared connections)
+- [HasGameReference](HasGameReference.md) (3 shared connections)
+- [PositionComponent](PositionComponent.md) (3 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 129 (100%)
+- EXTRACTED: 130 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

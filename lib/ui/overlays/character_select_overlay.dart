@@ -6,12 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../assets/asset_paths.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/character_model.dart';
+import '../../models/meta_progression.dart';
 import '../../models/weapon_model.dart';
 import '../theme/western_cartoon_theme.dart';
+import 'slot_machine_overlay.dart';
 
-/// Interactive "SE BUSCA" Wanted Poster carousel (`wanted_poster_frame.png`)
-/// showcasing the 3 playable MVP cowboys and the 4 upcoming expansion cowboys
-/// from `characters.json`, with gold unlocking, selection, and direct duel launch.
+/// Interactive "SE BUSCA" Wanted Poster carousel showcasing the 29-character
+/// Wild West roster with rarity-themed poster frames (`wanted_frame_*.png`),
+/// mysterious dark silhouettes for locked cowboys (zero direct gold purchases),
+/// direct Saloon Slot Machine shortcut (`TRAGAPERRAS`), and `ELEGIR` -> `¡A DUELO!` flow.
 class CharacterSelectOverlay extends StatefulWidget {
   const CharacterSelectOverlay({required this.game, super.key});
 
@@ -24,6 +27,7 @@ class CharacterSelectOverlay extends StatefulWidget {
 class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
   final ScrollController _carouselController = ScrollController();
   int _focusedIndex = 0;
+  CharacterRarity? _selectedRarityFilter;
 
   @override
   void initState() {
@@ -32,13 +36,23 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     _ensureFullCatalogLoaded();
   }
 
+  List<CharacterModel> _filteredRoster(List<CharacterModel> allHeroes) {
+    final filter = _selectedRarityFilter;
+    if (filter == null) {
+      return allHeroes;
+    }
+    return allHeroes.where((c) => c.rarity == filter).toList(growable: false);
+  }
+
   void _syncInitialFocus() {
-    final roster = widget.game.characterCatalog.all;
+    final roster = _filteredRoster(widget.game.characterCatalog.all);
     final idx = roster.indexWhere(
       (c) => c.id == widget.game.metaProgression.selectedCharacterId,
     );
     if (idx >= 0) {
       _focusedIndex = idx;
+    } else {
+      _focusedIndex = 0;
     }
   }
 
@@ -93,6 +107,16 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     }
   }
 
+  void _applyRarityFilter(CharacterRarity? rarity) {
+    setState(() {
+      _selectedRarityFilter = rarity;
+      _focusedIndex = 0;
+    });
+    if (_carouselController.hasClients) {
+      _carouselController.jumpTo(0);
+    }
+  }
+
   (String name, String iconAsset) _resolveWeaponDisplay(CharacterModel hero) {
     final fromCatalog = widget.game.weaponCatalog.weaponById(
       hero.startingWeaponId,
@@ -100,30 +124,14 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     if (fromCatalog != null) {
       return (fromCatalog.name, fromCatalog.iconAsset);
     }
-    switch (hero.startingWeaponId) {
-      case WeaponDefinition.idRevolverAccionSimple:
-        return (
-          'Revólver de Acción Simple',
-          AssetPaths.iconRevolverAccionSimple,
-        );
-      case WeaponDefinition.idLazoGiratorio:
-        return ('Lazo Giratorio', AssetPaths.iconLazoGiratorio);
-      case WeaponDefinition.idRifleFrancotirador:
-        return ('Rifle de Francotirador', AssetPaths.iconRifleFrancotirador);
-      case WeaponDefinition.idDobleRevolver:
-        return ('Doble Revólver', AssetPaths.iconDobleRevolver);
-      case WeaponDefinition.idLenguetazoRapido:
-        return ('Lengüetazo Rápido', AssetPaths.iconLenguetazoRapido);
-      case WeaponDefinition.idEstucheLanzacohetes:
-        return ('Estuche Lanzacohetes', AssetPaths.iconEstucheLanzacohetes);
-      case WeaponDefinition.idCadenaDeFuego:
-        return ('Cadena de Fuego', AssetPaths.iconCadenaDeFuego);
-      default:
-        return (
-          hero.startingWeaponId.replaceAll('_', ' '),
-          AssetPaths.iconRevolverAccionSimple,
-        );
+    final offer = CantinaCrossWeaponOffer.byWeaponId(hero.startingWeaponId);
+    if (offer != null) {
+      return (offer.weaponName, offer.iconAsset);
     }
+    return (
+      hero.startingWeaponId.replaceAll('_', ' '),
+      AssetPaths.weaponOrPassiveIcon(hero.startingWeaponId),
+    );
   }
 
   @override
@@ -133,14 +141,19 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     return AnimatedBuilder(
       animation: meta,
       builder: (context, _) {
-        final roster = widget.game.characterCatalog.all;
+        final allHeroes = widget.game.characterCatalog.all;
+        final roster = _filteredRoster(allHeroes);
+        if (_focusedIndex >= roster.length && roster.isNotEmpty) {
+          _focusedIndex = roster.length - 1;
+        }
+
         return LayoutBuilder(
           builder: (context, constraints) {
             final isShort = constraints.maxHeight < 520;
             final isNarrow = constraints.maxWidth < 460;
             final compact = isShort || isNarrow;
             final posterWidth = min(
-              isNarrow ? constraints.maxWidth - 44 : (isShort ? 268.0 : 308.0),
+              isNarrow ? constraints.maxWidth - 44 : (isShort ? 264.0 : 306.0),
               320.0,
             ).clamp(220.0, 320.0);
             final posterGap = compact ? 12.0 : 18.0;
@@ -164,16 +177,22 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: compact ? 10 : 20,
-                      vertical: compact ? 6 : 14,
+                      vertical: compact ? 5 : 12,
                     ),
                     child: Column(
                       children: <Widget>[
                         _buildTopHeader(
                           compact: compact,
-                          rosterCount: roster.length,
+                          allHeroes: allHeroes,
+                          visibleCount: roster.length,
                           posterStride: posterStride,
                         ),
-                        SizedBox(height: compact ? 8 : 12),
+                        SizedBox(height: compact ? 4 : 8),
+                        _buildRarityFilterStrip(
+                          allHeroes: allHeroes,
+                          compact: compact,
+                        ),
+                        SizedBox(height: compact ? 5 : 10),
                         Expanded(
                           child: ScrollConfiguration(
                             behavior: ScrollConfiguration.of(context).copyWith(
@@ -217,7 +236,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                             ),
                           ),
                         ),
-                        SizedBox(height: compact ? 6 : 10),
+                        SizedBox(height: compact ? 5 : 10),
                         _buildBottomBar(compact: compact),
                       ],
                     ),
@@ -233,15 +252,20 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
 
   Widget _buildTopHeader({
     required bool compact,
-    required int rosterCount,
+    required List<CharacterModel> allHeroes,
+    required int visibleCount,
     required double posterStride,
   }) {
     final meta = widget.game.metaProgression;
+    final unlockedCount = allHeroes
+        .where((c) => meta.isCharacterUnlocked(c.id))
+        .length;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 10 : 16,
-        vertical: compact ? 6 : 10,
+        vertical: compact ? 6 : 9,
       ),
       decoration: WesternCartoonTheme.saloonPanelDecoration(borderRadius: 16),
       child: Wrap(
@@ -265,17 +289,38 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: WesternCartoonTheme.outlinedDisplayStyle(
-                    fontSize: compact ? 17 : 24,
+                    fontSize: compact ? 16 : 22,
                   ),
                 ),
               ),
+              const SizedBox(width: 6),
+              WesternStatPill(
+                icon: Icons.groups_rounded,
+                value: '$unlockedCount/${allHeroes.length}',
+                accentColor: WesternCartoonTheme.parchmentCream,
+                compact: true,
+              ),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
+              WesternPlankButton(
+                label: 'TRAGAPERRAS',
+                icon: Icons.casino_rounded,
+                fillColor: WesternCartoonTheme.evolvedViolet,
+                compact: true,
+                onPressed: widget.game.openSlotMachine,
+              ),
+              WesternStatPill(
+                assetIcon: AssetPaths.iconCasinoToken,
+                value: '${meta.casinoTokens}',
+                accentColor: WesternCartoonTheme.sheriffGold,
+                compact: true,
+              ),
               WesternGoldBadge(gold: meta.totalGold, compact: compact),
-              const SizedBox(width: 8),
               _CarouselNavArrow(
                 icon: Icons.chevron_left_rounded,
                 tooltip: 'Anterior',
@@ -283,10 +328,9 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                 onTap: () => _scrollToIndex(
                   _focusedIndex - 1,
                   posterStride,
-                  rosterCount,
+                  visibleCount,
                 ),
               ),
-              const SizedBox(width: 4),
               _CarouselNavArrow(
                 icon: Icons.chevron_right_rounded,
                 tooltip: 'Siguiente',
@@ -294,12 +338,90 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                 onTap: () => _scrollToIndex(
                   _focusedIndex + 1,
                   posterStride,
-                  rosterCount,
+                  visibleCount,
                 ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildRarityFilterStrip({
+    required List<CharacterModel> allHeroes,
+    required bool compact,
+  }) {
+    final filters = <(CharacterRarity?, String, Color)>[
+      (null, 'Todos (${allHeroes.length})', WesternCartoonTheme.sheriffGold),
+      (
+        CharacterRarity.common,
+        'Comunes',
+        SlotMachineOverlay.rarityColor(CharacterRarity.common),
+      ),
+      (
+        CharacterRarity.rare,
+        'Raros',
+        SlotMachineOverlay.rarityColor(CharacterRarity.rare),
+      ),
+      (
+        CharacterRarity.epic,
+        'Épicos',
+        SlotMachineOverlay.rarityColor(CharacterRarity.epic),
+      ),
+      (
+        CharacterRarity.legendary,
+        'Legendarios',
+        SlotMachineOverlay.rarityColor(CharacterRarity.legendary),
+      ),
+    ];
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            for (final (rarity, label, accent) in filters)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: GestureDetector(
+                  onTap: () => _applyRarityFilter(rarity),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 120),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 9 : 12,
+                      vertical: compact ? 3 : 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _selectedRarityFilter == rarity
+                          ? accent
+                          : WesternCartoonTheme.saloonWoodDark.withValues(
+                              alpha: 0.90,
+                            ),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: _selectedRarityFilter == rarity
+                            ? WesternCartoonTheme.inkBlack
+                            : accent.withValues(alpha: 0.72),
+                        width: 2.0,
+                      ),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: _selectedRarityFilter == rarity
+                            ? WesternCartoonTheme.inkBlack
+                            : accent,
+                        fontWeight: FontWeight.w900,
+                        fontSize: compact ? 11 : 12.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -311,12 +433,13 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     required VoidCallback onFocusTap,
   }) {
     final meta = widget.game.metaProgression;
-    final unlocked = hero.isPlayableMvp && meta.isCharacterUnlocked(hero.id);
+    final unlocked = meta.isCharacterUnlocked(hero.id);
     final isSelected = unlocked && meta.selectedCharacterId == hero.id;
-    final canAfford = hero.isPlayableMvp && meta.totalGold >= hero.unlockCost;
+    final rarityAccent = SlotMachineOverlay.rarityColor(hero.rarity);
+    final rarityBg = SlotMachineOverlay.rarityBadgeBackground(hero.rarity);
     final (weaponName, weaponIcon) = _resolveWeaponDisplay(hero);
 
-    final portraitHeight = compact ? 100.0 : 152.0;
+    final portraitHeight = compact ? 96.0 : 146.0;
 
     return GestureDetector(
       onTap: onFocusTap,
@@ -325,41 +448,134 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           border: isSelected
-              ? Border.all(color: WesternCartoonTheme.sheriffGold, width: 3.5)
+              ? Border.all(color: WesternCartoonTheme.sheriffGold, width: 3.6)
               : isFocused
-              ? Border.all(
-                  color: WesternCartoonTheme.parchmentCream.withValues(
-                    alpha: 0.65,
-                  ),
-                  width: 2.0,
-                )
-              : null,
+              ? Border.all(color: rarityAccent, width: 2.6)
+              : Border.all(
+                  color: rarityAccent.withValues(alpha: 0.55),
+                  width: 1.8,
+                ),
           boxShadow: WesternCartoonTheme.hardCartoonShadow,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
           child: Stack(
             children: <Widget>[
-              // Authentic Wanted Poster Frame PNG (`wanted_poster_frame.png`)
-              const Positioned.fill(
+              // Base Parchment Fallback Backing
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: WesternCartoonTheme.wantedPosterDecoration(
+                    borderRadius: 0,
+                  ),
+                ),
+              ),
+
+              // Rarity Wanted Poster Frame Artwork (`wanted_frame_*.png`)
+              Positioned.fill(
                 child: WesternAssetImage(
-                  assetPath: AssetPaths.wantedPosterFrame,
+                  assetPath: hero.rarity.wantedFrameAsset,
                   fit: BoxFit.fill,
+                  fallbackIcon: Icons.badge_rounded,
                 ),
               ),
 
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  compact ? 14 : 18,
-                  compact ? 38 : 48,
-                  compact ? 14 : 18,
-                  compact ? 12 : 16,
+                  compact ? 13 : 17,
+                  compact ? 10 : 14,
+                  compact ? 13 : 17,
+                  compact ? 11 : 15,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    // Portrait Window + Status Stamps
+                    // Top Poster Rarity + Status Strip
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: <Widget>[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: rarityBg,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: rarityAccent, width: 1.8),
+                          ),
+                          child: Text(
+                            hero.rarity.displayLabel,
+                            style: WesternCartoonTheme.outlinedLabelStyle(
+                              fontSize: compact ? 10 : 11,
+                              color: rarityAccent,
+                            ),
+                          ),
+                        ),
+                        if (isSelected)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: WesternCartoonTheme.cactusGreen,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: WesternCartoonTheme.inkBlack,
+                                width: 1.8,
+                              ),
+                            ),
+                            child: Text(
+                              'SELECCIONADO',
+                              style: WesternCartoonTheme.outlinedLabelStyle(
+                                fontSize: 9.5,
+                              ),
+                            ),
+                          )
+                        else if (!unlocked)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: WesternCartoonTheme.inkBlack.withValues(
+                                alpha: 0.85,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: rarityAccent.withValues(alpha: 0.7),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.lock_rounded,
+                                  size: 11,
+                                  color: rarityAccent,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  'BLOQUEADO',
+                                  style: WesternCartoonTheme.outlinedLabelStyle(
+                                    fontSize: 9.5,
+                                    color: WesternCartoonTheme.parchmentAged,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: compact ? 5 : 8),
+
+                    // Portrait Window (Full Color when Unlocked, Mysterious Dark Silhouette when Locked)
                     SizedBox(
                       height: portraitHeight,
                       child: Stack(
@@ -369,138 +585,104 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                             width: portraitHeight,
                             height: portraitHeight,
                             decoration: BoxDecoration(
-                              color: WesternCartoonTheme.desertSandLight,
+                              gradient: unlocked
+                                  ? const LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: <Color>[
+                                        WesternCartoonTheme.desertSandLight,
+                                        WesternCartoonTheme.desertSandMid,
+                                      ],
+                                    )
+                                  : LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: <Color>[
+                                        rarityBg,
+                                        const Color(0xFF2B180E),
+                                      ],
+                                    ),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: WesternCartoonTheme.inkBlack,
+                                color: unlocked
+                                    ? WesternCartoonTheme.inkBlack
+                                    : rarityAccent,
                                 width: 2.8,
                               ),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(11),
-                              child: ColorFiltered(
-                                colorFilter: (!unlocked || !hero.isPlayableMvp)
-                                    ? ColorFilter.mode(
-                                        WesternCartoonTheme.saloonWoodDark
-                                            .withValues(alpha: 0.30),
-                                        BlendMode.darken,
-                                      )
-                                    : const ColorFilter.mode(
-                                        Colors.transparent,
-                                        BlendMode.dst,
-                                      ),
-                                child: Image.asset(
-                                  hero.portraitFlutterPath,
-                                  fit: BoxFit.cover,
-                                  cacheWidth: 512,
-                                  cacheHeight: 512,
-                                ),
-                              ),
+                              child: unlocked
+                                  ? WesternAssetImage(
+                                      assetPath: hero.portraitAsset,
+                                      fit: BoxFit.cover,
+                                      fallbackIcon: Icons.person_rounded,
+                                    )
+                                  : Stack(
+                                      fit: StackFit.expand,
+                                      children: <Widget>[
+                                        ColorFiltered(
+                                          colorFilter: const ColorFilter.matrix(
+                                            <double>[
+                                              0.06, 0.11, 0.03, 0, 6,
+                                              0.04, 0.08, 0.02, 0, 4,
+                                              0.03, 0.05, 0.02, 0, 3,
+                                              0, 0, 0, 1, 0,
+                                            ],
+                                          ),
+                                          child: WesternAssetImage(
+                                            assetPath: hero.portraitAsset,
+                                            fit: BoxFit.cover,
+                                            fallbackIcon: Icons.person_rounded,
+                                          ),
+                                        ),
+                                        Center(
+                                          child: Text(
+                                            '???',
+                                            style: WesternCartoonTheme
+                                                .outlinedDisplayStyle(
+                                                  fontSize: compact ? 22 : 28,
+                                                  color: rarityAccent
+                                                      .withValues(alpha: 0.90),
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                             ),
                           ),
-                          if (isSelected)
+                          if (!unlocked)
                             Positioned(
-                              top: 4,
-                              right: 4,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: WesternCartoonTheme.cactusGreen,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: WesternCartoonTheme.inkBlack,
-                                    width: 2.0,
-                                  ),
-                                ),
-                                child: Text(
-                                  'SELECCIONADO',
-                                  style: WesternCartoonTheme.outlinedLabelStyle(
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (!hero.isPlayableMvp)
-                            Transform.rotate(
-                              angle: -0.18,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: WesternCartoonTheme.banditCrimson
-                                      .withValues(alpha: 0.94),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: WesternCartoonTheme.inkBlack,
-                                    width: 2.6,
-                                  ),
-                                ),
-                                child: Text(
-                                  'PRÓXIMAMENTE',
-                                  style: WesternCartoonTheme.outlinedDisplayStyle(
-                                    fontSize: compact ? 13 : 15,
-                                    color: WesternCartoonTheme.sheriffGold,
-                                    letterSpacing: 1.1,
-                                  ),
-                                ),
-                              ),
-                            )
-                          else if (!unlocked)
-                            Positioned(
-                              bottom: 4,
+                              bottom: 3,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
-                                  vertical: 3,
+                                  vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
                                   color: WesternCartoonTheme.inkBlack
-                                      .withValues(alpha: 0.85),
+                                      .withValues(alpha: 0.88),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: WesternCartoonTheme.sheriffGold,
-                                    width: 1.8,
+                                    color: rarityAccent,
+                                    width: 1.6,
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    const Icon(
-                                      Icons.lock_rounded,
-                                      size: 13,
-                                      color: WesternCartoonTheme.sheriffGold,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    const WesternAssetImage(
-                                      assetPath: AssetPaths.iconGoldCoin,
-                                      width: 14,
-                                      height: 14,
-                                    ),
-                                    const SizedBox(width: 3),
-                                    Text(
-                                      '${hero.unlockCost} ORO',
-                                      style: WesternCartoonTheme
-                                          .outlinedLabelStyle(
-                                            fontSize: 11,
-                                            color:
-                                                WesternCartoonTheme.sheriffGold,
-                                          ),
-                                    ),
-                                  ],
+                                child: Text(
+                                  'SILUETA MISTERIOSA',
+                                  style: WesternCartoonTheme.outlinedLabelStyle(
+                                    fontSize: 9.5,
+                                    color: rarityAccent,
+                                  ),
                                 ),
                               ),
                             ),
                         ],
                       ),
                     ),
-                    SizedBox(height: compact ? 6 : 8),
+                    SizedBox(height: compact ? 5 : 8),
 
-                    // Cowboy Name & Subtitle
+                    // Cowboy Name & Subtitle (or Mysterious Identity if Locked)
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 8,
@@ -508,7 +690,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                       ),
                       decoration: BoxDecoration(
                         color: WesternCartoonTheme.parchmentCream.withValues(
-                          alpha: 0.92,
+                          alpha: 0.93,
                         ),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
@@ -519,31 +701,35 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                       child: Column(
                         children: <Widget>[
                           Text(
-                            hero.name,
+                            unlocked ? hero.name : 'VAQUERO MISTERIOSO',
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: WesternCartoonTheme.inkBlack,
                               fontWeight: FontWeight.w900,
-                              fontSize: compact ? 15 : 17.5,
+                              fontSize: compact ? 14.5 : 17,
                             ),
                           ),
                           Text(
-                            hero.title,
+                            unlocked
+                                ? hero.title
+                                : 'Rareza ${hero.rarity.displayLabel} • Solo en Tragaperras',
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: WesternCartoonTheme.saloonWoodMid,
                               fontWeight: FontWeight.w800,
-                              fontSize: compact ? 11 : 12,
+                              fontSize: compact ? 10.5 : 11.5,
                             ),
                           ),
                           if (!compact) ...<Widget>[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Text(
-                              hero.lore,
+                              unlocked
+                                  ? hero.lore
+                                  : 'Jala la palanca en la Tragaperras de la Cantina para reclutar a este forajido.',
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -551,7 +737,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                                 color: WesternCartoonTheme.saloonWoodDark,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 11,
-                                height: 1.2,
+                                height: 1.18,
                               ),
                             ),
                           ],
@@ -560,7 +746,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                     ),
                     SizedBox(height: compact ? 5 : 7),
 
-                    // Starting Weapon (64x64 icon)
+                    // Starting Weapon Box
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -586,11 +772,23 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                               color: WesternCartoonTheme.saloonWoodMid,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: WesternCartoonTheme.sheriffGold,
+                                color: unlocked
+                                    ? WesternCartoonTheme.sheriffGold
+                                    : rarityAccent,
                                 width: 1.6,
                               ),
                             ),
-                            child: WesternAssetImage(assetPath: weaponIcon),
+                            child: unlocked
+                                ? WesternAssetImage(assetPath: weaponIcon)
+                                : ColorFiltered(
+                                    colorFilter: const ColorFilter.mode(
+                                      Color(0xFF1A0F0A),
+                                      BlendMode.srcATop,
+                                    ),
+                                    child: WesternAssetImage(
+                                      assetPath: weaponIcon,
+                                    ),
+                                  ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -607,7 +805,7 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                                   ),
                                 ),
                                 Text(
-                                  weaponName,
+                                  unlocked ? weaponName : 'Arma Secreta (???)',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -653,7 +851,9 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  'PASIVA: ${hero.passive.name}',
+                                  unlocked
+                                      ? 'PASIVA: ${hero.passive.name}'
+                                      : 'PASIVA: ???',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -667,7 +867,9 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            hero.passive.description,
+                            unlocked
+                                ? hero.passive.description
+                                : 'Reclútalo en la Tragaperras para desvelar su habilidad pasiva.',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -690,46 +892,39 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                       children: <Widget>[
                         _HeroStatChip(
                           label: 'HP',
-                          value: '${hero.stats.maxHp.round()}',
+                          value: unlocked ? '${hero.stats.maxHp.round()}' : '?',
                         ),
                         _HeroStatChip(
                           label: 'VEL',
-                          value: '${hero.stats.moveSpeed.round()}',
+                          value: unlocked
+                              ? '${hero.stats.moveSpeed.round()}'
+                              : '?',
                         ),
                         _HeroStatChip(
                           label: 'DAÑO',
-                          value:
-                              '${(hero.stats.damageMultiplier * 100).round()}%',
+                          value: unlocked
+                              ? '${(hero.stats.damageMultiplier * 100).round()}%'
+                              : '?',
                         ),
                         _HeroStatChip(
                           label: 'CRÍT',
-                          value: '${(hero.stats.critChance * 100).round()}%',
+                          value: unlocked
+                              ? '${(hero.stats.critChance * 100).round()}%'
+                              : '?',
                         ),
                       ],
                     ),
                     SizedBox(height: compact ? 6 : 10),
 
-                    // Poster Action Button(s)
-                    if (!hero.isPlayableMvp)
-                      const WesternPlankButton(
-                        label: 'PRÓXIMAMENTE',
-                        icon: Icons.hourglass_bottom_rounded,
-                        width: double.infinity,
-                        compact: true,
-                        onPressed: null,
-                      )
-                    else if (!unlocked)
+                    // Poster Action Button (Zero direct gold unlock!)
+                    if (!unlocked)
                       WesternPlankButton(
-                        label: 'DESBLOQUEAR',
-                        goldCost: hero.unlockCost,
-                        fillColor: canAfford
-                            ? WesternCartoonTheme.sunsetOrange
-                            : WesternCartoonTheme.saloonWoodDark,
+                        label: 'IR A TRAGAPERRAS',
+                        icon: Icons.casino_rounded,
+                        fillColor: WesternCartoonTheme.evolvedViolet,
                         width: double.infinity,
                         compact: true,
-                        onPressed: canAfford
-                            ? () => meta.unlockCharacter(hero)
-                            : null,
+                        onPressed: widget.game.openSlotMachine,
                       )
                     else if (isSelected)
                       WesternPlankButton(

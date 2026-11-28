@@ -1,13 +1,12 @@
 # HighNoonGame
 
-> God node · 20 connections · `lib/game/high_noon_game.dart`
+> God node · 21 connections · `lib/game/high_noon_game.dart`
 
 **Community:** [HighNoonGame](HighNoonGame.md)
 
 ## Connections by Relation
 
 ### calls
-- FireEmbers `EXTRACTED`
 - EnemyDeathBurst `EXTRACTED`
 
 ### defines
@@ -18,6 +17,7 @@
 - _TestHarnessGame `EXTRACTED`
 - _Phase4HarnessGame `EXTRACTED`
 - _Phase5UiHarnessGame `EXTRACTED`
+- _Phase6HarnessGame `EXTRACTED`
 
 ### mixes_in
 - HasCollisionDetection `EXTRACTED`
@@ -25,10 +25,11 @@
 
 ### references
 - [player_component.dart](player_component.dart.md) `EXTRACTED`
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) `EXTRACTED`
-- [main_menu_overlay.dart](main_menu_overlay.dart.md) `EXTRACTED`
-- [pause_overlay.dart](pause_overlay.dart.md) `EXTRACTED`
+- [slot_machine_overlay.dart](slot_machine_overlay.dart.md) `EXTRACTED`
 - [character_select_overlay.dart](character_select_overlay.dart.md) `EXTRACTED`
+- [main_menu_overlay.dart](main_menu_overlay.dart.md) `EXTRACTED`
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) `EXTRACTED`
+- [pause_overlay.dart](pause_overlay.dart.md) `EXTRACTED`
 - [main.dart](main.dart.md) `EXTRACTED`
 - [cantina_overlay.dart](cantina_overlay.dart.md) `EXTRACTED`
 - [level_up_overlay.dart](level_up_overlay.dart.md) `EXTRACTED`

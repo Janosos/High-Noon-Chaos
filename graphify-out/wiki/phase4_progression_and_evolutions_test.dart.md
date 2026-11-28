@@ -7,8 +7,8 @@
 - **phase4_progression_and_evolutions_test.dart** (34 connections) — `test/phase4_progression_and_evolutions_test.dart`
 - **package:flutter/widgets.dart** (3 connections)
 - **required int frames,
-  Duration** (2 connections)
-- **return** (2 connections)
+  Duration** (3 connections)
+- **return** (3 connections)
 - **package:high_noon_chaos/game/components/pickup_component.dart** (1 connections)
 - **addGold** (1 connections) — `test/phase4_progression_and_evolutions_test.dart`
 - **charCatalog** (1 connections) — `test/phase4_progression_and_evolutions_test.dart`
@@ -30,13 +30,13 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (8 shared connections)
+- [widget_test.dart](widget_test.dart.md) (7 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (4 shared connections)
 - [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (3 shared connections)
 - [List](List.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -44,7 +44,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 38 (100%)
+- EXTRACTED: 40 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

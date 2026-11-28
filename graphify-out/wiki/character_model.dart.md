@@ -1,47 +1,48 @@
 # character_model.dart
 
-> 61 nodes · cohesion 0.03
+> 100 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **character_model.dart** (68 connections) — `lib/models/character_model.dart`
+- **character_model.dart** (110 connections) — `lib/models/character_model.dart`
 - **dart:convert** (2 connections)
-- **CharacterModel** (2 connections) — `lib/models/character_model.dart`
+- **CharacterStats get** (1 connections)
 - **all** (1 connections) — `lib/models/character_model.dart`
 - **areaRadiusBonus** (1 connections) — `lib/models/character_model.dart`
 - **armor** (1 connections) — `lib/models/character_model.dart`
 - **attackSpeedMultiplier** (1 connections) — `lib/models/character_model.dart`
+- **baseStats** (1 connections) — `lib/models/character_model.dart`
 - **_byId** (1 connections) — `lib/models/character_model.dart`
+- **byRarity** (1 connections) — `lib/models/character_model.dart`
 - **CharacterPassive** (1 connections) — `lib/models/character_model.dart`
 - **CharacterStats** (1 connections) — `lib/models/character_model.dart`
 - **critChance** (1 connections) — `lib/models/character_model.dart`
+- **crossWeaponGoldCost** (1 connections) — `lib/models/character_model.dart`
 - **damageMultiplier** (1 connections) — `lib/models/character_model.dart`
 - **description** (1 connections) — `lib/models/character_model.dart`
+- **displayLabel** (1 connections) — `lib/models/character_model.dart`
 - **dodgeChance** (1 connections) — `lib/models/character_model.dart`
+- **dropWeight** (1 connections) — `lib/models/character_model.dart`
+- **duplicateTokens** (1 connections) — `lib/models/character_model.dart`
 - **enemyDensityBonus** (1 connections) — `lib/models/character_model.dart`
-- **expansionRoster** (1 connections) — `lib/models/character_model.dart`
 - **fallback** (1 connections) — `lib/models/character_model.dart`
 - **fiestaShockwaveEveryNShots** (1 connections) — `lib/models/character_model.dart`
 - **fromJson** (1 connections) — `lib/models/character_model.dart`
 - **fromJsonString** (1 connections) — `lib/models/character_model.dart`
-- **goldMultiplierBonus** (1 connections) — `lib/models/character_model.dart`
-- **hasDodge** (1 connections) — `lib/models/character_model.dart`
-- **hasFiestaShockwave** (1 connections) — `lib/models/character_model.dart`
-- **hasStationaryFocus** (1 connections) — `lib/models/character_model.dart`
-- **hasUnchainedFury** (1 connections) — `lib/models/character_model.dart`
-- *... and 36 more nodes in this community*
+- *... and 75 more nodes in this community*
 
 ## Relationships
 
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (2 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+- [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -49,7 +50,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 70 (100%)
+- EXTRACTED: 111 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

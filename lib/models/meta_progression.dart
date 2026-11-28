@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -79,12 +81,11 @@ enum CantinaUpgradeType {
   final int costStep;
   final double bonusPerLevel;
 
-  /// Cost to upgrade from [currentLevel] to `currentLevel + 1`.
   int costForNextLevel(int currentLevel) =>
       baseCost + (currentLevel * costStep);
 }
 
-/// Signature weapon/ability belonging to one of the 7 cowboys that OTHER
+/// Signature weapon/ability belonging to any of the 29 cowboys that OTHER
 /// cowboys can purchase in their own Cantina so it can appear randomly in
 /// Level-Up Poker cards during runs.
 class CantinaCrossWeaponOffer {
@@ -132,7 +133,7 @@ class CantinaCrossWeaponOffer {
       ownerCharacterName: 'El Tipo Sin Apodo',
       description: 'Añade el rifle perforante de alto calibre a tu baraja.',
       iconAsset: AssetPaths.iconRifleFrancotirador,
-      goldCost: 400,
+      goldCost: 450,
     ),
     CantinaCrossWeaponOffer(
       weaponId: WeaponDefinition.idDobleRevolver,
@@ -150,7 +151,7 @@ class CantinaCrossWeaponOffer {
       ownerCharacterName: 'Gringo el Camaleón',
       description: 'Añade el latigazo atrae-botín de Gringo a tus cartas.',
       iconAsset: AssetPaths.iconLenguetazoRapido,
-      goldCost: 500,
+      goldCost: 600,
     ),
     CantinaCrossWeaponOffer(
       weaponId: WeaponDefinition.idEstucheLanzacohetes,
@@ -159,7 +160,7 @@ class CantinaCrossWeaponOffer {
       ownerCharacterName: 'El Mariachi Solitario',
       description: 'Añade los cohetes explosivos del Mariachi a tu baraja.',
       iconAsset: AssetPaths.iconEstucheLanzacohetes,
-      goldCost: 550,
+      goldCost: 600,
     ),
     CantinaCrossWeaponOffer(
       weaponId: WeaponDefinition.idCadenaDeFuego,
@@ -168,7 +169,205 @@ class CantinaCrossWeaponOffer {
       ownerCharacterName: 'El Jinete Calavera',
       description: 'Añade la cadena ígnea orbital del Jinete a tus cartas.',
       iconAsset: AssetPaths.iconCadenaDeFuego,
-      goldCost: 650,
+      goldCost: 800,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idEscopetaRecortada,
+      weaponName: 'Escopeta Recortada',
+      ownerCharacterId: CharacterModel.idJuanMarston,
+      ownerCharacterName: 'Juan Marstón',
+      description: 'Perdigonazo corto de alto empuje en tus cartas.',
+      iconAsset: AssetPaths.iconEscopetaRecortada,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idGritoYodel,
+      weaponName: 'Grito Yodel',
+      ownerCharacterId: CharacterModel.idVaqueritaYodel,
+      ownerCharacterName: 'La Vaquerita Yodel',
+      description: 'Ondas sónicas circulares de la Vaquerita en tu baraja.',
+      iconAsset: AssetPaths.iconGritoYodel,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idDoblesPistolasRetroceso,
+      weaponName: 'Dobles Pistolas de Retroceso',
+      ownerCharacterId: CharacterModel.idSamBigotes,
+      ownerCharacterName: 'Sam Bigotes',
+      description: 'Disparos explosivos con impulso de retroceso.',
+      iconAsset: AssetPaths.iconDoblesPistolasRetroceso,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idEscopetaAbanico,
+      weaponName: 'Escopeta de Abanico',
+      ownerCharacterId: CharacterModel.idCormanoRosa,
+      ownerCharacterName: 'Cormano Rosa',
+      description: 'Abanico ancho de 5 perdigones rosados.',
+      iconAsset: AssetPaths.iconEscopetaAbanico,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idRafagaSeisBalas,
+      weaponName: 'Ráfaga de 6 Balas',
+      ownerCharacterId: CharacterModel.idPoltGalan,
+      ownerCharacterName: 'Polt el Galán',
+      description: 'Descarga veloz de 6 balas en línea recta.',
+      iconAsset: AssetPaths.iconRafagaSeisBalas,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idRifleRepeticion,
+      weaponName: 'Rifle de Repetición',
+      ownerCharacterId: CharacterModel.idSaraFuria,
+      ownerCharacterName: 'Sara Furia',
+      description: 'Rifle de palanca veloz y perforante.',
+      iconAsset: AssetPaths.iconRifleRepeticion,
+      goldCost: 300,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idDisparoRelampago,
+      weaponName: 'Disparo Relámpago',
+      ownerCharacterId: CharacterModel.idLucasSuertudo,
+      ownerCharacterName: 'Lucas el Suertudo',
+      description: 'Tiro supersónico instantáneo de precisión.',
+      iconAsset: AssetPaths.iconDisparoRelampago,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idGranadaCegadora,
+      weaponName: 'Granada Cegadora',
+      ownerCharacterId: CharacterModel.idJessieMediodia,
+      ownerCharacterName: 'Jessie Mediodía',
+      description: 'Granada de luz que daña y aturde hordas.',
+      iconAsset: AssetPaths.iconGranadaCegadora,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idGarrasYMordidas,
+      weaponName: 'Garras y Mordidas',
+      ownerCharacterId: CharacterModel.idChupacabras,
+      ownerCharacterName: 'El Chupacabras',
+      description: 'Zarpazos feroces cuerpo a cuerpo en área.',
+      iconAsset: AssetPaths.iconGarrasMordidas,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idBolsasDineroExplosivas,
+      weaponName: 'Bolsas de Dinero Explosivas',
+      ownerCharacterId: CharacterModel.idDonPlanes,
+      ownerCharacterName: 'Don Planes',
+      description: 'Bolsas cargadas de monedas y pólvora.',
+      iconAsset: AssetPaths.iconBolsasDineroExplosivas,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idBanjoRevolverEspejo,
+      weaponName: 'Banjo y Revólver de Espejo',
+      ownerCharacterId: CharacterModel.idBusterCantante,
+      ownerCharacterName: 'Buster el Cantante',
+      description: 'Balas cantarinas con rebote de espejo.',
+      iconAsset: AssetPaths.iconBanjoRevolverEspejo,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idBalasDePlata,
+      weaponName: 'Balas de Plata',
+      ownerCharacterId: CharacterModel.idVaqueroAntifaz,
+      ownerCharacterName: 'El Vaquero Antifaz',
+      description: 'Proyectiles de plata pura perforantes.',
+      iconAsset: AssetPaths.iconBalasDePlata,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idWinchesterGiratorio,
+      weaponName: 'Winchester Giratorio',
+      ownerCharacterId: CharacterModel.idGalloTuerto,
+      ownerCharacterName: 'Gallo Tuerto',
+      description: 'Carabina giratoria de alto impacto.',
+      iconAsset: AssetPaths.iconWinchesterGiratorio,
+      goldCost: 450,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idEspadaYLatigo,
+      weaponName: 'Espada y Látigo',
+      ownerCharacterId: CharacterModel.idElZorrillo,
+      ownerCharacterName: 'El Zorrillo',
+      description: 'Estocadas de florete y chasquido de látigo.',
+      iconAsset: AssetPaths.iconEspadaYLatigo,
+      goldCost: 600,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idPatinetaFlotante,
+      weaponName: 'Patineta Flotante',
+      ownerCharacterId: CharacterModel.idMartinFuturo,
+      ownerCharacterName: 'Martín del Futuro',
+      description: 'Tabla futurista orbital con daño de contacto.',
+      iconAsset: AssetPaths.iconPatinetaFlotante,
+      goldCost: 600,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idMonedaDeRebote,
+      weaponName: 'Moneda de Rebote',
+      ownerCharacterId: CharacterModel.idFierroNegro,
+      ownerCharacterName: 'Fierro Negro',
+      description: 'Monedas aéreas que desvían disparos críticos.',
+      iconAsset: AssetPaths.iconMonedaDeRebote,
+      goldCost: 600,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idDobleDerringer,
+      weaponName: 'Doble Derringer',
+      ownerCharacterId: CharacterModel.idDocFeriado,
+      ownerCharacterName: 'Doc Feriado',
+      description: 'Pistolas de bolsillo ultrarrápidas a quemarropa.',
+      iconAsset: AssetPaths.iconDobleDerringer,
+      goldCost: 600,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idPistolaFantasma,
+      weaponName: 'Pistola Fantasma',
+      ownerCharacterId: CharacterModel.idCaballoEntero,
+      ownerCharacterName: 'Caballo Entero',
+      description: 'Balas espectrales con curvatura teledirigida.',
+      iconAsset: AssetPaths.iconPistolaFantasma,
+      goldCost: 600,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idRevolverColosal,
+      weaponName: 'Revólver Colosal',
+      ownerCharacterId: CharacterModel.idTifonRojo,
+      ownerCharacterName: 'El Tifón Rojo',
+      description: 'Cañón largo colosal de impacto devastador.',
+      iconAsset: AssetPaths.iconRevolverColosal,
+      goldCost: 800,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idCanonBrazoCyborg,
+      weaponName: 'Cañón de Brazo Cyborg',
+      ownerCharacterId: CharacterModel.idBotasAcero,
+      ownerCharacterName: 'Botas de Acero',
+      description: 'Descargas cibernéticas de energía pesada.',
+      iconAsset: AssetPaths.iconCanonBrazoCyborg,
+      goldCost: 800,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idPistolaGalacticaPatada,
+      weaponName: 'Pistola Galáctica y Patada',
+      ownerCharacterId: CharacterModel.idEspikeEspacial,
+      ownerCharacterName: 'Espike el Espacial',
+      description: 'Ráfaga espacial combinada con patada marcial.',
+      iconAsset: AssetPaths.iconPistolaGalacticaPatada,
+      goldCost: 800,
+    ),
+    CantinaCrossWeaponOffer(
+      weaponId: WeaponDefinition.idDobleCarrilleraCarabina,
+      weaponName: 'Doble Carrillera / Carabina',
+      ownerCharacterId: CharacterModel.idDonCentauro,
+      ownerCharacterName: 'Don Centauro',
+      description: 'Andanada revolucionaria de carabina pesada.',
+      iconAsset: AssetPaths.iconDobleCarrilleraCarabina,
+      goldCost: 800,
     ),
   ];
 
@@ -197,6 +396,21 @@ class CantinaStatBonuses {
   final double moveSpeedMultiplierBonus;
   final double magnetMultiplierBonus;
   final double goldMultiplierBonus;
+}
+
+/// Summary of bonus rewards granted when the Slot Machine rolls a duplicate cowboy.
+class DuplicateSlotReward {
+  const DuplicateSlotReward({
+    required this.tokensAwarded,
+    this.upgradedStat,
+    this.newStatLevel = 0,
+    this.bonusGoldAwarded = 0,
+  });
+
+  final int tokensAwarded;
+  final CantinaUpgradeType? upgradedStat;
+  final int newStatLevel;
+  final int bonusGoldAwarded;
 }
 
 /// Persistent user settings for display, visual juice, and audio.
@@ -243,16 +457,17 @@ class DisplayAndAudioSettings {
 
 /// Persistent meta-progression store backed by `SharedPreferences`.
 ///
-/// Tracks:
-/// - Shared gold bank, unlocked cowboys, selected cowboy, career records, settings.
-/// - **Per-character Cantina stat levels** (`_cantinaLevelsByChar`).
-/// - **Per-character purchased cross-hero abilities/weapons** (`_unlockedCrossWeaponsByChar`)
-///   allowing other cowboys' signature starter weapons to appear randomly on
-///   Level-Up Poker cards during runs with that character.
+/// Direct per-character gold purchase is **eliminated**: cowboys are unlocked
+/// exclusively via `SaloonSlotMachineService` (`unlockCharacterFromSlot`).
 class MetaProgression extends ChangeNotifier {
   MetaProgression({SharedPreferences? preferences}) : _prefs = preferences;
 
+  static const int slotSpinGoldCost = 150;
+  static const int slotSpinTokenCost = 3;
+
   static const String _keyTotalGold = 'hnc_total_gold';
+  static const String _keyCasinoTokens = 'hnc_casino_tokens';
+  static const String _keyTotalSlotSpins = 'hnc_total_slot_spins';
   static const String _keyUnlockedCharacters = 'hnc_unlocked_characters';
   static const String _keySelectedCharacter = 'hnc_selected_character';
   static const String _keyBestSurvivalSeconds = 'hnc_best_survival_seconds';
@@ -274,12 +489,36 @@ class MetaProgression extends ChangeNotifier {
     CharacterModel.idGringoCamaleon,
     CharacterModel.idMariachiSolitario,
     CharacterModel.idJineteCalavera,
+    CharacterModel.idJuanMarston,
+    CharacterModel.idVaqueritaYodel,
+    CharacterModel.idSamBigotes,
+    CharacterModel.idCormanoRosa,
+    CharacterModel.idPoltGalan,
+    CharacterModel.idSaraFuria,
+    CharacterModel.idLucasSuertudo,
+    CharacterModel.idJessieMediodia,
+    CharacterModel.idChupacabras,
+    CharacterModel.idDonPlanes,
+    CharacterModel.idBusterCantante,
+    CharacterModel.idVaqueroAntifaz,
+    CharacterModel.idGalloTuerto,
+    CharacterModel.idElZorrillo,
+    CharacterModel.idMartinFuturo,
+    CharacterModel.idFierroNegro,
+    CharacterModel.idDocFeriado,
+    CharacterModel.idCaballoEntero,
+    CharacterModel.idTifonRojo,
+    CharacterModel.idBotasAcero,
+    CharacterModel.idEspikeEspacial,
+    CharacterModel.idDonCentauro,
   ];
 
   SharedPreferences? _prefs;
   bool _isLoaded = false;
 
   int _totalGold = 0;
+  int _casinoTokens = 0;
+  int _totalSlotSpins = 0;
   final Set<String> _unlockedCharacterIds = <String>{
     CharacterModel.idArturoMorgan,
   };
@@ -297,6 +536,8 @@ class MetaProgression extends ChangeNotifier {
 
   bool get isLoaded => _isLoaded;
   int get totalGold => _totalGold;
+  int get casinoTokens => _casinoTokens;
+  int get totalSlotSpins => _totalSlotSpins;
   Set<String> get unlockedCharacterIds =>
       Set<String>.unmodifiable(_unlockedCharacterIds);
   String get selectedCharacterId => _selectedCharacterId;
@@ -307,6 +548,10 @@ class MetaProgression extends ChangeNotifier {
   bool get screenShakeEnabled => _settings.screenShakeEnabled;
   bool get damageNumbersEnabled => _settings.showDamageNumbers;
   bool get virtualJoystickEnabled => _settings.virtualJoystickEnabled;
+
+  bool get canSpinWithTokens => _casinoTokens >= slotSpinTokenCost;
+  bool get canAffordSlotSpin =>
+      canSpinWithTokens || _totalGold >= slotSpinGoldCost;
 
   String get formattedBestTime {
     final totalSecs = _bestSurvivalSeconds.floor();
@@ -338,6 +583,8 @@ class MetaProgression extends ChangeNotifier {
     final prefs = _prefs!;
 
     _totalGold = prefs.getInt(_keyTotalGold) ?? 0;
+    _casinoTokens = prefs.getInt(_keyCasinoTokens) ?? 0;
+    _totalSlotSpins = prefs.getInt(_keyTotalSlotSpins) ?? 0;
 
     final savedUnlocked =
         prefs.getStringList(_keyUnlockedCharacters) ?? const <String>[];
@@ -365,7 +612,6 @@ class MetaProgression extends ChangeNotifier {
       for (final upgrade in CantinaUpgradeType.values) {
         final scopedKey = _charCantinaStatKey(charId, upgrade);
         var rawLvl = prefs.getInt(scopedKey);
-        // Migrate legacy global Cantina saves onto Arturo Morgán seamlessly.
         if (rawLvl == null && charId == CharacterModel.idArturoMorgan) {
           rawLvl = prefs.getInt(upgrade.storageKey);
         }
@@ -423,7 +669,6 @@ class MetaProgression extends ChangeNotifier {
       !isCantinaMaxed(type, characterId: characterId) &&
       _totalGold >= nextCantinaUpgradeCost(type, characterId: characterId);
 
-  /// Computes aggregated permanent Cantina stat bonuses for [characterId].
   CantinaStatBonuses statBonusesFor(String characterId) => CantinaStatBonuses(
     damageMultiplierBonus:
         cantinaLevel(CantinaUpgradeType.damage, characterId: characterId) *
@@ -442,11 +687,8 @@ class MetaProgression extends ChangeNotifier {
         CantinaUpgradeType.greed.bonusPerLevel,
   );
 
-  /// Aggregated Cantina stat bonuses for the currently selected cowboy.
   CantinaStatBonuses get statBonuses => statBonusesFor(_selectedCharacterId);
 
-  /// Purchases one permanent Cantina level of [type] for [characterId]
-  /// (defaults to [selectedCharacterId]).
   Future<bool> upgradeCantinaStat(
     CantinaUpgradeType type, {
     String? characterId,
@@ -478,8 +720,6 @@ class MetaProgression extends ChangeNotifier {
         _unlockedCrossWeaponsByChar[characterId] ?? const <String>{},
       );
 
-  /// Returns `true` if [weaponId] is either [characterId]'s innate starting
-  /// weapon or has been purchased in [characterId]'s Cantina.
   bool isCrossWeaponUnlockedFor({
     required String characterId,
     required String weaponId,
@@ -510,8 +750,6 @@ class MetaProgression extends ChangeNotifier {
     return _totalGold >= crossWeaponCost(weaponId);
   }
 
-  /// Unlocks another cowboy's signature [weaponId] inside [characterId]'s
-  /// personal Cantina so it can appear randomly in Poker cards during runs.
   Future<bool> unlockCrossWeapon({
     required String characterId,
     required String weaponId,
@@ -546,24 +784,80 @@ class MetaProgression extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // Character Unlock, Selection & Career Records
+  // Saloon Slot Machine Unlocks, Casino Tokens & Duplicate Compensation
   // ---------------------------------------------------------------------------
 
-  Future<bool> unlockCharacter(CharacterModel character) async {
-    if (!character.isPlayableMvp) {
+  /// Deducts either [slotSpinTokenCost] casino tokens (preferred) or
+  /// [slotSpinGoldCost] gold for one Saloon Slot Machine spin.
+  Future<bool> payForSlotSpin() async {
+    if (canSpinWithTokens) {
+      _casinoTokens -= slotSpinTokenCost;
+    } else if (_totalGold >= slotSpinGoldCost) {
+      _totalGold -= slotSpinGoldCost;
+    } else {
       return false;
     }
-    if (isCharacterUnlocked(character.id)) {
-      return true;
-    }
-    if (_totalGold < character.unlockCost) {
-      return false;
-    }
-    _totalGold -= character.unlockCost;
-    _unlockedCharacterIds.add(character.id);
+    _totalSlotSpins += 1;
     await _persistCore();
     notifyListeners();
     return true;
+  }
+
+  /// Persists a newly won character from the Saloon Slot Machine (zero direct
+  /// per-character gold price).
+  Future<bool> unlockCharacterFromSlot(String characterId) async {
+    final added = _unlockedCharacterIds.add(characterId);
+    _ensureCharStatMap(characterId);
+    await _persistCore();
+    notifyListeners();
+    return added;
+  }
+
+  /// Grants duplicate compensation when all cowboys of the rolled rarity are
+  /// already unlocked: awards Casino Tokens + a free permanent Cantina upgrade
+  /// level for [hero] (or bonus gold if all 5 stats are already maxed).
+  Future<DuplicateSlotReward> grantDuplicateSlotReward(
+    CharacterModel hero, {
+    required Random rng,
+  }) async {
+    final tokens = hero.rarity.duplicateTokens;
+    _casinoTokens += tokens;
+
+    final unmaxed = CantinaUpgradeType.values
+        .where((u) => !isCantinaMaxed(u, characterId: hero.id))
+        .toList(growable: false);
+
+    CantinaUpgradeType? upgradedType;
+    var nextLvl = 0;
+    var bonusGold = 0;
+
+    if (unmaxed.isNotEmpty) {
+      upgradedType = unmaxed[rng.nextInt(unmaxed.length)];
+      nextLvl = cantinaLevel(upgradedType, characterId: hero.id) + 1;
+      _ensureCharStatMap(hero.id)[upgradedType] = nextLvl;
+      await _prefs?.setInt(_charCantinaStatKey(hero.id, upgradedType), nextLvl);
+    } else {
+      bonusGold = 45 * tokens;
+      _totalGold += bonusGold;
+    }
+
+    await _persistCore();
+    notifyListeners();
+    return DuplicateSlotReward(
+      tokensAwarded: tokens,
+      upgradedStat: upgradedType,
+      newStatLevel: nextLvl,
+      bonusGoldAwarded: bonusGold,
+    );
+  }
+
+  Future<void> addCasinoTokens(int amount) async {
+    if (amount <= 0) {
+      return;
+    }
+    _casinoTokens += amount;
+    await _prefs?.setInt(_keyCasinoTokens, _casinoTokens);
+    notifyListeners();
   }
 
   Future<bool> selectCharacter(String characterId) async {
@@ -584,6 +878,15 @@ class MetaProgression extends ChangeNotifier {
       return;
     }
     _totalGold += amount;
+    await _prefs?.setInt(_keyTotalGold, _totalGold);
+    notifyListeners();
+  }
+
+  Future<void> deductRunGoldPenalty(int amount) async {
+    if (amount <= 0 || _totalGold <= 0) {
+      return;
+    }
+    _totalGold = max(0, _totalGold - amount);
     await _prefs?.setInt(_keyTotalGold, _totalGold);
     notifyListeners();
   }
@@ -634,6 +937,8 @@ class MetaProgression extends ChangeNotifier {
     };
 
     _totalGold = 0;
+    _casinoTokens = 0;
+    _totalSlotSpins = 0;
     _unlockedCharacterIds
       ..clear()
       ..add(CharacterModel.idArturoMorgan);
@@ -666,6 +971,8 @@ class MetaProgression extends ChangeNotifier {
       return;
     }
     await prefs.setInt(_keyTotalGold, _totalGold);
+    await prefs.setInt(_keyCasinoTokens, _casinoTokens);
+    await prefs.setInt(_keyTotalSlotSpins, _totalSlotSpins);
     await prefs.setStringList(
       _keyUnlockedCharacters,
       _unlockedCharacterIds.toList(growable: false),

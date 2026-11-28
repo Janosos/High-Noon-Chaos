@@ -46,48 +46,36 @@ void main() {
       AssetPaths.flutterPath(AssetPaths.creatorAvatar),
       'assets/images/ui/creator_janosos.png',
     );
-    expect(AssetPaths.allImages.length, 79);
+    expect(AssetPaths.allImages.length, 162);
   });
 
-  test('CharacterCatalog (all 7 playable) and WeaponCatalog parse JSON contracts cleanly', () {
+  test('CharacterCatalog (all 29 playable via Slot Machine) and WeaponCatalog parse JSON contracts cleanly', () {
     final charactersRaw = File('assets/data/characters.json').readAsStringSync();
     final charCatalog = CharacterCatalog.fromJsonString(charactersRaw);
-    expect(charCatalog.all.length, 7);
-    expect(charCatalog.playableMvp.length, 7);
-    expect(charCatalog.expansionRoster, isEmpty);
+    expect(charCatalog.all.length, 29);
+    expect(charCatalog.playableMvp.length, 29);
+    expect(charCatalog.slotMachinePool.length, 28);
     expect(
-      charCatalog.byId(CharacterModel.idArturoMorgan).unlockCost,
-      0,
+      charCatalog.byId(CharacterModel.idArturoMorgan).isUnlockedByDefault,
+      isTrue,
     );
     expect(
-      charCatalog.byId(CharacterModel.idComisarioLeno).unlockCost,
-      250,
+      charCatalog.byId(CharacterModel.idComisarioLeno).isUnlockedByDefault,
+      isFalse,
     );
     expect(
-      charCatalog.byId(CharacterModel.idTipoSinApodo).unlockCost,
-      500,
+      charCatalog.byId(CharacterModel.idJineteCalavera).rarity,
+      CharacterRarity.legendary,
     );
     expect(
-      charCatalog.byId(CharacterModel.idYangoDesencadenado).unlockCost,
-      750,
-    );
-    expect(
-      charCatalog.byId(CharacterModel.idGringoCamaleon).unlockCost,
-      900,
-    );
-    expect(
-      charCatalog.byId(CharacterModel.idMariachiSolitario).unlockCost,
-      1100,
-    );
-    expect(
-      charCatalog.byId(CharacterModel.idJineteCalavera).unlockCost,
-      1500,
+      charCatalog.byId(CharacterModel.idDonCentauro).rarity,
+      CharacterRarity.legendary,
     );
 
     final weaponsRaw =
         File('assets/data/weapons_evolutions.json').readAsStringSync();
     final weaponCatalog = WeaponCatalog.fromJsonString(weaponsRaw);
-    expect(weaponCatalog.starterWeapons.length, 7);
+    expect(weaponCatalog.starterWeapons.length, 29);
     expect(weaponCatalog.combinableBaseWeapons.length, 4);
     expect(weaponCatalog.evolvedWeapons.length, 4);
     expect(weaponCatalog.passives.length, 8);

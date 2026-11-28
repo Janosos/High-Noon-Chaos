@@ -1,45 +1,54 @@
 # P
 
-> God node · 41 connections · `tools/_art_core.py`
+> 29 nodes · cohesion 0.18
 
-**Community:** [CartoonCanvas](CartoonCanvas.md)
+## Key Concepts
 
-## Connections by Relation
+- **P** (57 connections) — `tools/_art_core.py`
+- **generate_expansion_22_assets.py** (37 connections) — `tools/generate_expansion_22_assets.py`
+- **with_alpha()** (32 connections) — `tools/_art_core.py`
+- **generate_slot_machine_ui()** (16 connections) — `tools/generate_expansion_22_assets.py`
+- **generate_expansion_22_portraits()** (14 connections) — `tools/generate_expansion_22_assets.py`
+- **load_western_font()** (12 connections) — `tools/_art_core.py`
+- **generate_expansion_22_weapons_and_projectiles()** (12 connections) — `tools/generate_expansion_22_assets.py`
+- **_generate_single_wanted_rarity_frame()** (12 connections) — `tools/generate_expansion_22_assets.py`
+- **_draw_reel_symbol()** (11 connections) — `tools/generate_expansion_22_assets.py`
+- **_render_expansion_hero_frame()** (11 connections) — `tools/generate_expansion_22_assets.py`
+- **save_rgba_png()** (11 connections) — `tools/generate_expansion_22_assets.py`
+- **Path** (9 connections)
+- **_finalize_portrait()** (8 connections) — `tools/generate_expansion_22_assets.py`
+- **_save_weapon_icon()** (7 connections) — `tools/generate_expansion_22_assets.py`
+- **generate_expansion_22_sheets()** (6 connections) — `tools/generate_expansion_22_assets.py`
+- **main()** (6 connections) — `tools/generate_expansion_22_assets.py`
+- **_new_weapon_icon()** (5 connections) — `tools/generate_expansion_22_assets.py`
+- **generate_rarity_wanted_frames()** (4 connections) — `tools/generate_expansion_22_assets.py`
+- **Image** (4 connections)
+- **ExpansionHeroSpec** (3 connections) — `tools/generate_expansion_22_assets.py`
+- **EP** (2 connections) — `tools/generate_expansion_22_assets.py`
+- **Load a bold Western-friendly display font with cross-platform fallback.** (1 connections) — `tools/_art_core.py`
+- **Wild West Cartoon 2D Master Color Palette.** (1 connections) — `tools/_art_core.py`
+- **Write a guaranteed Truecolor RGBA (`colorType == 6`) PNG with safety checks.** (1 connections) — `tools/generate_expansion_22_assets.py`
+- **Render one of the 5 64x64 slot reel icons on `c`.** (1 connections) — `tools/generate_expansion_22_assets.py`
+- *... and 4 more nodes in this community*
 
-### contains
-- _art_core.py `EXTRACTED`
+## Relationships
 
-### imports
-- _art_environment_and_ui.py `EXTRACTED`
-- _art_actors_and_portraits.py `EXTRACTED`
-- generate_8dir_character_sheets.py `EXTRACTED`
-- _art_weapons_and_projectiles.py `EXTRACTED`
+- [CartoonCanvas](CartoonCanvas.md) (44 shared connections)
+- [.finalize](finalize.md) (37 shared connections)
+- [math](math.md) (28 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (22 shared connections)
+- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (8 shared connections)
 
-### rationale_for
-- Wild West Cartoon 2D Master Color Palette. `EXTRACTED`
+## Source Files
 
-### uses
-- [generate_boss_sheriff_skull_sheet()](generate_boss_sheriff_skull_sheet.md) `INFERRED`
-- [generate_logo_high_noon_chaos()](generate_logo_high_noon_chaos.md) `INFERRED`
-- generate_all_projectiles_and_pickups() `INFERRED`
-- generate_arturo_morgan_sheet() `INFERRED`
-- generate_bandit_sheet() `INFERRED`
-- generate_skeleton_cowboy_sheet() `INFERRED`
-- generate_comisario_leno_sheet() `INFERRED`
-- generate_tipo_sin_apodo_sheet() `INFERRED`
-- generate_desert_mesa_parallax() `INFERRED`
-- generate_icon_gold_coin() `INFERRED`
-- generate_menu_desert_bg_if_needed() `INFERRED`
-- _draw_cowboy_boots_and_legs() `INFERRED`
-- generate_boss_scorpion_king_sheet() `INFERRED`
-- generate_mutant_cactus_sheet() `INFERRED`
-- generate_scorpion_sheet() `INFERRED`
-- generate_desert_props_sheet() `INFERRED`
-- generate_desert_sand_tile() `INFERRED`
-- generate_wanted_poster_frame() `INFERRED`
-- generate_all_portraits() `INFERRED`
-- generate_vulture_sheet() `INFERRED`
-- *…and 15 more `uses` connection(s) not listed (lowest-degree first to go)*
+- `tools/_art_core.py`
+- `tools/generate_expansion_22_assets.py`
+
+## Audit Trail
+
+- EXTRACTED: 142 (67%)
+- INFERRED: 71 (33%)
+- AMBIGUOUS: 0 (0%)
 
 ---
 

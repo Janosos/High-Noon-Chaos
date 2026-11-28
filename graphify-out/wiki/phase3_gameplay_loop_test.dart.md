@@ -1,15 +1,14 @@
 # phase3_gameplay_loop_test.dart
 
-> 23 nodes · cohesion 0.09
+> 22 nodes · cohesion 0.09
 
 ## Key Concepts
 
 - **phase3_gameplay_loop_test.dart** (43 connections) — `test/phase3_gameplay_loop_test.dart`
+- **CactusTurretComponent** (4 connections) — `lib/game/components/hazard_component.dart`
 - **package:high_noon_chaos/game/components/enemy_component.dart** (1 connections)
 - **package:high_noon_chaos/game/components/hazard_component.dart** (1 connections)
 - **package:high_noon_chaos/game/components/player_component.dart** (1 connections)
-- **package:high_noon_chaos/game/components/projectile_component.dart** (1 connections)
-- **package:high_noon_chaos/game/world/infinite_desert_map.dart** (1 connections)
 - **addGold** (1 connections) — `test/phase3_gameplay_loop_test.dart`
 - **charCatalog** (1 connections) — `test/phase3_gameplay_loop_test.dart`
 - **charRaw** (1 connections) — `test/phase3_gameplay_loop_test.dart`
@@ -30,21 +29,24 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (7 shared connections)
-- [PositionComponent](PositionComponent.md) (5 shared connections)
+- [widget_test.dart](widget_test.dart.md) (6 shared connections)
+- [PositionComponent](PositionComponent.md) (4 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (4 shared connections)
 - [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (3 shared connections)
 - [List](List.md) (3 shared connections)
+- [HasGameReference](HasGameReference.md) (2 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
 
 ## Source Files
 
+- `lib/game/components/hazard_component.dart`
 - `test/phase3_gameplay_loop_test.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 43 (100%)
+- EXTRACTED: 46 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

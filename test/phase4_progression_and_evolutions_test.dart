@@ -61,7 +61,7 @@ Future<_Phase4HarnessGame> _mountPhase4Game(WidgetTester tester) async {
   final weaponCatalog = WeaponCatalog.fromJsonString(weaponRaw);
 
   for (final hero in charCatalog.playableMvp) {
-    await meta.unlockCharacter(hero);
+    await meta.unlockCharacterFromSlot(hero.id);
   }
   await meta.selectCharacter(CharacterModel.idArturoMorgan);
 

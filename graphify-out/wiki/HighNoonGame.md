@@ -1,22 +1,23 @@
 # HighNoonGame
 
-> 8 nodes · cohesion 0.25
+> 9 nodes · cohesion 0.22
 
 ## Key Concepts
 
-- **HighNoonGame** (20 connections) — `lib/game/high_noon_game.dart`
+- **HighNoonGame** (21 connections) — `lib/game/high_noon_game.dart`
 - **EnemyDeathBurst** (2 connections)
 - **FlameGame** (2 connections) — `lib/game/high_noon_game.dart`
 - **_TestHarnessGame** (2 connections) — `test/phase3_gameplay_loop_test.dart`
 - **_Phase4HarnessGame** (2 connections) — `test/phase4_progression_and_evolutions_test.dart`
 - **_Phase5UiHarnessGame** (2 connections) — `test/phase5_ui_overlays_test.dart`
+- **_Phase6HarnessGame** (2 connections) — `test/phase6_expansion_and_slot_machine_test.dart`
 - **HasCollisionDetection** (1 connections)
 - **HasKeyboardHandlerComponents** (1 connections)
 
 ## Relationships
 
-- [PositionComponent](PositionComponent.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
@@ -34,10 +35,11 @@
 - `test/phase3_gameplay_loop_test.dart`
 - `test/phase4_progression_and_evolutions_test.dart`
 - `test/phase5_ui_overlays_test.dart`
+- `test/phase6_expansion_and_slot_machine_test.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 25 (100%)
+- EXTRACTED: 27 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

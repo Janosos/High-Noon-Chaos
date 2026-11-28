@@ -1,0 +1,42 @@
+# generate_8dir_character_sheets.py
+
+> 12 nodes · cohesion 0.24
+
+## Key Concepts
+
+- **generate_8dir_character_sheets.py** (18 connections) — `tools/generate_8dir_character_sheets.py`
+- **_render_hero_frame()** (11 connections) — `tools/generate_8dir_character_sheets.py`
+- **generate_new_character_weapon_assets()** (10 connections) — `tools/generate_8dir_character_sheets.py`
+- **pil** (8 connections)
+- **generate_all_8dir_hero_sheets()** (6 connections) — `tools/generate_8dir_character_sheets.py`
+- **sys** (4 connections)
+- **main()** (3 connections) — `tools/generate_8dir_character_sheets.py`
+- **dataclasses** (2 connections)
+- **HeroVisualSpec** (2 connections) — `tools/generate_8dir_character_sheets.py`
+- **Path** (2 connections)
+- **Image** (1 connections)
+- **Generates true 8-directional (512x512 RGBA = 8 rows x 8 cols of 64x64 frames)…** (1 connections) — `tools/generate_8dir_character_sheets.py`
+
+## Relationships
+
+- [P](P.md) (8 shared connections)
+- [.finalize](finalize.md) (8 shared connections)
+- [math](math.md) (7 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (6 shared connections)
+- [CartoonCanvas](CartoonCanvas.md) (5 shared connections)
+- [install_character_portraits.py](install_character_portraits.py.md) (1 shared connections)
+- [sync_graphify.py](sync_graphify.py.md) (1 shared connections)
+
+## Source Files
+
+- `tools/generate_8dir_character_sheets.py`
+
+## Audit Trail
+
+- EXTRACTED: 42 (81%)
+- INFERRED: 10 (19%)
+- AMBIGUOUS: 0 (0%)
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*

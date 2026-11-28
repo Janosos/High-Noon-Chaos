@@ -6,20 +6,39 @@ import 'package:high_noon_chaos/assets/asset_paths.dart';
 
 const List<int> _pngSignature = <int>[137, 80, 78, 71, 13, 10, 26, 10];
 
+const Set<String> _curatedClassicPortraits = <String>{
+  AssetPaths.portraitArturoMorgan,
+  AssetPaths.portraitComisarioLeno,
+  AssetPaths.portraitTipoSinApodo,
+  AssetPaths.portraitYangoDesencadenado,
+  AssetPaths.portraitGringoCamaleon,
+  AssetPaths.portraitMariachiSolitario,
+  AssetPaths.portraitJineteCalavera,
+};
+
 const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
-  // UI (11)
+  // UI, Vintage Slot Machine & Rarity Poster Frames (19)
   AssetPaths.logoHighNoonChaos: (800, 300),
   AssetPaths.creatorAvatar: (512, 512),
   AssetPaths.menuDesertBg: (1280, 720),
   AssetPaths.btnWoodPlank: (360, 96),
   AssetPaths.wantedPosterFrame: (360, 480),
+  AssetPaths.wantedFrameCommon: (360, 480),
+  AssetPaths.wantedFrameRare: (360, 480),
+  AssetPaths.wantedFrameEpic: (360, 480),
+  AssetPaths.wantedFrameLegendary: (360, 480),
+  AssetPaths.slotMachineCabinet: (640, 560),
+  AssetPaths.slotLeverBall: (96, 256),
+  AssetPaths.slotReelsSheet: (320, 64),
+  AssetPaths.iconCasinoToken: (64, 64),
   AssetPaths.pokerCardFrame: (300, 420),
   AssetPaths.pokerCardEvolved: (300, 420),
   AssetPaths.xpRailBar: (512, 48),
   AssetPaths.hpBarFrame: (256, 40),
   AssetPaths.iconGoldCoin: (64, 64),
   AssetPaths.iconSkullKill: (64, 64),
-  // Portraits (7 - 1254x1254 curated Western Cartoon cards in new_portraits/)
+
+  // Classic 7 Curated Portraits (1254x1254)
   AssetPaths.portraitArturoMorgan: (1254, 1254),
   AssetPaths.portraitComisarioLeno: (1254, 1254),
   AssetPaths.portraitTipoSinApodo: (1254, 1254),
@@ -27,11 +46,37 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.portraitGringoCamaleon: (1254, 1254),
   AssetPaths.portraitMariachiSolitario: (1254, 1254),
   AssetPaths.portraitJineteCalavera: (1254, 1254),
+
+  // Expansion 22 Curated Portraits (1254x1254 in new_character_portraits/)
+  AssetPaths.portraitJuanMarston: (1254, 1254),
+  AssetPaths.portraitVaqueritaYodel: (1254, 1254),
+  AssetPaths.portraitSamBigotes: (1254, 1254),
+  AssetPaths.portraitCormanoRosa: (1254, 1254),
+  AssetPaths.portraitPoltGalan: (1254, 1254),
+  AssetPaths.portraitSaraFuria: (1254, 1254),
+  AssetPaths.portraitLucasSuertudo: (1254, 1254),
+  AssetPaths.portraitJessieMediodia: (1254, 1254),
+  AssetPaths.portraitChupacabras: (1254, 1254),
+  AssetPaths.portraitDonPlanes: (1254, 1254),
+  AssetPaths.portraitBusterCantante: (1254, 1254),
+  AssetPaths.portraitVaqueroAntifaz: (1254, 1254),
+  AssetPaths.portraitGalloTuerto: (1254, 1254),
+  AssetPaths.portraitElZorrillo: (1254, 1254),
+  AssetPaths.portraitMartinFuturo: (1254, 1254),
+  AssetPaths.portraitFierroNegro: (1254, 1254),
+  AssetPaths.portraitDocFeriado: (1254, 1254),
+  AssetPaths.portraitCaballoEntero: (1254, 1254),
+  AssetPaths.portraitTifonRojo: (1254, 1254),
+  AssetPaths.portraitBotasAcero: (1254, 1254),
+  AssetPaths.portraitEspikeEspacial: (1254, 1254),
+  AssetPaths.portraitDonCentauro: (1254, 1254),
+
   // Environment (3)
   AssetPaths.desertSandTile: (256, 256),
   AssetPaths.desertMesaParallax: (1024, 256),
   AssetPaths.desertPropsSheet: (256, 64),
-  // Playable Character 8-Directional Spritesheets (7 - 512x512 = 8x8 cells)
+
+  // Playable Character 8-Directional Spritesheets (29 - 512x512 = 8x8 cells)
   AssetPaths.arturoMorganSheet: (512, 512),
   AssetPaths.comisarioLenoSheet: (512, 512),
   AssetPaths.tipoSinApodoSheet: (512, 512),
@@ -39,6 +84,29 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.gringoCamaleonSheet: (512, 512),
   AssetPaths.mariachiSolitarioSheet: (512, 512),
   AssetPaths.jineteCalaveraSheet: (512, 512),
+  AssetPaths.juanMarstonSheet: (512, 512),
+  AssetPaths.vaqueritaYodelSheet: (512, 512),
+  AssetPaths.samBigotesSheet: (512, 512),
+  AssetPaths.cormanoRosaSheet: (512, 512),
+  AssetPaths.poltGalanSheet: (512, 512),
+  AssetPaths.saraFuriaSheet: (512, 512),
+  AssetPaths.lucasSuertudoSheet: (512, 512),
+  AssetPaths.jessieMediodiaSheet: (512, 512),
+  AssetPaths.chupacabrasSheet: (512, 512),
+  AssetPaths.donPlanesSheet: (512, 512),
+  AssetPaths.busterCantanteSheet: (512, 512),
+  AssetPaths.vaqueroAntifazSheet: (512, 512),
+  AssetPaths.galloTuertoSheet: (512, 512),
+  AssetPaths.elZorrilloSheet: (512, 512),
+  AssetPaths.martinFuturoSheet: (512, 512),
+  AssetPaths.fierroNegroSheet: (512, 512),
+  AssetPaths.docFeriadoSheet: (512, 512),
+  AssetPaths.caballoEnteroSheet: (512, 512),
+  AssetPaths.tifonRojoSheet: (512, 512),
+  AssetPaths.botasAceroSheet: (512, 512),
+  AssetPaths.espikeEspacialSheet: (512, 512),
+  AssetPaths.donCentauroSheet: (512, 512),
+
   // Enemy & Boss Spritesheets (7)
   AssetPaths.banditSheet: (512, 64),
   AssetPaths.scorpionSheet: (512, 64),
@@ -47,7 +115,8 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.vultureSheet: (512, 64),
   AssetPaths.bossSheriffSkullSheet: (768, 96),
   AssetPaths.bossScorpionKingSheet: (768, 96),
-  // Weapon, Passive & Evolution Icons (23)
+
+  // Weapon, Passive & Evolution Icons (45 - 64x64)
   AssetPaths.iconRevolverAccionSimple: (64, 64),
   AssetPaths.iconLazoGiratorio: (64, 64),
   AssetPaths.iconRifleFrancotirador: (64, 64),
@@ -55,6 +124,28 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.iconLenguetazoRapido: (64, 64),
   AssetPaths.iconEstucheLanzacohetes: (64, 64),
   AssetPaths.iconCadenaDeFuego: (64, 64),
+  AssetPaths.iconEscopetaRecortada: (64, 64),
+  AssetPaths.iconGritoYodel: (64, 64),
+  AssetPaths.iconDoblesPistolasRetroceso: (64, 64),
+  AssetPaths.iconEscopetaAbanico: (64, 64),
+  AssetPaths.iconRafagaSeisBalas: (64, 64),
+  AssetPaths.iconRifleRepeticion: (64, 64),
+  AssetPaths.iconDisparoRelampago: (64, 64),
+  AssetPaths.iconGranadaCegadora: (64, 64),
+  AssetPaths.iconGarrasMordidas: (64, 64),
+  AssetPaths.iconBolsasDineroExplosivas: (64, 64),
+  AssetPaths.iconBanjoRevolverEspejo: (64, 64),
+  AssetPaths.iconBalasDePlata: (64, 64),
+  AssetPaths.iconWinchesterGiratorio: (64, 64),
+  AssetPaths.iconEspadaYLatigo: (64, 64),
+  AssetPaths.iconPatinetaFlotante: (64, 64),
+  AssetPaths.iconMonedaDeRebote: (64, 64),
+  AssetPaths.iconDobleDerringer: (64, 64),
+  AssetPaths.iconPistolaFantasma: (64, 64),
+  AssetPaths.iconRevolverColosal: (64, 64),
+  AssetPaths.iconCanonBrazoCyborg: (64, 64),
+  AssetPaths.iconPistolaGalacticaPatada: (64, 64),
+  AssetPaths.iconDobleCarrilleraCarabina: (64, 64),
   AssetPaths.iconDinamita: (64, 64),
   AssetPaths.iconBotellaTequila: (64, 64),
   AssetPaths.iconHerraduraSuerte: (64, 64),
@@ -71,7 +162,8 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.iconCoctelMolotov: (64, 64),
   AssetPaths.iconHerraduraMagnetica: (64, 64),
   AssetPaths.iconCactusGatling: (64, 64),
-  // Projectiles, Hazards & Pickups (21)
+
+  // Projectiles, Hazards, Pickups & Summons (30 = 21 classic + 9 expansion)
   AssetPaths.bullet: (32, 32),
   AssetPaths.sniperBullet: (48, 24),
   AssetPaths.rocketWarhead: (48, 24),
@@ -93,13 +185,22 @@ const Map<String, (int, int)> _expectedDimensions = <String, (int, int)>{
   AssetPaths.xpStarGold: (32, 32),
   AssetPaths.goldCoinPickup: (32, 32),
   AssetPaths.bossChest: (64, 64),
+  AssetPaths.shotgunPellet: (24, 24),
+  AssetPaths.silverBullet: (36, 20),
+  AssetPaths.ghostBullet: (36, 24),
+  AssetPaths.plasmaBolt: (40, 24),
+  AssetPaths.flashbangGrenade: (40, 40),
+  AssetPaths.moneyBagBomb: (48, 48),
+  AssetPaths.trickCoin: (32, 32),
+  AssetPaths.hoverboardDisc: (64, 36),
+  AssetPaths.stampedeHorse: (80, 64),
 };
 
 void main() {
-  test('All 79 AssetPaths.allImages exist as valid RGBA PNGs with exact dimensions', () {
+  test('All 162 AssetPaths.allImages exist as valid RGBA PNGs with exact dimensions', () {
     final all = AssetPaths.allImages;
-    expect(all.length, 79);
-    expect(_expectedDimensions.length, 79);
+    expect(all.length, 162);
+    expect(_expectedDimensions.length, 162);
     expect(all.toSet(), _expectedDimensions.keys.toSet());
 
     for (final relative in all) {
@@ -132,7 +233,8 @@ void main() {
         reason: 'Unexpected dimensions for $diskPath',
       );
       expect(bitDepth, 8, reason: 'Expected 8-bit depth for $diskPath');
-      if (relative.startsWith('ui/portraits/new_portraits/')) {
+      if (_curatedClassicPortraits.contains(relative) ||
+          relative.startsWith('ui/portraits/new_character_portraits/')) {
         expect(
           colorType,
           anyOf(2, 6),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../assets/asset_paths.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/character_model.dart';
+import '../../models/meta_progression.dart';
 import '../../models/weapon_model.dart';
 import '../theme/western_cartoon_theme.dart';
 
@@ -59,17 +60,14 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
     if (weapon != null) {
       return (weapon.name, weapon.iconAsset);
     }
-    switch (hero.startingWeaponId) {
-      case WeaponDefinition.idLazoGiratorio:
-        return ('Lazo Giratorio', AssetPaths.iconLazoGiratorio);
-      case WeaponDefinition.idRifleFrancotirador:
-        return ('Rifle de Francotirador', AssetPaths.iconRifleFrancotirador);
-      default:
-        return (
-          'Revólver de Acción Simple',
-          AssetPaths.iconRevolverAccionSimple,
-        );
+    final offer = CantinaCrossWeaponOffer.byWeaponId(hero.startingWeaponId);
+    if (offer != null) {
+      return (offer.weaponName, offer.iconAsset);
     }
+    return (
+      hero.startingWeaponId.replaceAll('_', ' '),
+      AssetPaths.weaponOrPassiveIcon(hero.startingWeaponId),
+    );
   }
 
   @override
@@ -224,6 +222,13 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
             children: <Widget>[
               WesternGoldBadge(gold: meta.totalGold, compact: compact),
               WesternStatPill(
+                assetIcon: AssetPaths.iconCasinoToken,
+                label: 'Fichas:',
+                value: '${meta.casinoTokens}',
+                accentColor: WesternCartoonTheme.sheriffGold,
+                compact: compact,
+              ),
+              WesternStatPill(
                 icon: Icons.timer_rounded,
                 label: 'Mejor:',
                 value: meta.formattedBestTime,
@@ -296,9 +301,10 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(9),
-                    child: Image.asset(
-                      hero.portraitFlutterPath,
+                    child: WesternAssetImage(
+                      assetPath: hero.portraitAsset,
                       fit: BoxFit.cover,
+                      fallbackIcon: Icons.person_rounded,
                     ),
                   ),
                 ),
@@ -463,7 +469,10 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
   }
 
   Widget _buildMenuButtonsColumn({required bool compact}) {
-    final gap = compact ? 7.0 : 12.0;
+    final gap = compact ? 6.0 : 10.0;
+    final btnPadding = compact
+        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+        : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -473,7 +482,8 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           fillColor: WesternCartoonTheme.cactusGreen,
           width: double.infinity,
           compact: compact,
-          fontSize: compact ? 16 : 21,
+          padding: btnPadding,
+          fontSize: compact ? 15.5 : 21,
           onPressed: widget.game.startRun,
         ),
         SizedBox(height: gap),
@@ -483,7 +493,18 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           fillColor: WesternCartoonTheme.saloonWoodMid,
           width: double.infinity,
           compact: compact,
+          padding: btnPadding,
           onPressed: widget.game.openCharacterSelect,
+        ),
+        SizedBox(height: gap),
+        WesternPlankButton(
+          label: 'TRAGAPERRAS',
+          icon: Icons.casino_rounded,
+          fillColor: WesternCartoonTheme.evolvedViolet,
+          width: double.infinity,
+          compact: compact,
+          padding: btnPadding,
+          onPressed: widget.game.openSlotMachine,
         ),
         SizedBox(height: gap),
         WesternPlankButton(
@@ -492,6 +513,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           fillColor: WesternCartoonTheme.saloonWoodLight,
           width: double.infinity,
           compact: compact,
+          padding: btnPadding,
           onPressed: widget.game.openCantina,
         ),
         SizedBox(height: gap),
@@ -501,6 +523,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           fillColor: WesternCartoonTheme.saloonWoodDark,
           width: double.infinity,
           compact: compact,
+          padding: btnPadding,
           onPressed: widget.game.openSettings,
         ),
       ],

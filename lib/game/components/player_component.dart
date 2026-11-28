@@ -10,7 +10,9 @@ import 'package:flutter/services.dart';
 import '../../assets/asset_paths.dart';
 import '../../models/character_model.dart';
 import '../../models/game_session_state.dart';
+import '../../models/weapon_model.dart';
 import '../../ui/theme/western_cartoon_theme.dart';
+import '../abilities/hero_passive_behaviors.dart';
 import '../high_noon_game.dart';
 import '../world/infinite_desert_map.dart';
 import 'enemy_component.dart';
@@ -307,28 +309,6 @@ class PlayerComponent extends PositionComponent
     ..filterQuality = FilterQuality.low;
   static final Paint _shadowPaint = Paint()..color = const Color(0x401E120A);
 
-  // Stationary focus ("Mirada de Acero") aura paints
-  static final Paint _focusFillPaint = Paint()
-    ..color = const Color(0x36FFC933)
-    ..style = PaintingStyle.fill;
-  static final Paint _focusRingPaint = Paint()
-    ..color = WesternCartoonTheme.sheriffGold
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.8;
-  static final Paint _focusTickPaint = Paint()
-    ..color = WesternCartoonTheme.skyTurquoise
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.4;
-
-  // Unchained fury ("Furia Desencadenada" - Yango) aura paints
-  static final Paint _furyFillPaint = Paint()
-    ..color = const Color(0x34D93228)
-    ..style = PaintingStyle.fill;
-  static final Paint _furyRingPaint = Paint()
-    ..color = WesternCartoonTheme.sunsetOrange
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.5;
-
   // Local cartoon HP bar paints
   static final Paint _hpFramePaint = Paint()
     ..color = WesternCartoonTheme.inkBlack;
@@ -386,10 +366,11 @@ class PlayerComponent extends PositionComponent
   double _walkDustTimer = 0.0;
   double _regenHealFeedbackAccumulator = 0.0;
 
-  // Character passive states
+  // Character passive state & strategy
+  late HeroPassiveBehavior _passiveBehavior = HeroPassiveRegistry.forCharacter(
+    _character,
+  );
   double _stationarySeconds = 0.0;
-  double _focusAuraAngle = 0.0;
-  double _snakeSummonTimer = 10.0;
   int _dodgesTriggered = 0;
 
   // 8-directional animation tickers (index = FacingDirection8.rowIndex 0..7)
@@ -402,6 +383,7 @@ class PlayerComponent extends PositionComponent
   SpriteAnimationTicker? _legacyWalkTicker;
 
   CharacterModel get character => _character;
+  HeroPassiveBehavior get passiveBehavior => _passiveBehavior;
   Vector2 get facingDirection => _facingDirection;
   FacingDirection8 get facingDirection8 => _facingDirection8;
   bool get facingLeft => _facingLeft;
@@ -412,6 +394,10 @@ class PlayerComponent extends PositionComponent
   double get stationarySeconds => _stationarySeconds;
   bool get isInvulnerable => _invulnerabilityTimer > 0.0;
   int get dodgesTriggered => _dodgesTriggered;
+  bool get ignoresGroundHazards => _passiveBehavior.ignoresGroundHazards;
+  bool get enablesHomingBallistics => _passiveBehavior.enablesHomingBallistics;
+  EnemyComponent? get priorityTarget =>
+      _passiveBehavior.resolvePriorityTarget(this);
 
   /// Missing HP fraction (`0.0` at full HP -> `1.0` near zero HP).
   double get missingHpRatio =>
@@ -429,50 +415,45 @@ class PlayerComponent extends PositionComponent
   /// Character passive bonus to AoE & orbital radii (`+0.25` for Mariachi).
   double get characterAreaBonus => _character.passive.areaRadiusBonus;
 
-  /// Effective movement speed combining hero base, per-hero Cantina, and `botas_espuelas`.
+  /// Effective movement speed combining hero base, Cantina, `botas_espuelas`, and hero passive.
   double get effectiveMoveSpeed {
     final cantina = game.metaProgression
         .statBonusesFor(_character.id)
         .moveSpeedMultiplierBonus;
     final passiveBoots = game.weaponManager.moveSpeedBonus;
-    return _character.stats.moveSpeed * (1.0 + cantina + passiveBoots);
+    return _character.stats.moveSpeed *
+        (1.0 + cantina + passiveBoots) *
+        _passiveBehavior.modifyMoveSpeedMultiplier(this);
   }
 
-  /// Effective global damage multiplier combining hero, per-hero Cantina, and `whisky_anejo`.
+  /// Effective global damage multiplier combining hero, Cantina, `whisky_anejo`, and hero passive.
   double get effectiveDamageMultiplier {
     final cantina = game.metaProgression
         .statBonusesFor(_character.id)
         .damageMultiplierBonus;
     final passiveWhisky = game.weaponManager.damageBonus;
-    return _character.stats.damageMultiplier * (1.0 + cantina + passiveWhisky);
+    return _character.stats.damageMultiplier *
+        (1.0 + cantina + passiveWhisky) *
+        _passiveBehavior.modifyDamageMultiplier(this);
   }
 
-  /// Effective fire-rate multiplier (`x2.0` on *Mirada de Acero*, up to `+65%` on
-  /// *Furia Desencadenada* as Yango loses HP).
-  double get effectiveFireRateMultiplier {
-    final focusMult = isStationaryFocusActive
-        ? _character.passive.stationaryFireRateMultiplier
-        : 1.0;
-    final furyMult = _character.passive.hasUnchainedFury
-        ? (1.0 + missingHpRatio * _character.passive.missingHpMaxFireRateBonus)
-        : 1.0;
-    return _character.stats.attackSpeedMultiplier * focusMult * furyMult;
-  }
+  /// Effective fire-rate multiplier delegating to active `HeroPassiveBehavior`.
+  double get effectiveFireRateMultiplier =>
+      _character.stats.attackSpeedMultiplier *
+      _passiveBehavior.modifyFireRateMultiplier(this);
 
-  /// Effective critical hit probability (`0.0..0.90`), including Yango's missing-HP crit scaling.
-  double get effectiveCritChance {
-    final furyCrit = _character.passive.hasUnchainedFury
-        ? (missingHpRatio * _character.passive.missingHpMaxCritBonus)
-        : 0.0;
-    return (_character.stats.critChance +
-            game.weaponManager.critChanceBonus +
-            furyCrit)
-        .clamp(0.0, 0.90);
-  }
+  /// Effective critical hit probability (`0.0..0.90`), delegating to active `HeroPassiveBehavior`.
+  double get effectiveCritChance =>
+      (_character.stats.critChance +
+              game.weaponManager.critChanceBonus +
+              _passiveBehavior.modifyCritChance(this))
+          .clamp(0.0, 0.90);
 
   /// Effective flat armor reducing contact damage.
   double get effectiveArmor =>
-      _character.stats.armor + game.weaponManager.flatArmorBonus;
+      _character.stats.armor +
+      game.weaponManager.flatArmorBonus +
+      _passiveBehavior.modifyFlatArmor(this);
 
   /// Effective pickup magnet radius.
   double get effectivePickupRadius {
@@ -510,6 +491,7 @@ class PlayerComponent extends PositionComponent
   /// Resets the cowboy at `(0, 0)` for a new run with [newCharacter].
   void resetForRun(CharacterModel newCharacter) {
     _character = newCharacter;
+    _passiveBehavior = HeroPassiveRegistry.forCharacter(newCharacter);
     position.setZero();
     _upPressed = false;
     _downPressed = false;
@@ -528,34 +510,35 @@ class PlayerComponent extends PositionComponent
     _walkDustTimer = 0.0;
     _regenHealFeedbackAccumulator = 0.0;
     _stationarySeconds = 0.0;
-    _focusAuraAngle = 0.0;
     _dodgesTriggered = 0;
-    _snakeSummonTimer = newCharacter.passive.summonsVenomSnake
-        ? newCharacter.passive.snakeSummonIntervalSeconds
-        : 0.0;
 
-    final cantinaHp = game.metaProgression
-        .statBonusesFor(newCharacter.id)
-        .flatMaxHpBonus;
-    _maxHp =
-        newCharacter.stats.maxHp +
-        cantinaHp +
-        game.weaponManager.flatMaxHpBonus;
+    game.sessionState.setStationaryFocus(false);
+    _passiveBehavior.onRunStart(this);
+
+    _maxHp = _computeEffectiveMaxHp();
     _currentHp = _maxHp;
     _hitbox.collisionType = CollisionType.active;
 
-    game.sessionState.setStationaryFocus(false);
     game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
     _bindCharacterAnimations();
   }
 
-  /// Recalculates `maxHp` when `placa_hierro` is upgraded mid-run.
-  void refreshMaxHpFromPassives() {
+  double _computeEffectiveMaxHp() {
     final cantinaHp = game.metaProgression
         .statBonusesFor(_character.id)
         .flatMaxHpBonus;
-    final updatedMax =
-        _character.stats.maxHp + cantinaHp + game.weaponManager.flatMaxHpBonus;
+    final hpMult = _passiveBehavior.modifyMaxHpMultiplier(this);
+    final baseHp = _character.stats.maxHp;
+    final bonusHp = cantinaHp + game.weaponManager.flatMaxHpBonus;
+    if (hpMult < 0.99 && baseHp <= 80.0) {
+      return max(1.0, baseHp + (bonusHp * hpMult));
+    }
+    return max(1.0, (baseHp + bonusHp) * hpMult);
+  }
+
+  /// Recalculates `maxHp` when `placa_hierro` is upgraded mid-run.
+  void refreshMaxHpFromPassives() {
+    final updatedMax = _computeEffectiveMaxHp();
     final delta = updatedMax - _maxHp;
     _maxHp = updatedMax;
     if (delta > 0.0 && !_isDead) {
@@ -563,6 +546,62 @@ class PlayerComponent extends PositionComponent
     } else {
       _currentHp = _currentHp.clamp(0.0, _maxHp);
     }
+    game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
+  }
+
+  /// Delegates per-target damage scaling (e.g. `vaquero_antifaz` 2x vs supernatural/bosses).
+  double modifyDamageAgainstEnemy(EnemyComponent enemy, double rawDamage) =>
+      _passiveBehavior.modifyDamageAgainstEnemy(this, enemy, rawDamage);
+
+  /// Delegates deterministic Angel Arm Laser trigger (`tifon_rojo`).
+  bool triggerAngelArmLaser() => _passiveBehavior.triggerAngelArmLaser(this);
+
+  /// Notifies active passive strategy that a weapon volley just fired.
+  void notifyWeaponFired(
+    WeaponDefinition weapon,
+    int level,
+    Vector2 aimDirection,
+  ) {
+    _passiveBehavior.onWeaponFired(this, weapon, level, aimDirection);
+  }
+
+  /// Notifies active passive strategy that an enemy was defeated.
+  void notifyEnemyKilled(EnemyKilledEvent event) {
+    _passiveBehavior.onEnemyKilled(this, event);
+  }
+
+  /// Records a successful dodge and plays cartoon feedback.
+  void recordDodgeTriggered({String label = '¡ESQUIVA!'}) {
+    _dodgesTriggered += 1;
+    _invulnerabilityTimer = max(
+      _invulnerabilityTimer,
+      dodgeInvulnerabilityDuration,
+    );
+    game.spawnFloatingLabel(
+      label: label,
+      worldPosition: position,
+      kind: FloatingTextKind.heal,
+    );
+    game.juiceManager.emitHitSparks(position, isCrit: true);
+  }
+
+  /// Grants temporary invulnerability frames (e.g. lucky hat shield or martial dash).
+  void grantInvulnerability(double seconds) {
+    if (seconds > 0.0) {
+      _invulnerabilityTimer = max(_invulnerabilityTimer, seconds);
+    }
+  }
+
+  /// Restores the cowboy from lethal damage at [hpFraction] of `maxHp`.
+  void reviveWithFraction(
+    double hpFraction, {
+    double invulnerabilitySeconds = 1.8,
+  }) {
+    _isDead = false;
+    _currentHp = (_maxHp * hpFraction).clamp(1.0, _maxHp);
+    _invulnerabilityTimer = max(_invulnerabilityTimer, invulnerabilitySeconds);
+    _hurtFlashTimer = 0.0;
+    _hitbox.collisionType = CollisionType.active;
     game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
   }
 
@@ -725,28 +764,16 @@ class PlayerComponent extends PositionComponent
       }
     }
 
-    // Update "Mirada de Acero" (El Tipo Sin Apodo) focus state & aura.
-    if (_character.passive.hasStationaryFocus) {
-      final active = isStationaryFocusActive;
-      game.sessionState.setStationaryFocus(active);
-      if (active) {
-        _focusAuraAngle += dt * 2.6;
-      }
-    } else if (_character.passive.hasUnchainedFury && missingHpRatio >= 0.20) {
-      _focusAuraAngle += dt * 3.4;
-    }
-
-    // Update "Serpiente en la Bota" (El Comisario Leño) 10s ally summon.
-    if (_character.passive.summonsVenomSnake) {
-      _snakeSummonTimer -= dt;
-      if (_snakeSummonTimer <= 0.0) {
-        _snakeSummonTimer += _character.passive.snakeSummonIntervalSeconds;
-        summonVenomSnake();
-      }
+    // Delegate active passive behavior update.
+    _passiveBehavior.onUpdate(this, dt);
+    if (_isDead) {
+      return;
     }
 
     // Desert Saguaro Cactus environmental hazard (-10 HP when walking over a cactus).
-    if (_cactusHurtCooldown <= 0.0 && game.desertMap.isMounted) {
+    if (!ignoresGroundHazards &&
+        _cactusHurtCooldown <= 0.0 &&
+        game.desertMap.isMounted) {
       final cactusPos = game.desertMap.findCollidingCactus(
         position,
         actorRadius: _hitbox.radius,
@@ -858,7 +885,7 @@ class PlayerComponent extends PositionComponent
     );
   }
 
-  /// Applies incoming contact or hazard damage respecting Gringo's dodge, armor, and i-frames.
+  /// Applies incoming contact or hazard damage respecting passive dodge/blocks, armor, and i-frames.
   void takeDamage(
     double rawDamage, {
     bool inflictsVenom = false,
@@ -872,18 +899,12 @@ class PlayerComponent extends PositionComponent
       return;
     }
 
-    // Gringo el Camaleón ("Suerte Camaleónica"): roll agile dodge!
-    if (allowDodge &&
-        _character.passive.hasDodge &&
-        game.rollProbability(_character.passive.dodgeChance)) {
-      _dodgesTriggered += 1;
-      _invulnerabilityTimer = dodgeInvulnerabilityDuration;
-      game.spawnFloatingLabel(
-        label: '¡ESQUIVA!',
-        worldPosition: position,
-        kind: FloatingTextKind.heal,
-      );
-      game.juiceManager.emitHitSparks(position, isCrit: true);
+    if (_passiveBehavior.onBeforeTakeDamage(
+      this,
+      rawDamage,
+      allowDodge: allowDodge,
+      sourcePosition: sourcePosition,
+    )) {
       return;
     }
 
@@ -911,7 +932,16 @@ class PlayerComponent extends PositionComponent
       }
     }
 
+    _passiveBehavior.onAfterTakeDamage(
+      this,
+      mitigated,
+      sourcePosition: sourcePosition,
+    );
+
     if (_currentHp <= 0.0) {
+      if (_passiveBehavior.onInterceptLethalDamage(this)) {
+        return;
+      }
       _isDead = true;
       _hitbox.collisionType = CollisionType.inactive;
       game.handlePlayerDeath();
@@ -920,7 +950,8 @@ class PlayerComponent extends PositionComponent
 
   /// Applies exact `-10` HP spine damage when the player walks over a desert cactus.
   void takeCactusDamage(Vector2 cactusPosition) {
-    if (_isDead ||
+    if (ignoresGroundHazards ||
+        _isDead ||
         _cactusHurtCooldown > 0.0 ||
         game.sessionState.phase.value != GameRunPhase.playing) {
       return;
@@ -949,7 +980,16 @@ class PlayerComponent extends PositionComponent
       position.y += 14.0;
     }
 
+    _passiveBehavior.onAfterTakeDamage(
+      this,
+      dmg,
+      sourcePosition: cactusPosition,
+    );
+
     if (_currentHp <= 0.0) {
+      if (_passiveBehavior.onInterceptLethalDamage(this)) {
+        return;
+      }
       _isDead = true;
       _hitbox.collisionType = CollisionType.inactive;
       game.handlePlayerDeath();
@@ -985,31 +1025,8 @@ class PlayerComponent extends PositionComponent
   void render(Canvas canvas) {
     final halfW = size.x * 0.5;
 
-    // 1. "Mirada de Acero" or "Furia Desencadenada" cartoon aura beneath boots.
-    if (isStationaryFocusActive) {
-      final auraCenter = Offset(halfW, size.y * 0.84);
-      final pulse = 30.0 + sin(_focusAuraAngle * 3.0) * 3.5;
-      canvas.drawCircle(auraCenter, pulse, _focusFillPaint);
-      canvas.drawCircle(auraCenter, pulse, _focusRingPaint);
-
-      canvas.save();
-      canvas.translate(auraCenter.dx, auraCenter.dy);
-      canvas.rotate(_focusAuraAngle);
-      for (var i = 0; i < 4; i++) {
-        final a = i * (pi * 0.5);
-        canvas.drawLine(
-          Offset(cos(a) * (pulse - 6.0), sin(a) * (pulse - 6.0)),
-          Offset(cos(a) * (pulse + 5.0), sin(a) * (pulse + 5.0)),
-          _focusTickPaint,
-        );
-      }
-      canvas.restore();
-    } else if (_character.passive.hasUnchainedFury && missingHpRatio >= 0.20) {
-      final auraCenter = Offset(halfW, size.y * 0.84);
-      final pulse = 26.0 + missingHpRatio * 8.0 + sin(_focusAuraAngle * 4.0) * 3.0;
-      canvas.drawCircle(auraCenter, pulse, _furyFillPaint);
-      canvas.drawCircle(auraCenter, pulse, _furyRingPaint);
-    }
+    // 1. Modular hero passive aura beneath boots.
+    _passiveBehavior.renderUnderlay(canvas, this);
 
     // 2. Cartoon ground shadow.
     canvas.save();
@@ -1072,6 +1089,9 @@ class PlayerComponent extends PositionComponent
 
     // 4. Crisp local cartoon HP bar under cowboy's boots.
     _renderLocalHpBar(canvas);
+
+    // 5. Modular hero passive overhead/world overlay (e.g. cyborg duel reticle).
+    _passiveBehavior.renderOverlay(canvas, this);
   }
 
   void _renderLocalHpBar(Canvas canvas) {

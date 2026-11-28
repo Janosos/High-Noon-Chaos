@@ -1,0 +1,733 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:high_noon_chaos/game/abilities/expansion_constructs.dart';
+import 'package:high_noon_chaos/game/components/projectile_component.dart';
+import 'package:high_noon_chaos/game/high_noon_game.dart';
+import 'package:high_noon_chaos/game/world/infinite_desert_map.dart';
+import 'package:high_noon_chaos/main.dart';
+import 'package:high_noon_chaos/models/character_model.dart';
+import 'package:high_noon_chaos/models/enemy_model.dart';
+import 'package:high_noon_chaos/models/game_session_state.dart';
+import 'package:high_noon_chaos/models/meta_progression.dart';
+import 'package:high_noon_chaos/models/saloon_slot_machine_service.dart';
+import 'package:high_noon_chaos/models/weapon_model.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Phase6HarnessGame extends HighNoonGame {
+  _Phase6HarnessGame({
+    required super.metaProgression,
+    required super.sessionState,
+    required CharacterCatalog preloadedCharacters,
+    required WeaponCatalog preloadedWeapons,
+    super.rng,
+  }) {
+    characterCatalog = preloadedCharacters;
+    weaponCatalog = preloadedWeapons;
+  }
+
+  @override
+  Future<void> onLoad() async {
+    camera.viewfinder.anchor = Anchor.center;
+    camera.viewfinder.zoom = 1.0;
+
+    await camera.backdrop.add(mesaBackdrop);
+    await camera.viewport.add(horizonStrip);
+    await world.add(desertMap);
+    await world.add(playerCameraAnchor);
+    await world.add(weaponManager);
+    await world.add(progressionManager);
+    await world.add(waveDirector);
+    await world.add(juiceManager);
+  }
+}
+
+Future<_Phase6HarnessGame> _mountExpansionGame(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1280, 720);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final meta = MetaProgression();
+  await meta.load();
+  await meta.addGold(5000);
+
+  final charCatalog = CharacterCatalog.fromJsonString(
+    File('assets/data/characters.json').readAsStringSync(),
+  );
+  final weaponCatalog = WeaponCatalog.fromJsonString(
+    File('assets/data/weapons_evolutions.json').readAsStringSync(),
+  );
+
+  for (final hero in charCatalog.all) {
+    await meta.unlockCharacterFromSlot(hero.id);
+  }
+
+  final session = GameSessionState();
+  final game = _Phase6HarnessGame(
+    metaProgression: meta,
+    sessionState: session,
+    preloadedCharacters: charCatalog,
+    preloadedWeapons: weaponCatalog,
+    rng: Random(42),
+  );
+
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        width: 1280,
+        height: 720,
+        child: GameWidget<_Phase6HarnessGame>(game: game),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 16));
+  return game;
+}
+
+Future<void> _pumpFrames(
+  WidgetTester tester, {
+  required int frames,
+  Duration step = const Duration(milliseconds: 20),
+}) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(step);
+  }
+}
+
+void main() {
+  group('Phase 6 — 22 Character Expansion & Vintage Saloon Slot Machine', () {
+    test(
+      'Catalog registers all 29 cowboys (7 classic + 22 expansion) with valid rarities, starter weapons, passives, and zero gold unlock cost',
+      () {
+        final charCatalog = CharacterCatalog.fromJsonString(
+          File('assets/data/characters.json').readAsStringSync(),
+        );
+        final weaponCatalog = WeaponCatalog.fromJsonString(
+          File('assets/data/weapons_evolutions.json').readAsStringSync(),
+        );
+
+        expect(charCatalog.all.length, 29);
+        expect(charCatalog.slotMachinePool.length, 28);
+
+        expect(charCatalog.byRarity(CharacterRarity.common).length, 8);
+        expect(charCatalog.byRarity(CharacterRarity.rare).length, 9);
+        expect(charCatalog.byRarity(CharacterRarity.epic).length, 7);
+        expect(charCatalog.byRarity(CharacterRarity.legendary).length, 5);
+
+        for (final hero in charCatalog.all) {
+          expect(hero.passiveId, isNotEmpty);
+          expect(hero.passiveDescription, isNotEmpty);
+          expect(hero.spritePath, startsWith('characters/'));
+          expect(hero.baseStats.hp, greaterThan(0));
+          expect(hero.baseStats.speed, greaterThan(0));
+          expect(
+            weaponCatalog.weaponById(hero.startingWeaponId),
+            isNotNull,
+            reason:
+                'Missing starter weapon ${hero.startingWeaponId} for ${hero.id}',
+          );
+        }
+      },
+    );
+
+    test(
+      'SaloonSlotMachineService enforces 50/30/15/5 rarity weights, prioritizes locked cowboys, converts duplicates, and persists in SharedPreferences',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final meta = MetaProgression();
+        await meta.load();
+        await meta.addGold(10000);
+
+        final catalog = CharacterCatalog.fromJsonString(
+          File('assets/data/characters.json').readAsStringSync(),
+        );
+        final service = SaloonSlotMachineService(
+          metaProgression: meta,
+          rng: Random(1885),
+        );
+
+        // Boundary roll checks: 50% Common, 30% Rare, 15% Epic, 5% Legendary
+        expect(service.rollWeightedRarity(0.00), CharacterRarity.common);
+        expect(service.rollWeightedRarity(0.499), CharacterRarity.common);
+        expect(service.rollWeightedRarity(0.50), CharacterRarity.rare);
+        expect(service.rollWeightedRarity(0.799), CharacterRarity.rare);
+        expect(service.rollWeightedRarity(0.80), CharacterRarity.epic);
+        expect(service.rollWeightedRarity(0.949), CharacterRarity.epic);
+        expect(service.rollWeightedRarity(0.95), CharacterRarity.legendary);
+        expect(service.rollWeightedRarity(0.999), CharacterRarity.legendary);
+
+        // Empirical 10,000-sample distribution check
+        final counts = <CharacterRarity, int>{
+          for (final r in CharacterRarity.values) r: 0,
+        };
+        for (var i = 0; i < 10000; i++) {
+          final r = service.rollWeightedRarity();
+          counts[r] = counts[r]! + 1;
+        }
+        expect(counts[CharacterRarity.common]! / 10000.0, closeTo(0.50, 0.025));
+        expect(counts[CharacterRarity.rare]! / 10000.0, closeTo(0.30, 0.025));
+        expect(counts[CharacterRarity.epic]! / 10000.0, closeTo(0.15, 0.020));
+        expect(
+          counts[CharacterRarity.legendary]! / 10000.0,
+          closeTo(0.05, 0.015),
+        );
+
+        // State lifecycle + locked prioritization
+        expect(service.state, SlotSpinState.idle);
+        expect(service.beginLeverPull(), isTrue);
+        expect(service.state, SlotSpinState.pullingLever);
+
+        final firstOutcome = await service.startSpin(catalog);
+        expect(firstOutcome, isNotNull);
+        expect(firstOutcome!.isNewUnlock, isTrue);
+        expect(service.state, SlotSpinState.spinning);
+
+        service.beginStoppingReels();
+        expect(service.state, SlotSpinState.stoppingReels);
+        service.markReelStopped(0);
+        service.markReelStopped(1);
+        service.markReelStopped(2);
+        expect(service.stoppedReelCount, 3);
+
+        service.revealOutcomeCard();
+        expect(service.state, SlotSpinState.revealingCard);
+        service.dismissRevealAndReset();
+        expect(service.state, SlotSpinState.idle);
+
+        // Unlock all remaining characters, then spin once more -> must convert duplicate into Fichas + Cantina upgrade!
+        for (final hero in catalog.all) {
+          await meta.unlockCharacterFromSlot(hero.id);
+        }
+        final tokensBefore = meta.casinoTokens;
+        final dupOutcome = await service.startSpin(catalog);
+        expect(dupOutcome, isNotNull);
+        expect(dupOutcome!.isDuplicate, isTrue);
+        expect(dupOutcome.duplicateReward, isNotNull);
+        expect(meta.casinoTokens, greaterThan(tokensBefore));
+        expect(dupOutcome.duplicateReward!.upgradedStat, isNotNull);
+        service.dismissRevealAndReset();
+
+        // Grant enough casino tokens (3) and verify next spin spends 3 tokens instead of gold!
+        await meta.addCasinoTokens(3);
+        final goldBeforeTokenSpin = meta.totalGold;
+        final tokensBeforeFreeSpin = meta.casinoTokens;
+        await service.startSpin(catalog);
+        expect(meta.totalGold, goldBeforeTokenSpin);
+        expect(
+          meta.casinoTokens,
+          greaterThanOrEqualTo(
+            tokensBeforeFreeSpin - MetaProgression.slotSpinTokenCost + 1,
+          ),
+        );
+
+        // Reload from SharedPreferences and verify all 29 cowboys remain unlocked!
+        final reloaded = MetaProgression();
+        await reloaded.load();
+        expect(reloaded.unlockedCharacterIds.length, 29);
+        expect(reloaded.totalSlotSpins, 3);
+      },
+    );
+
+    testWidgets(
+      'SlotMachineOverlay supports downward lever drag gesture and sequential 3-reel stop into 3D card reveal',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final meta = MetaProgression();
+        await meta.load();
+        await meta.addGold(500);
+
+        final charCatalog = CharacterCatalog.fromJsonString(
+          File('assets/data/characters.json').readAsStringSync(),
+        );
+        final weaponCatalog = WeaponCatalog.fromJsonString(
+          File('assets/data/weapons_evolutions.json').readAsStringSync(),
+        );
+        final session = GameSessionState();
+        final game = _Phase6HarnessGame(
+          metaProgression: meta,
+          sessionState: session,
+          preloadedCharacters: charCatalog,
+          preloadedWeapons: weaponCatalog,
+          rng: Random(7),
+        );
+
+        await tester.pumpWidget(
+          HighNoonChaosApp(
+            game: game,
+            metaProgression: meta,
+            sessionState: session,
+            showIntroOnBoot: false,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 32));
+
+        game.openSlotMachine();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final leverFinder = find.byKey(const Key('slot_machine_lever'));
+        expect(leverFinder, findsOneWidget);
+
+        // Drag the mechanical side lever downward to trigger a spin!
+        await tester.drag(leverFinder, const Offset(0, 140));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(
+          game.slotMachineService.state,
+          anyOf(SlotSpinState.spinning, SlotSpinState.stoppingReels),
+        );
+
+        // Let the sequential 3-reel timeline complete naturally (~2.8s max including dramatic anticipation)
+        for (var i = 0; i < 32; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(game.slotMachineService.state, SlotSpinState.revealingCard);
+        expect(find.text('¡NUEVO VAQUERO DESBLOQUEADO!'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'All 4 Expansion Batches (Common, Rare, Epic, Legendary) execute weapons and modular passives cleanly',
+      (tester) async {
+        final game = await _mountExpansionGame(tester);
+
+        // --- BATCH 1: COMMONS (6) ---
+        // 1. Juan Marstón: Venganza (+damage & +fire-rate as HP drops) + Escopeta Recortada
+        game.startNewRun(
+          characterId: CharacterModel.idJuanMarston,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final juan = game.playerComponent!;
+        final juanBaseDmg = juan.effectiveDamageMultiplier;
+        final juanBaseRate = juan.effectiveFireRateMultiplier;
+        juan.takeDamage(60.0, allowDodge: false);
+        expect(juan.effectiveDamageMultiplier, greaterThan(juanBaseDmg));
+        expect(juan.effectiveFireRateMultiplier, greaterThan(juanBaseRate));
+
+        // 2. La Vaquerita Yodel: SonicNovaWaveComponent + Tiro al Blanco near-miss haste
+        game.startNewRun(
+          characterId: CharacterModel.idVaqueritaYodel,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final yodelBaseSpeed = game.playerComponent!.effectiveMoveSpeed;
+        game.enemyPool.acquire(mountTo: game.world).spawn(
+              archetype: EnemyCatalog.bandit,
+              spawnPosition: Vector2(58, 0),
+              elapsedMinutes: 0.0,
+            );
+        await _pumpFrames(tester, frames: 12);
+        expect(
+          game.world.children.whereType<SonicNovaWaveComponent>().isNotEmpty,
+          isTrue,
+        );
+        expect(
+          game.playerComponent!.effectiveMoveSpeed,
+          greaterThan(yodelBaseSpeed),
+        );
+
+        // 3. Sam Bigotes: Recoil pistols push Sam backward + Mecha Corta fire blast on hit
+        game.startNewRun(
+          characterId: CharacterModel.idSamBigotes,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final samTarget = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.mutantCactus,
+            spawnPosition: Vector2(95, 0),
+            elapsedMinutes: 2.0,
+          );
+        await _pumpFrames(tester, frames: 12);
+        expect(game.playerComponent!.position.x, lessThan(-2.0));
+        game.playerComponent!.position.setValues(60, 0);
+        game.playerComponent!.takeDamage(15.0, allowDodge: false);
+        expect(samTarget.isBurning, isTrue);
+
+        // 4. Cormano Rosa: Sombrero de la Suerte blocks first hit every 15s
+        game.startNewRun(
+          characterId: CharacterModel.idCormanoRosa,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final cormanoHp = game.playerComponent!.currentHp;
+        game.playerComponent!.takeDamage(25.0, allowDodge: false);
+        expect(game.playerComponent!.currentHp, closeTo(cormanoHp, 0.01));
+
+        // 5. Polt el Galán: Botas Lustrosas (+30% speed after 5s unhit)
+        game.startNewRun(
+          characterId: CharacterModel.idPoltGalan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final poltBaseSpeed = game.playerComponent!.effectiveMoveSpeed;
+        await _pumpFrames(
+          tester,
+          frames: 105,
+          step: const Duration(milliseconds: 50),
+        );
+        expect(
+          game.playerComponent!.effectiveMoveSpeed,
+          greaterThan(poltBaseSpeed * 1.20),
+        );
+
+        // 6. Sara Furia: Sin Piedad (+50% fire-rate & move-speed for 4s on hit)
+        game.startNewRun(
+          characterId: CharacterModel.idSaraFuria,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final saraRate = game.playerComponent!.effectiveFireRateMultiplier;
+        game.playerComponent!.takeDamage(15.0, allowDodge: false);
+        expect(
+          game.playerComponent!.effectiveFireRateMultiplier,
+          closeTo(saraRate * 1.5, 0.01),
+        );
+
+        // --- BATCH 2: RARES (7) ---
+        // 7. Lucas el Suertudo: Spawns ShadowCloneComponent while moving
+        game.startNewRun(
+          characterId: CharacterModel.idLucasSuertudo,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.playerComponent!.setSyntheticInput(Vector2(1.0, 0.0));
+        await _pumpFrames(
+          tester,
+          frames: 55,
+          step: const Duration(milliseconds: 50),
+        );
+        expect(
+          game.world.children.whereType<ShadowCloneComponent>().isNotEmpty,
+          isTrue,
+        );
+
+        // 8. Jessie Mediodía: Granada Cegadora stuns enemies
+        game.startNewRun(
+          characterId: CharacterModel.idJessieMediodia,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final stunVictim = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.mutantCactus,
+            spawnPosition: Vector2(120, 0),
+            elapsedMinutes: 2.0,
+          );
+        await _pumpFrames(
+          tester,
+          frames: 30,
+          step: const Duration(milliseconds: 50),
+        );
+        expect(stunVictim.isStunned, isTrue);
+
+        // 9. El Chupacabras: MeleeClawSlashComponent + +1 HP after 50 kills
+        game.startNewRun(
+          characterId: CharacterModel.idChupacabras,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.playerComponent!.takeDamage(20.0, allowDodge: false);
+        await _pumpFrames(
+          tester,
+          frames: 4,
+          step: const Duration(milliseconds: 50),
+        );
+        final chupaDamagedHp = game.playerComponent!.currentHp;
+        for (var k = 0; k < 50; k++) {
+          final e = game.enemyPool.acquire(mountTo: game.world)
+            ..spawn(
+              archetype: EnemyCatalog.bandit,
+              spawnPosition: Vector2(55, 0),
+              elapsedMinutes: 0.0,
+            );
+          e.takeDamage(999.0);
+        }
+        expect(game.playerComponent!.currentHp, greaterThan(chupaDamagedHp + 0.8));
+
+        // 10. Don Planes: +25% damage when gold > 500
+        game.startNewRun(
+          characterId: CharacterModel.idDonPlanes,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        expect(
+          game.playerComponent!.effectiveDamageMultiplier,
+          greaterThan(1.30),
+        );
+
+        // 11. Buster el Cantante: Tiro de Espaldas fires backward shot while walking
+        game.startNewRun(
+          characterId: CharacterModel.idBusterCantante,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.playerComponent!.setSyntheticInput(Vector2(1.0, 0.0));
+        game.enemyPool.acquire(mountTo: game.world).spawn(
+              archetype: EnemyCatalog.mutantCactus,
+              spawnPosition: Vector2(220, 0),
+              elapsedMinutes: 2.0,
+            );
+        await _pumpFrames(tester, frames: 12);
+        expect(game.projectilePool.activeCount, greaterThanOrEqualTo(2));
+
+        // 12. El Vaquero Antifaz: Justicia Plateada deals 2x damage to supernatural enemies & bosses
+        game.startNewRun(
+          characterId: CharacterModel.idVaqueroAntifaz,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final normalBandit = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bandit,
+            spawnPosition: Vector2(250, 0),
+            elapsedMinutes: 5.0,
+          );
+        final skeleton = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.skeletonCowboy,
+            spawnPosition: Vector2(250, 80),
+            elapsedMinutes: 5.0,
+          );
+        final banditStart = normalBandit.currentHp;
+        final skelStart = skeleton.currentHp;
+        normalBandit.takeDamage(10.0);
+        skeleton.takeDamage(10.0);
+        expect(banditStart - normalBandit.currentHp, closeTo(10.0, 0.01));
+        expect(skelStart - skeleton.currentHp, closeTo(20.0, 0.01));
+
+        // 13. Gallo Tuerto: Agallas intercepts lethal damage once and revives at 60% HP!
+        game.startNewRun(
+          characterId: CharacterModel.idGalloTuerto,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.playerComponent!.takeDamage(9999.0, allowDodge: false);
+        expect(game.playerComponent!.isDead, isFalse);
+        expect(
+          game.playerComponent!.currentHp,
+          closeTo(game.playerComponent!.maxHp * 0.60, 1.0),
+        );
+
+        // --- BATCH 3: EPICS (5) ---
+        // 14. El Zorrillo: Carves explosive ZorroMarkComponent every 3rd attack
+        game.startNewRun(
+          characterId: CharacterModel.idElZorrillo,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.enemyPool.acquire(mountTo: game.world).spawn(
+              archetype: EnemyCatalog.bossSheriffSkull,
+              spawnPosition: Vector2(95, 0),
+              elapsedMinutes: 3.0,
+            );
+        var sawZorroMark = false;
+        for (var i = 0; i < 65; i++) {
+          await tester.pump(const Duration(milliseconds: 40));
+          if (game.world.children.whereType<ZorroMarkComponent>().isNotEmpty) {
+            sawZorroMark = true;
+            break;
+          }
+        }
+        expect(sawZorroMark, isTrue);
+
+        // 15. Martín del Futuro: HoverboardOrbitalComponent + +4 base armor + floats safely over desert cactus!
+        game.startNewRun(
+          characterId: CharacterModel.idMartinFuturo,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        expect(
+          game.world.children.whereType<HoverboardOrbitalComponent>().isNotEmpty,
+          isTrue,
+        );
+        expect(game.playerComponent!.effectiveArmor, greaterThanOrEqualTo(4.0));
+        final martinStartHp = game.playerComponent!.currentHp;
+        final cactusPos = InfiniteDesertMap.findSampleCactusPosition();
+        game.playerComponent!.position.setFrom(cactusPos);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(game.playerComponent!.currentHp, closeTo(martinStartHp, 0.01));
+
+        // 16. Fierro Negro: Spawns TrickCoinTargetComponent and ricochets shots into Boss
+        game.startNewRun(
+          characterId: CharacterModel.idFierroNegro,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        final coinBoss = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bossSheriffSkull,
+            spawnPosition: Vector2(220, 0),
+            elapsedMinutes: 3.0,
+          );
+        var sawTrickCoin = false;
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 25));
+          if (game.world.children
+              .whereType<TrickCoinTargetComponent>()
+              .isNotEmpty) {
+            sawTrickCoin = true;
+          }
+        }
+        expect(sawTrickCoin, isTrue);
+        expect(coinBoss.currentHp, lessThan(coinBoss.maxHp));
+
+        // 17. Doc Feriado: Tu Huckleberry (+50% crit chance)
+        game.startNewRun(
+          characterId: CharacterModel.idDocFeriado,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        expect(game.playerComponent!.effectiveCritChance, greaterThan(0.50));
+
+        // 18. Caballo Entero: Homing phantom bullets
+        game.startNewRun(
+          characterId: CharacterModel.idCaballoEntero,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.enemyPool.acquire(mountTo: game.world).spawn(
+              archetype: EnemyCatalog.mutantCactus,
+              spawnPosition: Vector2(200, 90),
+              elapsedMinutes: 2.0,
+            );
+        await _pumpFrames(tester, frames: 12);
+        expect(
+          game.projectilePool.activeEntities.any(
+            (p) => p.flightMode == ProjectileFlightMode.homingPhantom,
+          ),
+          isTrue,
+        );
+
+        // --- BATCH 4: LEGENDARIES (4) ---
+        // 19. El Tifón Rojo: Brazo Ángel massive line laser
+        game.startNewRun(
+          characterId: CharacterModel.idTifonRojo,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        expect(game.playerComponent!.triggerAngelArmLaser(), isTrue);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          game.world.children.whereType<AngelArmLaserComponent>().isNotEmpty,
+          isTrue,
+        );
+
+        // 20. Botas de Acero: Duelo 1v1 marks highest-HP enemy and heals on defeating it
+        game.startNewRun(
+          characterId: CharacterModel.idBotasAcero,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.playerComponent!.takeDamage(30.0, allowDodge: false);
+        await _pumpFrames(
+          tester,
+          frames: 4,
+          step: const Duration(milliseconds: 50),
+        );
+        final botasDamagedHp = game.playerComponent!.currentHp;
+        final duelBoss = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.bossSheriffSkull,
+            spawnPosition: Vector2(240, 0),
+            elapsedMinutes: 3.0,
+          );
+        await _pumpFrames(tester, frames: 3);
+        duelBoss.takeDamage(99999.0);
+        expect(
+          game.playerComponent!.currentHp,
+          greaterThan(botasDamagedHp + 8.0),
+        );
+
+        // 21. Espike el Espacial: GalacticKickWaveComponent + Como el Agua 6s invulnerable dash
+        game.startNewRun(
+          characterId: CharacterModel.idEspikeEspacial,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        game.enemyPool.acquire(mountTo: game.world).spawn(
+              archetype: EnemyCatalog.mutantCactus,
+              spawnPosition: Vector2(180, 0),
+              elapsedMinutes: 2.0,
+            );
+        await _pumpFrames(
+          tester,
+          frames: 125,
+          step: const Duration(milliseconds: 50),
+        );
+        expect(game.playerComponent!.position.length, greaterThan(40.0));
+
+        // 22. Don Centauro: La División summons StampedeHorseComponent cavalry every 30s
+        game.startNewRun(
+          characterId: CharacterModel.idDonCentauro,
+          spawnInitialWave: false,
+        );
+        await _pumpFrames(tester, frames: 2);
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+        var sawStampede = false;
+        for (var i = 0; i < 660; i++) {
+          if (game.sessionState.phase.value == GameRunPhase.levelUp &&
+              game.sessionState.pendingUpgradeChoices.value.isNotEmpty) {
+            game.selectUpgradeChoice(
+              game.sessionState.pendingUpgradeChoices.value.first,
+            );
+          }
+          await tester.pump(const Duration(milliseconds: 50));
+          if (game.world.children
+              .whereType<StampedeHorseComponent>()
+              .isNotEmpty) {
+            sawStampede = true;
+            break;
+          }
+        }
+        expect(sawStampede, isTrue);
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+}

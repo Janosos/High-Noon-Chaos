@@ -2,9 +2,10 @@ import 'package:flame/cache.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Typed registry of all game assets (JSON catalogs, UI, portraits,
-/// environment tiles, 8-directional character sheets, enemy sheets, weapon
-/// icons, and projectiles/pickups).
+/// Typed registry of all game assets (JSON catalogs, UI, Slot Machine, Rarity
+/// Wanted frames, 29 character portraits, environment tiles, 29 8-directional
+/// character sheets, enemy sheets, 29 starter + base/evolved weapon icons, and
+/// pooled projectiles/pickups).
 abstract final class AssetPaths {
   /// Default prefix configured on `Flame.images`.
   static const String flameImagesPrefix = 'assets/images/';
@@ -39,43 +40,42 @@ abstract final class AssetPaths {
   // ---------------------------------------------------------------------------
   // Spritesheet Frame Conventions
   // ---------------------------------------------------------------------------
-  /// Standard character & regular enemy frame size (`64x64` px).
   static const double standardFrameSize = 64.0;
-
-  /// Boss spritesheet frame size (`96x96` px).
   static const double bossFrameSize = 96.0;
-
-  /// Total horizontal frames per row in character & enemy sheets (0..3 idle, 4..7 walk).
   static const int sheetTotalFrames = 8;
   static const int idleStartFrame = 0;
   static const int idleFrameCount = 4;
   static const int walkStartFrame = 4;
   static const int walkFrameCount = 4;
-
-  /// Total directional rows in playable character sheets (`512x512` = 8 dirs x 8 frames).
-  /// Row 0: down, 1: downRight, 2: right, 3: upRight, 4: up, 5: upLeft, 6: left, 7: downLeft.
   static const int characterDirectionRows = 8;
-
-  /// Environment props sheet (`256x64` = 4 horizontal cells of `64x64`).
   static const double desertPropFrameSize = 64.0;
   static const int desertPropsCount = 4;
-
-  /// Explosion VFX spritesheet (`384x96` = 4 horizontal frames of `96x96`).
   static const double explosionFrameSize = 96.0;
   static const int explosionFrameCount = 4;
-
-  /// Fire puddle hazard spritesheet (`256x64` = 4 horizontal frames of `64x64`).
   static const double firePuddleFrameSize = 64.0;
   static const int firePuddleFrameCount = 4;
 
+  /// Slot machine reels spritesheet (`320x64` = 5 symbols of `64x64`:
+  /// 0: Sheriff Star, 1: Horseshoe, 2: Cowboy Hat, 3: Skull, 4: Diamond).
+  static const double slotReelSymbolSize = 64.0;
+  static const int slotReelSymbolCount = 5;
+
   // ---------------------------------------------------------------------------
-  // UI Assets (assets/images/ui/)
+  // UI, Vintage Slot Machine & Rarity Poster Frames (assets/images/ui/)
   // ---------------------------------------------------------------------------
   static const String logoHighNoonChaos = 'ui/logo_high_noon_chaos.png';
   static const String creatorAvatar = 'ui/creator_janosos.png';
   static const String menuDesertBg = 'ui/menu_desert_bg.png';
   static const String btnWoodPlank = 'ui/btn_wood_plank.png';
   static const String wantedPosterFrame = 'ui/wanted_poster_frame.png';
+  static const String wantedFrameCommon = 'ui/wanted_frame_common.png';
+  static const String wantedFrameRare = 'ui/wanted_frame_rare.png';
+  static const String wantedFrameEpic = 'ui/wanted_frame_epic.png';
+  static const String wantedFrameLegendary = 'ui/wanted_frame_legendary.png';
+  static const String slotMachineCabinet = 'ui/slot_machine_cabinet.png';
+  static const String slotLeverBall = 'ui/slot_lever_ball.png';
+  static const String slotReelsSheet = 'ui/slot_reels_sheet.png';
+  static const String iconCasinoToken = 'ui/icon_casino_token.png';
   static const String pokerCardFrame = 'ui/poker_card_frame.png';
   static const String pokerCardEvolved = 'ui/poker_card_evolved.png';
   static const String xpRailBar = 'ui/xp_rail_bar.png';
@@ -84,8 +84,9 @@ abstract final class AssetPaths {
   static const String iconSkullKill = 'ui/icon_skull_kill.png';
 
   // ---------------------------------------------------------------------------
-  // Character Portraits (assets/images/ui/portraits/new_portraits/ - 1254x1254)
+  // Character Portraits (assets/images/ui/portraits/new_portraits/)
   // ---------------------------------------------------------------------------
+  // Classic 7 (1254x1254)
   static const String portraitArturoMorgan =
       'ui/portraits/new_portraits/arturo.png';
   static const String portraitComisarioLeno =
@@ -100,6 +101,52 @@ abstract final class AssetPaths {
       'ui/portraits/new_portraits/mariachi.png';
   static const String portraitJineteCalavera =
       'ui/portraits/new_portraits/jinete.png';
+
+  // Expansion 22 Curated Portraits (1254x1254 in new_character_portraits/)
+  static const String portraitJuanMarston =
+      'ui/portraits/new_character_portraits/marston.png';
+  static const String portraitVaqueritaYodel =
+      'ui/portraits/new_character_portraits/La Vaquerita Yodel.png';
+  static const String portraitSamBigotes =
+      'ui/portraits/new_character_portraits/sam bigotes.png';
+  static const String portraitCormanoRosa =
+      'ui/portraits/new_character_portraits/cormano.png';
+  static const String portraitPoltGalan =
+      'ui/portraits/new_character_portraits/Polt.png';
+  static const String portraitSaraFuria =
+      'ui/portraits/new_character_portraits/sara furia.png';
+  static const String portraitLucasSuertudo =
+      'ui/portraits/new_character_portraits/Lucas.png';
+  static const String portraitJessieMediodia =
+      'ui/portraits/new_character_portraits/jessie mediodia.png';
+  static const String portraitChupacabras =
+      'ui/portraits/new_character_portraits/Chupacabras.png';
+  static const String portraitDonPlanes =
+      'ui/portraits/new_character_portraits/don planes.png';
+  static const String portraitBusterCantante =
+      'ui/portraits/new_character_portraits/buster.png';
+  static const String portraitVaqueroAntifaz =
+      'ui/portraits/new_character_portraits/el vaquero antifaz.png';
+  static const String portraitGalloTuerto =
+      'ui/portraits/new_character_portraits/gallo tuerto.png';
+  static const String portraitElZorrillo =
+      'ui/portraits/new_character_portraits/zorrillo.png';
+  static const String portraitMartinFuturo =
+      'ui/portraits/new_character_portraits/martin del futuro.png';
+  static const String portraitFierroNegro =
+      'ui/portraits/new_character_portraits/fierro negro.png';
+  static const String portraitDocFeriado =
+      'ui/portraits/new_character_portraits/doc feriado.png';
+  static const String portraitCaballoEntero =
+      'ui/portraits/new_character_portraits/caballo entero.png';
+  static const String portraitTifonRojo =
+      'ui/portraits/new_character_portraits/tifon rojo.png';
+  static const String portraitBotasAcero =
+      'ui/portraits/new_character_portraits/Botas de acero.png';
+  static const String portraitEspikeEspacial =
+      'ui/portraits/new_character_portraits/espike el espacial.png';
+  static const String portraitDonCentauro =
+      'ui/portraits/new_character_portraits/Don centauro.png';
 
   /// Resolves the portrait relative path for any character ID.
   static String portraitForCharacter(String characterId) {
@@ -119,8 +166,67 @@ abstract final class AssetPaths {
         return portraitMariachiSolitario;
       case 'jinete_calavera':
         return portraitJineteCalavera;
+      case 'juan_marston':
+        return portraitJuanMarston;
+      case 'vaquerita_yodel':
+        return portraitVaqueritaYodel;
+      case 'sam_bigotes':
+        return portraitSamBigotes;
+      case 'cormano_rosa':
+        return portraitCormanoRosa;
+      case 'polt_galan':
+        return portraitPoltGalan;
+      case 'sara_furia':
+        return portraitSaraFuria;
+      case 'lucas_suertudo':
+        return portraitLucasSuertudo;
+      case 'jessie_mediodia':
+        return portraitJessieMediodia;
+      case 'chupacabras':
+        return portraitChupacabras;
+      case 'don_planes':
+        return portraitDonPlanes;
+      case 'buster_cantante':
+        return portraitBusterCantante;
+      case 'vaquero_antifaz':
+        return portraitVaqueroAntifaz;
+      case 'gallo_tuerto':
+        return portraitGalloTuerto;
+      case 'el_zorrillo':
+        return portraitElZorrillo;
+      case 'martin_futuro':
+        return portraitMartinFuturo;
+      case 'fierro_negro':
+        return portraitFierroNegro;
+      case 'doc_feriado':
+        return portraitDocFeriado;
+      case 'caballo_entero':
+        return portraitCaballoEntero;
+      case 'tifon_rojo':
+        return portraitTifonRojo;
+      case 'botas_acero':
+        return portraitBotasAcero;
+      case 'espike_espacial':
+        return portraitEspikeEspacial;
+      case 'don_centauro':
+        return portraitDonCentauro;
       default:
-        return 'ui/portraits/new_portraits/$characterId.png';
+        return portraitArturoMorgan;
+    }
+  }
+
+  /// Resolves the rarity-themed Wanted Poster frame asset.
+  static String wantedFrameForRarity(String rarityKey) {
+    switch (rarityKey) {
+      case 'legendary':
+        return wantedFrameLegendary;
+      case 'epic':
+        return wantedFrameEpic;
+      case 'rare':
+        return wantedFrameRare;
+      case 'common':
+      default:
+        return wantedFrameCommon;
     }
   }
 
@@ -148,32 +254,47 @@ abstract final class AssetPaths {
   static const String jineteCalaveraSheet =
       'characters/jinete_calavera_sheet.png';
 
+  // Expansion 22 (512x512 8-dir)
+  static const String juanMarstonSheet = 'characters/juan_marston_sheet.png';
+  static const String vaqueritaYodelSheet =
+      'characters/vaquerita_yodel_sheet.png';
+  static const String samBigotesSheet = 'characters/sam_bigotes_sheet.png';
+  static const String cormanoRosaSheet = 'characters/cormano_rosa_sheet.png';
+  static const String poltGalanSheet = 'characters/polt_galan_sheet.png';
+  static const String saraFuriaSheet = 'characters/sara_furia_sheet.png';
+  static const String lucasSuertudoSheet =
+      'characters/lucas_suertudo_sheet.png';
+  static const String jessieMediodiaSheet =
+      'characters/jessie_mediodia_sheet.png';
+  static const String chupacabrasSheet = 'characters/chupacabras_sheet.png';
+  static const String donPlanesSheet = 'characters/don_planes_sheet.png';
+  static const String busterCantanteSheet =
+      'characters/buster_cantante_sheet.png';
+  static const String vaqueroAntifazSheet =
+      'characters/vaquero_antifaz_sheet.png';
+  static const String galloTuertoSheet = 'characters/gallo_tuerto_sheet.png';
+  static const String elZorrilloSheet = 'characters/el_zorrillo_sheet.png';
+  static const String martinFuturoSheet = 'characters/martin_futuro_sheet.png';
+  static const String fierroNegroSheet = 'characters/fierro_negro_sheet.png';
+  static const String docFeriadoSheet = 'characters/doc_feriado_sheet.png';
+  static const String caballoEnteroSheet =
+      'characters/caballo_entero_sheet.png';
+  static const String tifonRojoSheet = 'characters/tifon_rojo_sheet.png';
+  static const String botasAceroSheet = 'characters/botas_acero_sheet.png';
+  static const String espikeEspacialSheet =
+      'characters/espike_espacial_sheet.png';
+  static const String donCentauroSheet = 'characters/don_centauro_sheet.png';
+
   /// Resolves the 8-directional gameplay spritesheet for any playable character ID.
   static String sheetForCharacter(String characterId) {
-    switch (characterId) {
-      case 'arturo_morgan':
-        return arturoMorganSheet;
-      case 'comisario_leno':
-        return comisarioLenoSheet;
-      case 'tipo_sin_apodo':
-        return tipoSinApodoSheet;
-      case 'yango':
-      case 'yango_desencadenado':
-        return yangoDesencadenadoSheet;
-      case 'gringo_camaleon':
-        return gringoCamaleonSheet;
-      case 'mariachi_solitario':
-        return mariachiSolitarioSheet;
-      case 'jinete_calavera':
-        return jineteCalaveraSheet;
-      default:
-        return arturoMorganSheet;
+    if (characterId == 'yango') {
+      return yangoDesencadenadoSheet;
     }
+    return 'characters/${characterId}_sheet.png';
   }
 
   // ---------------------------------------------------------------------------
   // Enemy & Boss Spritesheets (assets/images/enemies/)
-  // Regular: 8x 64x64 | Bosses: 8x 96x96
   // ---------------------------------------------------------------------------
   static const String banditSheet = 'enemies/bandit_sheet.png';
   static const String scorpionSheet = 'enemies/scorpion_sheet.png';
@@ -188,7 +309,7 @@ abstract final class AssetPaths {
   // ---------------------------------------------------------------------------
   // Weapon, Passive & Evolution Icons (assets/images/weapons/icons/ - 64x64)
   // ---------------------------------------------------------------------------
-  // Starter weapons (7)
+  // Classic Starter weapons (7)
   static const String iconRevolverAccionSimple =
       'weapons/icons/revolver_accion_simple.png';
   static const String iconLazoGiratorio = 'weapons/icons/lazo_giratorio.png';
@@ -200,6 +321,47 @@ abstract final class AssetPaths {
   static const String iconEstucheLanzacohetes =
       'weapons/icons/estuche_lanzacohetes.png';
   static const String iconCadenaDeFuego = 'weapons/icons/cadena_de_fuego.png';
+
+  // Expansion Starter weapons (22)
+  static const String iconEscopetaRecortada =
+      'weapons/icons/escopeta_recortada.png';
+  static const String iconGritoYodel = 'weapons/icons/grito_yodel.png';
+  static const String iconDoblesPistolasRetroceso =
+      'weapons/icons/dobles_pistolas_retroceso.png';
+  static const String iconEscopetaAbanico =
+      'weapons/icons/escopeta_abanico.png';
+  static const String iconRafagaSeisBalas =
+      'weapons/icons/rafaga_seis_balas.png';
+  static const String iconRifleRepeticion =
+      'weapons/icons/rifle_repeticion.png';
+  static const String iconDisparoRelampago =
+      'weapons/icons/disparo_relampago.png';
+  static const String iconGranadaCegadora =
+      'weapons/icons/granada_cegadora.png';
+  static const String iconGarrasMordidas = 'weapons/icons/garras_mordidas.png';
+  static const String iconBolsasDineroExplosivas =
+      'weapons/icons/bolsas_dinero_explosivas.png';
+  static const String iconBanjoRevolverEspejo =
+      'weapons/icons/banjo_revolver_espejo.png';
+  static const String iconBalasDePlata = 'weapons/icons/balas_de_plata.png';
+  static const String iconWinchesterGiratorio =
+      'weapons/icons/winchester_giratorio.png';
+  static const String iconEspadaYLatigo = 'weapons/icons/espada_y_latigo.png';
+  static const String iconPatinetaFlotante =
+      'weapons/icons/patineta_flotante.png';
+  static const String iconMonedaDeRebote =
+      'weapons/icons/moneda_de_rebote.png';
+  static const String iconDobleDerringer = 'weapons/icons/doble_derringer.png';
+  static const String iconPistolaFantasma =
+      'weapons/icons/pistola_fantasma.png';
+  static const String iconRevolverColosal =
+      'weapons/icons/revolver_colosal.png';
+  static const String iconCanonBrazoCyborg =
+      'weapons/icons/canon_brazo_cyborg.png';
+  static const String iconPistolaGalacticaPatada =
+      'weapons/icons/pistola_galactica_patada.png';
+  static const String iconDobleCarrilleraCarabina =
+      'weapons/icons/doble_carrillera_carabina.png';
 
   // Base combinable weapons (4)
   static const String iconDinamita = 'weapons/icons/dinamita.png';
@@ -258,8 +420,21 @@ abstract final class AssetPaths {
       'weapons/projectiles/gold_coin_pickup.png';
   static const String bossChest = 'weapons/projectiles/boss_chest.png';
 
-  /// Complete manifest of Flame-loaded gameplay images (environment, actors,
-  /// projectiles, hazards, pickups).
+  // Expansion Pooled Projectiles & Summons (9)
+  static const String shotgunPellet = 'weapons/projectiles/shotgun_pellet.png';
+  static const String silverBullet = 'weapons/projectiles/silver_bullet.png';
+  static const String ghostBullet = 'weapons/projectiles/ghost_bullet.png';
+  static const String plasmaBolt = 'weapons/projectiles/plasma_bolt.png';
+  static const String flashbangGrenade =
+      'weapons/projectiles/flashbang_grenade.png';
+  static const String moneyBagBomb = 'weapons/projectiles/money_bag_bomb.png';
+  static const String trickCoin = 'weapons/projectiles/trick_coin.png';
+  static const String hoverboardDisc =
+      'weapons/projectiles/hoverboard_disc.png';
+  static const String stampedeHorse = 'weapons/projectiles/stampede_horse.png';
+
+  /// Complete manifest of Flame-loaded gameplay images (environment, 29 heroes,
+  /// 7 enemies/bosses, projectiles, hazards, pickups).
   static const List<String> gameplayFlameImages = <String>[
     desertSandTile,
     desertMesaParallax,
@@ -271,6 +446,28 @@ abstract final class AssetPaths {
     gringoCamaleonSheet,
     mariachiSolitarioSheet,
     jineteCalaveraSheet,
+    juanMarstonSheet,
+    vaqueritaYodelSheet,
+    samBigotesSheet,
+    cormanoRosaSheet,
+    poltGalanSheet,
+    saraFuriaSheet,
+    lucasSuertudoSheet,
+    jessieMediodiaSheet,
+    chupacabrasSheet,
+    donPlanesSheet,
+    busterCantanteSheet,
+    vaqueroAntifazSheet,
+    galloTuertoSheet,
+    elZorrilloSheet,
+    martinFuturoSheet,
+    fierroNegroSheet,
+    docFeriadoSheet,
+    caballoEnteroSheet,
+    tifonRojoSheet,
+    botasAceroSheet,
+    espikeEspacialSheet,
+    donCentauroSheet,
     banditSheet,
     scorpionSheet,
     skeletonCowboySheet,
@@ -299,15 +496,32 @@ abstract final class AssetPaths {
     xpStarGold,
     goldCoinPickup,
     bossChest,
+    shotgunPellet,
+    silverBullet,
+    ghostBullet,
+    plasmaBolt,
+    flashbangGrenade,
+    moneyBagBomb,
+    trickCoin,
+    hoverboardDisc,
+    stampedeHorse,
   ];
 
-  /// Complete manifest of UI & icon assets across the entire game.
+  /// Complete manifest of UI, Slot Machine, Rarity frames, 29 portraits & 45 icons.
   static const List<String> uiAndIconImages = <String>[
     logoHighNoonChaos,
     creatorAvatar,
     menuDesertBg,
     btnWoodPlank,
     wantedPosterFrame,
+    wantedFrameCommon,
+    wantedFrameRare,
+    wantedFrameEpic,
+    wantedFrameLegendary,
+    slotMachineCabinet,
+    slotLeverBall,
+    slotReelsSheet,
+    iconCasinoToken,
     pokerCardFrame,
     pokerCardEvolved,
     xpRailBar,
@@ -321,6 +535,28 @@ abstract final class AssetPaths {
     portraitGringoCamaleon,
     portraitMariachiSolitario,
     portraitJineteCalavera,
+    portraitJuanMarston,
+    portraitVaqueritaYodel,
+    portraitSamBigotes,
+    portraitCormanoRosa,
+    portraitPoltGalan,
+    portraitSaraFuria,
+    portraitLucasSuertudo,
+    portraitJessieMediodia,
+    portraitChupacabras,
+    portraitDonPlanes,
+    portraitBusterCantante,
+    portraitVaqueroAntifaz,
+    portraitGalloTuerto,
+    portraitElZorrillo,
+    portraitMartinFuturo,
+    portraitFierroNegro,
+    portraitDocFeriado,
+    portraitCaballoEntero,
+    portraitTifonRojo,
+    portraitBotasAcero,
+    portraitEspikeEspacial,
+    portraitDonCentauro,
     iconRevolverAccionSimple,
     iconLazoGiratorio,
     iconRifleFrancotirador,
@@ -328,6 +564,28 @@ abstract final class AssetPaths {
     iconLenguetazoRapido,
     iconEstucheLanzacohetes,
     iconCadenaDeFuego,
+    iconEscopetaRecortada,
+    iconGritoYodel,
+    iconDoblesPistolasRetroceso,
+    iconEscopetaAbanico,
+    iconRafagaSeisBalas,
+    iconRifleRepeticion,
+    iconDisparoRelampago,
+    iconGranadaCegadora,
+    iconGarrasMordidas,
+    iconBolsasDineroExplosivas,
+    iconBanjoRevolverEspejo,
+    iconBalasDePlata,
+    iconWinchesterGiratorio,
+    iconEspadaYLatigo,
+    iconPatinetaFlotante,
+    iconMonedaDeRebote,
+    iconDobleDerringer,
+    iconPistolaFantasma,
+    iconRevolverColosal,
+    iconCanonBrazoCyborg,
+    iconPistolaGalacticaPatada,
+    iconDobleCarrilleraCarabina,
     iconDinamita,
     iconBotellaTequila,
     iconHerraduraSuerte,
@@ -346,7 +604,7 @@ abstract final class AssetPaths {
     iconCactusGatling,
   ];
 
-  /// All 79 expected image assets in Flame-relative format.
+  /// All expected image assets in Flame-relative format.
   static List<String> get allImages => <String>[
     ...gameplayFlameImages,
     ...uiAndIconImages,

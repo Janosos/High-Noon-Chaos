@@ -1,10 +1,10 @@
 # enemy_model.dart
 
-> 49 nodes · cohesion 0.04
+> 50 nodes · cohesion 0.04
 
 ## Key Concepts
 
-- **enemy_model.dart** (51 connections) — `lib/models/enemy_model.dart`
+- **enemy_model.dart** (53 connections) — `lib/models/enemy_model.dart`
 - **XpStarTier** (3 connections) — `lib/models/enemy_model.dart`
 - **EnemyArchetype** (2 connections) — `lib/models/enemy_model.dart`
 - **all** (1 connections) — `lib/models/enemy_model.dart`
@@ -29,12 +29,13 @@
 - **goldAmount** (1 connections) — `lib/models/enemy_model.dart`
 - **goldDropChance** (1 connections) — `lib/models/enemy_model.dart`
 - **hitboxRadius** (1 connections) — `lib/models/enemy_model.dart`
-- *... and 24 more nodes in this community*
+- *... and 25 more nodes in this community*
 
 ## Relationships
 
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
@@ -45,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 54 (100%)
+- EXTRACTED: 56 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

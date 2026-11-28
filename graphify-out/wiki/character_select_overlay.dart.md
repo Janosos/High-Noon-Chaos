@@ -1,13 +1,16 @@
 # character_select_overlay.dart
 
-> 23 nodes · cohesion 0.09
+> 29 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **character_select_overlay.dart** (36 connections) — `lib/ui/overlays/character_select_overlay.dart`
-- **dart:ui** (10 connections)
+- **character_select_overlay.dart** (43 connections) — `lib/ui/overlays/character_select_overlay.dart`
+- **dart:ui** (13 connections)
+- **CharacterRarity** (3 connections) — `lib/models/character_model.dart`
+- **_applyRarityFilter** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **build** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_buildBottomBar** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
+- **_buildRarityFilterStrip** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_buildTopHeader** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_buildWantedPosterCard** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_carouselController** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
@@ -15,6 +18,7 @@
 - **createState** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **dispose** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_ensureFullCatalogLoaded** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
+- **_filteredRoster** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_focusedIndex** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **game** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **icon** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
@@ -23,33 +27,33 @@
 - **onTap** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_resolveWeaponDisplay** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_scrollToIndex** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
+- **_selectedRarityFilter** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_syncInitialFocus** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
-- **tooltip** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
-- **value** (1 connections) — `lib/ui/overlays/character_select_overlay.dart`
-- **ScrollController** (1 connections)
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
-- [hud_overlay.dart](hud_overlay.dart.md) (3 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
 - [State](State.md) (2 shared connections)
-- [cantina_overlay.dart](cantina_overlay.dart.md) (2 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
+- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
 
 ## Source Files
 
+- `lib/models/character_model.dart`
 - `lib/ui/overlays/character_select_overlay.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 45 (100%)
+- EXTRACTED: 57 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

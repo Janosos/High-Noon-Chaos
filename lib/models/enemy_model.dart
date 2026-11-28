@@ -110,6 +110,11 @@ class EnemyArchetype {
   /// `0.0` = full knockback, `1.0` = immune to knockback.
   final double knockbackResistance;
 
+  /// True for supernatural/cursed/mutated enemies (`skeletonCowboy`, `mutantCactus`)
+  /// targeted by `El Vaquero Antifaz`'s *Justicia Plateada*.
+  bool get isSupernatural =>
+      id == EnemyId.skeletonCowboy || id == EnemyId.mutantCactus;
+
   String get spriteSheetFlamePath => AssetPaths.flamePath(spriteSheetAsset);
 
   /// Computes scaled stats according to elapsed run minutes (`0.0+`).
