@@ -82,7 +82,11 @@ class PauseOverlay extends StatelessWidget {
           builder: (context, _) {
             return LayoutBuilder(
               builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 780;
+                final isLandscape =
+                    constraints.maxWidth > constraints.maxHeight;
+                final isWide =
+                    constraints.maxWidth >= 740 ||
+                    (isLandscape && constraints.maxWidth >= 620);
                 final isShort = constraints.maxHeight < 500;
                 final compact = isShort || constraints.maxWidth < 450;
 

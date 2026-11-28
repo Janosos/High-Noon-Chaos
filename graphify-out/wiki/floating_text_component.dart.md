@@ -39,7 +39,7 @@
 - [slot_machine_overlay.dart](slot_machine_overlay.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
-- [PositionComponent](PositionComponent.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)

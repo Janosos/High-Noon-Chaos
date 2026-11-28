@@ -1,3 +1,6 @@
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
@@ -23,6 +26,7 @@ class CantinaOverlay extends StatefulWidget {
 }
 
 class _CantinaOverlayState extends State<CantinaOverlay> {
+  final ScrollController _cowboyStripController = ScrollController();
   late String _activeCharId;
 
   @override
@@ -37,6 +41,27 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
         }
       }).catchError((_) {});
     }
+  }
+
+  @override
+  void dispose() {
+    _cowboyStripController.dispose();
+    super.dispose();
+  }
+
+  void _scrollCowboyStripBy(double delta) {
+    if (!_cowboyStripController.hasClients) {
+      return;
+    }
+    final target = (_cowboyStripController.offset + delta).clamp(
+      0.0,
+      _cowboyStripController.position.maxScrollExtent,
+    );
+    _cowboyStripController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   String _iconForUpgrade(CantinaUpgradeType type) {
@@ -91,7 +116,9 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 760;
+            final isMultiCol = constraints.maxWidth >= 620;
+            final isThreeCol = constraints.maxWidth >= 1060;
+            final isTablet = constraints.biggest.shortestSide >= 600;
             final isShort = constraints.maxHeight < 500;
             final compact = isShort || constraints.maxWidth < 450;
 
@@ -123,31 +150,31 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                 SafeArea(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 10 : 22,
-                      vertical: compact ? 6 : 14,
+                      horizontal: compact ? 10 : (isTablet ? 24 : 20),
+                      vertical: compact ? 6 : (isTablet ? 14 : 12),
                     ),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 980),
+                        constraints: const BoxConstraints(maxWidth: 1120),
                         child: Column(
                           children: <Widget>[
                             _buildSaloonHeader(
                               activeHero: activeHero,
                               compact: compact,
                             ),
-                            SizedBox(height: compact ? 6 : 10),
+                            SizedBox(height: compact ? 4 : 8),
+                            _buildCowboySelectorStrip(
+                              unlockedHeroes: unlockedHeroes,
+                              activeHero: activeHero,
+                              compact: compact,
+                            ),
+                            SizedBox(height: compact ? 4 : 8),
                             Expanded(
                               child: SingleChildScrollView(
                                 child: Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: <Widget>[
-                                    _buildCowboySelectorStrip(
-                                      unlockedHeroes: unlockedHeroes,
-                                      activeHero: activeHero,
-                                      compact: compact,
-                                    ),
-                                    SizedBox(height: compact ? 6 : 8),
                                     _buildBonusesSummaryStrip(
                                       activeHero: activeHero,
                                       bonuses: bonuses,
@@ -163,9 +190,10 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                                       compact: compact,
                                     ),
                                     SizedBox(height: compact ? 6 : 8),
-                                    isWide
-                                        ? _buildTwoColumnStatShelf(
+                                    isMultiCol
+                                        ? _buildMultiColumnStatShelf(
                                             characterId: _activeCharId,
+                                            columns: isThreeCol ? 3 : 2,
                                             compact: compact,
                                           )
                                         : _buildSingleColumnStatShelf(
@@ -182,10 +210,11 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                                       compact: compact,
                                     ),
                                     SizedBox(height: compact ? 6 : 8),
-                                    isWide
-                                        ? _buildTwoColumnCrossWeaponsShelf(
+                                    isMultiCol
+                                        ? _buildMultiColumnCrossWeaponsShelf(
                                             activeHero: activeHero,
                                             offers: crossOffers,
+                                            columns: isThreeCol ? 3 : 2,
                                             compact: compact,
                                           )
                                         : _buildSingleColumnCrossWeaponsShelf(
@@ -335,33 +364,83 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
         vertical: compact ? 6 : 8,
       ),
       decoration: WesternCartoonTheme.saloonPanelDecoration(borderRadius: 14),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text(
-                'VAQUERO:',
-                style: TextStyle(
-                  color: WesternCartoonTheme.sheriffGold,
-                  fontWeight: FontWeight.w900,
-                  fontSize: compact ? 11 : 12,
-                  letterSpacing: 0.5,
+      child: Row(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(
+              'VAQUERO:',
+              style: TextStyle(
+                color: WesternCartoonTheme.sheriffGold,
+                fontWeight: FontWeight.w900,
+                fontSize: compact ? 11 : 12,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Listener(
+              onPointerSignal: (event) {
+                if (event is PointerScrollEvent &&
+                    _cowboyStripController.hasClients) {
+                  final delta = event.scrollDelta.dy != 0
+                      ? event.scrollDelta.dy
+                      : event.scrollDelta.dx;
+                  final target = (_cowboyStripController.offset + delta).clamp(
+                    0.0,
+                    _cowboyStripController.position.maxScrollExtent,
+                  );
+                  _cowboyStripController.jumpTo(target);
+                }
+              },
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(
+                  dragDevices: const <PointerDeviceKind>{
+                    PointerDeviceKind.touch,
+                    PointerDeviceKind.mouse,
+                    PointerDeviceKind.trackpad,
+                    PointerDeviceKind.stylus,
+                  },
+                ),
+                child: SingleChildScrollView(
+                  key: const Key('cantina_cowboy_selector_scroll'),
+                  controller: _cowboyStripController,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      for (final hero in unlockedHeroes)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: _buildCowboyTabChip(
+                            hero: hero,
+                            selected: hero.id == activeHero.id,
+                            compact: compact,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            for (final hero in unlockedHeroes)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: _buildCowboyTabChip(
-                  hero: hero,
-                  selected: hero.id == activeHero.id,
-                  compact: compact,
-                ),
-              ),
+          ),
+          if (unlockedHeroes.length > 1) ...<Widget>[
+            const SizedBox(width: 4),
+            _CantinaStripArrow(
+              icon: Icons.chevron_left_rounded,
+              compact: compact,
+              onTap: () => _scrollCowboyStripBy(-180),
+            ),
+            const SizedBox(width: 4),
+            _CantinaStripArrow(
+              icon: Icons.chevron_right_rounded,
+              compact: compact,
+              onTap: () => _scrollCowboyStripBy(180),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -533,16 +612,22 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     );
   }
 
-  Widget _buildTwoColumnStatShelf({
+  Widget _buildMultiColumnStatShelf({
     required String characterId,
+    required int columns,
     required bool compact,
   }) {
     const upgrades = CantinaUpgradeType.values;
     return LayoutBuilder(
       builder: (context, inner) {
-        final cardW = ((inner.maxWidth - 14) / 2).clamp(240.0, 520.0);
+        final spacing = 14.0;
+        final cardW =
+            ((inner.maxWidth - spacing * (columns - 1)) / columns).clamp(
+              220.0,
+              520.0,
+            );
         return Wrap(
-          spacing: 14,
+          spacing: spacing,
           runSpacing: 12,
           alignment: WrapAlignment.center,
           children: <Widget>[
@@ -756,16 +841,22 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     );
   }
 
-  Widget _buildTwoColumnCrossWeaponsShelf({
+  Widget _buildMultiColumnCrossWeaponsShelf({
     required CharacterModel activeHero,
     required List<CantinaCrossWeaponOffer> offers,
+    required int columns,
     required bool compact,
   }) {
     return LayoutBuilder(
       builder: (context, inner) {
-        final cardW = ((inner.maxWidth - 14) / 2).clamp(240.0, 520.0);
+        final spacing = 14.0;
+        final cardW =
+            ((inner.maxWidth - spacing * (columns - 1)) / columns).clamp(
+              220.0,
+              520.0,
+            );
         return Wrap(
-          spacing: 14,
+          spacing: spacing,
           runSpacing: 12,
           alignment: WrapAlignment.center,
           children: <Widget>[
@@ -960,6 +1051,40 @@ class _BonusPillText extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CantinaStripArrow extends StatelessWidget {
+  const _CantinaStripArrow({
+    required this.icon,
+    required this.compact,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool compact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dim = compact ? 28.0 : 32.0;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: dim,
+        height: dim,
+        decoration: BoxDecoration(
+          color: WesternCartoonTheme.saloonWoodMid,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: WesternCartoonTheme.inkBlack, width: 1.8),
+        ),
+        child: Icon(
+          icon,
+          size: compact ? 18 : 22,
+          color: WesternCartoonTheme.sheriffGold,
+        ),
+      ),
     );
   }
 }

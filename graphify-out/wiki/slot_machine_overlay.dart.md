@@ -16,7 +16,6 @@
 - **_buildBottomNavigation** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildCharacterRevealModal** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildDuplicateConversionBox** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
-- **_buildFreeTokenBadge** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildHorizontalRevealContent** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildMachineAndLeverAssembly** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildMechanicalLever** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
@@ -29,22 +28,23 @@
 - **_buildRevealWeaponAndPassiveBox** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildSingleReelColumn** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - **_buildSpinControlPanel** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
+- **_buildThreeReelsWindow** (1 connections) — `lib/ui/overlays/slot_machine_overlay.dart`
 - *... and 64 more nodes in this community*
 
 ## Relationships
 
 - [CustomPainter](CustomPainter.md) (4 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (3 shared connections)
+- [main_menu_overlay.dart](main_menu_overlay.dart.md) (3 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [_SlotMachineOverlayState](_SlotMachineOverlayState.md) (2 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [List](List.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 

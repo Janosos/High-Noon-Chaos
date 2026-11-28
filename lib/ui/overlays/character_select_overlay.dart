@@ -1,6 +1,6 @@
-import 'dart:math';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
@@ -150,13 +150,16 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final isShort = constraints.maxHeight < 520;
+            final isVeryShort = constraints.maxHeight < 440;
             final isNarrow = constraints.maxWidth < 460;
+            final isTablet = constraints.biggest.shortestSide >= 600;
             final compact = isShort || isNarrow;
-            final posterWidth = min(
-              isNarrow ? constraints.maxWidth - 44 : (isShort ? 264.0 : 306.0),
-              320.0,
-            ).clamp(220.0, 320.0);
-            final posterGap = compact ? 12.0 : 18.0;
+            final posterWidth = isNarrow
+                ? (constraints.maxWidth - 36.0).clamp(205.0, 300.0)
+                : (isVeryShort
+                      ? 258.0
+                      : (isTablet ? 336.0 : (isShort ? 268.0 : 308.0)));
+            final posterGap = compact ? 12.0 : (isTablet ? 20.0 : 18.0);
             final posterStride = posterWidth + posterGap;
 
             return Stack(
@@ -176,8 +179,8 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                 SafeArea(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 10 : 20,
-                      vertical: compact ? 5 : 12,
+                      horizontal: compact ? 10 : (isTablet ? 24 : 20),
+                      vertical: compact ? 5 : (isTablet ? 14 : 12),
                     ),
                     child: Column(
                       children: <Widget>[
@@ -194,43 +197,70 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                         ),
                         SizedBox(height: compact ? 5 : 10),
                         Expanded(
-                          child: ScrollConfiguration(
-                            behavior: ScrollConfiguration.of(context).copyWith(
-                              dragDevices: const <PointerDeviceKind>{
-                                PointerDeviceKind.touch,
-                                PointerDeviceKind.mouse,
-                                PointerDeviceKind.trackpad,
-                                PointerDeviceKind.stylus,
-                              },
-                            ),
-                            child: SingleChildScrollView(
+                          child: Listener(
+                            onPointerSignal: (event) {
+                              if (event is PointerScrollEvent &&
+                                  _carouselController.hasClients) {
+                                final delta = event.scrollDelta.dy != 0
+                                    ? event.scrollDelta.dy
+                                    : event.scrollDelta.dx;
+                                final nextOffset =
+                                    (_carouselController.offset + delta).clamp(
+                                      0.0,
+                                      _carouselController
+                                          .position
+                                          .maxScrollExtent,
+                                    );
+                                _carouselController.jumpTo(nextOffset);
+                              }
+                            },
+                            child: ScrollConfiguration(
+                              behavior: ScrollConfiguration.of(context)
+                                  .copyWith(
+                                    dragDevices: const <PointerDeviceKind>{
+                                      PointerDeviceKind.touch,
+                                      PointerDeviceKind.mouse,
+                                      PointerDeviceKind.trackpad,
+                                      PointerDeviceKind.stylus,
+                                    },
+                                  ),
                               child: SingleChildScrollView(
-                                controller: _carouselController,
-                                scrollDirection: Axis.horizontal,
-                                physics: const BouncingScrollPhysics(),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 4,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    for (var i = 0; i < roster.length; i++) ...<
-                                      Widget
-                                    >[
-                                      if (i > 0) SizedBox(width: posterGap),
-                                      SizedBox(
-                                        width: posterWidth,
-                                        child: _buildWantedPosterCard(
-                                          hero: roster[i],
-                                          isFocused: i == _focusedIndex,
-                                          compact: compact,
-                                          onFocusTap: () =>
-                                              setState(() => _focusedIndex = i),
+                                child: SingleChildScrollView(
+                                  controller: _carouselController,
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const BouncingScrollPhysics(
+                                    parent: AlwaysScrollableScrollPhysics(),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 4,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      for (
+                                        var i = 0;
+                                        i < roster.length;
+                                        i++
+                                      ) ...<Widget>[
+                                        if (i > 0) SizedBox(width: posterGap),
+                                        SizedBox(
+                                          width: posterWidth,
+                                          child: _buildWantedPosterCard(
+                                            hero: roster[i],
+                                            isFocused: i == _focusedIndex,
+                                            compact: compact,
+                                            isVeryShort: isVeryShort,
+                                            isTablet: isTablet,
+                                            onFocusTap: () => setState(
+                                              () => _focusedIndex = i,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -430,6 +460,8 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     required CharacterModel hero,
     required bool isFocused,
     required bool compact,
+    required bool isVeryShort,
+    required bool isTablet,
     required VoidCallback onFocusTap,
   }) {
     final meta = widget.game.metaProgression;
@@ -439,7 +471,9 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
     final rarityBg = SlotMachineOverlay.rarityBadgeBackground(hero.rarity);
     final (weaponName, weaponIcon) = _resolveWeaponDisplay(hero);
 
-    final portraitHeight = compact ? 96.0 : 146.0;
+    final portraitHeight = isVeryShort
+        ? 78.0
+        : (compact ? 98.0 : (isTablet ? 164.0 : 146.0));
 
     return GestureDetector(
       onTap: onFocusTap,
@@ -651,36 +685,10 @@ class _CharacterSelectOverlayState extends State<CharacterSelectOverlay> {
                                     ),
                             ),
                           ),
-                          if (!unlocked)
-                            Positioned(
-                              bottom: 3,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: WesternCartoonTheme.inkBlack
-                                      .withValues(alpha: 0.88),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: rarityAccent,
-                                    width: 1.6,
-                                  ),
-                                ),
-                                child: Text(
-                                  'SILUETA MISTERIOSA',
-                                  style: WesternCartoonTheme.outlinedLabelStyle(
-                                    fontSize: 9.5,
-                                    color: rarityAccent,
-                                  ),
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                     ),
-                    SizedBox(height: compact ? 5 : 8),
+                    SizedBox(height: isVeryShort ? 3 : (compact ? 5 : 8)),
 
                     // Cowboy Name & Subtitle (or Mysterious Identity if Locked)
                     Container(

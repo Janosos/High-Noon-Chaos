@@ -1,13 +1,12 @@
 # intro_splash_overlay.dart
 
-> 30 nodes · cohesion 0.07
+> 29 nodes · cohesion 0.07
 
 ## Key Concepts
 
 - **intro_splash_overlay.dart** (38 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **bool get** (13 connections)
 - **package:flutter/foundation.dart** (5 connections)
-- **AnimationController** (3 connections)
 - **dart:async** (1 connections)
 - **Duration** (1 connections)
 - **FocusNode** (1 connections)
@@ -29,22 +28,23 @@
 - **minDisplayDuration** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_minTimerController** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
 - **_onGameLoadTick** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- *... and 5 more nodes in this community*
+- **_precacheUiAndPortraitAssets** (1 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [State](State.md) (2 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
-- [slot_machine_overlay.dart](slot_machine_overlay.dart.md) (1 shared connections)
-- [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
+- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 56 (100%)
+- EXTRACTED: 54 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

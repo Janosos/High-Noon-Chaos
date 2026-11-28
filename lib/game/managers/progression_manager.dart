@@ -48,7 +48,8 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
 
   @override
   void update(double dt) {
-    if (game.sessionState.phase.value != GameRunPhase.playing) {
+    if (game.sessionState.phase.value != GameRunPhase.playing ||
+        (game.playerComponent?.isDead ?? false)) {
       return;
     }
 
@@ -98,7 +99,24 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       );
     }
 
-    // 3. Bosses drop a special Boss Chest (`boss_chest.png`).
+    // 3. Roll rare Saloon Casino Token (`icon_casino_token.png`) drop!
+    final tokenChance = event.isBoss
+        ? 0.0
+        : (event.archetype.isSupernatural ? 0.06 : 0.025);
+    if (tokenChance > 0.0 && _rng.nextDouble() < tokenChance) {
+      final angleT = angleA + pi * 1.35;
+      _scatterScratch.setValues(cos(angleT) * 72.0, sin(angleT) * 72.0);
+      _dropPosScratch.setValues(
+        event.worldPosition.x + cos(angleT) * 12.0,
+        event.worldPosition.y + sin(angleT) * 12.0,
+      );
+      spawnCasinoToken(
+        worldPosition: _dropPosScratch,
+        scatterImpulse: _scatterScratch,
+      );
+    }
+
+    // 4. Bosses drop a special Boss Chest (`boss_chest.png`).
     if (event.dropsBossChest) {
       _dropPosScratch.setValues(
         event.worldPosition.x,
@@ -134,6 +152,21 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
     pickup.configureGoldCoin(
       worldPosition: worldPosition,
       goldAmount: goldAmount,
+      scatterImpulse: scatterImpulse,
+      bobPhase: _rng.nextDouble() * pi * 2.0,
+    );
+    return pickup;
+  }
+
+  PickupComponent spawnCasinoToken({
+    required Vector2 worldPosition,
+    int tokenAmount = 1,
+    Vector2? scatterImpulse,
+  }) {
+    final pickup = game.pickupPool.acquire(mountTo: game.world);
+    pickup.configureCasinoToken(
+      worldPosition: worldPosition,
+      tokenAmount: tokenAmount,
       scatterImpulse: scatterImpulse,
       bobPhase: _rng.nextDouble() * pi * 2.0,
     );
@@ -235,6 +268,15 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
           );
         }
 
+      case PickupKind.casinoToken:
+        final awardedTokens = game.awardRunTokens(rawAmount);
+        game.juiceManager.emitCelebrationBurst(collectPos);
+        game.spawnFloatingLabel(
+          label: awardedTokens == 1 ? '+1 FICHA' : '+$awardedTokens FICHAS',
+          worldPosition: collectPos,
+          kind: FloatingTextKind.critical,
+        );
+
       case PickupKind.bossChest:
         openBossChest(collectPos);
     }
@@ -302,8 +344,9 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
           : '¡BOTÍN DE JEFE!';
     }
 
-    // Festive boss gold & healing.
+    // Festive boss gold, guaranteed Saloon Casino Token, & healing.
     final goldAwarded = game.awardRunGold(65);
+    game.awardRunTokens(1);
     if (player != null && !player.isDead) {
       player.heal(max(35.0, player.maxHp * 0.35));
     }
@@ -313,7 +356,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       isEvolutionOrChest: true,
     );
     game.spawnFloatingLabel(
-      label: '$bannerLabel +$goldAwarded ORO',
+      label: '$bannerLabel +$goldAwarded ORO • +1 FICHA',
       worldPosition: chestPosition,
       kind: FloatingTextKind.critical,
     );

@@ -15,28 +15,28 @@ enum CharacterRarity {
     jsonKey: 'common',
     displayLabel: 'COMÚN',
     dropWeight: 0.50,
-    duplicateTokens: 1,
+    duplicateGoldReward: 100,
     crossWeaponGoldCost: 300,
   ),
   rare(
     jsonKey: 'rare',
     displayLabel: 'RARO',
     dropWeight: 0.30,
-    duplicateTokens: 2,
+    duplicateGoldReward: 200,
     crossWeaponGoldCost: 450,
   ),
   epic(
     jsonKey: 'epic',
     displayLabel: 'ÉPICO',
     dropWeight: 0.15,
-    duplicateTokens: 3,
+    duplicateGoldReward: 350,
     crossWeaponGoldCost: 600,
   ),
   legendary(
     jsonKey: 'legendary',
     displayLabel: 'LEGENDARIO',
     dropWeight: 0.05,
-    duplicateTokens: 5,
+    duplicateGoldReward: 600,
     crossWeaponGoldCost: 800,
   );
 
@@ -44,14 +44,14 @@ enum CharacterRarity {
     required this.jsonKey,
     required this.displayLabel,
     required this.dropWeight,
-    required this.duplicateTokens,
+    required this.duplicateGoldReward,
     required this.crossWeaponGoldCost,
   });
 
   final String jsonKey;
   final String displayLabel;
   final double dropWeight;
-  final int duplicateTokens;
+  final int duplicateGoldReward;
   final int crossWeaponGoldCost;
 
   String get wantedFrameAsset => AssetPaths.wantedFrameForRarity(jsonKey);

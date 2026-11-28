@@ -240,6 +240,14 @@ class HighNoonGame extends FlameGame
         bootLoadingProgress.value = 0.18 + (ratio * 0.72);
       },
     );
+    final isWidgetTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+    if (!isWidgetTest) {
+      try {
+        await images.load(AssetPaths.flamePath(AssetPaths.iconCasinoToken));
+      } catch (_) {}
+    }
 
     bootLoadingMessage.value = 'Montando el Viejo Oeste...';
     bootLoadingProgress.value = 0.94;
@@ -341,11 +349,34 @@ class HighNoonGame extends FlameGame
   }
 
   @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    _syncResponsiveCameraZoom(size);
+  }
+
+  void _syncResponsiveCameraZoom(Vector2 viewportSize) {
+    if (viewportSize.x <= 0 || viewportSize.y <= 0) {
+      return;
+    }
+    final shortest = min(viewportSize.x, viewportSize.y);
+    // Keep 1.0 zoom on desktop/tablet (>= 650px shortest side); zoom out gently
+    // on compact mobile screens so phones enjoy wide visibility of approaching hordes.
+    final targetZoom = shortest >= 650.0
+        ? 1.0
+        : (0.76 + (shortest / 650.0) * 0.24).clamp(0.78, 1.0);
+    if ((camera.viewfinder.zoom - targetZoom).abs() > 0.01) {
+      camera.viewfinder.zoom = targetZoom;
+    }
+  }
+
+  @override
   void update(double dt) {
     super.update(dt);
 
     if (sessionState.phase.value == GameRunPhase.playing) {
-      sessionState.advanceClock(dt);
+      if (!(playerComponent?.isDead ?? false)) {
+        sessionState.advanceClock(dt);
+      }
       juiceManager.applyCameraShake(dt);
 
       final pooledCount = pools.totalActiveEntities;
@@ -510,6 +541,23 @@ class HighNoonGame extends FlameGame
     return scaled;
   }
 
+  /// Awards unlimited Saloon Casino Tokens (`Fichas`) collected during a duel.
+  int awardRunTokens(int amount) {
+    if (amount <= 0) {
+      return 0;
+    }
+    sessionState.addRunTokens(amount);
+    return amount;
+  }
+
+  int _computeEarnedRunTokens() {
+    final looted = sessionState.runTokens.value;
+    final killMilestoneTokens = sessionState.runKills.value ~/ 40;
+    final timeMilestoneTokens = (sessionState.exactElapsedSeconds / 90.0)
+        .floor();
+    return looted + killMilestoneTokens + timeMilestoneTokens;
+  }
+
   /// Handles enemy defeat, boss HUD cleanup, particle burst, pooled loot drops
   /// via [progressionManager], optional [onEnemyKilled] observer dispatch, and
   /// recycling into [enemyPool].
@@ -665,6 +713,9 @@ class HighNoonGame extends FlameGame
     playerComponent!.resetForRun(hero);
     followPlayer(playerComponent!, snap: true);
     camera.viewfinder.position.setZero();
+    if (hasLayout) {
+      _syncResponsiveCameraZoom(size);
+    }
 
     waveDirector.resetForRun(spawnInitialSkirmish: spawnInitialWave);
     sessionState.activePooledEntities.value = pools.totalActiveEntities;
@@ -685,7 +736,8 @@ class HighNoonGame extends FlameGame
   );
 
   void pauseRun() {
-    if (sessionState.phase.value != GameRunPhase.playing) {
+    if (sessionState.phase.value != GameRunPhase.playing ||
+        (playerComponent?.isDead ?? false)) {
       return;
     }
     playerComponent?.clearInputState();
@@ -734,7 +786,7 @@ class HighNoonGame extends FlameGame
     resumeEngine();
   }
 
-  /// Ends the run, persists earned gold/records in [metaProgression], and
+  /// Ends the run, persists earned gold/tokens/records in [metaProgression], and
   /// displays `GameOverOverlay`.
   Future<void> triggerGameOver({bool victory = false}) async {
     if (sessionState.phase.value == GameRunPhase.gameOver ||
@@ -742,15 +794,18 @@ class HighNoonGame extends FlameGame
       return;
     }
     final earnedGold = sessionState.runGold.value;
+    final earnedTokens = _computeEarnedRunTokens();
     playerComponent?.clearInputState();
     pauseEngine();
     sessionState.finishRun(
       victory: victory,
       voluntaryRetreat: false,
       bankedGold: earnedGold,
+      bankedTokens: earnedTokens,
     );
     await metaProgression.recordRunResult(
       goldEarned: earnedGold,
+      tokensEarned: earnedTokens,
       survivalSeconds: sessionState.exactElapsedSeconds,
       kills: sessionState.runKills.value,
     );
@@ -761,22 +816,25 @@ class HighNoonGame extends FlameGame
   }
 
   /// Voluntarily ends the current run from Pause, banking only **half (`50%`)**
-  /// of the coins earned in the active run (`runGold ~/ 2`) and opening `GameOverOverlay`.
+  /// of the coins and fichas earned in the active run and opening `GameOverOverlay`.
   Future<void> retreatFromRun() async {
     if (sessionState.phase.value == GameRunPhase.gameOver ||
         sessionState.phase.value == GameRunPhase.victory) {
       return;
     }
     final halfGold = sessionState.runGold.value ~/ 2;
+    final halfTokens = _computeEarnedRunTokens() ~/ 2;
     playerComponent?.clearInputState();
     pauseEngine();
     sessionState.finishRun(
       victory: false,
       voluntaryRetreat: true,
       bankedGold: halfGold,
+      bankedTokens: halfTokens,
     );
     await metaProgression.recordRunResult(
       goldEarned: halfGold,
+      tokensEarned: halfTokens,
       survivalSeconds: sessionState.exactElapsedSeconds,
       kills: sessionState.runKills.value,
     );

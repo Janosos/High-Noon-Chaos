@@ -33,18 +33,18 @@
 
 ## Relationships
 
+- [HasGameReference](HasGameReference.md) (7 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (3 shared connections)
-- [HasGameReference](HasGameReference.md) (3 shared connections)
-- [PositionComponent](PositionComponent.md) (3 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 

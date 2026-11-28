@@ -1,10 +1,10 @@
 # pickup_component.dart
 
-> 47 nodes · cohesion 0.04
+> 48 nodes · cohesion 0.04
 
 ## Key Concepts
 
-- **pickup_component.dart** (64 connections) — `lib/game/components/pickup_component.dart`
+- **pickup_component.dart** (65 connections) — `lib/game/components/pickup_component.dart`
 - **class PickupComponent extends** (1 connections)
 - **absorbMergedXp** (1 connections) — `lib/game/components/pickup_component.dart`
 - **_age** (1 connections) — `lib/game/components/pickup_component.dart`
@@ -17,6 +17,7 @@
 - **_collect** (1 connections) — `lib/game/components/pickup_component.dart`
 - **collectionRadius** (1 connections) — `lib/game/components/pickup_component.dart`
 - **configureBossChest** (1 connections) — `lib/game/components/pickup_component.dart`
+- **configureCasinoToken** (1 connections) — `lib/game/components/pickup_component.dart`
 - **configureGoldCoin** (1 connections) — `lib/game/components/pickup_component.dart`
 - **configureXpStar** (1 connections) — `lib/game/components/pickup_component.dart`
 - **_fallbackBronzePaint** (1 connections) — `lib/game/components/pickup_component.dart`
@@ -28,22 +29,21 @@
 - **isActivePickup** (1 connections) — `lib/game/components/pickup_component.dart`
 - **_isCollected** (1 connections) — `lib/game/components/pickup_component.dart`
 - **_isMagnetized** (1 connections) — `lib/game/components/pickup_component.dart`
-- **_kickbackDir** (1 connections) — `lib/game/components/pickup_component.dart`
-- *... and 22 more nodes in this community*
+- *... and 23 more nodes in this community*
 
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (4 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (3 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
-- [PositionComponent](PositionComponent.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 64 (100%)
+- EXTRACTED: 65 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,10 +1,13 @@
 # main_menu_overlay.dart
 
-> 26 nodes · cohesion 0.08
+> 29 nodes · cohesion 0.07
 
 ## Key Concepts
 
 - **main_menu_overlay.dart** (39 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- **../../models/character_model.dart** (8 connections)
+- **../../models/meta_progression.dart** (6 connections)
+- **AnimationController** (3 connections)
 - **_ambientController** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseX** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseY** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
@@ -26,24 +29,22 @@
 - **phase** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **progress** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **radius** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **_resolveStarterWeapon** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **shouldRepaint** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **speedX** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- *... and 1 more nodes in this community*
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
+- [slot_machine_overlay.dart](slot_machine_overlay.dart.md) (3 shared connections)
 - [State](State.md) (2 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (2 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
-- [List](List.md) (1 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
+- [cantina_overlay.dart](cantina_overlay.dart.md) (2 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (2 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [CustomPainter](CustomPainter.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
-- [main.dart](main.dart.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 39 (100%)
+- EXTRACTED: 53 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

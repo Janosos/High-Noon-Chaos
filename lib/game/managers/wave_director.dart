@@ -75,7 +75,8 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
 
   @override
   void update(double dt) {
-    if (game.sessionState.phase.value != GameRunPhase.playing) {
+    if (game.sessionState.phase.value != GameRunPhase.playing ||
+        (game.playerComponent?.isDead ?? false)) {
       return;
     }
 

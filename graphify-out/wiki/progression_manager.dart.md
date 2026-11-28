@@ -1,10 +1,10 @@
 # progression_manager.dart
 
-> 34 nodes · cohesion 0.06
+> 35 nodes · cohesion 0.06
 
 ## Key Concepts
 
-- **progression_manager.dart** (48 connections) — `lib/game/managers/progression_manager.dart`
+- **progression_manager.dart** (49 connections) — `lib/game/managers/progression_manager.dart`
 - **../components/floating_text_component.dart** (4 connections)
 - **../components/pickup_component.dart** (2 connections)
 - **advanceQueuedLevelUpIfAny** (1 connections) — `lib/game/managers/progression_manager.dart`
@@ -29,20 +29,20 @@
 - **openBossChest** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_pendingLevelUps** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_presentNextQueuedLevelUp** (1 connections) — `lib/game/managers/progression_manager.dart`
-- *... and 9 more nodes in this community*
+- *... and 10 more nodes in this community*
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (6 shared connections)
+- [wave_director.dart](wave_director.dart.md) (7 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
@@ -51,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 52 (100%)
+- EXTRACTED: 53 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

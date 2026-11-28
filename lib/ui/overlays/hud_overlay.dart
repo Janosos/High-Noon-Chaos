@@ -22,12 +22,16 @@ class HudOverlay extends StatelessWidget {
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isNarrow = constraints.maxWidth < 660;
+          final isNarrow = constraints.maxWidth < 620;
           final isShort = constraints.maxHeight < 460;
+          final isTablet = constraints.biggest.shortestSide >= 600;
           final compact = isNarrow || isShort;
-          final pad = compact ? 8.0 : 14.0;
-          final xpBarHeight = compact ? 24.0 : 30.0;
+          final pad = compact ? 8.0 : (isTablet ? 16.0 : 14.0);
+          final xpBarHeight = compact ? 24.0 : (isTablet ? 32.0 : 30.0);
           final pauseTopOffset = pad + xpBarHeight + (compact ? 6.0 : 8.0);
+          final narrowSlotSize = ((constraints.maxWidth - pad * 2 - 34) / 6.0)
+              .clamp(24.0, 31.0);
+          final wideSlotSize = isShort ? 32.0 : (isTablet ? 42.0 : 40.0);
 
           return Stack(
             children: <Widget>[
@@ -96,7 +100,7 @@ class HudOverlay extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: _EquippedArsenalRack(
                               state: state,
-                              slotSize: 30,
+                              slotSize: narrowSlotSize,
                             ),
                           ),
                         ] else ...<Widget>[
@@ -106,7 +110,7 @@ class HudOverlay extends StatelessWidget {
                             alignment: Alignment.bottomRight,
                             child: _EquippedArsenalRack(
                               state: state,
-                              slotSize: isShort ? 32 : 40,
+                              slotSize: wideSlotSize,
                             ),
                           ),
                         ],
@@ -120,12 +124,17 @@ class HudOverlay extends StatelessWidget {
               Positioned(
                 top: pauseTopOffset,
                 right: pad,
-                child: ValueListenableBuilder<GameRunPhase>(
-                  valueListenable: state.phase,
-                  builder: (context, phase, _) {
-                    final canPause = phase == GameRunPhase.playing;
+                child: AnimatedBuilder(
+                  animation: Listenable.merge(<Listenable>[
+                    state.phase,
+                    state.currentHp,
+                  ]),
+                  builder: (context, _) {
+                    final canPause =
+                        state.phase.value == GameRunPhase.playing &&
+                        !(game.playerComponent?.isDead ?? false);
                     return WesternPlankButton(
-                      label: compact ? 'PAUSA' : 'PAUSA',
+                      label: 'PAUSA',
                       icon: Icons.pause_rounded,
                       compact: true,
                       fontSize: compact ? 12.5 : 14.5,
@@ -213,6 +222,20 @@ class HudOverlay extends StatelessWidget {
                   return WesternGoldBadge(gold: gold, compact: compact);
                 },
               ),
+              ValueListenableBuilder<int>(
+                valueListenable: state.runTokens,
+                builder: (context, tokens, _) {
+                  if (tokens <= 0) {
+                    return const SizedBox.shrink();
+                  }
+                  return WesternStatPill(
+                    assetIcon: AssetPaths.iconCasinoToken,
+                    value: '$tokens',
+                    accentColor: WesternCartoonTheme.sheriffGold,
+                    compact: compact,
+                  );
+                },
+              ),
             ],
           ),
         ),
@@ -272,6 +295,20 @@ class HudOverlay extends StatelessWidget {
               valueListenable: state.runGold,
               builder: (context, gold, _) {
                 return WesternGoldBadge(gold: gold, compact: true);
+              },
+            ),
+            ValueListenableBuilder<int>(
+              valueListenable: state.runTokens,
+              builder: (context, tokens, _) {
+                if (tokens <= 0) {
+                  return const SizedBox.shrink();
+                }
+                return WesternStatPill(
+                  assetIcon: AssetPaths.iconCasinoToken,
+                  value: '$tokens',
+                  accentColor: WesternCartoonTheme.sheriffGold,
+                  compact: true,
+                );
               },
             ),
             ValueListenableBuilder<bool>(

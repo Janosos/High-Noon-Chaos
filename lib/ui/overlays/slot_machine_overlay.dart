@@ -450,7 +450,11 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 690;
+            final isLandscape = constraints.maxWidth > constraints.maxHeight;
+            final isTablet = constraints.biggest.shortestSide >= 600;
+            final isWide =
+                constraints.maxWidth >= 820 ||
+                (isLandscape && constraints.maxWidth >= 580);
             final isShort = constraints.maxHeight < 520;
             final compact = isShort || constraints.maxWidth < 460;
 
@@ -484,12 +488,14 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                 SafeArea(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 10 : 20,
-                      vertical: compact ? 5 : 12,
+                      horizontal: compact ? 10 : (isTablet ? 24 : 20),
+                      vertical: compact ? 5 : (isTablet ? 14 : 12),
                     ),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1040),
+                        constraints: BoxConstraints(
+                          maxWidth: isTablet ? 1100 : 1040,
+                        ),
                         child: Column(
                           children: <Widget>[
                             _buildTopHeader(
@@ -504,13 +510,16 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                                       ? _buildWideStage(
                                           compact: compact,
                                           isShort: isShort,
+                                          isTablet: isTablet,
                                           maxWidth: min(
                                             constraints.maxWidth - 20,
-                                            1040,
+                                            isTablet ? 1100 : 1040,
                                           ),
+                                          maxHeight: constraints.maxHeight,
                                         )
                                       : _buildPortraitStage(
                                           compact: compact,
+                                          isTablet: isTablet,
                                           maxWidth: constraints.maxWidth - 20,
                                         ),
                                 ),
@@ -532,6 +541,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                     child: _buildCharacterRevealModal(
                       outcome: outcome,
                       isWide: isWide,
+                      isLandscape: isLandscape,
                       isShort: isShort,
                       compact: compact,
                     ),
@@ -597,8 +607,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                   WesternGoldBadge(gold: _meta.totalGold, compact: compact),
                   WesternStatPill(
                     assetIcon: AssetPaths.iconCasinoToken,
-                    value:
-                        '${_meta.casinoTokens}/${MetaProgression.slotSpinTokenCost} Fichas',
+                    value: '${_meta.casinoTokens} Fichas',
                     accentColor: _meta.canSpinWithTokens
                         ? WesternCartoonTheme.cactusGreen
                         : WesternCartoonTheme.sheriffGold,
@@ -656,11 +665,17 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
   Widget _buildWideStage({
     required bool compact,
     required bool isShort,
+    required bool isTablet,
     required double maxWidth,
+    required double maxHeight,
   }) {
-    final cabinetW = isShort ? 268.0 : 346.0;
-    final cabinetH = isShort ? 206.0 : 292.0;
-    final leverW = isShort ? 54.0 : 68.0;
+    final leverW = isShort ? 50.0 : (isTablet ? 72.0 : 66.0);
+    final cabinetW = isShort
+        ? min(258.0, (maxWidth * 0.46) - leverW).clamp(190.0, 268.0)
+        : (isTablet ? 372.0 : 346.0);
+    final cabinetH = isShort
+        ? min(204.0, maxHeight * 0.56).clamp(168.0, 212.0)
+        : (isTablet ? 314.0 : 292.0);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -676,7 +691,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        SizedBox(width: isShort ? 12 : 18),
         Expanded(
           flex: 5,
           child: _buildSpinControlPanel(
@@ -690,14 +705,16 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
 
   Widget _buildPortraitStage({
     required bool compact,
+    required bool isTablet,
     required double maxWidth,
   }) {
-    final leverW = compact ? 52.0 : 62.0;
-    final cabinetW = (maxWidth - leverW - 14).clamp(200.0, 320.0);
-    final cabinetH = (cabinetW * 0.84).clamp(185.0, 275.0);
+    final leverW = compact ? 50.0 : (isTablet ? 68.0 : 62.0);
+    final maxCap = isTablet ? 370.0 : 320.0;
+    final cabinetW = (maxWidth - leverW - 14).clamp(192.0, maxCap);
+    final cabinetH = (cabinetW * 0.84).clamp(178.0, isTablet ? 312.0 : 275.0);
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 460),
+      constraints: BoxConstraints(maxWidth: isTablet ? 560 : 460),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -711,7 +728,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
             leverWidth: leverW,
             compact: compact,
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: isTablet ? 14 : 10),
           _buildSpinControlPanel(compact: compact, showInlineOdds: false),
         ],
       ),
@@ -776,45 +793,6 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                         assetPath: AssetPaths.slotMachineCabinet,
                         fit: BoxFit.fill,
                         fallbackIcon: Icons.casino_rounded,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Top Jackpot Crown Plaque
-                Positioned(
-                  top: compact ? 12 : 16,
-                  left: cabinetWidth * 0.14,
-                  right: cabinetWidth * 0.14,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: compact ? 3 : 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: WesternCartoonTheme.inkBlack.withValues(
-                        alpha: 0.86,
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: dramaticAnticipation
-                            ? const Color(0xFFFFD54F)
-                            : WesternCartoonTheme.sheriffGold,
-                        width: 2.2,
-                      ),
-                    ),
-                    child: Text(
-                      dramaticAnticipation
-                          ? '★ ¡ATENCIÓN FORAJIDO! ★'
-                          : 'JACKPOT DEL SALOON',
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: WesternCartoonTheme.outlinedLabelStyle(
-                        fontSize: compact ? 10.5 : 12.5,
-                        color: dramaticAnticipation
-                            ? const Color(0xFFFFEA00)
-                            : WesternCartoonTheme.sheriffGold,
                       ),
                     ),
                   ),
@@ -928,8 +906,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     switch (_service.state) {
       case SlotSpinState.idle:
         return _meta.canSpinWithTokens
-            ? '¡TIENES FICHAS PARA TIRO GRATIS!'
-            : 'JALA LA PALANCA PARA GIRAR';
+            ? 'JALA LA PALANCA • ${_meta.casinoTokens} FICHAS'
+            : 'CONSIGUE FICHAS EN DUELOS';
       case SlotSpinState.pullingLever:
         return _leverPullProgress >= _leverTriggerThreshold
             ? '¡SUELTA PARA GIRAR!'
@@ -1285,7 +1263,6 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
         _service.state == SlotSpinState.spinning ||
         _service.state == SlotSpinState.stoppingReels;
     final canTrigger = !_service.isBusy && _meta.canAffordSlotSpin;
-    final useTokens = _meta.canSpinWithTokens;
 
     final poolTotal = widget.game.characterCatalog.slotMachinePool.length;
     final unlockedFromPool = widget.game.characterCatalog.slotMachinePool
@@ -1339,8 +1316,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           ),
           SizedBox(height: compact ? 5 : 8),
           Text(
-            'Arrastra la palanca hacia abajo o pulsa el botón para ganar nuevos vaqueros. '
-            '¡Los duplicados otorgan Fichas de Casino y mejoras gratis en la Cantina!',
+            'Arrastra la palanca hacia abajo o pulsa el botón usando Fichas para reclutar vaqueros. '
+            '¡Si sale un vaquero repetido recibes una compensación de Oro!',
             maxLines: compact ? 2 : 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -1356,16 +1333,13 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           ],
           SizedBox(height: compact ? 8 : 12),
 
-          // Primary Spin Button (`¡JALAR PALANCA!`)
+          // Primary Spin Button (`¡JALAR PALANCA!`) — Exclusively powered by Fichas
           WesternPlankButton(
             label: '¡JALAR PALANCA!',
             icon: Icons.casino_rounded,
-            goldCost: useTokens ? null : MetaProgression.slotSpinGoldCost,
-            trailing: useTokens ? _buildFreeTokenBadge(compact: compact) : null,
+            trailing: _buildTokenCostBadge(compact: compact),
             fillColor: canTrigger
-                ? (useTokens
-                      ? WesternCartoonTheme.evolvedViolet
-                      : WesternCartoonTheme.sunsetOrange)
+                ? WesternCartoonTheme.evolvedViolet
                 : WesternCartoonTheme.saloonWoodDark,
             width: double.infinity,
             compact: compact,
@@ -1388,8 +1362,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           ] else if (!_meta.canAffordSlotSpin) ...<Widget>[
             const SizedBox(height: 6),
             Text(
-              'Necesitas ${MetaProgression.slotSpinGoldCost} de Oro o '
-              '${MetaProgression.slotSpinTokenCost} Fichas de Casino para girar.',
+              'Necesitas ${MetaProgression.slotSpinTokenCost} Ficha de Casino para girar. '
+              '¡Acumula Fichas ilimitadas jugando duelos!',
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -1405,14 +1379,18 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     );
   }
 
-  Widget _buildFreeTokenBadge({required bool compact}) {
+  Widget _buildTokenCostBadge({required bool compact}) {
+    final cost = MetaProgression.slotSpinTokenCost;
+    final label = cost == 1 ? '1 Ficha' : '$cost Fichas';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: WesternCartoonTheme.cactusGreen,
+          color: _meta.canSpinWithTokens
+              ? WesternCartoonTheme.cactusGreen
+              : WesternCartoonTheme.sheriffGold,
           width: 1.6,
         ),
       ),
@@ -1426,7 +1404,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           ),
           const SizedBox(width: 4),
           Text(
-            'GRATIS • ${MetaProgression.slotSpinTokenCost} Fichas',
+            label,
             style: WesternCartoonTheme.outlinedLabelStyle(
               fontSize: compact ? 11 : 12,
               color: WesternCartoonTheme.sheriffGold,
@@ -1475,6 +1453,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
   Widget _buildCharacterRevealModal({
     required SlotSpinOutcome outcome,
     required bool isWide,
+    required bool isLandscape,
     required bool isShort,
     required bool compact,
   }) {
@@ -1490,7 +1469,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     final angleY = (1.0 - flipT) * (pi * 0.46);
     final cardScale = (0.56 + 0.44 * scaleT).clamp(0.4, 1.15);
 
-    final useHorizontalCard = isWide && isShort;
+    final useHorizontalCard = (isWide || isLandscape) && isShort;
 
     return ColoredBox(
       color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.88),
@@ -1938,10 +1917,6 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     required DuplicateSlotReward dup,
     required bool compact,
   }) {
-    final bonusLine = dup.upgradedStat != null
-        ? '¡Mejora gratis: ${dup.upgradedStat!.title} Nvl ${dup.newStatLevel}!'
-        : '+${dup.bonusGoldAwarded} Oro Extra';
-
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: 10,
@@ -1963,14 +1938,14 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               const WesternAssetImage(
-                assetPath: AssetPaths.iconCasinoToken,
+                assetPath: AssetPaths.iconGoldCoin,
                 width: 18,
                 height: 18,
               ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  '+${dup.tokensAwarded} Fichas de Casino',
+                  '+${dup.goldAwarded} Oro de Compensación',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: WesternCartoonTheme.outlinedLabelStyle(
@@ -1981,16 +1956,16 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
               ),
             ],
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2),
           Text(
-            bonusLine,
+            'Personaje repetido • Compensación en Oro',
             textAlign: TextAlign.center,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: WesternCartoonTheme.cactusGreen,
-              fontWeight: FontWeight.w900,
-              fontSize: compact ? 11.5 : 12.5,
+              color: WesternCartoonTheme.parchmentAged,
+              fontWeight: FontWeight.w800,
+              fontSize: compact ? 10.5 : 11.5,
             ),
           ),
         ],

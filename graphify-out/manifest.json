@@ -18,15 +18,15 @@
     "semantic_hash": ""
   },
   "lib/assets/asset_paths.dart": {
-    "mtime": 1795887340.242282,
-    "seen": 1795888015.7078118,
+    "mtime": 1795889391.4689445,
+    "seen": 1795899625.7796707,
     "ast_hash": "e6c0b8d9b7c4c66ec4705123ddccb19f",
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1795807426.108319,
-    "seen": 1795807705.3618848,
-    "ast_hash": "cddcf278dba095e85cd99827a2719191",
+    "mtime": 1795899548.5867312,
+    "seen": 1795899625.779703,
+    "ast_hash": "8e76e8fe05b101da228ca17de36bdb43",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -36,15 +36,15 @@
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1795806717.4554496,
-    "seen": 1795807705.3619108,
-    "ast_hash": "889f8228f1e255bce662f60c0d7d319e",
+    "mtime": 1795899175.015492,
+    "seen": 1795899625.7797222,
+    "ast_hash": "014d8bb0da0f867cf6b8194b5588368e",
     "semantic_hash": ""
   },
   "lib/models/character_model.dart": {
-    "mtime": 1795808426.3814409,
-    "seen": 1795888015.7078736,
-    "ast_hash": "1995a7a466e66268eafec001240ac878",
+    "mtime": 1795899588.8132534,
+    "seen": 1795899625.7797246,
+    "ast_hash": "0cd5a1d51b6f6dd9d6f94a61c0e50625",
     "semantic_hash": ""
   },
   "lib/models/enemy_model.dart": {
@@ -54,15 +54,15 @@
     "semantic_hash": ""
   },
   "lib/models/game_session_state.dart": {
-    "mtime": 1795796542.7513957,
-    "seen": 1795807705.3619213,
-    "ast_hash": "1278c2ac9325ac1aeb8e13d59d7b2ab3",
+    "mtime": 1795898902.3734279,
+    "seen": 1795899625.7797294,
+    "ast_hash": "338e36901385658e711aed66a7ddb4e7",
     "semantic_hash": ""
   },
   "lib/models/meta_progression.dart": {
-    "mtime": 1795807909.9770472,
-    "seen": 1795888015.707884,
-    "ast_hash": "e21bb00854a894b02da5c16b58875335",
+    "mtime": 1795899589.6993432,
+    "seen": 1795899625.7797318,
+    "ast_hash": "b47914c6420bcbf573233d301f630606",
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
@@ -102,8 +102,8 @@
     "semantic_hash": ""
   },
   "test/assets_integrity_test.dart": {
-    "mtime": 1795887346.6275065,
-    "seen": 1795888015.7079387,
+    "mtime": 1795889392.386248,
+    "seen": 1795899625.7797728,
     "ast_hash": "247e017ae2d0956f3450cf0a87b91207",
     "semantic_hash": ""
   },
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "lib/game/components/player_component.dart": {
-    "mtime": 1795806753.3463051,
-    "seen": 1795807705.361878,
-    "ast_hash": "0038cba439a11bc78648558312a15750",
+    "mtime": 1795899586.1612475,
+    "seen": 1795899625.7796972,
+    "ast_hash": "adacdd199f8631fe2a4aba4616292006",
     "semantic_hash": ""
   },
   "lib/game/components/projectile_component.dart": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "lib/game/managers/wave_director.dart": {
-    "mtime": 1795637503.320814,
-    "seen": 1795638065.312217,
-    "ast_hash": "8227ae2c5cb5a0c13d2fcf51f14c7e42",
+    "mtime": 1795899587.805464,
+    "seen": 1795899625.779711,
+    "ast_hash": "fa90cd003ed608f1123eb0e182629261",
     "semantic_hash": ""
   },
   "lib/game/managers/weapon_manager.dart": {
@@ -564,21 +564,21 @@
     "semantic_hash": ""
   },
   "test/phase3_gameplay_loop_test.dart": {
-    "mtime": 1795808184.0222142,
-    "seen": 1795888015.7079413,
-    "ast_hash": "c86327783dad9e6dac3a30587718b8e2",
+    "mtime": 1795899600.1978865,
+    "seen": 1795899625.779775,
+    "ast_hash": "7b32ac669488d796643ea755f4419da1",
     "semantic_hash": ""
   },
   "lib/game/components/pickup_component.dart": {
-    "mtime": 1795638529.179403,
-    "seen": 1795651214.6211033,
-    "ast_hash": "9351f28a73bceae2d41f8fecb95765b1",
+    "mtime": 1795899585.044382,
+    "seen": 1795899625.7796943,
+    "ast_hash": "4b9e75e7a145ff6869447e70df20010f",
     "semantic_hash": ""
   },
   "lib/game/managers/progression_manager.dart": {
-    "mtime": 1795796541.7157025,
-    "seen": 1795807705.3618927,
-    "ast_hash": "6725a54cc09787a24aa6ba9348285175",
+    "mtime": 1795899587.475902,
+    "seen": 1795899625.779708,
+    "ast_hash": "debee43a5f75c31baed83f90c75534fd",
     "semantic_hash": ""
   },
   "test/phase4_progression_and_evolutions_test.dart": {
@@ -588,45 +588,45 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/cantina_overlay.dart": {
-    "mtime": 1795806671.617364,
-    "seen": 1795807705.361936,
-    "ast_hash": "516d57068e0f0a235e49ef82ef96c520",
+    "mtime": 1795899550.1339118,
+    "seen": 1795899625.7797391,
+    "ast_hash": "dec27e69ac69f1773faa42f2f2d81c41",
     "semantic_hash": ""
   },
   "lib/ui/overlays/character_select_overlay.dart": {
-    "mtime": 1795887343.366438,
-    "seen": 1795888015.7078974,
-    "ast_hash": "415807684d34056b625766d18b05e80d",
+    "mtime": 1795899591.673175,
+    "seen": 1795899625.779742,
+    "ast_hash": "83ca571f78332bef01e1d8494d9340d9",
     "semantic_hash": ""
   },
   "lib/ui/overlays/game_over_overlay.dart": {
-    "mtime": 1795796543.579477,
-    "seen": 1795807705.3619432,
-    "ast_hash": "6615c257c7c0cb387c91b451551c455f",
+    "mtime": 1795899593.4593074,
+    "seen": 1795899625.7797441,
+    "ast_hash": "f6e021d2ec3f6e69f37f8d306bfdce4f",
     "semantic_hash": ""
   },
   "lib/ui/overlays/hud_overlay.dart": {
-    "mtime": 1795651984.6703286,
-    "seen": 1795652481.0522807,
-    "ast_hash": "17dc1e65c2f2ccdefd579e1e8ff9cd19",
+    "mtime": 1795899595.1580162,
+    "seen": 1795899625.7797465,
+    "ast_hash": "bda18abcb63d45fc93d53c287b009e5a",
     "semantic_hash": ""
   },
   "lib/ui/overlays/level_up_overlay.dart": {
-    "mtime": 1795652411.6859634,
-    "seen": 1795652481.0522826,
-    "ast_hash": "5fefcce20d21f561d9a43e08386ebbd0",
+    "mtime": 1795899597.296258,
+    "seen": 1795899625.779752,
+    "ast_hash": "c903b40134fde2f0fdb9a6d709fac9f4",
     "semantic_hash": ""
   },
   "lib/ui/overlays/main_menu_overlay.dart": {
-    "mtime": 1795806715.4287086,
-    "seen": 1795807705.36196,
-    "ast_hash": "3a5de75cf98a25ff99efc47cb344bc9d",
+    "mtime": 1795899597.8684447,
+    "seen": 1795899625.779754,
+    "ast_hash": "d9b2d364115c211338278c54b9630405",
     "semantic_hash": ""
   },
   "lib/ui/overlays/pause_overlay.dart": {
-    "mtime": 1795796543.780725,
-    "seen": 1795807705.3619635,
-    "ast_hash": "4b53f7eda9da2c76212419e99f477cf0",
+    "mtime": 1795899598.3117385,
+    "seen": 1795899625.7797563,
+    "ast_hash": "109ac885948c6deabca66298d331b799",
     "semantic_hash": ""
   },
   "lib/ui/overlays/settings_overlay.dart": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "test/phase5_ui_overlays_test.dart": {
-    "mtime": 1795808184.9321558,
-    "seen": 1795888015.707947,
-    "ast_hash": "d2b7669db3ffe697fc264b0065d552bb",
+    "mtime": 1795899600.42046,
+    "seen": 1795899625.7797804,
+    "ast_hash": "cf2a61797c8018c9d9730a63564ed044",
     "semantic_hash": ""
   },
   "scripts/vercel_build.sh": {
@@ -786,26 +786,26 @@
     "semantic_hash": ""
   },
   "lib/models/saloon_slot_machine_service.dart": {
-    "mtime": 1795805761.0456636,
-    "seen": 1795807705.3619282,
-    "ast_hash": "5ed613bd2bd9946d7be05dc9a626d5f8",
+    "mtime": 1795899590.5524943,
+    "seen": 1795899625.7797344,
+    "ast_hash": "b24d7cabbe8ee6815a0deee54c9064f5",
     "semantic_hash": ""
   },
   "lib/ui/overlays/slot_machine_overlay.dart": {
-    "mtime": 1795806529.4506488,
-    "seen": 1795807705.3619704,
-    "ast_hash": "8e021c1966f2749c84acb6792e55c81f",
+    "mtime": 1795899600.0010993,
+    "seen": 1795899625.7797616,
+    "ast_hash": "6dd3b6959fee158526504bc2f493a0f8",
     "semantic_hash": ""
   },
   "tools/build_catalogs_json.py": {
-    "mtime": 1795887341.8913183,
-    "seen": 1795888015.7079709,
+    "mtime": 1795889392.7202158,
+    "seen": 1795899625.7797997,
     "ast_hash": "48e6e977df9be08f77c56ebc505b995c",
     "semantic_hash": ""
   },
   "tools/generate_expansion_22_assets.py": {
-    "mtime": 1795887383.6133294,
-    "seen": 1795888015.707981,
+    "mtime": 1795889392.8884006,
+    "seen": 1795899625.7798073,
     "ast_hash": "cf37f6020a97277d14ac32e013bc4a83",
     "semantic_hash": ""
   },
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "test/phase6_expansion_and_slot_machine_test.dart": {
-    "mtime": 1795887776.545137,
-    "seen": 1795888015.70795,
-    "ast_hash": "87209d3b0f49d3eb6f53b2666327a820",
+    "mtime": 1795899600.7769578,
+    "seen": 1795899625.7797832,
+    "ast_hash": "57e6aac12822d9fa610d2d3c90d4209c",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/new_character_portraits/Botas de acero.png": {

@@ -1,10 +1,10 @@
 # player_component.dart
 
-> 123 nodes · cohesion 0.02
+> 138 nodes · cohesion 0.01
 
 ## Key Concepts
 
-- **player_component.dart** (157 connections) — `lib/game/components/player_component.dart`
+- **player_component.dart** (172 connections) — `lib/game/components/player_component.dart`
 - **../abilities/hero_passive_behaviors.dart** (1 connections)
 - **class PlayerComponent extends** (1 connections)
 - **class WesternVirtualJoystick extends** (1 connections)
@@ -16,6 +16,7 @@
 - **_baseInnerRingPaint** (1 connections) — `lib/game/components/player_component.dart`
 - **_baseOutlinePaint** (1 connections) — `lib/game/components/player_component.dart`
 - **_baseVisualRadius** (1 connections) — `lib/game/components/player_component.dart`
+- **_beginDeathSequence** (1 connections) — `lib/game/components/player_component.dart`
 - **_bindCharacterAnimations** (1 connections) — `lib/game/components/player_component.dart`
 - **_blinkPaint** (1 connections) — `lib/game/components/player_component.dart`
 - **cactusDamageCooldownDuration** (1 connections) — `lib/game/components/player_component.dart`
@@ -27,9 +28,8 @@
 - **contactInvulnerabilityDuration** (1 connections) — `lib/game/components/player_component.dart`
 - **containsLocalPoint** (1 connections) — `lib/game/components/player_component.dart`
 - **_currentHp** (1 connections) — `lib/game/components/player_component.dart`
-- **delta** (1 connections) — `lib/game/components/player_component.dart`
-- **dodgeInvulnerabilityDuration** (1 connections) — `lib/game/components/player_component.dart`
-- *... and 98 more nodes in this community*
+- **Curves** (1 connections) — `lib/game/components/player_component.dart`
+- *... and 113 more nodes in this community*
 
 ## Relationships
 
@@ -37,14 +37,14 @@
 - [projectile_component.dart](projectile_component.dart.md) (4 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (3 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
-- [PositionComponent](PositionComponent.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
+- [HasGameReference](HasGameReference.md) (2 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [main.dart](main.dart.md) (2 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [List](List.md) (1 shared connections)
-- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 157 (100%)
+- EXTRACTED: 172 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

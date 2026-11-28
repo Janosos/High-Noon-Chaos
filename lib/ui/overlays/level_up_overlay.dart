@@ -76,21 +76,28 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
             builder: (context, choices, _) {
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 740;
+                  final isLandscape =
+                      constraints.maxWidth > constraints.maxHeight;
+                  final isTablet = constraints.biggest.shortestSide >= 600;
+                  final isWide =
+                      constraints.maxWidth >= 720 ||
+                      (isLandscape && constraints.maxWidth >= 580);
                   final isShort = constraints.maxHeight < 500;
                   final compact = isShort || constraints.maxWidth < 440;
 
                   final double cardWidth;
                   if (isWide) {
+                    final maxCardCap = isTablet ? 304.0 : 286.0;
                     cardWidth = min(
-                      286.0,
-                      (constraints.maxWidth - 68.0) / max(1, choices.length),
-                    ).clamp(200.0, 286.0);
+                      maxCardCap,
+                      (constraints.maxWidth - (compact ? 52.0 : 72.0)) /
+                          max(1, choices.length),
+                    ).clamp(172.0, maxCardCap);
                   } else {
-                    cardWidth = min(310.0, constraints.maxWidth - 28.0).clamp(
-                      210.0,
-                      310.0,
-                    );
+                    cardWidth = min(
+                      isTablet ? 360.0 : 312.0,
+                      constraints.maxWidth - 28.0,
+                    ).clamp(200.0, 360.0);
                   }
 
                   return Center(

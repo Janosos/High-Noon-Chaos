@@ -82,7 +82,11 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 740;
+            final isLandscape = constraints.maxWidth > constraints.maxHeight;
+            final isTablet = constraints.biggest.shortestSide >= 600;
+            final isWide =
+                constraints.maxWidth >= 860 ||
+                (isLandscape && constraints.maxWidth >= 580);
             final isShort = constraints.maxHeight < 500;
             final compact = isShort || constraints.maxWidth < 430;
 
@@ -135,8 +139,8 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                 SafeArea(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 12 : 24,
-                      vertical: compact ? 8 : 16,
+                      horizontal: compact ? 10 : (isTablet ? 28 : 20),
+                      vertical: compact ? 6 : (isTablet ? 18 : 14),
                     ),
                     child: Column(
                       children: <Widget>[
@@ -146,8 +150,8 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                           child: Center(
                             child: SingleChildScrollView(
                               child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 1060,
+                                constraints: BoxConstraints(
+                                  maxWidth: isTablet ? 1120 : 1040,
                                 ),
                                 child: isWide
                                     ? _buildLandscapeBody(
@@ -155,12 +159,14 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                                         weaponName: weaponName,
                                         weaponIcon: weaponIcon,
                                         isShort: isShort,
+                                        isTablet: isTablet,
                                       )
                                     : _buildPortraitBody(
                                         hero: hero,
                                         weaponName: weaponName,
                                         weaponIcon: weaponIcon,
                                         compact: compact,
+                                        isTablet: isTablet,
                                       ),
                               ),
                             ),
@@ -275,11 +281,12 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
     required String weaponName,
     required String weaponIcon,
     required bool compact,
+    bool isTablet = false,
   }) {
-    final portraitSize = compact ? 64.0 : 84.0;
+    final portraitSize = compact ? 64.0 : (isTablet ? 94.0 : 84.0);
 
     return Container(
-      padding: EdgeInsets.all(compact ? 10 : 14),
+      padding: EdgeInsets.all(compact ? 10 : (isTablet ? 16 : 14)),
       decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -315,26 +322,6 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: WesternCartoonTheme.saloonWoodDark,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Text(
-                        'VAQUERO LISTO',
-                        style: TextStyle(
-                          color: WesternCartoonTheme.sheriffGold,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
                     Text(
                       hero.name,
                       maxLines: 1,
@@ -342,7 +329,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                       style: TextStyle(
                         color: WesternCartoonTheme.inkBlack,
                         fontWeight: FontWeight.w900,
-                        fontSize: compact ? 16 : 19,
+                        fontSize: compact ? 16 : (isTablet ? 21 : 19),
                       ),
                     ),
                     Text(
@@ -352,7 +339,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                       style: TextStyle(
                         color: WesternCartoonTheme.saloonWoodMid,
                         fontWeight: FontWeight.w800,
-                        fontSize: compact ? 11.5 : 12.5,
+                        fontSize: compact ? 11.5 : 13,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -401,8 +388,8 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                   onTap: widget.game.startRun,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: 11,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: WesternCartoonTheme.cactusGreen,
@@ -412,26 +399,13 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                         width: 2.0,
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.bolt_rounded,
-                          size: 15,
-                          color: WesternCartoonTheme.parchmentCream,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            'JUGAR DUELO',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: WesternCartoonTheme.outlinedLabelStyle(
-                              fontSize: compact ? 11 : 12,
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'JUGAR DUELO',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: WesternCartoonTheme.outlinedLabelStyle(
+                        fontSize: compact ? 11 : 12.5,
+                      ),
                     ),
                   ),
                 ),
@@ -441,8 +415,8 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                 onTap: widget.game.openCharacterSelect,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
+                    horizontal: 10,
+                    vertical: 5,
                   ),
                   decoration: BoxDecoration(
                     color: WesternCartoonTheme.saloonWoodMid,
@@ -455,7 +429,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                   child: Text(
                     'CAMBIAR',
                     style: WesternCartoonTheme.outlinedLabelStyle(
-                      fontSize: compact ? 11 : 12,
+                      fontSize: compact ? 11 : 12.5,
                       color: WesternCartoonTheme.sheriffGold,
                     ),
                   ),
@@ -535,6 +509,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
     required String weaponName,
     required String weaponIcon,
     required bool isShort,
+    required bool isTablet,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -544,25 +519,28 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _buildSwayingLogo(maxLogoHeight: isShort ? 96 : 195),
+              _buildSwayingLogo(
+                maxLogoHeight: isShort ? 88 : (isTablet ? 210 : 190),
+              ),
               SizedBox(height: isShort ? 6 : 14),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
+                constraints: BoxConstraints(maxWidth: isTablet ? 510 : 460),
                 child: _buildQuickCowboyCard(
                   hero: hero,
                   weaponName: weaponName,
                   weaponIcon: weaponIcon,
                   compact: isShort,
+                  isTablet: isTablet && !isShort,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 24),
+        SizedBox(width: isShort ? 14 : 24),
         Expanded(
           flex: 5,
           child: Container(
-            padding: EdgeInsets.all(isShort ? 12 : 20),
+            padding: EdgeInsets.all(isShort ? 10 : (isTablet ? 22 : 18)),
             decoration: WesternCartoonTheme.saloonPanelDecoration(
               fillColor: WesternCartoonTheme.saloonWoodDark.withValues(
                 alpha: 0.88,
@@ -581,23 +559,27 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
     required String weaponName,
     required String weaponIcon,
     required bool compact,
+    required bool isTablet,
   }) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
+      constraints: BoxConstraints(maxWidth: isTablet ? 560 : 440),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _buildSwayingLogo(maxLogoHeight: compact ? 120 : 165),
-          const SizedBox(height: 10),
+          _buildSwayingLogo(
+            maxLogoHeight: compact ? 115 : (isTablet ? 205 : 165),
+          ),
+          SizedBox(height: isTablet ? 16 : 10),
           _buildQuickCowboyCard(
             hero: hero,
             weaponName: weaponName,
             weaponIcon: weaponIcon,
             compact: compact,
+            isTablet: isTablet,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: isTablet ? 16 : 12),
           Container(
-            padding: EdgeInsets.all(compact ? 12 : 16),
+            padding: EdgeInsets.all(compact ? 12 : (isTablet ? 20 : 16)),
             decoration: WesternCartoonTheme.saloonPanelDecoration(
               fillColor: WesternCartoonTheme.saloonWoodDark.withValues(
                 alpha: 0.90,

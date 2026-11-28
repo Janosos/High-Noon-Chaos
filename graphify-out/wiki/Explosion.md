@@ -4,17 +4,16 @@
 
 ## Key Concepts
 
-- **Explosion** (5 connections)
+- **Explosion** (6 connections)
 - **ZorroMarkComponent** (4 connections) — `lib/game/abilities/expansion_constructs.dart`
 - **GalloTuertoPassiveBehavior** (3 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
 - **SamBigotesPassiveBehavior** (3 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
 
 ## Relationships
 
+- [HasGameReference](HasGameReference.md) (3 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (2 shared connections)
 - [HeroPassiveBehavior](HeroPassiveBehavior.md) (2 shared connections)
-- [HasGameReference](HasGameReference.md) (1 shared connections)
-- [PositionComponent](PositionComponent.md) (1 shared connections)
 - [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (1 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
 - [PooledConstructComponent](PooledConstructComponent.md) (1 shared connections)
@@ -26,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 12 (100%)
+- EXTRACTED: 13 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -14,6 +14,7 @@ import '../pools/object_pool.dart';
 enum PickupKind {
   xpStar,
   goldCoin,
+  casinoToken,
   bossChest,
 }
 
@@ -174,6 +175,25 @@ class PickupComponent extends PositionComponent
     }
   }
 
+  void configureCasinoToken({
+    required Vector2 worldPosition,
+    int tokenAmount = 1,
+    Vector2? scatterImpulse,
+    double bobPhase = 0.0,
+  }) {
+    _kind = PickupKind.casinoToken;
+    _amount = max(1, tokenAmount);
+    _bobPhase = bobPhase;
+    priority = -8;
+    size.setAll(28.0);
+    _sprite = _resolveSprite(AssetPaths.iconCasinoToken);
+
+    position.setFrom(worldPosition);
+    if (scatterImpulse != null) {
+      _scatterVelocity.setFrom(scatterImpulse);
+    }
+  }
+
   void configureBossChest({
     required Vector2 worldPosition,
     double bobPhase = 0.0,
@@ -238,7 +258,8 @@ class PickupComponent extends PositionComponent
   @override
   void update(double dt) {
     if (!isActivePickup ||
-        game.sessionState.phase.value != GameRunPhase.playing) {
+        game.sessionState.phase.value != GameRunPhase.playing ||
+        (game.playerComponent?.isDead ?? false)) {
       return;
     }
 
@@ -361,7 +382,7 @@ class PickupComponent extends PositionComponent
     } else {
       final c = Offset(halfW, halfH);
       final Paint fill;
-      if (_kind == PickupKind.bossChest) {
+      if (_kind == PickupKind.bossChest || _kind == PickupKind.casinoToken) {
         fill = _fallbackChestPaint;
       } else if (_kind == PickupKind.goldCoin || _xpTier == XpStarTier.gold) {
         fill = _fallbackGoldPaint;

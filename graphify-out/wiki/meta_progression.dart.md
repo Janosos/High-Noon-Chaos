@@ -1,10 +1,10 @@
 # meta_progression.dart
 
-> 104 nodes · cohesion 0.02
+> 102 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **meta_progression.dart** (120 connections) — `lib/models/meta_progression.dart`
+- **meta_progression.dart** (118 connections) — `lib/models/meta_progression.dart`
 - **CantinaStatBonuses get** (1 connections)
 - **DisplayAndAudioSettings get** (1 connections)
 - **addCasinoTokens** (1 connections) — `lib/models/meta_progression.dart`
@@ -13,7 +13,6 @@
 - **_allKnownCharacterIds** (1 connections) — `lib/models/meta_progression.dart`
 - **baseCost** (1 connections) — `lib/models/meta_progression.dart`
 - **_bestSurvivalSeconds** (1 connections) — `lib/models/meta_progression.dart`
-- **bonusGoldAwarded** (1 connections) — `lib/models/meta_progression.dart`
 - **bonusPerLevel** (1 connections) — `lib/models/meta_progression.dart`
 - **byWeaponId** (1 connections) — `lib/models/meta_progression.dart`
 - **canAffordCantinaUpgrade** (1 connections) — `lib/models/meta_progression.dart`
@@ -29,16 +28,16 @@
 - **_charCantinaStatKey** (1 connections) — `lib/models/meta_progression.dart`
 - **_charCrossWeaponsKey** (1 connections) — `lib/models/meta_progression.dart`
 - **copyWith** (1 connections) — `lib/models/meta_progression.dart`
-- *... and 79 more nodes in this community*
+- **costForNextLevel** (1 connections) — `lib/models/meta_progression.dart`
+- *... and 77 more nodes in this community*
 
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (3 shared connections)
-- [object_pool.dart](object_pool.dart.md) (2 shared connections)
+- [object_pool.dart](object_pool.dart.md) (3 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [List](List.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [GameSessionState](GameSessionState.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
@@ -52,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 120 (100%)
+- EXTRACTED: 118 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

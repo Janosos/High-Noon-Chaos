@@ -19,9 +19,8 @@
 ## Relationships
 
 - [expansion_constructs.dart](expansion_constructs.dart.md) (9 shared connections)
+- [HasGameReference](HasGameReference.md) (6 shared connections)
 - [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (5 shared connections)
-- [HasGameReference](HasGameReference.md) (4 shared connections)
-- [PositionComponent](PositionComponent.md) (2 shared connections)
 - [Explosion](Explosion.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [HeroPassiveBehavior](HeroPassiveBehavior.md) (1 shared connections)

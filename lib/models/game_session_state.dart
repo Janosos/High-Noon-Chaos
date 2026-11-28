@@ -54,6 +54,8 @@ class GameSessionState extends ChangeNotifier {
 
   final ValueNotifier<int> runGold = ValueNotifier<int>(0);
   final ValueNotifier<int> bankedRunGold = ValueNotifier<int>(0);
+  final ValueNotifier<int> runTokens = ValueNotifier<int>(0);
+  final ValueNotifier<int> bankedRunTokens = ValueNotifier<int>(0);
   final ValueNotifier<bool> wasVoluntaryRetreat = ValueNotifier<bool>(false);
   final ValueNotifier<int> runKills = ValueNotifier<int>(0);
 
@@ -134,6 +136,8 @@ class GameSessionState extends ChangeNotifier {
     elapsedWholeSeconds.value = 0;
     runGold.value = 0;
     bankedRunGold.value = 0;
+    runTokens.value = 0;
+    bankedRunTokens.value = 0;
     wasVoluntaryRetreat.value = false;
     runKills.value = 0;
     activeBossName.value = null;
@@ -217,6 +221,12 @@ class GameSessionState extends ChangeNotifier {
     }
   }
 
+  void addRunTokens(int amount) {
+    if (amount > 0) {
+      runTokens.value += amount;
+    }
+  }
+
   void updateBossHud({String? bossName, double hpRatio = 0.0}) {
     if (activeBossName.value != bossName) {
       activeBossName.value = bossName;
@@ -272,11 +282,13 @@ class GameSessionState extends ChangeNotifier {
     required bool victory,
     bool voluntaryRetreat = false,
     int? bankedGold,
+    int? bankedTokens,
   }) {
     virtualJoystickDelta.value = Offset.zero;
     stationaryFocusActive.value = false;
     wasVoluntaryRetreat.value = voluntaryRetreat;
     bankedRunGold.value = bankedGold ?? runGold.value;
+    bankedRunTokens.value = bankedTokens ?? runTokens.value;
     phase.value = victory ? GameRunPhase.victory : GameRunPhase.gameOver;
     notifyListeners();
   }
@@ -306,6 +318,8 @@ class GameSessionState extends ChangeNotifier {
     elapsedWholeSeconds.dispose();
     runGold.dispose();
     bankedRunGold.dispose();
+    runTokens.dispose();
+    bankedRunTokens.dispose();
     wasVoluntaryRetreat.dispose();
     runKills.dispose();
     activeBossName.dispose();

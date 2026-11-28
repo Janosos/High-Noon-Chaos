@@ -1,14 +1,18 @@
 # object_pool.dart
 
-> 39 nodes · cohesion 0.05
+> 46 nodes · cohesion 0.04
 
 ## Key Concepts
 
 - **object_pool.dart** (45 connections) — `lib/game/pools/object_pool.dart`
+- **List** (12 connections)
+- **assets_integrity_test.dart** (9 connections) — `test/assets_integrity_test.dart`
 - **Map** (7 connections)
+- **Set** (7 connections)
 - **static const String** (6 connections)
 - **EntityPool** (2 connections) — `lib/game/pools/object_pool.dart`
 - **PoolRegistry** (2 connections) — `lib/game/pools/object_pool.dart`
+- **dart:typed_data** (1 connections)
 - **Iterable** (1 connections)
 - **acquire** (1 connections) — `lib/game/pools/object_pool.dart`
 - **acquireCount** (1 connections) — `lib/game/pools/object_pool.dart`
@@ -25,34 +29,31 @@
 - **keyFloatingTexts** (1 connections) — `lib/game/pools/object_pool.dart`
 - **keyPickups** (1 connections) — `lib/game/pools/object_pool.dart`
 - **keyProjectiles** (1 connections) — `lib/game/pools/object_pool.dart`
-- **maxIdleCapacity** (1 connections) — `lib/game/pools/object_pool.dart`
-- **metrics** (1 connections) — `lib/game/pools/object_pool.dart`
-- **name** (1 connections) — `lib/game/pools/object_pool.dart`
-- **onAcquire** (1 connections) — `lib/game/pools/object_pool.dart`
-- *... and 14 more nodes in this community*
+- *... and 21 more nodes in this community*
 
 ## Relationships
 
+- [widget_test.dart](widget_test.dart.md) (3 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
-- [List](List.md) (2 shared connections)
+- [character_model.dart](character_model.dart.md) (3 shared connections)
+- [weapon_model.dart](weapon_model.dart.md) (3 shared connections)
+- [meta_progression.dart](meta_progression.dart.md) (3 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (2 shared connections)
-- [character_model.dart](character_model.dart.md) (2 shared connections)
+- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (2 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [PositionComponent](PositionComponent.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
-- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
 
 ## Source Files
 
 - `lib/game/pools/object_pool.dart`
+- `test/assets_integrity_test.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 82 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

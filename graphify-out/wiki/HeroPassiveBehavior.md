@@ -33,10 +33,9 @@
 ## Relationships
 
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (25 shared connections)
+- [HasGameReference](HasGameReference.md) (2 shared connections)
 - [Explosion](Explosion.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
-- [HasGameReference](HasGameReference.md) (1 shared connections)
-- [PositionComponent](PositionComponent.md) (1 shared connections)
 - [PooledConstructComponent](PooledConstructComponent.md) (1 shared connections)
 
 ## Source Files

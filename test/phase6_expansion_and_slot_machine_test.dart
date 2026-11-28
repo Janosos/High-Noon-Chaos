@@ -141,12 +141,22 @@ void main() {
     );
 
     test(
-      'SaloonSlotMachineService enforces 50/30/15/5 rarity weights, prioritizes locked cowboys, converts duplicates, and persists in SharedPreferences',
+      'SaloonSlotMachineService enforces 50/30/15/5 rarity weights, unlimited Fichas-only spins, gold-only duplicates, and persistence',
       () async {
         SharedPreferences.setMockInitialValues(<String, Object>{});
         final meta = MetaProgression();
         await meta.load();
         await meta.addGold(10000);
+
+        // Verify unlimited Fichas accumulation (well beyond 3!)
+        await meta.setCasinoTokens(0);
+        await meta.addCasinoTokens(25);
+        expect(meta.casinoTokens, 25);
+
+        // Verify Gold NEVER allows spinning when Fichas == 0!
+        await meta.setCasinoTokens(0);
+        expect(meta.totalGold, 10000);
+        expect(meta.canAffordSlotSpin, isFalse);
 
         final catalog = CharacterCatalog.fromJsonString(
           File('assets/data/characters.json').readAsStringSync(),
@@ -155,6 +165,13 @@ void main() {
           metaProgression: meta,
           rng: Random(1885),
         );
+
+        expect(service.beginLeverPull(), isFalse);
+        expect(await service.startSpin(catalog), isNull);
+        expect(meta.totalGold, 10000);
+
+        // Add Fichas so we can test weighted spins & duplicates
+        await meta.addCasinoTokens(15);
 
         // Boundary roll checks: 50% Common, 30% Rare, 15% Epic, 5% Legendary
         expect(service.rollWeightedRarity(0.00), CharacterRarity.common);
@@ -182,7 +199,7 @@ void main() {
           closeTo(0.05, 0.015),
         );
 
-        // State lifecycle + locked prioritization
+        // State lifecycle + first spin unlock (spends 1 Ficha, 0 Gold!)
         expect(service.state, SlotSpinState.idle);
         expect(service.beginLeverPull(), isTrue);
         expect(service.state, SlotSpinState.pullingLever);
@@ -190,6 +207,8 @@ void main() {
         final firstOutcome = await service.startSpin(catalog);
         expect(firstOutcome, isNotNull);
         expect(firstOutcome!.isNewUnlock, isTrue);
+        expect(meta.casinoTokens, 14);
+        expect(meta.totalGold, 10000);
         expect(service.state, SlotSpinState.spinning);
 
         service.beginStoppingReels();
@@ -204,37 +223,39 @@ void main() {
         service.dismissRevealAndReset();
         expect(service.state, SlotSpinState.idle);
 
-        // Unlock all remaining characters, then spin once more -> must convert duplicate into Fichas + Cantina upgrade!
+        // Unlock all remaining characters, then spin once more -> duplicate awards GOLD COMPENSATION ONLY (0 Fichas, 0 Cantina upgrades)!
         for (final hero in catalog.all) {
           await meta.unlockCharacterFromSlot(hero.id);
         }
-        final tokensBefore = meta.casinoTokens;
+        final tokensBeforeDup = meta.casinoTokens;
+        final goldBeforeDup = meta.totalGold;
         final dupOutcome = await service.startSpin(catalog);
         expect(dupOutcome, isNotNull);
         expect(dupOutcome!.isDuplicate, isTrue);
         expect(dupOutcome.duplicateReward, isNotNull);
-        expect(meta.casinoTokens, greaterThan(tokensBefore));
-        expect(dupOutcome.duplicateReward!.upgradedStat, isNotNull);
-        service.dismissRevealAndReset();
-
-        // Grant enough casino tokens (3) and verify next spin spends 3 tokens instead of gold!
-        await meta.addCasinoTokens(3);
-        final goldBeforeTokenSpin = meta.totalGold;
-        final tokensBeforeFreeSpin = meta.casinoTokens;
-        await service.startSpin(catalog);
-        expect(meta.totalGold, goldBeforeTokenSpin);
         expect(
           meta.casinoTokens,
-          greaterThanOrEqualTo(
-            tokensBeforeFreeSpin - MetaProgression.slotSpinTokenCost + 1,
-          ),
+          tokensBeforeDup - MetaProgression.slotSpinTokenCost,
         );
+        expect(
+          dupOutcome.duplicateReward!.goldAwarded,
+          dupOutcome.rarity.duplicateGoldReward,
+        );
+        expect(
+          meta.totalGold,
+          goldBeforeDup + dupOutcome.rarity.duplicateGoldReward,
+        );
+        for (final u in CantinaUpgradeType.values) {
+          expect(meta.cantinaLevel(u, characterId: dupOutcome.character.id), 0);
+        }
+        service.dismissRevealAndReset();
 
-        // Reload from SharedPreferences and verify all 29 cowboys remain unlocked!
+        // Reload from SharedPreferences and verify all 29 cowboys & unlimited Fichas persist!
         final reloaded = MetaProgression();
         await reloaded.load();
         expect(reloaded.unlockedCharacterIds.length, 29);
-        expect(reloaded.totalSlotSpins, 3);
+        expect(reloaded.totalSlotSpins, 2);
+        expect(reloaded.casinoTokens, 13);
       },
     );
 

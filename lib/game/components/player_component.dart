@@ -296,6 +296,7 @@ class PlayerComponent extends PositionComponent
   static const double dodgeInvulnerabilityDuration = 0.28;
   static const double cactusDamageCooldownDuration = 0.65;
   static const double baseHpRegenPerSecond = 0.65;
+  static const double deathAnimationDuration = 1.05;
 
   static final Paint _normalPaint = Paint()..filterQuality = FilterQuality.low;
   static final Paint _hurtFlashPaint = Paint()
@@ -307,7 +308,23 @@ class PlayerComponent extends PositionComponent
   static final Paint _blinkPaint = Paint()
     ..color = const Color(0x99FFFFFF)
     ..filterQuality = FilterQuality.low;
+  static final Paint _deathFadePaint = Paint()
+    ..colorFilter = const ColorFilter.mode(
+      Color(0x664E2A14),
+      BlendMode.srcATop,
+    )
+    ..filterQuality = FilterQuality.low;
   static final Paint _shadowPaint = Paint()..color = const Color(0x401E120A);
+  static final Paint _hatCrownPaint = Paint()
+    ..color = WesternCartoonTheme.saloonWoodMid;
+  static final Paint _hatBandPaint = Paint()
+    ..color = WesternCartoonTheme.banditCrimson;
+  static final Paint _dizzyStarPaint = Paint()
+    ..color = WesternCartoonTheme.sheriffGold;
+  static final Paint _soulHaloPaint = Paint()
+    ..color = const Color(0xB8FFF3D6)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.2;
 
   // Local cartoon HP bar paints
   static final Paint _hpFramePaint = Paint()
@@ -357,6 +374,9 @@ class PlayerComponent extends PositionComponent
   bool _facingLeft = false;
   bool _isMoving = false;
   bool _isDead = false;
+  double _deathAnimElapsed = 0.0;
+  bool _deathSequenceCompleted = false;
+  bool _deathGroundImpactEmitted = false;
 
   double _maxHp = 120.0;
   double _currentHp = 120.0;
@@ -389,6 +409,10 @@ class PlayerComponent extends PositionComponent
   bool get facingLeft => _facingLeft;
   bool get isMoving => _isMoving;
   bool get isDead => _isDead;
+  bool get isPlayingDeathAnimation => _isDead && !_deathSequenceCompleted;
+  double get deathAnimationProgress => !_isDead
+      ? 0.0
+      : (_deathAnimElapsed / deathAnimationDuration).clamp(0.0, 1.0);
   double get maxHp => _maxHp;
   double get currentHp => _currentHp;
   double get stationarySeconds => _stationarySeconds;
@@ -504,6 +528,9 @@ class PlayerComponent extends PositionComponent
     _facingLeft = false;
     _isMoving = false;
     _isDead = false;
+    _deathAnimElapsed = 0.0;
+    _deathSequenceCompleted = false;
+    _deathGroundImpactEmitted = false;
     _invulnerabilityTimer = 0.0;
     _cactusHurtCooldown = 0.0;
     _hurtFlashTimer = 0.0;
@@ -598,6 +625,9 @@ class PlayerComponent extends PositionComponent
     double invulnerabilitySeconds = 1.8,
   }) {
     _isDead = false;
+    _deathAnimElapsed = 0.0;
+    _deathSequenceCompleted = false;
+    _deathGroundImpactEmitted = false;
     _currentHp = (_maxHp * hpFraction).clamp(1.0, _maxHp);
     _invulnerabilityTimer = max(_invulnerabilityTimer, invulnerabilitySeconds);
     _hurtFlashTimer = 0.0;
@@ -712,7 +742,25 @@ class PlayerComponent extends PositionComponent
 
   @override
   void update(double dt) {
-    if (_isDead || game.sessionState.phase.value != GameRunPhase.playing) {
+    if (game.sessionState.phase.value != GameRunPhase.playing) {
+      return;
+    }
+    if (_isDead) {
+      if (!_deathSequenceCompleted) {
+        _deathAnimElapsed += dt;
+        if (_hurtFlashTimer > 0.0) {
+          _hurtFlashTimer = max(0.0, _hurtFlashTimer - dt);
+        }
+        if (!_deathGroundImpactEmitted && _deathAnimElapsed >= 0.42) {
+          _deathGroundImpactEmitted = true;
+          game.juiceManager.emitWalkDust(position);
+          game.juiceManager.emitEnemyDeathBurst(position);
+        }
+        if (_deathAnimElapsed >= deathAnimationDuration) {
+          _deathSequenceCompleted = true;
+          game.handlePlayerDeath();
+        }
+      }
       return;
     }
 
@@ -942,9 +990,7 @@ class PlayerComponent extends PositionComponent
       if (_passiveBehavior.onInterceptLethalDamage(this)) {
         return;
       }
-      _isDead = true;
-      _hitbox.collisionType = CollisionType.inactive;
-      game.handlePlayerDeath();
+      _beginDeathSequence();
     }
   }
 
@@ -990,10 +1036,25 @@ class PlayerComponent extends PositionComponent
       if (_passiveBehavior.onInterceptLethalDamage(this)) {
         return;
       }
-      _isDead = true;
-      _hitbox.collisionType = CollisionType.inactive;
-      game.handlePlayerDeath();
+      _beginDeathSequence();
     }
+  }
+
+  void _beginDeathSequence() {
+    _isDead = true;
+    _deathAnimElapsed = 0.0;
+    _deathSequenceCompleted = false;
+    _deathGroundImpactEmitted = false;
+    _hurtFlashTimer = 0.18;
+    _hitbox.collisionType = CollisionType.inactive;
+    clearInputState();
+    game.juiceManager.triggerScreenShake(intensity: 10.5, duration: 0.36);
+    game.juiceManager.emitExplosion(position, radius: 64.0, isHeavy: false);
+    game.spawnFloatingLabel(
+      label: '¡CAÍDO!',
+      worldPosition: position,
+      kind: FloatingTextKind.playerHurt,
+    );
   }
 
   @override
@@ -1023,6 +1084,11 @@ class PlayerComponent extends PositionComponent
 
   @override
   void render(Canvas canvas) {
+    if (_isDead) {
+      _renderDeathAnimation(canvas);
+      return;
+    }
+
     final halfW = size.x * 0.5;
 
     // 1. Modular hero passive aura beneath boots.
@@ -1129,4 +1195,121 @@ class PlayerComponent extends PositionComponent
       );
     }
   }
+
+  /// Renders the cartoon cowboy collapse sequence (`~1.05s`) before `GameOverOverlay`
+  /// opens: upward knockback hop -> `90°` fall onto the sand with bounce ->
+  /// spinning cowboy hat flying off -> dizzy sheriff stars orbiting overhead.
+  void _renderDeathAnimation(Canvas canvas) {
+    final t = deathAnimationProgress;
+    final halfW = size.x * 0.5;
+    final halfH = size.y * 0.5;
+    final fallSign = _facingLeft ? -1.0 : 1.0;
+
+    // 1. Widening ground shadow as the cowboy collapses flat onto the sand.
+    final shadowWidthScale = 20.0 + (8.0 * min(1.0, t / 0.45));
+    canvas.save();
+    canvas.translate(halfW + fallSign * 6.0 * min(1.0, t / 0.45), size.y * 0.88);
+    canvas.scale(shadowWidthScale, 7.0);
+    canvas.drawCircle(Offset.zero, 1.0, _shadowPaint);
+    canvas.restore();
+
+    // 2. Compute knockback hop, sand bounce, and 90-degree tilt.
+    double hopDy = 0.0;
+    double tiltAngle;
+    if (t < 0.42) {
+      final u = (t / 0.42).clamp(0.0, 1.0);
+      hopDy = -sin(u * pi) * 16.0 + (u * 10.0);
+      tiltAngle = fallSign * (pi * 0.5) * Curves.easeInQuadCubic(u);
+    } else if (t < 0.64) {
+      final b = ((t - 0.42) / 0.22).clamp(0.0, 1.0);
+      hopDy = 10.0 - sin(b * pi) * 5.5;
+      tiltAngle = fallSign * (pi * 0.5);
+    } else {
+      hopDy = 10.0;
+      tiltAngle = fallSign * (pi * 0.5);
+    }
+
+    final Paint spritePaint = _hurtFlashTimer > 0.0
+        ? _hurtFlashPaint
+        : _deathFadePaint;
+
+    canvas.save();
+    canvas.translate(halfW + fallSign * 5.0 * min(1.0, t / 0.42), halfH + hopDy);
+    canvas.rotate(tiltAngle);
+    canvas.translate(-halfW, -halfH);
+
+    if (_has8DirectionalSheet) {
+      final rowIdx = _facingDirection8.rowIndex;
+      _idleTickers8[rowIdx].getSprite().render(
+        canvas,
+        position: _zeroPos,
+        size: size,
+        overridePaint: spritePaint,
+      );
+    } else {
+      final ticker = _legacyIdleTicker ?? _legacyWalkTicker;
+      if (ticker != null) {
+        ticker.getSprite().render(
+          canvas,
+          position: _zeroPos,
+          size: size,
+          overridePaint: spritePaint,
+        );
+      } else {
+        final center = Offset(halfW, size.y * 0.52);
+        canvas.drawCircle(center, 18.0, _fallbackHeroPaint);
+        canvas.drawCircle(center, 18.0, _fallbackOutlinePaint);
+      }
+    }
+    canvas.restore();
+
+    // 3. Cartoon Cowboy Hat flying off in a spinning arc and landing in the sand!
+    final hatT = (t / 0.68).clamp(0.0, 1.0);
+    final hatX = halfW - fallSign * (24.0 * hatT);
+    final hatY = (size.y * 0.22) - sin(hatT * pi) * 26.0 + (hatT * 52.0);
+    final hatSpin = -fallSign * hatT * pi * 2.4;
+    canvas.save();
+    canvas.translate(hatX, hatY);
+    canvas.rotate(hatSpin);
+    final brimRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-11.0, 1.0, 22.0, 5.0),
+      const Radius.circular(3.0),
+    );
+    final crownRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-6.5, -6.0, 13.0, 8.0),
+      const Radius.circular(3.0),
+    );
+    canvas.drawRRect(brimRect, _hatCrownPaint);
+    canvas.drawRRect(brimRect, _fallbackOutlinePaint);
+    canvas.drawRRect(crownRect, _hatCrownPaint);
+    canvas.drawRect(const Rect.fromLTWH(-6.0, -0.5, 12.0, 2.2), _hatBandPaint);
+    canvas.drawRRect(crownRect, _fallbackOutlinePaint);
+    canvas.restore();
+
+    // 4. Orbiting dizzy sheriff stars + rising halo above the fallen cowboy!
+    if (t >= 0.34) {
+      final dizzyT = ((t - 0.34) / 0.66).clamp(0.0, 1.0);
+      final haloCenter = Offset(
+        halfW + fallSign * 8.0,
+        size.y * 0.38 - dizzyT * 10.0,
+      );
+      canvas.save();
+      canvas.translate(haloCenter.dx, haloCenter.dy);
+      canvas.scale(1.0, 0.42);
+      canvas.drawCircle(Offset.zero, 15.0, _soulHaloPaint);
+      canvas.restore();
+
+      for (var i = 0; i < 3; i++) {
+        final orbitAngle = (dizzyT * pi * 4.5) + (i * (pi * 2.0 / 3.0));
+        final sx = haloCenter.dx + cos(orbitAngle) * 15.0;
+        final sy = haloCenter.dy + sin(orbitAngle) * 6.0;
+        canvas.drawCircle(Offset(sx, sy), 3.6, _dizzyStarPaint);
+        canvas.drawCircle(Offset(sx, sy), 3.6, _fallbackOutlinePaint);
+      }
+    }
+  }
+}
+
+abstract final class Curves {
+  static double easeInQuadCubic(double t) => t * t * (1.2 - 0.2 * t);
 }

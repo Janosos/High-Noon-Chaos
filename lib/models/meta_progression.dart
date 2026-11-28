@@ -398,19 +398,13 @@ class CantinaStatBonuses {
   final double goldMultiplierBonus;
 }
 
-/// Summary of bonus rewards granted when the Slot Machine rolls a duplicate cowboy.
+/// Summary of gold compensation granted when the Slot Machine rolls a repeated cowboy.
 class DuplicateSlotReward {
   const DuplicateSlotReward({
-    required this.tokensAwarded,
-    this.upgradedStat,
-    this.newStatLevel = 0,
-    this.bonusGoldAwarded = 0,
+    required this.goldAwarded,
   });
 
-  final int tokensAwarded;
-  final CantinaUpgradeType? upgradedStat;
-  final int newStatLevel;
-  final int bonusGoldAwarded;
+  final int goldAwarded;
 }
 
 /// Persistent user settings for display, visual juice, and audio.
@@ -462,8 +456,12 @@ class DisplayAndAudioSettings {
 class MetaProgression extends ChangeNotifier {
   MetaProgression({SharedPreferences? preferences}) : _prefs = preferences;
 
-  static const int slotSpinGoldCost = 150;
-  static const int slotSpinTokenCost = 3;
+  /// Cost in Casino Tokens (`Fichas`) per Saloon Slot Machine pull.
+  /// Spins operate **exclusively** with unlimited `Fichas` (never with Gold).
+  static const int slotSpinTokenCost = 1;
+
+  /// Welcome Casino Tokens granted on a brand-new profile (`SharedPreferences`).
+  static const int defaultInitialCasinoTokens = 3;
 
   static const String _keyTotalGold = 'hnc_total_gold';
   static const String _keyCasinoTokens = 'hnc_casino_tokens';
@@ -517,7 +515,7 @@ class MetaProgression extends ChangeNotifier {
   bool _isLoaded = false;
 
   int _totalGold = 0;
-  int _casinoTokens = 0;
+  int _casinoTokens = defaultInitialCasinoTokens;
   int _totalSlotSpins = 0;
   final Set<String> _unlockedCharacterIds = <String>{
     CharacterModel.idArturoMorgan,
@@ -550,8 +548,7 @@ class MetaProgression extends ChangeNotifier {
   bool get virtualJoystickEnabled => _settings.virtualJoystickEnabled;
 
   bool get canSpinWithTokens => _casinoTokens >= slotSpinTokenCost;
-  bool get canAffordSlotSpin =>
-      canSpinWithTokens || _totalGold >= slotSpinGoldCost;
+  bool get canAffordSlotSpin => canSpinWithTokens;
 
   String get formattedBestTime {
     final totalSecs = _bestSurvivalSeconds.floor();
@@ -583,7 +580,8 @@ class MetaProgression extends ChangeNotifier {
     final prefs = _prefs!;
 
     _totalGold = prefs.getInt(_keyTotalGold) ?? 0;
-    _casinoTokens = prefs.getInt(_keyCasinoTokens) ?? 0;
+    _casinoTokens =
+        prefs.getInt(_keyCasinoTokens) ?? defaultInitialCasinoTokens;
     _totalSlotSpins = prefs.getInt(_keyTotalSlotSpins) ?? 0;
 
     final savedUnlocked =
@@ -784,19 +782,16 @@ class MetaProgression extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // Saloon Slot Machine Unlocks, Casino Tokens & Duplicate Compensation
+  // Saloon Slot Machine Unlocks, Unlimited Casino Tokens & Gold Duplicates
   // ---------------------------------------------------------------------------
 
-  /// Deducts either [slotSpinTokenCost] casino tokens (preferred) or
-  /// [slotSpinGoldCost] gold for one Saloon Slot Machine spin.
+  /// Deducts [slotSpinTokenCost] (`1 Ficha`) for one Saloon Slot Machine spin.
+  /// Gold is **never** accepted by the Slot Machine.
   Future<bool> payForSlotSpin() async {
-    if (canSpinWithTokens) {
-      _casinoTokens -= slotSpinTokenCost;
-    } else if (_totalGold >= slotSpinGoldCost) {
-      _totalGold -= slotSpinGoldCost;
-    } else {
+    if (!canSpinWithTokens) {
       return false;
     }
+    _casinoTokens -= slotSpinTokenCost;
     _totalSlotSpins += 1;
     await _persistCore();
     notifyListeners();
@@ -813,42 +808,16 @@ class MetaProgression extends ChangeNotifier {
     return added;
   }
 
-  /// Grants duplicate compensation when all cowboys of the rolled rarity are
-  /// already unlocked: awards Casino Tokens + a free permanent Cantina upgrade
-  /// level for [hero] (or bonus gold if all 5 stats are already maxed).
+  /// Grants **gold compensation only** when the Slot Machine lands on an
+  /// already-unlocked cowboy (scaled by [hero.rarity.duplicateGoldReward]).
   Future<DuplicateSlotReward> grantDuplicateSlotReward(
-    CharacterModel hero, {
-    required Random rng,
-  }) async {
-    final tokens = hero.rarity.duplicateTokens;
-    _casinoTokens += tokens;
-
-    final unmaxed = CantinaUpgradeType.values
-        .where((u) => !isCantinaMaxed(u, characterId: hero.id))
-        .toList(growable: false);
-
-    CantinaUpgradeType? upgradedType;
-    var nextLvl = 0;
-    var bonusGold = 0;
-
-    if (unmaxed.isNotEmpty) {
-      upgradedType = unmaxed[rng.nextInt(unmaxed.length)];
-      nextLvl = cantinaLevel(upgradedType, characterId: hero.id) + 1;
-      _ensureCharStatMap(hero.id)[upgradedType] = nextLvl;
-      await _prefs?.setInt(_charCantinaStatKey(hero.id, upgradedType), nextLvl);
-    } else {
-      bonusGold = 45 * tokens;
-      _totalGold += bonusGold;
-    }
-
+    CharacterModel hero,
+  ) async {
+    final gold = hero.rarity.duplicateGoldReward;
+    _totalGold += gold;
     await _persistCore();
     notifyListeners();
-    return DuplicateSlotReward(
-      tokensAwarded: tokens,
-      upgradedStat: upgradedType,
-      newStatLevel: nextLvl,
-      bonusGoldAwarded: bonusGold,
-    );
+    return DuplicateSlotReward(goldAwarded: gold);
   }
 
   Future<void> addCasinoTokens(int amount) async {
@@ -856,6 +825,12 @@ class MetaProgression extends ChangeNotifier {
       return;
     }
     _casinoTokens += amount;
+    await _prefs?.setInt(_keyCasinoTokens, _casinoTokens);
+    notifyListeners();
+  }
+
+  Future<void> setCasinoTokens(int amount) async {
+    _casinoTokens = max(0, amount);
     await _prefs?.setInt(_keyCasinoTokens, _casinoTokens);
     notifyListeners();
   }
@@ -893,11 +868,15 @@ class MetaProgression extends ChangeNotifier {
 
   Future<void> recordRunResult({
     required int goldEarned,
+    int tokensEarned = 0,
     required double survivalSeconds,
     required int kills,
   }) async {
     if (goldEarned > 0) {
       _totalGold += goldEarned;
+    }
+    if (tokensEarned > 0) {
+      _casinoTokens += tokensEarned;
     }
     if (survivalSeconds > _bestSurvivalSeconds) {
       _bestSurvivalSeconds = survivalSeconds;
@@ -937,7 +916,7 @@ class MetaProgression extends ChangeNotifier {
     };
 
     _totalGold = 0;
-    _casinoTokens = 0;
+    _casinoTokens = defaultInitialCasinoTokens;
     _totalSlotSpins = 0;
     _unlockedCharacterIds
       ..clear()

@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,6 +86,7 @@ class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
     return MaterialApp(
       title: 'High Noon Chaos',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const WesternScrollBehavior(),
       theme: WesternCartoonTheme.themeData,
       home: Scaffold(
         backgroundColor: _bootDarkColor,
@@ -136,4 +139,20 @@ class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
       ),
     );
   }
+}
+
+/// Enables smooth drag scrolling across touch, mouse, trackpad, and stylus on
+/// Mobile, Tablet, Web, and Desktop PC.
+class WesternScrollBehavior extends MaterialScrollBehavior {
+  const WesternScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const <PointerDeviceKind>{
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+    PointerDeviceKind.unknown,
+  };
 }

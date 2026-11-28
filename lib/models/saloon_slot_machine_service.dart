@@ -143,10 +143,10 @@ class SaloonSlotMachineService extends ChangeNotifier {
     }
   }
 
-  /// Charges the spin cost (`3 Fichas` or `150 Oro`), computes the weighted
-  /// outcome (prioritizing locked characters in the rolled rarity, or converting
-  /// duplicates into Casino Tokens + Cantina stat bonus), persists immediately
-  /// in `SharedPreferences`, and enters `SlotSpinState.spinning`.
+  /// Charges the spin cost (`1 Ficha` — never gold), computes the weighted
+  /// outcome (unlocking the rolled cowboy if locked, or awarding **gold-only**
+  /// compensation if repeated), persists immediately in `SharedPreferences`,
+  /// and enters `SlotSpinState.spinning`.
   Future<SlotSpinOutcome?> startSpin(CharacterCatalog catalog) async {
     if (_state != SlotSpinState.idle && _state != SlotSpinState.pullingLever) {
       return null;
@@ -167,26 +167,16 @@ class SaloonSlotMachineService extends ChangeNotifier {
         ? tierCandidates
         : catalog.slotMachinePool;
 
-    // Prioritize locked characters within the rolled rarity tier!
-    final lockedInTier = effectivePool
-        .where((c) => !metaProgression.isCharacterUnlocked(c.id))
-        .toList(growable: false);
-
-    final CharacterModel chosen;
+    final chosen = effectivePool[_rng.nextInt(effectivePool.length)];
     final bool isNewUnlock;
     DuplicateSlotReward? duplicateReward;
 
-    if (lockedInTier.isNotEmpty) {
-      chosen = lockedInTier[_rng.nextInt(lockedInTier.length)];
+    if (!metaProgression.isCharacterUnlocked(chosen.id)) {
       isNewUnlock = true;
       await metaProgression.unlockCharacterFromSlot(chosen.id);
     } else {
-      chosen = effectivePool[_rng.nextInt(effectivePool.length)];
       isNewUnlock = false;
-      duplicateReward = await metaProgression.grantDuplicateSlotReward(
-        chosen,
-        rng: _rng,
-      );
+      duplicateReward = await metaProgression.grantDuplicateSlotReward(chosen);
     }
 
     final outcome = SlotSpinOutcome(

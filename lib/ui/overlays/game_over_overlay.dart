@@ -29,6 +29,8 @@ class GameOverOverlay extends StatelessWidget {
             state.runKills,
             state.runGold,
             state.bankedRunGold,
+            state.runTokens,
+            state.bankedRunTokens,
             state.wasVoluntaryRetreat,
             state.playerLevel,
             state.equippedWeapons,
@@ -38,6 +40,7 @@ class GameOverOverlay extends StatelessWidget {
             final victory = state.phase.value == GameRunPhase.victory;
             final voluntaryRetreat = state.wasVoluntaryRetreat.value;
             final bankedGold = state.bankedRunGold.value;
+            final bankedTokens = state.bankedRunTokens.value;
             final isNewRecord =
                 !voluntaryRetreat &&
                 state.exactElapsedSeconds > 0.5 &&
@@ -58,7 +61,12 @@ class GameOverOverlay extends StatelessWidget {
 
             return LayoutBuilder(
               builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 700;
+                final isLandscape =
+                    constraints.maxWidth > constraints.maxHeight;
+                final isTablet = constraints.biggest.shortestSide >= 600;
+                final isWide =
+                    constraints.maxWidth >= 680 ||
+                    (isLandscape && constraints.maxWidth >= 580);
                 final isShort = constraints.maxHeight < 500;
                 final compact = isShort || constraints.maxWidth < 440;
 
@@ -66,7 +74,9 @@ class GameOverOverlay extends StatelessWidget {
                   child: SingleChildScrollView(
                     padding: EdgeInsets.all(compact ? 10 : 20),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 680),
+                      constraints: BoxConstraints(
+                        maxWidth: isTablet ? 760 : 700,
+                      ),
                       child: Container(
                         padding: EdgeInsets.all(compact ? 14 : 22),
                         decoration: WesternCartoonTheme.wantedPosterDecoration(
@@ -204,43 +214,67 @@ class GameOverOverlay extends StatelessWidget {
                             SizedBox(height: compact ? 10 : 14),
 
                             // Summary Metrics Grid
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              alignment: WrapAlignment.center,
-                              children: <Widget>[
-                                _SummaryStatTile(
-                                  icon: Icons.timer_rounded,
-                                  label: 'TIEMPO',
-                                  value: state.formattedClock,
-                                  subValue: 'Mejor: ${meta.formattedBestTime}',
-                                  compact: compact,
-                                ),
-                                _SummaryStatTile(
-                                  assetIcon: AssetPaths.iconSkullKill,
-                                  label: 'BAJAS',
-                                  value: '${state.runKills.value}',
-                                  subValue: 'Total: ${meta.totalKills}',
-                                  compact: compact,
-                                ),
-                                _SummaryStatTile(
-                                  icon: Icons.stars_rounded,
-                                  label: 'NIVEL',
-                                  value: 'NVL ${state.playerLevel.value}',
-                                  subValue: 'Duelo #${meta.totalRuns}',
-                                  compact: compact,
-                                ),
-                                _SummaryStatTile(
-                                  assetIcon: AssetPaths.iconGoldCoin,
-                                  label: 'BOTÍN DE ORO',
-                                  value: '+$bankedGold',
-                                  subValue: voluntaryRetreat
-                                      ? '50% de ${state.runGold.value} • Banco: ${meta.totalGold}'
-                                      : 'Banco: ${meta.totalGold}',
-                                  highlightGold: true,
-                                  compact: compact,
-                                ),
-                              ],
+                            LayoutBuilder(
+                              builder: (context, inner) {
+                                final cols = inner.maxWidth >= 580
+                                    ? 5
+                                    : (inner.maxWidth >= 420 ? 3 : 2);
+                                final tileW =
+                                    ((inner.maxWidth - (cols - 1) * 8.0) / cols)
+                                        .clamp(108.0, 168.0);
+                                return Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  alignment: WrapAlignment.center,
+                                  children: <Widget>[
+                                    _SummaryStatTile(
+                                      width: tileW,
+                                      icon: Icons.timer_rounded,
+                                      label: 'TIEMPO',
+                                      value: state.formattedClock,
+                                      subValue:
+                                          'Mejor: ${meta.formattedBestTime}',
+                                      compact: compact,
+                                    ),
+                                    _SummaryStatTile(
+                                      width: tileW,
+                                      assetIcon: AssetPaths.iconSkullKill,
+                                      label: 'BAJAS',
+                                      value: '${state.runKills.value}',
+                                      subValue: 'Total: ${meta.totalKills}',
+                                      compact: compact,
+                                    ),
+                                    _SummaryStatTile(
+                                      width: tileW,
+                                      icon: Icons.stars_rounded,
+                                      label: 'NIVEL',
+                                      value: 'NVL ${state.playerLevel.value}',
+                                      subValue: 'Duelo #${meta.totalRuns}',
+                                      compact: compact,
+                                    ),
+                                    _SummaryStatTile(
+                                      width: tileW,
+                                      assetIcon: AssetPaths.iconGoldCoin,
+                                      label: 'BOTÍN DE ORO',
+                                      value: '+$bankedGold',
+                                      subValue: voluntaryRetreat
+                                          ? '50% de ${state.runGold.value} • Banco: ${meta.totalGold}'
+                                          : 'Banco: ${meta.totalGold}',
+                                      highlightGold: true,
+                                      compact: compact,
+                                    ),
+                                    _SummaryStatTile(
+                                      width: tileW,
+                                      assetIcon: AssetPaths.iconCasinoToken,
+                                      label: 'FICHAS',
+                                      value: '+$bankedTokens',
+                                      subValue: 'Total: ${meta.casinoTokens}',
+                                      highlightGold: bankedTokens > 0,
+                                      compact: compact,
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                             SizedBox(height: compact ? 10 : 14),
 
@@ -361,6 +395,7 @@ class GameOverOverlay extends StatelessWidget {
 
 class _SummaryStatTile extends StatelessWidget {
   const _SummaryStatTile({
+    required this.width,
     required this.label,
     required this.value,
     required this.subValue,
@@ -370,6 +405,7 @@ class _SummaryStatTile extends StatelessWidget {
     this.highlightGold = false,
   });
 
+  final double width;
   final String label;
   final String value;
   final String subValue;
@@ -381,9 +417,9 @@ class _SummaryStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: compact ? 132 : 148,
+      width: width,
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 10,
+        horizontal: compact ? 7 : 10,
         vertical: compact ? 6 : 8,
       ),
       decoration: BoxDecoration(

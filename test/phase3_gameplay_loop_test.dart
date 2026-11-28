@@ -474,7 +474,7 @@ void main() {
     );
 
     testWidgets(
-      'Player lethal damage triggers GameOver and restartRun resets arena cleanly',
+      'Player lethal damage plays death animation before triggering GameOver and restartRun resets arena cleanly',
       (tester) async {
         final game = await _mountTestGame(tester);
         game.startNewRun(spawnInitialWave: true);
@@ -482,10 +482,22 @@ void main() {
 
         final player = game.playerComponent!;
         player.takeDamage(9999.0);
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
 
+        // Cowboy immediately enters cartoon death animation without instant GameOver snap!
         expect(player.isDead, isTrue);
+        expect(player.isPlayingDeathAnimation, isTrue);
+        expect(game.sessionState.phase.value, GameRunPhase.playing);
+
+        // Advance past PlayerComponent.deathAnimationDuration (~1.05s) -> transitions to GameOver!
+        await _pumpFrames(
+          tester,
+          frames: 24,
+          step: const Duration(milliseconds: 50),
+        );
+        expect(player.isPlayingDeathAnimation, isFalse);
         expect(game.sessionState.phase.value, GameRunPhase.gameOver);
+        expect(tester.takeException(), isNull);
 
         game.restartRun(spawnInitialWave: false);
         game.waveDirector.removeFromParent();
@@ -493,6 +505,7 @@ void main() {
 
         expect(game.sessionState.phase.value, GameRunPhase.playing);
         expect(game.playerComponent!.isDead, isFalse);
+        expect(game.playerComponent!.isPlayingDeathAnimation, isFalse);
         expect(game.enemyPool.activeCount, 0);
       },
     );

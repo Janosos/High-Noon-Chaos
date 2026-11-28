@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flame/components.dart';
 import 'package:flutter/services.dart';
@@ -256,8 +257,12 @@ void main() {
   group('Phase 5 Cartoon 2D Overlays & Zero-Overflow Responsiveness', () {
     const targetResolutions = <(String, Size)>[
       ('Desktop 1280x720', Size(1280, 720)),
+      ('Tablet Landscape 1024x768', Size(1024, 768)),
+      ('Tablet Portrait 768x1024', Size(768, 1024)),
       ('Compact Mobile Landscape 800x380', Size(800, 380)),
+      ('Phone Landscape 667x375', Size(667, 375)),
       ('Mobile Portrait 390x844', Size(390, 844)),
+      ('Small Mobile Portrait 360x640', Size(360, 640)),
     ];
 
     for (final (label, resolution) in targetResolutions) {
@@ -381,7 +386,7 @@ void main() {
     }
 
     testWidgets(
-      'CharacterSelect ("SE BUSCA") shows mysterious silhouettes with rarity tags, zero gold prices, and unlocks via Slot Machine',
+      'CharacterSelect ("SE BUSCA"), MainMenu & SlotMachine remove unwanted pills/icons and spin exclusively with Fichas',
       (tester) async {
         final ctx = await _mountAppAtSize(
           tester,
@@ -389,15 +394,20 @@ void main() {
           initialGold: 600,
         );
 
+        // MainMenuOverlay must NOT show 'VAQUERO LISTO' pill or lightning bolt icon on 'JUGAR DUELO'!
+        expect(find.text('VAQUERO LISTO'), findsNothing);
+        expect(find.byIcon(Icons.bolt_rounded), findsNothing);
+        expect(find.text('JUGAR DUELO'), findsOneWidget);
+
         await tester.tap(find.text('VAQUEROS'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
 
         expect(find.text('CARTELES SE BUSCA'), findsOneWidget);
 
-        // Arturo Morgán is unlocked; locked cowboys show mysterious silhouettes, rarity badges, and zero direct gold purchase buttons!
+        // Arturo Morgán is unlocked; locked cowboys show mysterious silhouettes, rarity badges, NO 'SILUETA MISTERIOSA' pill, and zero direct gold purchase buttons!
         expect(find.text('Arturo Morgán'), findsOneWidget);
-        expect(find.text('SILUETA MISTERIOSA'), findsWidgets);
+        expect(find.text('SILUETA MISTERIOSA'), findsNothing);
         expect(find.text('VAQUERO MISTERIOSO'), findsWidgets);
         expect(find.text('COMÚN'), findsWidgets);
         expect(find.text('DESBLOQUEAR'), findsNothing);
@@ -414,8 +424,11 @@ void main() {
           isTrue,
         );
         expect(find.text('TRAGAPERRAS DE LA CANTINA'), findsOneWidget);
+        expect(find.text('JACKPOT DEL SALOON'), findsNothing);
 
-        // Pull lever via button (150 gold), fast-forward reel animation, and equip & play the newly unlocked cowboy!
+        final tokensBeforeSpin = ctx.meta.casinoTokens;
+
+        // Pull lever via button (spends 1 Ficha, NEVER gold!), fast-forward reel animation, and equip & play!
         await tester.tap(find.text('¡JALAR PALANCA!'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
@@ -428,7 +441,11 @@ void main() {
         expect(outcome, isNotNull);
         expect(outcome!.isNewUnlock, isTrue);
         expect(ctx.meta.isCharacterUnlocked(outcome.character.id), isTrue);
-        expect(ctx.meta.totalGold, 600 - MetaProgression.slotSpinGoldCost);
+        expect(ctx.meta.totalGold, 600);
+        expect(
+          ctx.meta.casinoTokens,
+          tokensBeforeSpin - MetaProgression.slotSpinTokenCost,
+        );
         expect(find.text('¡NUEVO VAQUERO DESBLOQUEADO!'), findsOneWidget);
 
         await tester.tap(find.text('EQUIPAR Y JUGAR'));
@@ -449,17 +466,53 @@ void main() {
           initialGold: 950,
         );
 
-        // Unlock El Comisario Leño via Slot Machine grant so we can verify per-character independence in UI!
-        expect(
-          await ctx.meta.unlockCharacterFromSlot(
-            CharacterModel.idComisarioLeno,
-          ),
-          isTrue,
-        );
+        // Unlock multiple cowboys so we verify horizontal sliding on both Mobile (touch) and PC (mouse)!
+        for (final hero in ctx.charCatalog.all.take(12)) {
+          await ctx.meta.unlockCharacterFromSlot(hero.id);
+        }
         expect(ctx.meta.totalGold, 950);
 
         await tester.tap(find.text('CANTINA'));
         await tester.pump();
+
+        // Verify Cantina cowboy selector strip slides horizontally with PC mouse drag AND touch drag!
+        final stripFinder = find.byKey(
+          const Key('cantina_cowboy_selector_scroll'),
+        );
+        expect(stripFinder, findsOneWidget);
+        final scrollableBefore = tester.widget<SingleChildScrollView>(
+          stripFinder,
+        );
+        final stripCtrl = scrollableBefore.controller!;
+        expect(stripCtrl.offset, 0.0);
+
+        final mouseDrag = await tester.startGesture(
+          tester.getCenter(stripFinder),
+          kind: PointerDeviceKind.mouse,
+        );
+        await mouseDrag.moveBy(const Offset(-24, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+        await mouseDrag.moveBy(const Offset(-220, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+        await mouseDrag.up();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          stripCtrl.offset,
+          greaterThan(40.0),
+          reason: 'Cantina cowboy strip must slide horizontally with PC mouse',
+        );
+
+        final touchDrag = await tester.startGesture(
+          tester.getCenter(stripFinder),
+          kind: PointerDeviceKind.touch,
+        );
+        await touchDrag.moveBy(const Offset(24, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+        await touchDrag.moveBy(const Offset(240, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+        await touchDrag.up();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(stripCtrl.offset, lessThan(20.0));
 
         expect(find.text('LA CANTINA DEL SALOON'), findsOneWidget);
         expect(find.text('Pólvora Fina'), findsOneWidget);

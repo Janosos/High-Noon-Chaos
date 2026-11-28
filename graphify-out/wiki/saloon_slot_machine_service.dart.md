@@ -1,11 +1,10 @@
 # saloon_slot_machine_service.dart
 
-> 38 nodes · cohesion 0.05
+> 37 nodes · cohesion 0.05
 
 ## Key Concepts
 
 - **saloon_slot_machine_service.dart** (45 connections) — `lib/models/saloon_slot_machine_service.dart`
-- **Random** (7 connections)
 - **character_model.dart** (3 connections)
 - **CharacterModel** (3 connections) — `lib/models/character_model.dart`
 - **DuplicateSlotReward** (2 connections) — `lib/models/meta_progression.dart`
@@ -29,7 +28,8 @@
 - **rarity** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **rarityProbabilities** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **reelSymbols** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
-- *... and 13 more nodes in this community*
+- **revealOutcomeCard** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
+- *... and 12 more nodes in this community*
 
 ## Relationships
 
@@ -42,9 +42,8 @@
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
-- [List](List.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (1 shared connections)
 
 ## Source Files
 
@@ -54,7 +53,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 52 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
