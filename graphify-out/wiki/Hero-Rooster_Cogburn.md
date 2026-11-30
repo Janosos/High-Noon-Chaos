@@ -1,11 +1,11 @@
-# Hero:Buster el Cantante
+# Hero:Rooster Cogburn
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Buster el Cantante** (2 connections) — `assets/data/characters.json`
-- **Weapon:Banjo y Revólver de Espejo** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Rooster Cogburn** (2 connections) — `assets/data/characters.json`
+- **Weapon:Winchester Giratorio** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

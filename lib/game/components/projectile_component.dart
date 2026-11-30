@@ -501,10 +501,7 @@ class ProjectileComponent extends PositionComponent
     );
 
     if (_mode == ProjectileFlightMode.boomerang) {
-      if (_isMagneticEvolution) {
-        game.triggerMagneticPulse(position, 190.0);
-      }
-
+      // Bouncing horseshoe (including max level & Herradura Magnética) no longer vacuums loot.
       if (!_returningToPlayer && _remainingBounces > 0) {
         final nextTarget = _findRicochetTarget(
           maxRange: _isMagneticEvolution ? 340.0 : 250.0,

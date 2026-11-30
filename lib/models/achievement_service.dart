@@ -188,10 +188,10 @@ class AchievementService extends ChangeNotifier {
     AchievementDefinition(
       id: 'cantina_nivel_max',
       title: 'Cliente Distinguido',
-      description: 'Sube cualquier mejora al Nivel 5 en La Cantina.',
+      description: 'Sube cualquier mejora al Nivel 10 en La Cantina.',
       category: AchievementCategory.saloon,
       iconAsset: AssetPaths.iconWhiskyAnejo,
-      targetValue: 5,
+      targetValue: 10,
     ),
   ];
 

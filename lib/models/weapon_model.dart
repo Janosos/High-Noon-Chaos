@@ -376,10 +376,16 @@ class UpgradeChoice {
     this.isFallbackReward = false,
     this.fallbackGoldAmount = 0,
     this.fallbackHealAmount = 0.0,
+    this.immunitySeconds = 0.0,
+    this.instantReloadAll = false,
+    this.magnetBurstRadius = 0.0,
   });
 
   static const String idFallbackGoldPouch = 'fallback_gold_pouch';
   static const String idFallbackSarsaparillaHeal = 'fallback_sarsaparilla_heal';
+  static const String idBasicImmunity3s = 'basic_immunity_3s';
+  static const String idBasicInstantReload = 'basic_instant_reload';
+  static const String idBasicLootPulse = 'basic_loot_pulse';
 
   final String itemId;
   final String title;
@@ -398,10 +404,13 @@ class UpgradeChoice {
   /// True when the player already owns the matching partner weapon or catalyst passive.
   final bool hasSynergyOwned;
 
-  /// True for max-loadout fallback rewards (*Bolsa de Pepitas de Oro* / *Zarzaparrilla Curativa*).
+  /// True for instant basic / fallback cards (*+40 de Vida*, *Inmunidad 3s*, *Oro*, etc.).
   final bool isFallbackReward;
   final int fallbackGoldAmount;
   final double fallbackHealAmount;
+  final double immunitySeconds;
+  final bool instantReloadAll;
+  final double magnetBurstRadius;
 
   bool get isEvolution => category == WeaponCategory.evolvedWeapon;
   bool get isPassive => category == WeaponCategory.passive;

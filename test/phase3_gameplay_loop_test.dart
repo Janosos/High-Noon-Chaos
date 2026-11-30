@@ -403,7 +403,8 @@ void main() {
           game.world.children.whereType<CactusTurretComponent>().isNotEmpty,
           isTrue,
         );
-        expect(magneticPulses, greaterThan(0));
+        // Bouncing horseshoe no longer sucks/magnetizes loot at max/evolved level!
+        expect(magneticPulses, 0);
 
         final activeModes = game.projectilePool.activeEntities
             .map((p) => p.flightMode)

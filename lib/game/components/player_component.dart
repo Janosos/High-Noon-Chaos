@@ -309,6 +309,9 @@ class PlayerComponent extends PositionComponent
   static final Paint _blinkPaint = Paint()
     ..color = const Color(0x99FFFFFF)
     ..filterQuality = FilterQuality.low;
+  static final Paint _immunityBlinkPaint = Paint()
+    ..color = const Color(0x30FFF3B0)
+    ..filterQuality = FilterQuality.low;
   static final Paint _deathFadePaint = Paint()
     ..colorFilter = const ColorFilter.mode(
       Color(0x664E2A14),
@@ -382,6 +385,7 @@ class PlayerComponent extends PositionComponent
   double _maxHp = 120.0;
   double _currentHp = 120.0;
   double _invulnerabilityTimer = 0.0;
+  double _immunityTimer = 0.0;
   double _cactusHurtCooldown = 0.0;
   double _hurtFlashTimer = 0.0;
   double _walkDustTimer = 0.0;
@@ -417,7 +421,15 @@ class PlayerComponent extends PositionComponent
   double get maxHp => _maxHp;
   double get currentHp => _currentHp;
   double get stationarySeconds => _stationarySeconds;
-  bool get isInvulnerable => _invulnerabilityTimer > 0.0;
+  bool get isInvulnerable => _invulnerabilityTimer > 0.0 || _immunityTimer > 0.0;
+  bool get hasDamageImmunity => _immunityTimer > 0.0;
+  double get immunityRemainingSeconds => _immunityTimer;
+  bool get isBlinkingFromImmunity {
+    final activeTimer = _immunityTimer > 0.0
+        ? _immunityTimer
+        : _invulnerabilityTimer;
+    return activeTimer > 0.0 && ((activeTimer * 16.0).floor().isOdd);
+  }
   int get dodgesTriggered => _dodgesTriggered;
   bool get ignoresGroundHazards => _passiveBehavior.ignoresGroundHazards;
   bool get enablesHomingBallistics => _passiveBehavior.enablesHomingBallistics;
@@ -533,6 +545,7 @@ class PlayerComponent extends PositionComponent
     _deathSequenceCompleted = false;
     _deathGroundImpactEmitted = false;
     _invulnerabilityTimer = 0.0;
+    _immunityTimer = 0.0;
     _cactusHurtCooldown = 0.0;
     _hurtFlashTimer = 0.0;
     _walkDustTimer = 0.0;
@@ -621,6 +634,21 @@ class PlayerComponent extends PositionComponent
     }
   }
 
+  /// Grants complete blinking damage immunity (e.g. "Inmunidad durante 3 segundos" card)
+  /// protecting against all enemy, boss, projectile, and cactus damage while blinking.
+  void grantDamageImmunity(double seconds) {
+    if (seconds <= 0.0 || _isDead) {
+      return;
+    }
+    _immunityTimer = max(_immunityTimer, seconds);
+    _invulnerabilityTimer = max(_invulnerabilityTimer, seconds);
+    game.spawnFloatingLabel(
+      label: '¡INMUNIDAD ${seconds.round()}S!',
+      worldPosition: position,
+      kind: FloatingTextKind.heal,
+    );
+  }
+
   /// Restores the cowboy from lethal damage at [hpFraction] of `maxHp`.
   void reviveWithFraction(
     double hpFraction, {
@@ -632,6 +660,7 @@ class PlayerComponent extends PositionComponent
     _deathGroundImpactEmitted = false;
     _currentHp = (_maxHp * hpFraction).clamp(1.0, _maxHp);
     _invulnerabilityTimer = max(_invulnerabilityTimer, invulnerabilitySeconds);
+    _immunityTimer = 0.0;
     _hurtFlashTimer = 0.0;
     _hitbox.collisionType = CollisionType.active;
     game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
@@ -768,6 +797,9 @@ class PlayerComponent extends PositionComponent
 
     if (_invulnerabilityTimer > 0.0) {
       _invulnerabilityTimer = max(0.0, _invulnerabilityTimer - dt);
+    }
+    if (_immunityTimer > 0.0) {
+      _immunityTimer = max(0.0, _immunityTimer - dt);
     }
     if (_cactusHurtCooldown > 0.0) {
       _cactusHurtCooldown = max(0.0, _cactusHurtCooldown - dt);
@@ -943,6 +975,7 @@ class PlayerComponent extends PositionComponent
     bool allowDodge = true,
   }) {
     if (_isDead ||
+        _immunityTimer > 0.0 ||
         _invulnerabilityTimer > 0.0 ||
         rawDamage <= 0.0 ||
         game.sessionState.phase.value != GameRunPhase.playing) {
@@ -1001,6 +1034,7 @@ class PlayerComponent extends PositionComponent
   void takeCactusDamage(Vector2 cactusPosition) {
     if (ignoresGroundHazards ||
         _isDead ||
+        _immunityTimer > 0.0 ||
         _cactusHurtCooldown > 0.0 ||
         game.sessionState.phase.value != GameRunPhase.playing) {
       return;
@@ -1110,6 +1144,8 @@ class PlayerComponent extends PositionComponent
     final Paint spritePaint;
     if (_hurtFlashTimer > 0.0) {
       spritePaint = _hurtFlashPaint;
+    } else if (_immunityTimer > 0.0) {
+      spritePaint = isBlinkingFromImmunity ? _immunityBlinkPaint : _normalPaint;
     } else if (_invulnerabilityTimer > 0.0 &&
         ((_invulnerabilityTimer * 24.0).floor().isOdd)) {
       spritePaint = _blinkPaint;
@@ -1268,28 +1304,36 @@ class PlayerComponent extends PositionComponent
     }
     canvas.restore();
 
-    // 3. Cartoon Cowboy Hat flying off in a spinning arc and landing in the sand!
-    final hatT = (t / 0.68).clamp(0.0, 1.0);
-    final hatX = halfW - fallSign * (24.0 * hatT);
-    final hatY = (size.y * 0.22) - sin(hatT * pi) * 26.0 + (hatT * 52.0);
-    final hatSpin = -fallSign * hatT * pi * 2.4;
-    canvas.save();
-    canvas.translate(hatX, hatY);
-    canvas.rotate(hatSpin);
-    final brimRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(-11.0, 1.0, 22.0, 5.0),
-      const Radius.circular(3.0),
-    );
-    final crownRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(-6.5, -6.0, 13.0, 8.0),
-      const Radius.circular(3.0),
-    );
-    canvas.drawRRect(brimRect, _hatCrownPaint);
-    canvas.drawRRect(brimRect, _fallbackOutlinePaint);
-    canvas.drawRRect(crownRect, _hatCrownPaint);
-    canvas.drawRect(const Rect.fromLTWH(-6.0, -0.5, 12.0, 2.2), _hatBandPaint);
-    canvas.drawRRect(crownRect, _fallbackOutlinePaint);
-    canvas.restore();
+    // 3. Cartoon Cowboy Hat flying off in a spinning arc (for hatted cowboys)!
+    if (_character.id != CharacterModel.idChupacabras &&
+        _character.id != CharacterModel.idPoltGalan &&
+        _character.id != CharacterModel.idTifonRojo &&
+        _character.id != CharacterModel.idEspikeEspacial) {
+      final hatT = (t / 0.68).clamp(0.0, 1.0);
+      final hatX = halfW - fallSign * (24.0 * hatT);
+      final hatY = (size.y * 0.22) - sin(hatT * pi) * 26.0 + (hatT * 52.0);
+      final hatSpin = -fallSign * hatT * pi * 2.4;
+      canvas.save();
+      canvas.translate(hatX, hatY);
+      canvas.rotate(hatSpin);
+      final brimRect = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-11.0, 1.0, 22.0, 5.0),
+        const Radius.circular(3.0),
+      );
+      final crownRect = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-6.5, -6.0, 13.0, 8.0),
+        const Radius.circular(3.0),
+      );
+      canvas.drawRRect(brimRect, _hatCrownPaint);
+      canvas.drawRRect(brimRect, _fallbackOutlinePaint);
+      canvas.drawRRect(crownRect, _hatCrownPaint);
+      canvas.drawRect(
+        const Rect.fromLTWH(-6.0, -0.5, 12.0, 2.2),
+        _hatBandPaint,
+      );
+      canvas.drawRRect(crownRect, _fallbackOutlinePaint);
+      canvas.restore();
+    }
 
     // 4. Orbiting dizzy sheriff stars + rising halo above the fallen cowboy!
     if (t >= 0.34) {

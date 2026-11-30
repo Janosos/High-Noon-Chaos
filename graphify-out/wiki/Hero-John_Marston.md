@@ -1,11 +1,11 @@
-# Hero:Don Centauro
+# Hero:John Marston
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Don Centauro** (2 connections) — `assets/data/characters.json`
-- **Weapon:Doble Carrillera / Carabina** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:John Marston** (2 connections) — `assets/data/characters.json`
+- **Weapon:Escopeta Recortada** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

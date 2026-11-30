@@ -33,8 +33,8 @@
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (4 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (2 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)

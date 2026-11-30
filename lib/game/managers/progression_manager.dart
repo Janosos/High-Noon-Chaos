@@ -30,8 +30,10 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
 
   /// Active pickup count above which off-screen XP stars merge automatically.
   static const int offscreenMergeThreshold = 115;
-  static const int fallbackGoldPouchReward = 45;
-  static const double fallbackHealReward = 45.0;
+  static const int fallbackGoldPouchReward = 50;
+  static const double fallbackHealReward = 40.0;
+  static const double basicImmunityDuration = 3.0;
+  static const double basicLootPulseRadius = 520.0;
 
   final Random _rng;
   final Vector2 _scatterScratch = Vector2.zero();
@@ -100,10 +102,10 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       );
     }
 
-    // 3. Roll rare Saloon Casino Token (`icon_casino_token.png`) drop!
+    // 3. Roll rare Saloon Casino Token (`icon_casino_token.png`) drop (~14x rarer so 5m runs yield ~4-8 fichas, not 100+)!
     final tokenChance = event.isBoss
         ? 0.0
-        : (event.archetype.isSupernatural ? 0.06 : 0.025);
+        : (event.archetype.isSupernatural ? 0.0045 : 0.0018);
     if (tokenChance > 0.0 && _rng.nextDouble() < tokenChance) {
       final angleT = angleA + pi * 1.35;
       _scatterScratch.setValues(cos(angleT) * 72.0, sin(angleT) * 72.0);
@@ -411,6 +413,26 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       if (choice.fallbackHealAmount > 0.0) {
         game.playerComponent?.heal(choice.fallbackHealAmount);
       }
+      if (choice.immunitySeconds > 0.0) {
+        game.playerComponent?.grantDamageImmunity(choice.immunitySeconds);
+      }
+      if (choice.instantReloadAll) {
+        game.weaponManager.resetAllCooldownsInstant();
+        game.spawnFloatingLabel(
+          label: '¡RECARGA TOTAL!',
+          worldPosition: heroPos,
+          kind: FloatingTextKind.critical,
+        );
+      }
+      if (choice.magnetBurstRadius > 0.0) {
+        handleMagneticPulse(heroPos, choice.magnetBurstRadius);
+        game.spawnFloatingLabel(
+          label: '¡PULSO IMANTADO!',
+          worldPosition: heroPos,
+          kind: FloatingTextKind.critical,
+        );
+      }
+      WesternAudioService.instance.playButtonTap();
       game.juiceManager.emitCelebrationBurst(heroPos);
     } else {
       game.weaponManager.applyUpgradeChoice(choice);
@@ -656,6 +678,30 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       );
     }
 
+    // Mix tactical Basic Cards (+40 de Vida, Inmunidad durante 3 segundos, Oro,
+    // Recarga Instantánea, Pulso Imantado) into normal level-up drafts when
+    // weapon/passive upgrades exist in `pool`!
+    if (pool.isNotEmpty) {
+      final isInjured =
+          (game.playerComponent != null) &&
+          (game.playerComponent!.currentHp <
+              game.playerComponent!.maxHp * 0.85);
+      for (final basic in _buildFallbackChoices()) {
+        if (draftedIds.contains(basic.itemId)) {
+          continue;
+        }
+        var basicWeight = 7;
+        if (basic.itemId == UpgradeChoice.idFallbackSarsaparillaHeal) {
+          basicWeight = isInjured ? 14 : 8;
+        } else if (basic.itemId == UpgradeChoice.idBasicImmunity3s) {
+          basicWeight = 9;
+        }
+        pool.add(
+          _WeightedChoiceCandidate(weight: basicWeight, choice: basic),
+        );
+      }
+    }
+
     // Weighted random draw without replacement.
     while (drafted.length < maxCards && pool.isNotEmpty) {
       var totalWeight = 0;
@@ -733,32 +779,74 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
   List<UpgradeChoice> _buildFallbackChoices() {
     return const <UpgradeChoice>[
       UpgradeChoice(
-        itemId: UpgradeChoice.idFallbackGoldPouch,
-        title: 'Bolsa de Pepitas de Oro',
-        subtitle: 'Recompensa de Forajido',
-        description:
-            'Otorga +45 monedas de oro al instante (escaladas por tu bonificación de codicia).',
-        iconAsset: AssetPaths.iconGoldCoin,
-        currentLevel: 0,
-        nextLevel: 0,
-        category: WeaponCategory.passive,
-        isFallbackReward: true,
-        fallbackGoldAmount: fallbackGoldPouchReward,
-        synergyHint: 'Botín extra cuando tu arsenal está al máximo',
-      ),
-      UpgradeChoice(
         itemId: UpgradeChoice.idFallbackSarsaparillaHeal,
-        title: 'Zarzaparrilla Curativa',
+        title: '+40 de Vida',
         subtitle: 'Tónico del Saloon',
         description:
-            'Restaura +45 puntos de salud al instante para resistir la horda.',
+            'Recupera +40 puntos de vida al instante para resistir el tiroteo.',
         iconAsset: AssetPaths.iconPlacaHierro,
         currentLevel: 0,
         nextLevel: 0,
         category: WeaponCategory.passive,
         isFallbackReward: true,
         fallbackHealAmount: fallbackHealReward,
-        synergyHint: 'Curación directa en pleno tiroteo',
+        synergyHint: 'Curación directa inmediata (+40 HP)',
+      ),
+      UpgradeChoice(
+        itemId: UpgradeChoice.idBasicImmunity3s,
+        title: 'Inmunidad durante 3 segundos',
+        subtitle: 'Poncho Bendito',
+        description:
+            'Durante 3 segundos tu personaje no recibe ningún daño y parpadea.',
+        iconAsset: AssetPaths.iconRelojBolsillo,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        immunitySeconds: basicImmunityDuration,
+        synergyHint: 'Escudo temporal total de 3s al cerrar este menú',
+      ),
+      UpgradeChoice(
+        itemId: UpgradeChoice.idFallbackGoldPouch,
+        title: 'Bolsa de Pepitas de Oro',
+        subtitle: 'Botín de Forajido',
+        description:
+            'Otorga +50 monedas de oro al instante (escaladas por tu codicia).',
+        iconAsset: AssetPaths.iconGoldCoin,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        fallbackGoldAmount: fallbackGoldPouchReward,
+        synergyHint: 'Oro instantáneo para La Cantina',
+      ),
+      UpgradeChoice(
+        itemId: UpgradeChoice.idBasicInstantReload,
+        title: 'Tambor Recargado',
+        subtitle: 'Manos Rápidas',
+        description:
+            'Reinicia al instante el enfriamiento de todas tus armas equipadas.',
+        iconAsset: AssetPaths.iconRevolverAccionSimple,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        instantReloadAll: true,
+        synergyHint: 'Descarga inmediata de todo tu arsenal',
+      ),
+      UpgradeChoice(
+        itemId: UpgradeChoice.idBasicLootPulse,
+        title: 'Pulso de Botín',
+        subtitle: 'Viento del Cañón',
+        description:
+            'Atrae hacia ti todas las estrellas de XP y monedas cercanas del mapa.',
+        iconAsset: AssetPaths.iconIman,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        magnetBurstRadius: basicLootPulseRadius,
+        synergyHint: 'Recolección magnética instantánea en gran radio',
       ),
     ];
   }

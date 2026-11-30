@@ -244,7 +244,7 @@ class _PokerUpgradeCardState extends State<_PokerUpgradeCard> {
       return '★ EVOLUCIÓN ★';
     }
     if (c.isFallbackReward) {
-      return 'BOTÍN EXTRA';
+      return 'CARTA BÁSICA';
     }
     if (c.isNewAcquisition) {
       return c.isPassive ? '¡NUEVA PASIVA!' : '¡NUEVA ARMA!';

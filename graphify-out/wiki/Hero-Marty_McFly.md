@@ -1,11 +1,11 @@
-# Hero:Espike el Espacial
+# Hero:Marty McFly
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Espike el Espacial** (2 connections) — `assets/data/characters.json`
-- **Weapon:Pistola Galáctica y Patada** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Marty McFly** (2 connections) — `assets/data/characters.json`
+- **Weapon:Patineta Flotante** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

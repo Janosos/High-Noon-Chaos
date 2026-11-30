@@ -1,11 +1,11 @@
-# Hero:Sam Bigotes
+# Hero:Cormano
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Sam Bigotes** (2 connections) — `assets/data/characters.json`
-- **Weapon:Dobles Pistolas de Retroceso** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Cormano** (2 connections) — `assets/data/characters.json`
+- **Weapon:Escopeta de Abanico** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

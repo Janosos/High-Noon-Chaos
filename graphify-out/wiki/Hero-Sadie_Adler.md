@@ -1,11 +1,11 @@
-# Hero:El Zorrillo
+# Hero:Sadie Adler
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:El Zorrillo** (2 connections) — `assets/data/characters.json`
-- **Weapon:Espada y Látigo** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Sadie Adler** (2 connections) — `assets/data/characters.json`
+- **Weapon:Rifle de Repetición** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

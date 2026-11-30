@@ -1,11 +1,11 @@
-# Hero:Yango el Desencadenado
+# Hero:Hol Horse
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Yango el Desencadenado** (2 connections) — `assets/data/characters.json`
-- **Weapon:Doble Revólver** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Hol Horse** (2 connections) — `assets/data/characters.json`
+- **Weapon:Pistola Fantasma** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

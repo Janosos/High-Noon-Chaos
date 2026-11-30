@@ -1,14 +1,17 @@
 # progression_manager.dart
 
-> 35 nodes · cohesion 0.06
+> 38 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- **progression_manager.dart** (50 connections) — `lib/game/managers/progression_manager.dart`
-- **../components/floating_text_component.dart** (4 connections)
+- **progression_manager.dart** (52 connections) — `lib/game/managers/progression_manager.dart`
+- **../high_noon_game.dart** (11 connections)
+- **../../models/enemy_model.dart** (4 connections)
 - **../components/pickup_component.dart** (2 connections)
 - **advanceQueuedLevelUpIfAny** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **applySelectedChoice** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **basicImmunityDuration** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **basicLootPulseRadius** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_buildFallbackChoices** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_buildPassiveSynergyHint** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_buildWeaponSynergyHint** (1 connections) — `lib/game/managers/progression_manager.dart`
@@ -26,25 +29,22 @@
 - **handleMagneticPulse** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **handlePickupCollected** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **offscreenMergeThreshold** (1 connections) — `lib/game/managers/progression_manager.dart`
-- **openBossChest** (1 connections) — `lib/game/managers/progression_manager.dart`
-- **_pendingLevelUps** (1 connections) — `lib/game/managers/progression_manager.dart`
-- **_presentNextQueuedLevelUp** (1 connections) — `lib/game/managers/progression_manager.dart`
-- *... and 10 more nodes in this community*
+- *... and 13 more nodes in this community*
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (5 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
+- [wave_director.dart](wave_director.dart.md) (6 shared connections)
+- [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
-- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [HasGameReference](HasGameReference.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
+- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
+- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 54 (100%)
+- EXTRACTED: 66 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

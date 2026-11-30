@@ -1,11 +1,11 @@
-# Hero:Cormano Rosa
+# Hero:Doc Holliday
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Cormano Rosa** (2 connections) — `assets/data/characters.json`
-- **Weapon:Escopeta de Abanico** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Doc Holliday** (2 connections) — `assets/data/characters.json`
+- **Weapon:Doble Derringer** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

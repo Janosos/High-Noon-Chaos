@@ -1,11 +1,11 @@
-# Hero:Gringo el Camaleón
+# Hero:Yosemite Sam
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Gringo el Camaleón** (2 connections) — `assets/data/characters.json`
-- **Weapon:Lengüetazo Rápido** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Yosemite Sam** (2 connections) — `assets/data/characters.json`
+- **Weapon:Dobles Pistolas de Retroceso** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

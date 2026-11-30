@@ -1,11 +1,11 @@
-# Hero:Gallo Tuerto
+# Hero:El Mariachi
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Gallo Tuerto** (2 connections) — `assets/data/characters.json`
-- **Weapon:Winchester Giratorio** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:El Mariachi** (2 connections) — `assets/data/characters.json`
+- **Weapon:Estuche Lanzacohetes** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

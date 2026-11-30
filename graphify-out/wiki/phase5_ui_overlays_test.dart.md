@@ -6,7 +6,7 @@
 
 - **phase5_ui_overlays_test.dart** (37 connections) — `test/phase5_ui_overlays_test.dart`
 - **dart:ui** (16 connections)
-- **package:shared_preferences/shared_preferences.dart** (7 connections)
+- **package:high_noon_chaos/models/weapon_model.dart** (5 connections)
 - **CharacterCatalog** (3 connections) — `lib/models/character_model.dart`
 - **WeaponCatalog** (3 connections) — `lib/models/weapon_model.dart`
 - **required Size size,
@@ -31,10 +31,9 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (7 shared connections)
+- [widget_test.dart](widget_test.dart.md) (8 shared connections)
 - [List](List.md) (3 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
-- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (2 shared connections)
 - [GameSessionState](GameSessionState.md) (2 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
@@ -43,6 +42,7 @@
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
+- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 62 (100%)
+- EXTRACTED: 60 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

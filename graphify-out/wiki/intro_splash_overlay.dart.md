@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **intro_splash_overlay.dart** (38 connections) — `lib/ui/overlays/intro_splash_overlay.dart`
-- **bool get** (14 connections)
+- **bool get** (15 connections)
 - **package:flutter/foundation.dart** (6 connections)
 - **dart:async** (1 connections)
 - **Duration** (1 connections)
@@ -33,9 +33,10 @@
 
 ## Relationships
 
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (4 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (3 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
 - [State](State.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
@@ -44,7 +45,6 @@
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
-- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 56 (100%)
+- EXTRACTED: 57 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

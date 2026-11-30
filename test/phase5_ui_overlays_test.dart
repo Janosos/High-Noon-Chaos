@@ -409,8 +409,8 @@ void main() {
 
         expect(find.text('CARTELES SE BUSCA'), findsOneWidget);
 
-        // Arturo Morgán is unlocked; locked cowboys show mysterious silhouettes, rarity badges, NO 'SILUETA MISTERIOSA' pill, and zero direct gold purchase buttons!
-        expect(find.text('Arturo Morgán'), findsOneWidget);
+        // Arthur Morgan is unlocked; locked cowboys show mysterious silhouettes, rarity badges, NO 'SILUETA MISTERIOSA' pill, and zero direct gold purchase buttons!
+        expect(find.text('Arthur Morgan'), findsOneWidget);
         expect(find.text('SILUETA MISTERIOSA'), findsNothing);
         expect(find.text('VAQUERO MISTERIOSO'), findsWidgets);
         expect(find.text('COMÚN'), findsWidgets);
@@ -462,19 +462,23 @@ void main() {
     );
 
     testWidgets(
-      'Cantina tracks independent upgrades per cowboy, unlocks cross-cowboy abilities for cards, and persists',
+      'Cantina tracks independent 10-level doubled-cost upgrades per cowboy, unlocks cross-cowboy abilities, and persists',
       (tester) async {
         final ctx = await _mountAppAtSize(
           tester,
           size: const Size(1280, 720),
-          initialGold: 950,
+          initialGold: 1500,
         );
+
+        expect(CantinaUpgradeType.damage.maxLevel, 10);
+        expect(CantinaUpgradeType.damage.baseCost, 160);
+        expect(CantinaUpgradeType.damage.bonusPerLevel, closeTo(0.025, 0.0001));
 
         // Unlock multiple cowboys so we verify horizontal sliding on both Mobile (touch) and PC (mouse)!
         for (final hero in ctx.charCatalog.all.take(12)) {
           await ctx.meta.unlockCharacterFromSlot(hero.id);
         }
-        expect(ctx.meta.totalGold, 950);
+        expect(ctx.meta.totalGold, 1500);
 
         await tester.tap(find.text('CANTINA'));
         await tester.pump();
@@ -525,7 +529,7 @@ void main() {
         expect(find.text('Herradura Imantada'), findsOneWidget);
         expect(find.text('As bajo la Manga'), findsOneWidget);
 
-        // Purchase 1st level of Pólvora Fina (Daño, 80 gold) and Zarzaparrilla Doble (Vida Máx, 70 gold) for Arturo
+        // Purchase 1st level of Pólvora Fina (Daño, 160 gold) and Zarzaparrilla Doble (Vida Máx, 140 gold) for Arthur Morgan
         await tester.tap(find.text('MEJORAR (Daño)'));
         await tester.pump();
         await tester.tap(find.text('MEJORAR (Vida Máx)'));
@@ -545,7 +549,7 @@ void main() {
           ),
           1,
         );
-        // Comisario Leño's Cantina must remain completely independent at level 0!
+        // Woody's Cantina must remain completely independent at level 0!
         expect(
           ctx.meta.cantinaLevel(
             CantinaUpgradeType.damage,
@@ -553,9 +557,9 @@ void main() {
           ),
           0,
         );
-        expect(ctx.meta.totalGold, 950 - 80 - 70); // 800 gold
+        expect(ctx.meta.totalGold, 1500 - 160 - 140); // 1200 gold
 
-        // Scroll down to Cross-Character Abilities section and purchase Lazo Giratorio (350 gold) for Arturo!
+        // Scroll down to Cross-Character Abilities section and purchase Lazo Giratorio (350 gold) for Arthur Morgan!
         final buyLassoBtn = find.text('COMPRAR (Lazo Giratorio)');
         await tester.ensureVisible(buyLassoBtn);
         await tester.pump();
@@ -570,17 +574,17 @@ void main() {
           ),
           isTrue,
         );
-        expect(ctx.meta.totalGold, 800 - 350); // 450 gold
+        expect(ctx.meta.totalGold, 1200 - 350); // 850 gold
         expect(find.text('EN BARAJA DE CARTAS'), findsOneWidget);
 
-        // Switch cowboy tab in Cantina to El Comisario Leño -> verify his stats are 0/5!
-        final lenoChip = find.text('El Comisario Leño').first;
-        await tester.ensureVisible(lenoChip);
+        // Switch cowboy tab in Cantina to Woody -> verify his stats are 0/10!
+        final woodyChip = find.text('Woody').first;
+        await tester.ensureVisible(woodyChip);
         await tester.pump();
-        await tester.tap(lenoChip);
+        await tester.tap(woodyChip);
         await tester.pump();
         expect(
-          find.textContaining('MEJORAS PERSONALES DE EL COMISARIO LEÑO'),
+          find.textContaining('MEJORAS PERSONALES DE WOODY'),
           findsOneWidget,
         );
 
@@ -609,7 +613,7 @@ void main() {
           ),
           isTrue,
         );
-        expect(reloaded.totalGold, 450);
+        expect(reloaded.totalGold, 850);
       },
     );
 

@@ -1,11 +1,11 @@
-# Hero:El Vaquero Antifaz
+# Hero:Jessie
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:El Vaquero Antifaz** (2 connections) — `assets/data/characters.json`
-- **Weapon:Balas de Plata** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Jessie** (2 connections) — `assets/data/characters.json`
+- **Weapon:Grito Yodel** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

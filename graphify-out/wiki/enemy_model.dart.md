@@ -38,7 +38,7 @@
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 
 ## Source Files

@@ -41,7 +41,7 @@
 - [List](List.md) (1 shared connections)
 - [audio_backend_io.dart](audio_backend_io.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
+- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 - [GameSessionState](GameSessionState.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)

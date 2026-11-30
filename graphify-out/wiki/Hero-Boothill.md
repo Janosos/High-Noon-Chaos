@@ -1,11 +1,11 @@
-# Hero:Juan Marstón
+# Hero:Boothill
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Juan Marstón** (2 connections) — `assets/data/characters.json`
-- **Weapon:Escopeta Recortada** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Boothill** (2 connections) — `assets/data/characters.json`
+- **Weapon:Cañón de Brazo Cyborg** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

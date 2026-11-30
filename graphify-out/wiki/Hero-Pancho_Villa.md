@@ -1,11 +1,11 @@
-# Hero:La Vaquerita Yodel
+# Hero:Pancho Villa
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:La Vaquerita Yodel** (2 connections) — `assets/data/characters.json`
-- **Weapon:Grito Yodel** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Pancho Villa** (2 connections) — `assets/data/characters.json`
+- **Weapon:Doble Carrillera / Carabina** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

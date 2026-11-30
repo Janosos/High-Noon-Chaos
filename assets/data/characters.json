@@ -3,7 +3,7 @@
   "characters": [
     {
       "id": "arturo_morgan",
-      "name": "Arturo Morgán",
+      "name": "Arthur Morgan",
       "title": "El Forajido con un Plan",
       "lore": "Siempre jura que solo falta un último golpe antes de retirarse a sembrar mangos en Tahití.",
       "rarity": "common",
@@ -34,7 +34,7 @@
     },
     {
       "id": "comisario_leno",
-      "name": "El Comisario Leño",
+      "name": "Woody",
       "title": "La Ley del Lazo",
       "lore": "Alguacil incansable con cuerda trenzada y reptiles venenosos escondidos en el calzado.",
       "rarity": "common",
@@ -64,7 +64,7 @@
     },
     {
       "id": "tipo_sin_apodo",
-      "name": "El Tipo Sin Apodo",
+      "name": "Clint Eastwood",
       "title": "El Poncho Silencioso",
       "lore": "Nadie sabe cómo se llama, pero cuando deja de caminar el cementerio local se queda sin espacio.",
       "rarity": "rare",
@@ -95,7 +95,7 @@
     },
     {
       "id": "yango_desencadenado",
-      "name": "Yango el Desencadenado",
+      "name": "Django",
       "title": "La D es Muda, el Plomo No",
       "lore": "Cazarrecompensas implacable con gafas doradas, dos revólveres humeantes y cero paciencia.",
       "rarity": "rare",
@@ -126,7 +126,7 @@
     },
     {
       "id": "gringo_camaleon",
-      "name": "Gringo el Camaleón",
+      "name": "Rango",
       "title": "Sheriff de Terrario",
       "lore": "Sobrevivió al mediodía solar pura y exclusivamente por suerte absurda y reflejos escamosos.",
       "rarity": "epic",
@@ -157,7 +157,7 @@
     },
     {
       "id": "mariachi_solitario",
-      "name": "El Mariachi Solitario",
+      "name": "El Mariachi",
       "title": "Balada de Pólvora",
       "lore": "Su estuche de guitarra nunca llevó cuerdas; lleva artillería pesada de fiesta.",
       "rarity": "epic",
@@ -188,7 +188,7 @@
     },
     {
       "id": "jinete_calavera",
-      "name": "El Jinete Calavera",
+      "name": "Ghost Rider",
       "title": "Pacto de Medianoche",
       "lore": "Cazarrecompensas espectral envuelto en llamas malditas que purga el desierto con fuego.",
       "rarity": "legendary",
@@ -219,7 +219,7 @@
     },
     {
       "id": "juan_marston",
-      "name": "Juan Marstón",
+      "name": "John Marston",
       "title": "Cicatrices de Frontera",
       "lore": "Ranchero curtido con chaleco de mezclilla que se vuelve más letal cuanto más sangra.",
       "rarity": "common",
@@ -250,7 +250,7 @@
     },
     {
       "id": "vaquerita_yodel",
-      "name": "La Vaquerita Yodel",
+      "name": "Jessie",
       "title": "Voz del Cañón",
       "lore": "Su canto alpino-vaquero retumba por todo el cañón haciendo volar sombreros y bandidos.",
       "rarity": "common",
@@ -280,7 +280,7 @@
     },
     {
       "id": "sam_bigotes",
-      "name": "Sam Bigotes",
+      "name": "Yosemite Sam",
       "title": "Pólvora en el Mostacho",
       "lore": "90% bigote pelirrojo, 10% paciencia; vuela hacia atrás a punta de cañonazos.",
       "rarity": "common",
@@ -309,7 +309,7 @@
     },
     {
       "id": "cormano_rosa",
-      "name": "Cormano Rosa",
+      "name": "Cormano",
       "title": "El Charro Imparable",
       "lore": "Poncho rosa mexicano inconfundible y un sombrero bendecido contra plomo traicionero.",
       "rarity": "common",
@@ -338,7 +338,7 @@
     },
     {
       "id": "polt_galan",
-      "name": "Polt el Galán",
+      "name": "Colt",
       "title": "Copete de Oro",
       "lore": "Sheriff presumido que jamás permite una mota de polvo sobre sus botas recién lustradas.",
       "rarity": "common",
@@ -367,7 +367,7 @@
     },
     {
       "id": "sara_furia",
-      "name": "Sara Furia",
+      "name": "Sadie Adler",
       "title": "Vendetta del Desierto",
       "lore": "Viuda implacable cuya rabia transforma cualquier rasguño en una tormenta de plomo.",
       "rarity": "common",
@@ -396,7 +396,7 @@
     },
     {
       "id": "lucas_suertudo",
-      "name": "Lucas el Suertudo",
+      "name": "Lucky Luke",
       "title": "Desenfunde Imposible",
       "lore": "Dicen que ya enfundó el revólver antes de que su propia sombra se entere del duelo.",
       "rarity": "rare",
@@ -425,7 +425,7 @@
     },
     {
       "id": "jessie_mediodia",
-      "name": "Jessie Mediodía",
+      "name": "Cole Cassidy",
       "title": "Brazo de Hierro",
       "lore": "Cuando el reloj del pueblo da las doce en punto, ningún forajido marcado queda en pie.",
       "rarity": "rare",
@@ -456,7 +456,7 @@
       "id": "chupacabras",
       "name": "El Chupacabras",
       "title": "Terror del Corral",
-      "lore": "Leyenda nocturna con sombrero de paja chueco que devora bandidos enteros bajo la luna.",
+      "lore": "Bestia críptica nocturna de orejas puntiagudas, púas dorsales, ojos carmesí y garras letales que acecha bajo la luna llena.",
       "rarity": "rare",
       "isUnlockedByDefault": false,
       "baseStats": {
@@ -483,7 +483,7 @@
     },
     {
       "id": "don_planes",
-      "name": "Don Planes",
+      "name": "Dutch van der Linde",
       "title": "Fe y Dinero",
       "lore": "Caballero carismático de chaleco carmesí que resuelve todo arrojando bolsas de oro explosivo.",
       "rarity": "rare",
@@ -512,7 +512,7 @@
     },
     {
       "id": "buster_cantante",
-      "name": "Buster el Cantante",
+      "name": "Buster Scruggs",
       "title": "El Ruiseñor de San Saba",
       "lore": "Impecable traje blanco, sonrisa imborrable y puntería letal usando un espejo de bolsillo.",
       "rarity": "rare",
@@ -541,7 +541,7 @@
     },
     {
       "id": "vaquero_antifaz",
-      "name": "El Vaquero Antifaz",
+      "name": "El Llanero Solitario",
       "title": "Justiciero de Plata",
       "lore": "Jinete enmascarado cuyas balas fundidas en plata pura purgan criaturas malditas y jefes.",
       "rarity": "rare",
@@ -570,7 +570,7 @@
     },
     {
       "id": "gallo_tuerto",
-      "name": "Gallo Tuerto",
+      "name": "Rooster Cogburn",
       "title": "Viejo Alguacil Terco",
       "lore": "Con las riendas entre los dientes y un parche polvoriento, es demasiado terco para caer.",
       "rarity": "rare",
@@ -599,7 +599,7 @@
     },
     {
       "id": "el_zorrillo",
-      "name": "El Zorrillo",
+      "name": "El Zorro",
       "title": "La Espada de Medianoche",
       "lore": "Espadachín enmascarado cuya firma llameante deja en ridículo a cualquier regimiento.",
       "rarity": "epic",
@@ -628,7 +628,7 @@
     },
     {
       "id": "martin_futuro",
-      "name": "Martín del Futuro",
+      "name": "Marty McFly",
       "title": "Viajero de 1885",
       "lore": "Llegó a 88 millas por hora con un poncho improvisado, una puerta de estufa y una patineta sin ruedas.",
       "rarity": "epic",
@@ -657,7 +657,7 @@
     },
     {
       "id": "fierro_negro",
-      "name": "Fierro Negro",
+      "name": "Erron Black",
       "title": "Ángulo Imposible",
       "lore": "Tirador táctico capaz de hacer rebotar plomo en una moneda girando en pleno vuelo.",
       "rarity": "epic",
@@ -686,7 +686,7 @@
     },
     {
       "id": "doc_feriado",
-      "name": "Doc Feriado",
+      "name": "Doc Holliday",
       "title": "Apostador Letal",
       "lore": "Pálido, elegante y con nervios de hielo: no necesita salud cuando cada disparo es mortal.",
       "rarity": "epic",
@@ -715,7 +715,7 @@
     },
     {
       "id": "caballo_entero",
-      "name": "Caballo Entero",
+      "name": "Hol Horse",
       "title": "As del Espectro",
       "lore": "Pistolero fanfarrón cuyas balas espectrales doblan esquinas para perseguir a su presa.",
       "rarity": "epic",
@@ -744,7 +744,7 @@
     },
     {
       "id": "tifon_rojo",
-      "name": "El Tifón Rojo",
+      "name": "Vash the Stampede",
       "title": "Amor y Paz de 60 Mil Millones",
       "lore": "Desastre humanoide en gabardina roja cuyo brazo oculto desata un cañón angelical.",
       "rarity": "legendary",
@@ -773,7 +773,7 @@
     },
     {
       "id": "botas_acero",
-      "name": "Botas de Acero",
+      "name": "Boothill",
       "title": "Cyborg Cazarrecompensas",
       "lore": "Forajido mecanizado que desafía al enemigo más rudo del desierto a un duelo sin escapatoria.",
       "rarity": "legendary",
@@ -802,7 +802,7 @@
     },
     {
       "id": "espike_espacial",
-      "name": "Espike el Espacial",
+      "name": "Spike Spiegel",
       "title": "Nos Vemos, Vaquero",
       "lore": "Cazarrecompensas interplanetario que fluye entre proyectiles y patea con ritmo de jazz.",
       "rarity": "legendary",
@@ -831,7 +831,7 @@
     },
     {
       "id": "don_centauro",
-      "name": "Don Centauro",
+      "name": "Pancho Villa",
       "title": "El Caudillo del Norte",
       "lore": "Cuando silba desde la colina, toda la caballería truena de extremo a extremo del cañón.",
       "rarity": "legendary",

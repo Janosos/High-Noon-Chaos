@@ -1,11 +1,11 @@
-# Hero:Jessie Mediodía
+# Hero:Buster Scruggs
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Jessie Mediodía** (2 connections) — `assets/data/characters.json`
-- **Weapon:Granada Cegadora** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Buster Scruggs** (2 connections) — `assets/data/characters.json`
+- **Weapon:Banjo y Revólver de Espejo** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

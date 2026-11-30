@@ -32,8 +32,8 @@
 
 ## Relationships
 
+- [game_over_overlay.dart](game_over_overlay.dart.md) (4 shared connections)
 - [State](State.md) (4 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
 - [slot_machine_overlay.dart](slot_machine_overlay.dart.md) (2 shared connections)
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)

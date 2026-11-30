@@ -34,8 +34,8 @@
 ## Relationships
 
 - [HeroPassiveBehavior](HeroPassiveBehavior.md) (25 shared connections)
+- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [HasGameReference](HasGameReference.md) (3 shared connections)
-- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
 - [Explosion](Explosion.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)

@@ -2,12 +2,12 @@
 
 > God node · 21 connections · `tools/_art_core.py`
 
-**Community:** [math](math.md)
+**Community:** [with_alpha](with_alpha.md)
 
 ## Connections by Relation
 
 ### calls
-- [math](math.md) `EXTRACTED`
+- math `EXTRACTED`
 - generate_logo_high_noon_chaos() `EXTRACTED`
 - generate_all_projectiles_and_pickups() `EXTRACTED`
 - generate_slot_machine_ui() `EXTRACTED`

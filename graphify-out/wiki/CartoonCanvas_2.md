@@ -1,6 +1,6 @@
 # CartoonCanvas
 
-> God node · 71 connections · `tools/_art_core.py`
+> God node · 72 connections · `tools/_art_core.py`
 
 **Community:** [CartoonCanvas](CartoonCanvas.md)
 
@@ -27,7 +27,7 @@
 - generate_desert_sand_tile() `EXTRACTED`
 - generate_wanted_poster_frame() `EXTRACTED`
 - generate_all_portraits() `EXTRACTED`
-- *…and 13 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 14 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - _art_core.py `EXTRACTED`
@@ -43,8 +43,8 @@
 - .finalize() `EXTRACTED`
 - .composite() `EXTRACTED`
 - .new_layer() `EXTRACTED`
-- .cel_poly() `EXTRACTED`
 - .ground_shadow() `EXTRACTED`
+- .cel_poly() `EXTRACTED`
 - .cel_ellipse() `EXTRACTED`
 - .stroke_polyline() `EXTRACTED`
 - .s() `EXTRACTED`

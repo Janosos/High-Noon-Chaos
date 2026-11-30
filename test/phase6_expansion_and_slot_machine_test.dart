@@ -9,6 +9,7 @@ import 'package:high_noon_chaos/audio/western_audio_service.dart';
 import 'package:high_noon_chaos/game/abilities/expansion_constructs.dart';
 import 'package:high_noon_chaos/game/components/projectile_component.dart';
 import 'package:high_noon_chaos/game/high_noon_game.dart';
+import 'package:high_noon_chaos/game/managers/wave_director.dart';
 import 'package:high_noon_chaos/game/world/infinite_desert_map.dart';
 import 'package:high_noon_chaos/main.dart';
 import 'package:high_noon_chaos/models/character_model.dart';
@@ -120,6 +121,65 @@ void main() {
 
         expect(charCatalog.all.length, 29);
         expect(charCatalog.slotMachinePool.length, 28);
+
+        const expectedOriginalNames = <String>[
+          'Arthur Morgan',
+          'Woody',
+          'Clint Eastwood',
+          'Django',
+          'Rango',
+          'El Mariachi',
+          'Ghost Rider',
+          'John Marston',
+          'Jessie',
+          'Yosemite Sam',
+          'Cormano',
+          'Colt',
+          'Sadie Adler',
+          'Lucky Luke',
+          'Cole Cassidy',
+          'El Chupacabras',
+          'Dutch van der Linde',
+          'Buster Scruggs',
+          'El Llanero Solitario',
+          'Rooster Cogburn',
+          'El Zorro',
+          'Marty McFly',
+          'Erron Black',
+          'Doc Holliday',
+          'Hol Horse',
+          'Vash the Stampede',
+          'Boothill',
+          'Spike Spiegel',
+          'Pancho Villa',
+        ];
+        expect(
+          charCatalog.all.map((c) => c.name).toList(),
+          expectedOriginalNames,
+        );
+
+        // Verify Arthur Morgan keeps 100% starter damage while all other 28 starters received -15%!
+        expect(
+          weaponCatalog
+              .weaponById(WeaponDefinition.idRevolverAccionSimple)!
+              .statsForLevel(1)
+              .damage,
+          closeTo(22.0, 0.01),
+        );
+        expect(
+          weaponCatalog
+              .weaponById(WeaponDefinition.idLazoGiratorio)!
+              .statsForLevel(1)
+              .damage,
+          closeTo(16.0 * 0.85, 0.02),
+        );
+        expect(
+          weaponCatalog
+              .weaponById(WeaponDefinition.idRevolverColosal)!
+              .statsForLevel(1)
+              .damage,
+          closeTo(54.0 * 0.85, 0.02),
+        );
 
         expect(charCatalog.byRarity(CharacterRarity.common).length, 8);
         expect(charCatalog.byRarity(CharacterRarity.rare).length, 9);
@@ -754,7 +814,7 @@ void main() {
     );
 
     test(
-      'WaveDirector reduces spawns strictly in first 1.5 minutes (0:00–1:30) and EnemyArchetype scales HP aggressively for minute 5+',
+      'WaveDirector reduces spawns strictly in first 1.0 minute (0:00–1:00), triggers 20s Hordes after 2:00, and scales Enemy HP',
       () {
         final game = HighNoonGame(
           metaProgression: MetaProgression(),
@@ -762,19 +822,32 @@ void main() {
         );
         final director = game.waveDirector;
 
-        // 0:00 to 1:30 uses softened earlyPacingFactor (0.55 -> 0.72), then restores 1.0x at >= 1:30!
+        // 0:00 to 1:00 uses softened earlyPacingFactor (0.55 -> 0.72), then restores 1.0x at >= 1:00!
         final rateAt0m = director.currentSpawnRatePerSecond(0.0);
-        final rateAt1m = director.currentSpawnRatePerSecond(1.0);
-        final rateJustBefore90s = director.currentSpawnRatePerSecond(1.49);
-        final rateAt90s = director.currentSpawnRatePerSecond(1.50);
+        final rateJustBefore60s = director.currentSpawnRatePerSecond(0.99);
+        final rateAt60s = director.currentSpawnRatePerSecond(1.00);
 
         expect(rateAt0m, closeTo(2.35 * 0.55, 0.02));
-        expect(rateAt1m, lessThan(2.55));
+        expect(rateJustBefore60s, lessThan(1.75));
         expect(
-          rateAt90s,
-          greaterThan(rateJustBefore90s * 1.35),
+          rateAt60s,
+          greaterThan(rateJustBefore60s * 1.38),
           reason:
-              'At 1:30 (1.5m), spawn rate must restore full unthrottled intensity',
+              'At 1:00 (1.0m), spawn rate must restore full unthrottled intensity',
+        );
+
+        // Verify 20-second Horde activation after 2:00 boosts spawn rate by >2x for exact 20s!
+        expect(director.isHordeActive, isFalse);
+        final normalRateAt2m = director.currentSpawnRatePerSecond(
+          2.2,
+          includeHorde: false,
+        );
+        director.triggerHorde(atElapsedMinutes: 2.2);
+        expect(director.isHordeActive, isTrue);
+        expect(director.hordeRemainingSeconds, closeTo(20.0, 0.01));
+        expect(
+          director.currentSpawnRatePerSecond(2.2),
+          closeTo(normalRateAt2m * WaveDirector.hordeSpawnMultiplier, 0.02),
         );
 
         // Enemy HP scaling: minute 5+ enemies scale substantially higher (~4.87x at 5m, ~15.68x at 10m)

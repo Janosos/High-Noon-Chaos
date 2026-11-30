@@ -39,11 +39,11 @@
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 
 ## Source Files

@@ -118,13 +118,15 @@ def _levels_5(
     pierces: list[int],
     bounces: list[int],
     descs: list[str],
+    damage_scale: float = 0.85,
 ) -> list[dict]:
     out = []
     for i in range(5):
+        raw_dmg = (dmg1 + dmg_step * i) * damage_scale
         out.append(
             {
                 "level": i + 1,
-                "damage": round(dmg1 + dmg_step * i, 1),
+                "damage": round(raw_dmg, 2),
                 "cooldown": round(max(0.16, cd1 - cd_step * i), 2),
                 "projectileCount": cnts[i],
                 "projectileSpeed": round(spd1 + spd_step * i, 1),
@@ -170,7 +172,7 @@ def build_characters() -> dict:
         # --- Classic 7 ---
         _char(
             "arturo_morgan",
-            "Arturo Morgán",
+            "Arthur Morgan",
             "El Forajido con un Plan",
             "Siempre jura que solo falta un último golpe antes de retirarse a sembrar mangos en Tahití.",
             "common",
@@ -192,7 +194,7 @@ def build_characters() -> dict:
         ),
         _char(
             "comisario_leno",
-            "El Comisario Leño",
+            "Woody",
             "La Ley del Lazo",
             "Alguacil incansable con cuerda trenzada y reptiles venenosos escondidos en el calzado.",
             "common",
@@ -213,7 +215,7 @@ def build_characters() -> dict:
         ),
         _char(
             "tipo_sin_apodo",
-            "El Tipo Sin Apodo",
+            "Clint Eastwood",
             "El Poncho Silencioso",
             "Nadie sabe cómo se llama, pero cuando deja de caminar el cementerio local se queda sin espacio.",
             "rare",
@@ -237,7 +239,7 @@ def build_characters() -> dict:
         ),
         _char(
             "yango_desencadenado",
-            "Yango el Desencadenado",
+            "Django",
             "La D es Muda, el Plomo No",
             "Cazarrecompensas implacable con gafas doradas, dos revólveres humeantes y cero paciencia.",
             "rare",
@@ -261,7 +263,7 @@ def build_characters() -> dict:
         ),
         _char(
             "gringo_camaleon",
-            "Gringo el Camaleón",
+            "Rango",
             "Sheriff de Terrario",
             "Sobrevivió al mediodía solar pura y exclusivamente por suerte absurda y reflejos escamosos.",
             "epic",
@@ -282,7 +284,7 @@ def build_characters() -> dict:
         ),
         _char(
             "mariachi_solitario",
-            "El Mariachi Solitario",
+            "El Mariachi",
             "Balada de Pólvora",
             "Su estuche de guitarra nunca llevó cuerdas; lleva artillería pesada de fiesta.",
             "epic",
@@ -303,7 +305,7 @@ def build_characters() -> dict:
         ),
         _char(
             "jinete_calavera",
-            "El Jinete Calavera",
+            "Ghost Rider",
             "Pacto de Medianoche",
             "Cazarrecompensas espectral envuelto en llamas malditas que purga el desierto con fuego.",
             "legendary",
@@ -328,7 +330,7 @@ def build_characters() -> dict:
         # --- Batch 1: Common (6) ---
         _char(
             "juan_marston",
-            "Juan Marstón",
+            "John Marston",
             "Cicatrices de Frontera",
             "Ranchero curtido con chaleco de mezclilla que se vuelve más letal cuanto más sangra.",
             "common",
@@ -351,7 +353,7 @@ def build_characters() -> dict:
         ),
         _char(
             "vaquerita_yodel",
-            "La Vaquerita Yodel",
+            "Jessie",
             "Voz del Cañón",
             "Su canto alpino-vaquero retumba por todo el cañón haciendo volar sombreros y bandidos.",
             "common",
@@ -371,7 +373,7 @@ def build_characters() -> dict:
         ),
         _char(
             "sam_bigotes",
-            "Sam Bigotes",
+            "Yosemite Sam",
             "Pólvora en el Mostacho",
             "90% bigote pelirrojo, 10% paciencia; vuela hacia atrás a punta de cañonazos.",
             "common",
@@ -390,7 +392,7 @@ def build_characters() -> dict:
         ),
         _char(
             "cormano_rosa",
-            "Cormano Rosa",
+            "Cormano",
             "El Charro Imparable",
             "Poncho rosa mexicano inconfundible y un sombrero bendecido contra plomo traicionero.",
             "common",
@@ -409,7 +411,7 @@ def build_characters() -> dict:
         ),
         _char(
             "polt_galan",
-            "Polt el Galán",
+            "Colt",
             "Copete de Oro",
             "Sheriff presumido que jamás permite una mota de polvo sobre sus botas recién lustradas.",
             "common",
@@ -428,7 +430,7 @@ def build_characters() -> dict:
         ),
         _char(
             "sara_furia",
-            "Sara Furia",
+            "Sadie Adler",
             "Vendetta del Desierto",
             "Viuda implacable cuya rabia transforma cualquier rasguño en una tormenta de plomo.",
             "common",
@@ -448,7 +450,7 @@ def build_characters() -> dict:
         # --- Batch 2: Rare (7) ---
         _char(
             "lucas_suertudo",
-            "Lucas el Suertudo",
+            "Lucky Luke",
             "Desenfunde Imposible",
             "Dicen que ya enfundó el revólver antes de que su propia sombra se entere del duelo.",
             "rare",
@@ -467,7 +469,7 @@ def build_characters() -> dict:
         ),
         _char(
             "jessie_mediodia",
-            "Jessie Mediodía",
+            "Cole Cassidy",
             "Brazo de Hierro",
             "Cuando el reloj del pueblo da las doce en punto, ningún forajido marcado queda en pie.",
             "rare",
@@ -488,7 +490,7 @@ def build_characters() -> dict:
             "chupacabras",
             "El Chupacabras",
             "Terror del Corral",
-            "Leyenda nocturna con sombrero de paja chueco que devora bandidos enteros bajo la luna.",
+            "Bestia críptica nocturna de orejas puntiagudas, púas dorsales, ojos carmesí y garras letales que acecha bajo la luna llena.",
             "rare",
             128.0,
             184.0,
@@ -505,7 +507,7 @@ def build_characters() -> dict:
         ),
         _char(
             "don_planes",
-            "Don Planes",
+            "Dutch van der Linde",
             "Fe y Dinero",
             "Caballero carismático de chaleco carmesí que resuelve todo arrojando bolsas de oro explosivo.",
             "rare",
@@ -524,7 +526,7 @@ def build_characters() -> dict:
         ),
         _char(
             "buster_cantante",
-            "Buster el Cantante",
+            "Buster Scruggs",
             "El Ruiseñor de San Saba",
             "Impecable traje blanco, sonrisa imborrable y puntería letal usando un espejo de bolsillo.",
             "rare",
@@ -543,7 +545,7 @@ def build_characters() -> dict:
         ),
         _char(
             "vaquero_antifaz",
-            "El Vaquero Antifaz",
+            "El Llanero Solitario",
             "Justiciero de Plata",
             "Jinete enmascarado cuyas balas fundidas en plata pura purgan criaturas malditas y jefes.",
             "rare",
@@ -562,7 +564,7 @@ def build_characters() -> dict:
         ),
         _char(
             "gallo_tuerto",
-            "Gallo Tuerto",
+            "Rooster Cogburn",
             "Viejo Alguacil Terco",
             "Con las riendas entre los dientes y un parche polvoriento, es demasiado terco para caer.",
             "rare",
@@ -582,7 +584,7 @@ def build_characters() -> dict:
         # --- Batch 3: Epic (5) ---
         _char(
             "el_zorrillo",
-            "El Zorrillo",
+            "El Zorro",
             "La Espada de Medianoche",
             "Espadachín enmascarado cuya firma llameante deja en ridículo a cualquier regimiento.",
             "epic",
@@ -601,7 +603,7 @@ def build_characters() -> dict:
         ),
         _char(
             "martin_futuro",
-            "Martín del Futuro",
+            "Marty McFly",
             "Viajero de 1885",
             "Llegó a 88 millas por hora con un poncho improvisado, una puerta de estufa y una patineta sin ruedas.",
             "epic",
@@ -620,7 +622,7 @@ def build_characters() -> dict:
         ),
         _char(
             "fierro_negro",
-            "Fierro Negro",
+            "Erron Black",
             "Ángulo Imposible",
             "Tirador táctico capaz de hacer rebotar plomo en una moneda girando en pleno vuelo.",
             "epic",
@@ -639,7 +641,7 @@ def build_characters() -> dict:
         ),
         _char(
             "doc_feriado",
-            "Doc Feriado",
+            "Doc Holliday",
             "Apostador Letal",
             "Pálido, elegante y con nervios de hielo: no necesita salud cuando cada disparo es mortal.",
             "epic",
@@ -658,7 +660,7 @@ def build_characters() -> dict:
         ),
         _char(
             "caballo_entero",
-            "Caballo Entero",
+            "Hol Horse",
             "As del Espectro",
             "Pistolero fanfarrón cuyas balas espectrales doblan esquinas para perseguir a su presa.",
             "epic",
@@ -678,7 +680,7 @@ def build_characters() -> dict:
         # --- Batch 4: Legendary (4) ---
         _char(
             "tifon_rojo",
-            "El Tifón Rojo",
+            "Vash the Stampede",
             "Amor y Paz de 60 Mil Millones",
             "Desastre humanoide en gabardina roja cuyo brazo oculto desata un cañón angelical.",
             "legendary",
@@ -697,7 +699,7 @@ def build_characters() -> dict:
         ),
         _char(
             "botas_acero",
-            "Botas de Acero",
+            "Boothill",
             "Cyborg Cazarrecompensas",
             "Forajido mecanizado que desafía al enemigo más rudo del desierto a un duelo sin escapatoria.",
             "legendary",
@@ -716,7 +718,7 @@ def build_characters() -> dict:
         ),
         _char(
             "espike_espacial",
-            "Espike el Espacial",
+            "Spike Spiegel",
             "Nos Vemos, Vaquero",
             "Cazarrecompensas interplanetario que fluye entre proyectiles y patea con ritmo de jazz.",
             "legendary",
@@ -735,7 +737,7 @@ def build_characters() -> dict:
         ),
         _char(
             "don_centauro",
-            "Don Centauro",
+            "Pancho Villa",
             "El Caudillo del Norte",
             "Cuando silba desde la colina, toda la caballería truena de extremo a extremo del cañón.",
             "legendary",
@@ -756,21 +758,49 @@ def build_characters() -> dict:
     return {"schemaVersion": 3, "characters": characters}
 
 
+CLASSIC_STARTER_BASE_DAMAGES: dict[str, list[float]] = {
+    # Arthur Morgan keeps 100% original damage:
+    "revolver_accion_simple": [22.0, 27.0, 30.0, 36.0, 44.0],
+    # All other 6 classic starters get exact -15% (* 0.85) from original damages:
+    "lazo_giratorio": [round(d * 0.85, 2) for d in [16.0, 20.0, 24.0, 30.0, 38.0]],
+    "rifle_francotirador": [round(d * 0.85, 2) for d in [52.0, 66.0, 80.0, 94.0, 115.0]],
+    "doble_revolver": [round(d * 0.85, 2) for d in [17.0, 22.0, 26.0, 31.0, 38.0]],
+    "lenguetazo_rapido": [round(d * 0.85, 2) for d in [28.0, 35.0, 42.0, 50.0, 62.0]],
+    "estuche_lanzacohetes": [round(d * 0.85, 2) for d in [46.0, 58.0, 70.0, 85.0, 105.0]],
+    "cadena_de_fuego": [round(d * 0.85, 2) for d in [20.0, 26.0, 32.0, 40.0, 50.0]],
+}
+
+
 def build_weapons(existing: dict) -> dict:
-    # Keep the 7 classic starters, 4 combinable base weapons, 4 evolved weapons,
-    # 8 passives, and 4 evolution recipes intact, while inserting the 22 new starters!
-    classic_starters = [
-        w for w in existing["weapons"] if w["category"] == "starter_weapon" and w["id"] in {
-            "revolver_accion_simple",
-            "lazo_giratorio",
-            "rifle_francotirador",
-            "doble_revolver",
-            "lenguetazo_rapido",
-            "estuche_lanzacohetes",
-            "cadena_de_fuego",
-        }
-    ]
-    non_starters = [w for w in existing["weapons"] if w["category"] != "starter_weapon"]
+    # Keep the 7 classic starters (with -15% on all except Arthur Morgan),
+    # 4 combinable base weapons, 4 evolved weapons, 8 passives, and 4 evolution recipes!
+    classic_starters = []
+    for w in existing["weapons"]:
+        if w["category"] == "starter_weapon" and w["id"] in CLASSIC_STARTER_BASE_DAMAGES:
+            dmgs = CLASSIC_STARTER_BASE_DAMAGES[w["id"]]
+            w_copy = dict(w)
+            w_copy["levels"] = [
+                {**lvl, "damage": dmgs[idx]}
+                for idx, lvl in enumerate(w["levels"])
+            ]
+            classic_starters.append(w_copy)
+
+    non_starters = []
+    for w in existing["weapons"]:
+        if w["category"] != "starter_weapon":
+            w_copy = dict(w)
+            if w_copy["id"] == "herradura_magnetica":
+                w_copy["description"] = (
+                    "Rebota relampagueante entre 10 enemigos a gran velocidad con impacto demoledor."
+                )
+                w_copy["levels"] = [
+                    {
+                        **lvl,
+                        "description": "Rebota entre 10 enemigos a gran velocidad con alto empuje cinético.",
+                    }
+                    for lvl in w["levels"]
+                ]
+            non_starters.append(w_copy)
 
     new_starters = [
         # --- 6 Common ---

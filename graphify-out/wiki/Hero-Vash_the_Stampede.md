@@ -1,11 +1,11 @@
-# Hero:Fierro Negro
+# Hero:Vash the Stampede
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Fierro Negro** (2 connections) — `assets/data/characters.json`
-- **Weapon:Moneda de Rebote** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Vash the Stampede** (2 connections) — `assets/data/characters.json`
+- **Weapon:Revólver Colosal** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

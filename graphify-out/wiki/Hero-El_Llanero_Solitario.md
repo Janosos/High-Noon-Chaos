@@ -1,11 +1,11 @@
-# Hero:Caballo Entero
+# Hero:El Llanero Solitario
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Caballo Entero** (2 connections) — `assets/data/characters.json`
-- **Weapon:Pistola Fantasma** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:El Llanero Solitario** (2 connections) — `assets/data/characters.json`
+- **Weapon:Balas de Plata** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

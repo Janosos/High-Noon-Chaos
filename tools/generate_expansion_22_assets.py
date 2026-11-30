@@ -1859,7 +1859,319 @@ def _draw_expansion_weapon_prop(
         fg.cel_capsule(hx, hy, ex, ey, 2.1, fill=col_g, shade=P.INK, hi=P.STEEL_HI, stroke=1.5)
 
 
+def _render_chupacabras_beast_frame(dir_idx: int, frame: int) -> Image.Image:
+    """Dedicated 8-directional Cartoon 2D sprite renderer for El Chupacabras
+    faithfully matching `assets/images/ui/portraits/new_character_portraits/Chupacabras.png`:
+    hunched ash-brown beast (no hat/clothes), huge crimson-lined pointed bat ears,
+    tall swept-back spiky head crest & dorsal spines, glowing red slitted eyes,
+    snarling fanged snout, and oversized curved ivory talons on both hands.
+    """
+    vx, vy = DIR_VECTORS_8[dir_idx]
+    is_walk = frame >= 4
+    step_idx = frame % 4
+
+    if not is_walk:
+        bob = [0.0, -1.4, -0.5, 0.9][step_idx]
+        phase_sin = [0.0, 0.25, 0.0, -0.25][step_idx]
+        blink = step_idx == 2
+        jaw_open = 1.0 + (0.6 if step_idx in (1, 3) else 0.0)
+    else:
+        bob = [-2.0, 1.1, -2.0, 1.1][step_idx]
+        phase_sin = [1.0, 0.0, -1.0, 0.0][step_idx]
+        blink = False
+        jaw_open = 1.5
+
+    HIDE: RGBA = (118, 98, 90, 255)
+    HIDE_DARK: RGBA = (68, 52, 48, 255)
+    HIDE_DEEP: RGBA = (44, 33, 30, 255)
+    HIDE_HI: RGBA = (168, 142, 132, 255)
+    QUILL_HI: RGBA = (206, 174, 168, 255)
+    EAR_RED: RGBA = (178, 42, 36, 255)
+    EAR_RED_DARK: RGBA = (108, 22, 20, 255)
+    EYE_RED: RGBA = (246, 38, 26, 255)
+    CLAW: RGBA = (228, 198, 154, 255)
+    CLAW_DARK: RGBA = (170, 132, 88, 255)
+    CLAW_HI: RGBA = (252, 238, 210, 255)
+
+    c = CartoonCanvas(64, 64, scale=4)
+    c.ground_shadow(32, 58.5, 15.5, 4.6, alpha=105)
+    fg = c.new_layer()
+
+    cx = 32.0 - vx * 1.0  # slight predatory forward lean toward vx
+    hip_y = 43.5 + bob
+
+    # --- 1. Digitigrade Beast Legs & Taloned Feet ---
+    leg_sep_x = 5.0 * (1.0 - abs(vx) * 0.52)
+    l_dx = -leg_sep_x + vx * phase_sin * 5.8
+    r_dx = leg_sep_x - vx * phase_sin * 5.8
+    l_lift = max(0.0, phase_sin) * (3.8 if abs(vy) > 0.4 else 1.8)
+    r_lift = max(0.0, -phase_sin) * (3.8 if abs(vy) > 0.4 else 1.8)
+    l_dy = vy * phase_sin * 2.4 - l_lift
+    r_dy = -vy * phase_sin * 2.4 - r_lift
+
+    leg_order = [("L", l_dx, l_dy), ("R", r_dx, r_dy)]
+    leg_order.sort(key=lambda item: item[2])
+
+    for side, dx_off, dy_off in leg_order:
+        fx = cx + dx_off
+        fy = 56.2 + dy_off
+        l_col = HIDE if side == "R" else HIDE_DARK
+        knee_x = cx + dx_off * 0.72 - vx * 1.4
+        knee_y = (hip_y + fy) * 0.5 + 0.8
+        fg.cel_capsule(cx + dx_off * 0.45, hip_y, knee_x, knee_y, 3.5, fill=l_col, shade=HIDE_DEEP, stroke=1.7)
+        fg.cel_capsule(knee_x, knee_y, fx, fy - 2.2, 2.8, fill=l_col, shade=HIDE_DEEP, stroke=1.6)
+        # Clawed beast paw
+        toe_dir = vx if abs(vx) > 0.25 else (0.35 if side == "R" else -0.35)
+        fg.cel_ellipse(fx + toe_dir * 1.6, fy - 1.2, 4.2, 2.5, fill=HIDE_DARK, shade=HIDE_DEEP, stroke=1.5)
+        for tc_off in (-1.8, 0.8):
+            fg.cel_poly(
+                [
+                    (fx + toe_dir * 2.5 + tc_off * 0.4, fy - 2.2),
+                    (fx + toe_dir * 6.2 + tc_off, fy + 0.6),
+                    (fx + toe_dir * 2.0 + tc_off * 0.4, fy + 0.4),
+                ],
+                fill=CLAW, shade=CLAW_DARK, stroke=1.1,
+            )
+
+    # --- 2. Back Arm with Curved Talons (drawn behind torso) ---
+    arm_swing = phase_sin * 3.8
+    back_sgn = -1.0 if vx >= 0 else 1.0
+    sh_back_x = cx + back_sgn * (7.2 if abs(vx) < 0.8 else 2.2)
+    sh_back_y = 31.8 + bob
+    hand_back_x = sh_back_x + back_sgn * 3.5 + vx * (3.2 - arm_swing * 0.6)
+    hand_back_y = 40.5 + bob + vy * 1.8 - arm_swing * 0.3
+    fg.cel_capsule(sh_back_x, sh_back_y, hand_back_x, hand_back_y, 3.2, fill=HIDE_DARK, shade=HIDE_DEEP, stroke=1.7)
+    fg.cel_ellipse(hand_back_x, hand_back_y, 2.9, 2.6, fill=HIDE, shade=HIDE_DARK, stroke=1.4)
+    claw_dir_bx = vx if abs(vx) > 0.3 else back_sgn * 0.72
+    for c_idx, c_off in enumerate((-2.8, 0.2, 3.2)):
+        tip_x = hand_back_x + claw_dir_bx * (9.2 - abs(c_idx - 1) * 0.8)
+        tip_y = hand_back_y + 6.2 + c_off * 0.65
+        fg.cel_poly(
+            [
+                (hand_back_x - 1.4, hand_back_y - 0.8 + c_off * 0.35),
+                (tip_x, tip_y),
+                (hand_back_x + 1.8, hand_back_y + 2.0 + c_off * 0.35),
+            ],
+            fill=CLAW_HI, shade=CLAW, outline=P.INK, stroke=1.2,
+        )
+
+    # --- 3. Dorsal Spines (when seen from side or back) & Hunched Muscular Beast Torso ---
+    torso_w = 18.2 - abs(vx) * 2.8
+    if abs(vx) > 0.35 and vy >= -0.35:
+        # Side-profile jagged dorsal spines down the arched back!
+        sp_bx = cx - vx * (torso_w * 0.46)
+        for sp_y, sp_len in ((27.0, 8.5), (32.2, 7.8), (37.4, 6.8), (42.0, 5.2)):
+            fg.cel_poly(
+                [
+                    (sp_bx, sp_y - 2.6 + bob),
+                    (sp_bx - vx * sp_len, sp_y - 4.8 + bob),
+                    (sp_bx + vx * 1.2, sp_y + 2.4 + bob),
+                ],
+                fill=HIDE, shade=HIDE_DARK, hi=QUILL_HI, stroke=1.5,
+            )
+
+    # Hunched beast chest & torso (organic fur shading, no clothes)
+    fg.cel_poly(
+        [
+            (cx - torso_w * 0.54, 28.5 + bob),
+            (cx + torso_w * 0.54, 28.5 + bob),
+            (cx + torso_w * 0.42, 44.5 + bob),
+            (cx - torso_w * 0.42, 44.5 + bob),
+        ],
+        fill=HIDE, shade=HIDE_DARK, hi=HIDE_HI, stroke=1.9,
+    )
+    if vy >= -0.15:
+        fg.cel_ellipse(
+            cx + vx * 1.4, 34.8 + bob, torso_w * 0.28, 4.4,
+            fill=HIDE_HI, shade=HIDE, outline=None, stroke=0.0,
+        )
+    else:
+        # Back view: prominent row of jagged spinal quills down the center of the back!
+        for sp_y, sp_w in ((28.0, 4.2), (33.0, 3.8), (38.0, 3.3), (42.5, 2.7)):
+            fg.cel_poly(
+                [
+                    (cx - sp_w - vx * 1.5, sp_y + 2.5 + bob),
+                    (cx - vx * 3.5, sp_y - 4.8 + bob),
+                    (cx + sp_w - vx * 1.5, sp_y + 2.5 + bob),
+                ],
+                fill=HIDE_HI, shade=HIDE_DARK, hi=QUILL_HI, stroke=1.5,
+            )
+
+    # --- 4. Cryptid Head, Swept-Back Spiky Crest, Huge Crimson-Lined Bat Ears, Red Eyes & Fangs ---
+    head_x = cx + vx * 2.2
+    head_y = 21.2 + bob
+
+    # Back-swept crown quills/crest (signature spiky silhouette from Chupacabras.png!)
+    crest_dir = -vx if abs(vx) > 0.3 else 0.0
+    crest_spikes = [
+        (head_x - 7.5, head_y - 2.0),
+        (head_x - 10.5 + crest_dir * 4.5, head_y - 10.5),
+        (head_x - 4.8, head_y - 5.8),
+        (head_x - 4.5 + crest_dir * 6.5, head_y - 14.8),
+        (head_x - 0.5, head_y - 7.2),
+        (head_x + 1.2 + crest_dir * 6.0, head_y - 15.6),
+        (head_x + 4.2, head_y - 6.2),
+        (head_x + 8.5 + crest_dir * 4.2, head_y - 11.8),
+        (head_x + 7.8, head_y - 2.0),
+    ]
+    fg.cel_poly(crest_spikes, fill=HIDE, shade=HIDE_DARK, hi=QUILL_HI, stroke=1.8)
+
+    # Huge pointed Bat/Wolf Ears with Crimson Inner Ear Membrane!
+    if abs(vx) > 0.82:
+        # Side view: back ear + prominent near ear with crimson membrane & notch
+        ear_bx = head_x - vx * 2.0
+        fg.cel_poly(
+            [
+                (ear_bx - 2.5, head_y - 2.5),
+                (ear_bx - vx * 11.5, head_y - 12.8),
+                (ear_bx + 3.0, head_y + 1.5),
+            ],
+            fill=HIDE, shade=HIDE_DARK, hi=HIDE_HI, stroke=1.8,
+        )
+        fg.cel_poly(
+            [
+                (ear_bx - 1.2, head_y - 1.8),
+                (ear_bx - vx * 8.8, head_y - 9.8),
+                (ear_bx + 1.6, head_y + 0.6),
+            ],
+            fill=EAR_RED, shade=EAR_RED_DARK, stroke=1.1,
+        )
+    else:
+        for sgn in (-1.0, 1.0):
+            ex_base = head_x + sgn * 6.8 - vx * 0.8
+            tip_x = head_x + sgn * 16.5 - vx * 1.4
+            tip_y = head_y - 11.2
+            fg.cel_poly(
+                [
+                    (ex_base - sgn * 1.2, head_y - 4.5),
+                    (tip_x, tip_y),
+                    (head_x + sgn * 12.2, head_y - 1.5),
+                    (ex_base, head_y + 2.2),
+                ],
+                fill=HIDE, shade=HIDE_DARK, hi=HIDE_HI, stroke=1.8,
+            )
+            if vy >= -0.35:
+                fg.cel_poly(
+                    [
+                        (ex_base + sgn * 0.4, head_y - 3.0),
+                        (head_x + sgn * 13.8 - vx * 1.0, head_y - 8.8),
+                        (ex_base + sgn * 1.2, head_y + 0.8),
+                    ],
+                    fill=EAR_RED, shade=EAR_RED_DARK, stroke=1.1,
+                )
+
+    # Cheek fur tufts & angular skull
+    cheek_poly = [
+        (head_x - 9.2, head_y - 3.5),
+        (head_x, head_y - 7.8),
+        (head_x + 9.2, head_y - 3.5),
+        (head_x + 11.2, head_y + 1.2),
+        (head_x + 7.8, head_y + 5.8),
+        (head_x, head_y + 8.2),
+        (head_x - 7.8, head_y + 5.8),
+        (head_x - 11.2, head_y + 1.2),
+    ]
+    fg.cel_poly(cheek_poly, fill=HIDE, shade=HIDE_DARK, hi=HIDE_HI, stroke=1.9)
+
+    if vy >= -0.28:
+        face_x = head_x + vx * 3.8
+        eye_y = head_y - 0.6 + vy * 0.6
+
+        # Projecting beast snout & snarling fanged jaw!
+        snout_x = face_x + vx * 4.4
+        snout_y = head_y + 4.4 + vy * 1.0
+        # Crimson open mouth cavity
+        fg.cel_poly(
+            [
+                (face_x - 5.2, snout_y - 1.2),
+                (snout_x + 5.2, snout_y - 1.2),
+                (snout_x + 3.6, snout_y + 3.6 + jaw_open),
+                (face_x - 3.6, snout_y + 3.6 + jaw_open),
+            ],
+            fill=EAR_RED, shade=P.INK, stroke=1.5,
+        )
+        # Sharp ivory upper & lower fangs!
+        for fx_off in (-3.2, -0.8, 1.6, 3.6):
+            fx_pos = (face_x + snout_x) * 0.5 + fx_off
+            fg.cel_poly(
+                [(fx_pos - 1.0, snout_y - 1.0), (fx_pos, snout_y + 2.2), (fx_pos + 1.0, snout_y - 1.0)],
+                fill=CLAW_HI, outline=P.INK, stroke=0.9,
+            )
+        # Upper snout bridge with hooked nose tip
+        fg.cel_poly(
+            [
+                (face_x - 5.6, head_y + 0.8),
+                (snout_x, head_y + 0.2),
+                (snout_x + 5.6, head_y + 2.4),
+                (snout_x + vx * 2.2, snout_y + 0.4),
+                (face_x - 5.2, snout_y - 0.4),
+            ],
+            fill=HIDE, shade=HIDE_DARK, hi=HIDE_HI, stroke=1.6,
+        )
+
+        # Glowing Crimson-Red Slitted Eyes + Fierce Furrowed Brow!
+        if abs(vx) > 0.84:
+            ex = face_x + vx * 1.8
+            if blink:
+                fg.stroke_polyline([(ex - 2.4, eye_y), (ex + 2.4, eye_y)], color=P.INK, width=1.6)
+            else:
+                fg.cel_poly(
+                    [(ex - 2.8, eye_y - 1.6), (ex + 2.8, eye_y - 0.4), (ex + 1.8, eye_y + 2.4), (ex - 2.4, eye_y + 1.6)],
+                    fill=EYE_RED, outline=P.INK, stroke=1.3,
+                )
+                fg.stroke_polyline([(ex + 0.3, eye_y - 1.2), (ex + 0.3, eye_y + 1.8)], color=P.INK, width=1.1)
+        else:
+            for sgn in (-1.0, 1.0):
+                ex = face_x + sgn * 3.8
+                if blink:
+                    fg.stroke_polyline([(ex - 2.2, eye_y), (ex + 2.2, eye_y)], color=P.INK, width=1.6)
+                else:
+                    fg.cel_poly(
+                        [
+                            (ex - sgn * 2.8, eye_y - 2.0),
+                            (ex + sgn * 2.6, eye_y - 0.5),
+                            (ex + sgn * 2.2, eye_y + 2.2),
+                            (ex - sgn * 2.0, eye_y + 1.6),
+                        ],
+                        fill=EYE_RED, outline=P.INK, stroke=1.3,
+                    )
+                    fg.stroke_polyline([(ex, eye_y - 1.1), (ex, eye_y + 1.7)], color=P.INK, width=1.1)
+                # Angry scowling brow ridge
+                fg.stroke_polyline(
+                    [(ex - sgn * 3.2, eye_y - 2.8), (ex + sgn * 2.4, eye_y - 0.9)],
+                    color=P.INK, width=1.8,
+                )
+
+    # --- 5. Front Slash Arm with Oversized Curved Ivory Talons ---
+    front_sgn = 1.0 if vx >= 0 else -1.0
+    sh_front_x = cx + front_sgn * (6.8 if abs(vx) < 0.8 else 1.8)
+    sh_front_y = 32.2 + bob
+    hand_front_x = sh_front_x + front_sgn * 3.8 + vx * (4.6 + arm_swing * 0.5)
+    hand_front_y = 37.8 + bob + vy * 2.2 + arm_swing * 0.35
+    if vy >= -0.78:
+        fg.cel_capsule(sh_front_x, sh_front_y, hand_front_x, hand_front_y, 3.5, fill=HIDE, shade=HIDE_DARK, hi=HIDE_HI, stroke=1.8)
+        fg.cel_ellipse(hand_front_x, hand_front_y, 3.3, 2.9, fill=HIDE_HI, shade=HIDE_DARK, stroke=1.5)
+        claw_dir_fx = vx if abs(vx) > 0.25 else front_sgn * 0.85
+        claw_dir_fy = vy * 0.50 + 0.65
+        for c_idx, c_off in enumerate((-3.4, 0.0, 3.4)):
+            tip_x = hand_front_x + claw_dir_fx * (10.6 - abs(c_idx - 1) * 0.9) + c_off * 0.28
+            tip_y = hand_front_y + claw_dir_fy * 8.2 + c_off * 0.95
+            fg.cel_poly(
+                [
+                    (hand_front_x - 1.5, hand_front_y - 0.8 + c_off * 0.38),
+                    (tip_x, tip_y),
+                    (hand_front_x + 1.9, hand_front_y + 2.2 + c_off * 0.38),
+                ],
+                fill=CLAW_HI, shade=CLAW, outline=P.INK, stroke=1.3,
+            )
+
+    c.composite(fg, outline_1x=0.9)
+    return c.finalize()
+
+
 def _render_expansion_hero_frame(spec: ExpansionHeroSpec, dir_idx: int, frame: int) -> Image.Image:
+    if spec.hero_id == "chupacabras":
+        return _render_chupacabras_beast_frame(dir_idx, frame)
     vx, vy = DIR_VECTORS_8[dir_idx]
     is_walk = frame >= 4
     step_idx = frame % 4

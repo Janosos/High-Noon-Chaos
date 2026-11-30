@@ -82,19 +82,27 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     }
   }
 
+  String _fmtPercent(double ratio) {
+    final pct = ratio * 100.0;
+    if ((pct - pct.roundToDouble()).abs() < 0.05) {
+      return '${pct.round()}%';
+    }
+    return '${pct.toStringAsFixed(1)}%';
+  }
+
   String _formattedBonus(CantinaUpgradeType type, int level) {
     final total = level * type.bonusPerLevel;
     switch (type) {
       case CantinaUpgradeType.damage:
-        return '+${(total * 100).round()}% Daño';
+        return '+${_fmtPercent(total)} Daño';
       case CantinaUpgradeType.maxHp:
         return '+${total.round()} Vida Máx';
       case CantinaUpgradeType.moveSpeed:
-        return '+${(total * 100).round()}% Velocidad';
+        return '+${_fmtPercent(total)} Velocidad';
       case CantinaUpgradeType.magnet:
-        return '+${(total * 100).round()}% Imán';
+        return '+${_fmtPercent(total)} Imán';
       case CantinaUpgradeType.greed:
-        return '+${(total * 100).round()}% Oro';
+        return '+${_fmtPercent(total)} Oro';
     }
   }
 
@@ -558,7 +566,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
         children: <Widget>[
           _BonusPillText(
             label: 'Daño',
-            value: '+${(bonuses.damageMultiplierBonus * 100).round()}%',
+            value: '+${_fmtPercent(bonuses.damageMultiplierBonus)}',
             compact: compact,
           ),
           _BonusPillText(
@@ -568,17 +576,17 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
           ),
           _BonusPillText(
             label: 'Vel',
-            value: '+${(bonuses.moveSpeedMultiplierBonus * 100).round()}%',
+            value: '+${_fmtPercent(bonuses.moveSpeedMultiplierBonus)}',
             compact: compact,
           ),
           _BonusPillText(
             label: 'Imán',
-            value: '+${(bonuses.magnetMultiplierBonus * 100).round()}%',
+            value: '+${_fmtPercent(bonuses.magnetMultiplierBonus)}',
             compact: compact,
           ),
           _BonusPillText(
             label: 'Oro',
-            value: '+${(bonuses.goldMultiplierBonus * 100).round()}%',
+            value: '+${_fmtPercent(bonuses.goldMultiplierBonus)}',
             compact: compact,
           ),
           _BonusPillText(
@@ -807,28 +815,38 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
 
           Row(
             children: <Widget>[
-              for (var i = 0; i < upgrade.maxLevel; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Container(
-                    width: compact ? 16 : 21,
-                    height: compact ? 9 : 11,
-                    decoration: BoxDecoration(
-                      color: i < level
-                          ? WesternCartoonTheme.sheriffGold
-                          : WesternCartoonTheme.saloonWoodDark.withValues(
-                              alpha: 0.25,
-                            ),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
-                        color: WesternCartoonTheme.inkBlack,
-                        width: 1.6,
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(width: 4),
               Expanded(
+                flex: 6,
+                child: Row(
+                  children: <Widget>[
+                    for (var i = 0; i < upgrade.maxLevel; i++)
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: i == upgrade.maxLevel - 1 ? 0 : 2.5,
+                          ),
+                          child: Container(
+                            height: compact ? 8.5 : 10.5,
+                            decoration: BoxDecoration(
+                              color: i < level
+                                  ? WesternCartoonTheme.sheriffGold
+                                  : WesternCartoonTheme.saloonWoodDark
+                                        .withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(3.5),
+                              border: Border.all(
+                                color: WesternCartoonTheme.inkBlack,
+                                width: 1.3,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 4,
                 child: Text(
                   _formattedBonus(upgrade, level),
                   textAlign: TextAlign.right,
@@ -837,7 +855,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                   style: TextStyle(
                     color: WesternCartoonTheme.cactusGreen,
                     fontWeight: FontWeight.w900,
-                    fontSize: compact ? 11 : 12,
+                    fontSize: compact ? 10.5 : 11.5,
                   ),
                 ),
               ),

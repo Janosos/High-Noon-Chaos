@@ -1,11 +1,11 @@
-# Hero:Botas de Acero
+# Hero:Erron Black
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Botas de Acero** (2 connections) — `assets/data/characters.json`
-- **Weapon:Cañón de Brazo Cyborg** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Erron Black** (2 connections) — `assets/data/characters.json`
+- **Weapon:Moneda de Rebote** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

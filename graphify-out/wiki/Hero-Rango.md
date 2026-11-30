@@ -1,11 +1,11 @@
-# Hero:Polt el Galán
+# Hero:Rango
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Polt el Galán** (2 connections) — `assets/data/characters.json`
-- **Weapon:Ráfaga de 6 Balas** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Rango** (2 connections) — `assets/data/characters.json`
+- **Weapon:Lengüetazo Rápido** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

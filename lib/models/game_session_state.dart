@@ -87,7 +87,7 @@ class GameSessionState extends ChangeNotifier {
   final ValueNotifier<bool> stationaryFocusActive = ValueNotifier<bool>(false);
 
   String _activeCharacterId = CharacterModel.idArturoMorgan;
-  String _activeCharacterName = 'Arturo Morgán';
+  String _activeCharacterName = 'Arthur Morgan';
 
   String get activeCharacterId => _activeCharacterId;
   String get activeCharacterName => _activeCharacterName;

@@ -25,17 +25,17 @@
 ## Relationships
 
 - [characters.json](characters.json.md) (7 shared connections)
-- [Hero:El Vaquero Antifaz](Hero-El_Vaquero_Antifaz.md) (1 shared connections)
-- [Hero:Buster el Cantante](Hero-Buster_el_Cantante.md) (1 shared connections)
-- [Hero:Botas de Acero](Hero-Botas_de_Acero.md) (1 shared connections)
-- [Hero:Don Centauro](Hero-Don_Centauro.md) (1 shared connections)
-- [Hero:Doc Feriado](Hero-Doc_Feriado.md) (1 shared connections)
-- [Hero:Yango el Desencadenado](Hero-Yango_el_Desencadenado.md) (1 shared connections)
-- [Hero:Sam Bigotes](Hero-Sam_Bigotes.md) (1 shared connections)
-- [Hero:Cormano Rosa](Hero-Cormano_Rosa.md) (1 shared connections)
-- [Hero:Juan Marstón](Hero-Juan_Marstón.md) (1 shared connections)
-- [Hero:El Zorrillo](Hero-El_Zorrillo.md) (1 shared connections)
-- [Hero:El Mariachi Solitario](Hero-El_Mariachi_Solitario.md) (1 shared connections)
+- [Hero:El Llanero Solitario](Hero-El_Llanero_Solitario.md) (1 shared connections)
+- [Hero:Buster Scruggs](Hero-Buster_Scruggs.md) (1 shared connections)
+- [Hero:Boothill](Hero-Boothill.md) (1 shared connections)
+- [Hero:Pancho Villa](Hero-Pancho_Villa.md) (1 shared connections)
+- [Hero:Doc Holliday](Hero-Doc_Holliday.md) (1 shared connections)
+- [Hero:Django](Hero-Django.md) (1 shared connections)
+- [Hero:Yosemite Sam](Hero-Yosemite_Sam.md) (1 shared connections)
+- [Hero:Cormano](Hero-Cormano.md) (1 shared connections)
+- [Hero:John Marston](Hero-John_Marston.md) (1 shared connections)
+- [Hero:El Zorro](Hero-El_Zorro.md) (1 shared connections)
+- [Hero:El Mariachi](Hero-El_Mariachi.md) (1 shared connections)
 
 ## Source Files
 

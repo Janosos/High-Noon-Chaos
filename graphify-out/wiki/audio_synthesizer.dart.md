@@ -42,8 +42,8 @@
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
 
 ## Source Files
 

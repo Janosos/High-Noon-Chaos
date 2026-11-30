@@ -176,41 +176,122 @@ void main() {
     );
 
     testWidgets(
-      'Herradura Magnética bounce pulse magnetizes distant XP stars and gold coins into player',
+      'Bouncing Horseshoe no longer vacuums loot at max/evolved level, while Basic Cards (+40 de Vida & Inmunidad 3s) heal and grant blinking damage immunity',
       (tester) async {
         final game = await _mountPhase4Game(tester);
         game.startNewRun(spawnInitialWave: false);
         game.waveDirector.removeFromParent();
         await _pumpFrames(tester, frames: 2);
 
-        // Place distant XP star and Gold Coin at (420, 0), well outside passive magnet radius.
+        // 1. Place enemy + nearby XP star & Gold Coin outside passive magnet radius (~190px away)
+        final targetBandit = game.enemyPool.acquire(mountTo: game.world)
+          ..spawn(
+            archetype: EnemyCatalog.mutantCactus,
+            spawnPosition: Vector2(190, 0),
+            elapsedMinutes: 2.0,
+          );
         final farStar = game.progressionManager.spawnXpStar(
-          worldPosition: Vector2(420, 15),
+          worldPosition: Vector2(195, 18),
           xpAmount: 10,
         );
         final farCoin = game.progressionManager.spawnGoldCoin(
-          worldPosition: Vector2(430, -15),
+          worldPosition: Vector2(195, -18),
           goldAmount: 10,
         );
-        await _pumpFrames(tester, frames: 3);
-        expect(farStar.isMagnetized, isFalse);
-        expect(farCoin.isMagnetized, isFalse);
+        await _pumpFrames(tester, frames: 2);
 
-        // Trigger magnetic bounce pulse centered at (400, 0) with radius 190px.
-        game.triggerMagneticPulse(Vector2(400, 0), 190.0);
-        expect(farStar.isMagnetized, isTrue);
-        expect(farCoin.isMagnetized, isTrue);
+        // Equip & evolve Herradura de la Suerte -> Herradura Magnética and let it bounce off the enemy!
+        game.weaponManager.equipOrUpgradeWeapon(
+          WeaponDefinition.idHerraduraSuerte,
+        );
+        game.weaponManager.evolveWeapon(
+          baseWeaponId: WeaponDefinition.idHerraduraSuerte,
+          evolvedWeaponId: WeaponDefinition.idHerraduraMagnetica,
+        );
+        await _pumpFrames(tester, frames: 25);
 
-        // Pump until both fly all the way across the desert into the cowboy!
+        expect(targetBandit.currentHp, lessThan(targetBandit.maxHp));
+        expect(
+          farStar.isMagnetized,
+          isFalse,
+          reason: 'Bouncing horseshoe must NOT vacuum XP stars on bounce',
+        );
+        expect(
+          farCoin.isMagnetized,
+          isFalse,
+          reason: 'Bouncing horseshoe must NOT vacuum gold coins on bounce',
+        );
+
+        // 2. Verify Basic Card "+40 de Vida" heals exact +40 HP!
+        final player = game.playerComponent!;
+        player.takeDamage(60.0, allowDodge: false);
         await _pumpFrames(
           tester,
-          frames: 45,
-          step: const Duration(milliseconds: 25),
+          frames: 12,
+          step: const Duration(milliseconds: 50),
         );
-        expect(farStar.isPooledActive, isFalse);
-        expect(farCoin.isPooledActive, isFalse);
-        expect(game.sessionState.currentXp.value, 10);
-        expect(game.sessionState.runGold.value, greaterThanOrEqualTo(11));
+        final hpBeforeCard = player.currentHp;
+
+        const heal40Card = UpgradeChoice(
+          itemId: UpgradeChoice.idFallbackSarsaparillaHeal,
+          title: '+40 de Vida',
+          subtitle: 'Tónico del Saloon',
+          description: 'Recupera +40 puntos de vida al instante.',
+          iconAsset: 'weapons/icons/placa_hierro.png',
+          currentLevel: 0,
+          nextLevel: 0,
+          category: WeaponCategory.passive,
+          isFallbackReward: true,
+          fallbackHealAmount: 40.0,
+        );
+        game.progressionManager.applySelectedChoice(heal40Card);
+        expect(player.currentHp - hpBeforeCard, closeTo(40.0, 0.5));
+
+        // 3. Verify Basic Card "Inmunidad durante 3 segundos" prevents ALL damage and blinks!
+        const immunity3sCard = UpgradeChoice(
+          itemId: UpgradeChoice.idBasicImmunity3s,
+          title: 'Inmunidad durante 3 segundos',
+          subtitle: 'Poncho Bendito',
+          description:
+              'Durante 3 segundos tu personaje no recibe ningún daño y parpadea.',
+          iconAsset: 'weapons/icons/reloj_bolsillo.png',
+          currentLevel: 0,
+          nextLevel: 0,
+          category: WeaponCategory.passive,
+          isFallbackReward: true,
+          immunitySeconds: 3.0,
+        );
+        game.progressionManager.applySelectedChoice(immunity3sCard);
+        expect(player.hasDamageImmunity, isTrue);
+        expect(player.immunityRemainingSeconds, closeTo(3.0, 0.01));
+
+        final hpWhileImmune = player.currentHp;
+        var sawBlinkTrue = false;
+        var sawBlinkFalse = false;
+
+        // Attempt heavy enemy damage & cactus damage across 2.5s of immunity -> 0 HP lost & blinks!
+        for (var i = 0; i < 50; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          if (player.isBlinkingFromImmunity) {
+            sawBlinkTrue = true;
+          } else {
+            sawBlinkFalse = true;
+          }
+          player.takeDamage(45.0, allowDodge: false);
+          player.takeCactusDamage(Vector2(player.position.x + 4, player.position.y));
+        }
+        expect(sawBlinkTrue, isTrue);
+        expect(sawBlinkFalse, isTrue);
+        expect(player.currentHp, greaterThanOrEqualTo(hpWhileImmune));
+        expect(player.hasDamageImmunity, isTrue);
+
+        // Advance past 3.0s -> immunity ends cleanly!
+        await _pumpFrames(
+          tester,
+          frames: 15,
+          step: const Duration(milliseconds: 50),
+        );
+        expect(player.hasDamageImmunity, isFalse);
       },
     );
 

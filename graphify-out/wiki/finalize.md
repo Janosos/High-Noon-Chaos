@@ -1,14 +1,13 @@
 # .finalize
 
-> 35 nodes · cohesion 0.17
+> 34 nodes · cohesion 0.16
 
 ## Key Concepts
 
-- **.finalize()** (34 connections) — `tools/_art_core.py`
-- **.composite()** (32 connections) — `tools/_art_core.py`
-- **.new_layer()** (30 connections) — `tools/_art_core.py`
+- **.composite()** (33 connections) — `tools/_art_core.py`
+- **.new_layer()** (31 connections) — `tools/_art_core.py`
 - **_art_actors_and_portraits.py** (26 connections) — `tools/_art_actors_and_portraits.py`
-- **.ground_shadow()** (18 connections) — `tools/_art_core.py`
+- **.ground_shadow()** (19 connections) — `tools/_art_core.py`
 - **generate_boss_sheriff_skull_sheet()** (16 connections) — `tools/_art_actors_and_portraits.py`
 - **generate_arturo_morgan_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
 - **generate_bandit_sheet()** (15 connections) — `tools/_art_actors_and_portraits.py`
@@ -29,15 +28,16 @@
 - **El Comisario Leño: Tall brown hat, cow-print vest, yellow plaid shirt, sheriff…** (1 connections) — `tools/_art_actors_and_portraits.py`
 - **Playable character sheets (512x64), enemy/boss sheets (512x64 & 768x96), and 7…** (1 connections) — `tools/_art_actors_and_portraits.py`
 - **El Tipo Sin Apodo: Olive geometric poncho, tilted flat-brim hat, glowing cigar…** (1 connections) — `tools/_art_actors_and_portraits.py`
-- *... and 10 more nodes in this community*
+- **Bandido Forajido: Black hat, purple/red face bandana, angry brows & iron pistol.** (1 connections) — `tools/_art_actors_and_portraits.py`
+- *... and 9 more nodes in this community*
 
 ## Relationships
 
-- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (59 shared connections)
-- [P](P.md) (37 shared connections)
-- [CartoonCanvas](CartoonCanvas.md) (28 shared connections)
-- [math](math.md) (22 shared connections)
-- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (8 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (64 shared connections)
+- [P](P.md) (27 shared connections)
+- [CartoonCanvas](CartoonCanvas.md) (26 shared connections)
+- [with_alpha](with_alpha.md) (22 shared connections)
+- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (6 shared connections)
 
 ## Source Files
 
@@ -46,8 +46,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 131 (51%)
-- INFERRED: 125 (49%)
+- EXTRACTED: 126 (53%)
+- INFERRED: 110 (47%)
 - AMBIGUOUS: 0 (0%)
 
 ---

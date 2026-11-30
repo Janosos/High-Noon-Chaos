@@ -19,10 +19,10 @@
 
 ## Relationships
 
-- [P](P.md) (8 shared connections)
-- [.finalize](finalize.md) (8 shared connections)
-- [math](math.md) (7 shared connections)
-- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (6 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (11 shared connections)
+- [P](P.md) (7 shared connections)
+- [.finalize](finalize.md) (6 shared connections)
+- [with_alpha](with_alpha.md) (5 shared connections)
 - [CartoonCanvas](CartoonCanvas.md) (5 shared connections)
 - [install_character_portraits.py](install_character_portraits.py.md) (1 shared connections)
 - [sync_graphify.py](sync_graphify.py.md) (1 shared connections)

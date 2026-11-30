@@ -410,7 +410,7 @@ class CharacterCatalog {
     return CharacterCatalog(const <CharacterModel>[
       CharacterModel(
         id: CharacterModel.idArturoMorgan,
-        name: 'Arturo Morgán',
+        name: 'Arthur Morgan',
         title: 'El Forajido con un Plan',
         lore:
             'Siempre jura que solo falta un último golpe antes de retirarse a sembrar mangos en Tahití.',

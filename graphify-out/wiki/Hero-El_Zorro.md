@@ -1,11 +1,11 @@
-# Hero:El Mariachi Solitario
+# Hero:El Zorro
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:El Mariachi Solitario** (2 connections) — `assets/data/characters.json`
-- **Weapon:Estuche Lanzacohetes** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:El Zorro** (2 connections) — `assets/data/characters.json`
+- **Weapon:Espada y Látigo** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

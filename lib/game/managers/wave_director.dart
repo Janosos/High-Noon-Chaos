@@ -7,12 +7,13 @@ import '../../audio/western_audio_service.dart';
 import '../../models/enemy_model.dart';
 import '../../models/game_session_state.dart';
 import '../components/enemy_component.dart';
+import '../components/floating_text_component.dart';
 import '../high_noon_game.dart';
 
 /// Orchestrates Bullet Heaven horde pressure strictly via `EnemyPool`:
 /// - Spawns enemies just outside `camera.visibleWorldRect`.
-/// - Scales spawn rate & enemy stats every minute while progressively unlocking
-///   Bandidos -> Escorpiones -> Cactus Mutantes -> Buitres -> Esqueletos Vaqueros.
+/// - Softens spawns strictly during the first `1.0` minute (`0:00`–`01:00`).
+/// - After `02:00`, randomly triggers 20-second Horde surges (`hordeDurationSeconds`).
 /// - Spawns a Boss (`boss_sheriff_skull` / `boss_scorpion_king`) every 3 minutes
 ///   (`3:00`, `6:00`, `9:00`...).
 /// - Relocates stranded enemies far behind the viewport to sustain relentless pressure.
@@ -22,6 +23,13 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
   static const double bossIntervalSeconds = 180.0;
   static const double spawnPerimeterMargin = 76.0;
   static const int maxActiveRegularEnemies = 220;
+  static const int maxActiveHordeEnemies = 280;
+
+  static const double hordeStartSeconds = 120.0;
+  static const double hordeDurationSeconds = 20.0;
+  static const double hordeCheckIntervalSeconds = 25.0;
+  static const double hordeAppearanceChance = 0.45;
+  static const double hordeSpawnMultiplier = 2.15;
 
   final Random _rng;
   final Vector2 _spawnScratch = Vector2.zero();
@@ -29,17 +37,26 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
   double _spawnAccumulator = 0.0;
   double _relocateCheckTimer = 0.0;
   double _nextBossMilestoneSeconds = bossIntervalSeconds;
+  double _nextHordeCheckSeconds = hordeStartSeconds;
+  double _hordeRemainingSeconds = 0.0;
+  int _hordesTriggered = 0;
   int _bossesSpawned = 0;
   int _lastWholeMinute = 0;
 
   int get bossesSpawned => _bossesSpawned;
   double get nextBossMilestoneSeconds => _nextBossMilestoneSeconds;
+  bool get isHordeActive => _hordeRemainingSeconds > 0.0;
+  double get hordeRemainingSeconds => _hordeRemainingSeconds;
+  int get hordesTriggered => _hordesTriggered;
 
   /// Resets wave timers and spawns a small opening welcoming party of outlaws.
   void resetForRun({bool spawnInitialSkirmish = true}) {
     _spawnAccumulator = 0.0;
     _relocateCheckTimer = 0.0;
     _nextBossMilestoneSeconds = bossIntervalSeconds;
+    _nextHordeCheckSeconds = hordeStartSeconds;
+    _hordeRemainingSeconds = 0.0;
+    _hordesTriggered = 0;
     _bossesSpawned = 0;
     _lastWholeMinute = 0;
 
@@ -66,18 +83,55 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
 
   /// Effective enemies-per-second rate at [elapsedMinutes]:
   /// - Applies a gentler opening pace (`0.55x -> 0.72x`) strictly during the
-  ///   first `1.5` minutes (`0:00` to `01:30`), returning to `1.0x` afterward.
-  /// - Incorporates hero density passives (e.g. Arturo `+10%`).
-  double currentSpawnRatePerSecond(double elapsedMinutes) {
+  ///   first `1.0` minute (`0:00` to `01:00`), returning to `1.0x` afterward.
+  /// - Multiplies spawn rate during active 20-second Horde surges after `02:00`.
+  /// - Incorporates hero density passives (e.g. Arthur Morgan `+10%`).
+  double currentSpawnRatePerSecond(
+    double elapsedMinutes, {
+    bool includeHorde = true,
+  }) {
     final clampedMin = max(0.0, elapsedMinutes);
     final minuteIdx = clampedMin.floor();
     final baseRate =
         2.35 + (minuteIdx * 1.20) + (minuteIdx * minuteIdx * 0.14);
-    final earlyPacingFactor = clampedMin < 1.5
-        ? (0.55 + (clampedMin / 1.5) * 0.17)
+    final earlyPacingFactor = clampedMin < 1.0
+        ? (0.55 + clampedMin * 0.17)
+        : 1.0;
+    final hordeMult = (includeHorde && isHordeActive)
+        ? hordeSpawnMultiplier
         : 1.0;
     final densityMult = game.playerComponent?.enemyDensityMultiplier ?? 1.0;
-    return baseRate * earlyPacingFactor * densityMult;
+    return baseRate * earlyPacingFactor * hordeMult * densityMult;
+  }
+
+  /// Triggers a 20-second Horde event (`hordeDurationSeconds`) with a wave burst
+  /// and intensified continuous enemy spawns.
+  void triggerHorde({
+    double durationSeconds = hordeDurationSeconds,
+    double? atElapsedMinutes,
+  }) {
+    final mins = atElapsedMinutes ?? game.sessionState.elapsedMinutes;
+    _hordeRemainingSeconds = max(0.0, durationSeconds);
+    _hordesTriggered += 1;
+
+    if (game.world.isMounted) {
+      final cap = maxActiveHordeEnemies;
+      for (var i = 0; i < 8; i++) {
+        if (game.enemyPool.activeCount >= cap) {
+          break;
+        }
+        spawnRegularEnemy(atElapsedMinutes: mins);
+      }
+    }
+
+    if (game.playerComponent != null) {
+      game.juiceManager.triggerScreenShake(intensity: 5.0, duration: 0.22);
+      game.spawnFloatingLabel(
+        label: '¡HORDA FORAJIDA!',
+        worldPosition: game.followedTarget.position,
+        kind: FloatingTextKind.critical,
+      );
+    }
   }
 
   @override
@@ -90,6 +144,18 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
     final elapsedSeconds = game.sessionState.exactElapsedSeconds;
     final elapsedMinutes = elapsedSeconds / 60.0;
 
+    // 0. Update active 20-second Horde timer or roll random Horde appearance after 2:00!
+    if (_hordeRemainingSeconds > 0.0) {
+      _hordeRemainingSeconds = max(0.0, _hordeRemainingSeconds - dt);
+    } else if (elapsedSeconds >= _nextHordeCheckSeconds) {
+      while (_nextHordeCheckSeconds <= elapsedSeconds) {
+        _nextHordeCheckSeconds += hordeCheckIntervalSeconds;
+      }
+      if (_rng.nextDouble() < hordeAppearanceChance) {
+        triggerHorde(atElapsedMinutes: elapsedMinutes);
+      }
+    }
+
     // 1. Check 3-minute Boss milestones (3:00, 6:00, 9:00, ...).
     while (elapsedSeconds >= _nextBossMilestoneSeconds) {
       spawnMilestoneBoss(atElapsedMinutes: elapsedMinutes);
@@ -97,15 +163,16 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
       _nextBossMilestoneSeconds += bossIntervalSeconds;
     }
 
-    // 2. Minute-transition surge wave (gentler at minute 1:00 inside early 1.5m window).
+    // 2. Minute-transition surge wave.
     final wholeMinute = elapsedMinutes.floor();
     if (wholeMinute > _lastWholeMinute) {
       _lastWholeMinute = wholeMinute;
-      final burstCount = wholeMinute == 1
-          ? 3
-          : min(14, 4 + wholeMinute * 2);
+      final burstCount = min(14, 4 + wholeMinute * 2);
+      final cap = isHordeActive
+          ? maxActiveHordeEnemies
+          : maxActiveRegularEnemies;
       for (var i = 0; i < burstCount; i++) {
-        if (game.enemyPool.activeCount >= maxActiveRegularEnemies) {
+        if (game.enemyPool.activeCount >= cap) {
           break;
         }
         spawnRegularEnemy(atElapsedMinutes: elapsedMinutes);
@@ -114,10 +181,13 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
 
     // 3. Continuous perimeter horde spawning.
     final rate = currentSpawnRatePerSecond(elapsedMinutes);
+    final activeCap = isHordeActive
+        ? maxActiveHordeEnemies
+        : maxActiveRegularEnemies;
     _spawnAccumulator += rate * dt;
     while (_spawnAccumulator >= 1.0) {
       _spawnAccumulator -= 1.0;
-      if (game.enemyPool.activeCount < maxActiveRegularEnemies) {
+      if (game.enemyPool.activeCount < activeCap) {
         spawnRegularEnemy(atElapsedMinutes: elapsedMinutes);
       }
     }
@@ -197,9 +267,11 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
   }
 
   Rect _effectiveViewportWorldRect() {
-    final visible = game.camera.visibleWorldRect;
-    if (visible.width > 80.0 && visible.height > 80.0) {
-      return visible;
+    if (game.camera.isMounted) {
+      final visible = game.camera.visibleWorldRect;
+      if (visible.width > 80.0 && visible.height > 80.0) {
+        return visible;
+      }
     }
     final center = game.followedTarget.position;
     return Rect.fromCenter(

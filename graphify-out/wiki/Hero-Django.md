@@ -1,11 +1,11 @@
-# Hero:Doc Feriado
+# Hero:Django
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:Doc Feriado** (2 connections) — `assets/data/characters.json`
-- **Weapon:Doble Derringer** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Django** (2 connections) — `assets/data/characters.json`
+- **Weapon:Doble Revólver** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

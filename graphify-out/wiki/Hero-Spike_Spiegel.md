@@ -1,11 +1,11 @@
-# Hero:El Tifón Rojo
+# Hero:Spike Spiegel
 
 > 2 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **Hero:El Tifón Rojo** (2 connections) — `assets/data/characters.json`
-- **Weapon:Revólver Colosal** (2 connections) — `assets/data/weapons_evolutions.json`
+- **Hero:Spike Spiegel** (2 connections) — `assets/data/characters.json`
+- **Weapon:Pistola Galáctica y Patada** (2 connections) — `assets/data/weapons_evolutions.json`
 
 ## Relationships
 

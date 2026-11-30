@@ -564,8 +564,8 @@ class HighNoonGame extends FlameGame
 
   int _computeEarnedRunTokens() {
     final looted = sessionState.runTokens.value;
-    final killMilestoneTokens = sessionState.runKills.value ~/ 40;
-    final timeMilestoneTokens = (sessionState.exactElapsedSeconds / 90.0)
+    final killMilestoneTokens = sessionState.runKills.value ~/ 350;
+    final timeMilestoneTokens = (sessionState.exactElapsedSeconds / 180.0)
         .floor();
     return looted + killMilestoneTokens + timeMilestoneTokens;
   }
