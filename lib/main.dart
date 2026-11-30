@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'game/high_noon_game.dart';
 import 'models/game_session_state.dart';
 import 'models/meta_progression.dart';
+import 'ui/overlays/achievements_overlay.dart';
 import 'ui/overlays/cantina_overlay.dart';
 import 'ui/overlays/character_select_overlay.dart';
 import 'ui/overlays/game_over_overlay.dart';
@@ -17,6 +18,7 @@ import 'ui/overlays/pause_overlay.dart';
 import 'ui/overlays/settings_overlay.dart';
 import 'ui/overlays/slot_machine_overlay.dart';
 import 'ui/theme/western_cartoon_theme.dart';
+import 'ui/widgets/achievement_toast_banner.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -112,6 +114,8 @@ class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
                     CantinaOverlay(game: game),
                 HighNoonOverlays.slotMachine: (context, game) =>
                     SlotMachineOverlay(game: game),
+                HighNoonOverlays.achievements: (context, game) =>
+                    AchievementsOverlay(game: game),
                 HighNoonOverlays.settings: (context, game) =>
                     SettingsOverlay(game: game),
                 HighNoonOverlays.hud: (context, game) => HudOverlay(game: game),
@@ -133,6 +137,11 @@ class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
                   child: IntroSplashOverlay(game: hostGame),
                 );
               },
+            ),
+            Positioned.fill(
+              child: AchievementToastBanner(
+                service: hostGame.achievementService,
+              ),
             ),
           ],
         ),

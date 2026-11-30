@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../assets/asset_paths.dart';
 
 /// Typed identifiers for all 5 regular enemies and 2 bosses.
@@ -118,13 +120,25 @@ class EnemyArchetype {
   String get spriteSheetFlamePath => AssetPaths.flamePath(spriteSheetAsset);
 
   /// Computes scaled stats according to elapsed run minutes (`0.0+`).
+  ///
+  /// Scales enemy durability progressively faster after minute 3–5 so late-game
+  /// evolved builds still face genuine survival tension.
   ScaledEnemyStats scaleForMinute(double elapsedMinutes) {
     final clampedMin = elapsedMinutes < 0 ? 0.0 : elapsedMinutes;
+    final lateRamp = clampedMin > 3.5
+        ? pow(clampedMin - 3.5, 1.55).toDouble() * 0.28
+        : 0.0;
     final hpScale = isBoss
-        ? 1.0 + (clampedMin * 0.28)
-        : 1.0 + (clampedMin * 0.22) + (clampedMin * clampedMin * 0.015);
-    final damageScale = 1.0 + (clampedMin * 0.10);
-    final speedScale = (1.0 + (clampedMin * 0.02)).clamp(1.0, 1.35);
+        ? 1.0 +
+              (clampedMin * 0.48) +
+              (clampedMin * clampedMin * 0.055) +
+              lateRamp
+        : 1.0 +
+              (clampedMin * 0.36) +
+              (clampedMin * clampedMin * 0.060) +
+              lateRamp;
+    final damageScale = 1.0 + (clampedMin * 0.12);
+    final speedScale = (1.0 + (clampedMin * 0.022)).clamp(1.0, 1.38);
 
     return ScaledEnemyStats(
       maxHp: baseHp * hpScale,

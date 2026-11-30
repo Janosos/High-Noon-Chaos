@@ -8,6 +8,7 @@ import 'package:flame/sprite.dart';
 import 'package:flutter/services.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../models/character_model.dart';
 import '../../models/game_session_state.dart';
 import '../../models/weapon_model.dart';
@@ -589,6 +590,7 @@ class PlayerComponent extends PositionComponent
     int level,
     Vector2 aimDirection,
   ) {
+    WesternAudioService.instance.playWeaponVolley(weapon.id);
     _passiveBehavior.onWeaponFired(this, weapon, level, aimDirection);
   }
 
@@ -963,6 +965,7 @@ class PlayerComponent extends PositionComponent
     _hurtFlashTimer = 0.12;
 
     game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
+    WesternAudioService.instance.playPlayerHurt();
     game.spawnFloatingDamage(
       amount: mitigated,
       worldPosition: position,
@@ -1009,6 +1012,7 @@ class PlayerComponent extends PositionComponent
     _hurtFlashTimer = 0.12;
 
     game.sessionState.updateHp(current: _currentHp, maximum: _maxHp);
+    WesternAudioService.instance.playPlayerHurt();
     game.spawnFloatingDamage(
       amount: dmg,
       worldPosition: position,
@@ -1048,6 +1052,7 @@ class PlayerComponent extends PositionComponent
     _hurtFlashTimer = 0.18;
     _hitbox.collisionType = CollisionType.inactive;
     clearInputState();
+    WesternAudioService.instance.playPlayerDeathCollapse();
     game.juiceManager.triggerScreenShake(intensity: 10.5, duration: 0.36);
     game.juiceManager.emitExplosion(position, radius: 64.0, isHeavy: false);
     game.spawnFloatingLabel(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/game_session_state.dart';
 import '../theme/western_cartoon_theme.dart';
@@ -289,6 +290,10 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
                                             compact: true,
                                             onPressed: () async {
                                               await meta.resetProgress();
+                                              await widget
+                                                  .game
+                                                  .achievementService
+                                                  .resetAchievements();
                                               if (mounted) {
                                                 setState(
                                                   () =>
@@ -338,7 +343,10 @@ class _WesternToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => onChanged(!value),
+      onTap: () {
+        WesternAudioService.instance.playButtonTap();
+        onChanged(!value);
+      },
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 10 : 12,

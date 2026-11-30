@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
+import '../../audio/western_audio_service.dart';
 import '../../models/enemy_model.dart';
 import '../../models/game_session_state.dart';
 import '../components/enemy_component.dart';
@@ -63,14 +64,20 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
     return unlocked;
   }
 
-  /// Effective enemies-per-second rate at [elapsedMinutes], incorporating
-  /// Arturo Morgán's *"Tengo un Plan"* (`+10%` density) when active.
+  /// Effective enemies-per-second rate at [elapsedMinutes]:
+  /// - Applies a gentler opening pace (`0.55x -> 0.72x`) strictly during the
+  ///   first `1.5` minutes (`0:00` to `01:30`), returning to `1.0x` afterward.
+  /// - Incorporates hero density passives (e.g. Arturo `+10%`).
   double currentSpawnRatePerSecond(double elapsedMinutes) {
-    final minuteIdx = max(0, elapsedMinutes.floor());
+    final clampedMin = max(0.0, elapsedMinutes);
+    final minuteIdx = clampedMin.floor();
     final baseRate =
         2.35 + (minuteIdx * 1.20) + (minuteIdx * minuteIdx * 0.14);
+    final earlyPacingFactor = clampedMin < 1.5
+        ? (0.55 + (clampedMin / 1.5) * 0.17)
+        : 1.0;
     final densityMult = game.playerComponent?.enemyDensityMultiplier ?? 1.0;
-    return baseRate * densityMult;
+    return baseRate * earlyPacingFactor * densityMult;
   }
 
   @override
@@ -86,14 +93,17 @@ class WaveDirector extends Component with HasGameReference<HighNoonGame> {
     // 1. Check 3-minute Boss milestones (3:00, 6:00, 9:00, ...).
     while (elapsedSeconds >= _nextBossMilestoneSeconds) {
       spawnMilestoneBoss(atElapsedMinutes: elapsedMinutes);
+      WesternAudioService.instance.playBossSpawnAlert();
       _nextBossMilestoneSeconds += bossIntervalSeconds;
     }
 
-    // 2. Minute-transition surge wave.
+    // 2. Minute-transition surge wave (gentler at minute 1:00 inside early 1.5m window).
     final wholeMinute = elapsedMinutes.floor();
     if (wholeMinute > _lastWholeMinute) {
       _lastWholeMinute = wholeMinute;
-      final burstCount = min(14, 4 + wholeMinute * 2);
+      final burstCount = wholeMinute == 1
+          ? 3
+          : min(14, 4 + wholeMinute * 2);
       for (var i = 0; i < burstCount; i++) {
         if (game.enemyPool.activeCount >= maxActiveRegularEnemies) {
           break;

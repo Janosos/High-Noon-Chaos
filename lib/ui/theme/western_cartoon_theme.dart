@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 
 /// Warm cel-shaded Wild West Cartoon 2D color palette, thick ink borders,
 /// typography, and reusable saloon plank & HUD widgets for High Noon Chaos.
@@ -350,7 +351,12 @@ class _WesternPlankButtonState extends State<WesternPlankButton> {
           onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-          onTap: widget.onPressed,
+          onTap: enabled
+              ? () {
+                  WesternAudioService.instance.playButtonTap();
+                  widget.onPressed?.call();
+                }
+              : null,
           child: AnimatedScale(
             scale: scale,
             duration: const Duration(milliseconds: 95),

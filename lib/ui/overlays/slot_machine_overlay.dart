@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/character_model.dart';
 import '../../models/meta_progression.dart';
@@ -81,6 +82,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
   double _springStartProgress = 0.0;
   bool _isDraggingLever = false;
   bool _startingSpinAsync = false;
+  int _selectedBatchCount = 1;
   double _activeSpinTotalMs = _reel2NormalLockMs + _closingFeedbackDurationMs;
 
   SaloonSlotMachineService get _service => widget.game.slotMachineService;
@@ -270,7 +272,10 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     _leverSpringController.forward(from: 0.0);
   }
 
-  Future<void> _triggerSpin({bool animateQuickLeverPull = false}) async {
+  Future<void> _triggerSpin({
+    bool animateQuickLeverPull = false,
+    int? overrideBatchCount,
+  }) async {
     if (_startingSpinAsync) {
       return;
     }
@@ -278,7 +283,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
         _service.state != SlotSpinState.pullingLever) {
       return;
     }
-    if (!_meta.canAffordSlotSpin) {
+    final batchCount = overrideBatchCount ?? _selectedBatchCount;
+    if (!_meta.canAffordSlotSpins(batchCount)) {
       _service.cancelLeverPull();
       return;
     }
@@ -286,11 +292,14 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     _startingSpinAsync = true;
     try {
       if (animateQuickLeverPull) {
-        _service.beginLeverPull();
+        _service.beginLeverPull(spinCount: batchCount);
         setState(() => _leverPullProgress = 0.86);
         _animateLeverSpringBack();
       }
-      final outcome = await _service.startSpin(widget.game.characterCatalog);
+      final outcome = await _service.startMultiSpin(
+        widget.game.characterCatalog,
+        spinCount: batchCount,
+      );
       if (!mounted || outcome == null) {
         return;
       }
@@ -319,11 +328,11 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
   }
 
   void _onLeverVerticalDragStart(DragStartDetails details) {
-    if (_service.isBusy || !_meta.canAffordSlotSpin) {
+    if (_service.isBusy || !_meta.canAffordSlotSpins(_selectedBatchCount)) {
       return;
     }
     _leverSpringController.stop();
-    final started = _service.beginLeverPull();
+    final started = _service.beginLeverPull(spinCount: _selectedBatchCount);
     if (started) {
       setState(() {
         _isDraggingLever = true;
@@ -352,8 +361,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     _isDraggingLever = false;
     final pulledEnough = _leverPullProgress >= _leverTriggerThreshold;
     _animateLeverSpringBack();
-    if (pulledEnough && _meta.canAffordSlotSpin) {
-      _triggerSpin();
+    if (pulledEnough && _meta.canAffordSlotSpins(_selectedBatchCount)) {
+      _triggerSpin(overrideBatchCount: _selectedBatchCount);
     } else {
       _service.cancelLeverPull();
     }
@@ -1169,7 +1178,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     required double height,
     required bool compact,
   }) {
-    final canPull = !_service.isBusy && _meta.canAffordSlotSpin;
+    final canPull =
+        !_service.isBusy && _meta.canAffordSlotSpins(_selectedBatchCount);
     final ballSize = compact ? 38.0 : 48.0;
     final topRestY = 8.0;
     final bottomMaxY = max(topRestY + 36.0, height - ballSize - 10.0);
@@ -1262,7 +1272,10 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     final isSpinningOrBraking =
         _service.state == SlotSpinState.spinning ||
         _service.state == SlotSpinState.stoppingReels;
-    final canTrigger = !_service.isBusy && _meta.canAffordSlotSpin;
+    final canTrigger =
+        !_service.isBusy && _meta.canAffordSlotSpins(_selectedBatchCount);
+    final requiredTokens =
+        _selectedBatchCount * MetaProgression.slotSpinTokenCost;
 
     final poolTotal = widget.game.characterCatalog.slotMachinePool.length;
     final unlockedFromPool = widget.game.characterCatalog.slotMachinePool
@@ -1314,37 +1327,50 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
               ),
             ],
           ),
-          SizedBox(height: compact ? 5 : 8),
+          SizedBox(height: compact ? 4 : 7),
           Text(
-            'Arrastra la palanca hacia abajo o pulsa el botón usando Fichas para reclutar vaqueros. '
+            'Elige cuántas Fichas tirar a la vez (1, 5, 10 o 100) y jala la palanca. '
             '¡Si sale un vaquero repetido recibes una compensación de Oro!',
             maxLines: compact ? 2 : 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: WesternCartoonTheme.saloonWoodDark,
               fontWeight: FontWeight.w700,
-              fontSize: compact ? 11.5 : 13,
-              height: 1.2,
+              fontSize: compact ? 11 : 12.5,
+              height: 1.18,
             ),
           ),
           if (showInlineOdds) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             _buildOddsStrip(compact: true),
           ],
-          SizedBox(height: compact ? 8 : 12),
+          SizedBox(height: compact ? 6 : 10),
+
+          // Multi-Spin Batch Selector (x1, x5, x10, x100)
+          _buildBatchSpinSelector(compact: compact),
+          SizedBox(height: compact ? 7 : 10),
 
           // Primary Spin Button (`¡JALAR PALANCA!`) — Exclusively powered by Fichas
           WesternPlankButton(
-            label: '¡JALAR PALANCA!',
+            label: _selectedBatchCount == 1
+                ? '¡JALAR PALANCA!'
+                : '¡TIRAR x$_selectedBatchCount!',
             icon: Icons.casino_rounded,
-            trailing: _buildTokenCostBadge(compact: compact),
+            trailing: _buildTokenCostBadge(
+              tokenCost: requiredTokens,
+              affordable: canTrigger,
+              compact: compact,
+            ),
             fillColor: canTrigger
                 ? WesternCartoonTheme.evolvedViolet
                 : WesternCartoonTheme.saloonWoodDark,
             width: double.infinity,
             compact: compact,
             onPressed: canTrigger
-                ? () => _triggerSpin(animateQuickLeverPull: true)
+                ? () => _triggerSpin(
+                    animateQuickLeverPull: true,
+                    overrideBatchCount: _selectedBatchCount,
+                  )
                 : null,
           ),
 
@@ -1359,18 +1385,18 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
               compact: true,
               onPressed: _skipSpinAnimation,
             ),
-          ] else if (!_meta.canAffordSlotSpin) ...<Widget>[
+          ] else if (!canTrigger) ...<Widget>[
             const SizedBox(height: 6),
             Text(
-              'Necesitas ${MetaProgression.slotSpinTokenCost} Ficha de Casino para girar. '
-              '¡Acumula Fichas ilimitadas jugando duelos!',
+              'Necesitas $requiredTokens ${requiredTokens == 1 ? "Ficha" : "Fichas"} '
+              '(tienes ${_meta.casinoTokens}). ¡Gana Fichas ilimitadas en duelos!',
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: WesternCartoonTheme.banditCrimson,
                 fontWeight: FontWeight.w800,
-                fontSize: compact ? 11 : 12,
+                fontSize: compact ? 10.5 : 11.5,
               ),
             ),
           ],
@@ -1379,16 +1405,91 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     );
   }
 
-  Widget _buildTokenCostBadge({required bool compact}) {
-    final cost = MetaProgression.slotSpinTokenCost;
-    final label = cost == 1 ? '1 Ficha' : '$cost Fichas';
+  Widget _buildBatchSpinSelector({required bool compact}) {
+    return Row(
+      children: <Widget>[
+        for (
+          var i = 0;
+          i < SaloonSlotMachineService.supportedBatchCounts.length;
+          i++
+        ) ...<Widget>[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: _buildSingleBatchChip(
+              count: SaloonSlotMachineService.supportedBatchCounts[i],
+              compact: compact,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSingleBatchChip({required int count, required bool compact}) {
+    final selected = _selectedBatchCount == count;
+    final affordable = _meta.canAffordSlotSpins(count);
+
+    return GestureDetector(
+      key: Key('slot_batch_$count'),
+      onTap: _service.isBusy
+          ? null
+          : () {
+              WesternAudioService.instance.playButtonTap();
+              setState(() => _selectedBatchCount = count);
+            },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 110),
+        padding: EdgeInsets.symmetric(vertical: compact ? 5 : 7),
+        decoration: BoxDecoration(
+          color: selected
+              ? WesternCartoonTheme.sheriffGold
+              : (affordable
+                    ? WesternCartoonTheme.saloonWoodDark
+                    : WesternCartoonTheme.saloonWoodDark.withValues(
+                        alpha: 0.52,
+                      )),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected
+                ? WesternCartoonTheme.inkBlack
+                : (affordable
+                      ? WesternCartoonTheme.sheriffGold.withValues(alpha: 0.65)
+                      : WesternCartoonTheme.inkBlack.withValues(alpha: 0.5)),
+            width: selected ? 2.4 : 1.7,
+          ),
+        ),
+        child: Text(
+          'x$count',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: selected
+                ? WesternCartoonTheme.inkBlack
+                : (affordable
+                      ? WesternCartoonTheme.parchmentCream
+                      : WesternCartoonTheme.parchmentAged.withValues(
+                          alpha: 0.65,
+                        )),
+            fontWeight: FontWeight.w900,
+            fontSize: compact ? 12 : 13.5,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTokenCostBadge({
+    required int tokenCost,
+    required bool affordable,
+    required bool compact,
+  }) {
+    final label = tokenCost == 1 ? '1 Ficha' : '$tokenCost Fichas';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: _meta.canSpinWithTokens
+          color: affordable
               ? WesternCartoonTheme.cactusGreen
               : WesternCartoonTheme.sheriffGold,
           width: 1.6,
@@ -1630,7 +1731,14 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           weaponIcon: weaponIcon,
           compact: compact,
         ),
-        if (outcome.isDuplicate && outcome.duplicateReward != null) ...<Widget>[
+        if (outcome.isMultiSpin && outcome.batchSummary != null) ...<Widget>[
+          SizedBox(height: compact ? 6 : 8),
+          _buildMultiSpinSummaryBox(
+            summary: outcome.batchSummary!,
+            compact: compact,
+          ),
+        ] else if (outcome.isDuplicate &&
+            outcome.duplicateReward != null) ...<Widget>[
           SizedBox(height: compact ? 6 : 8),
           _buildDuplicateConversionBox(
             dup: outcome.duplicateReward!,
@@ -1685,7 +1793,14 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                     weaponIcon: weaponIcon,
                     compact: true,
                   ),
-                  if (outcome.isDuplicate &&
+                  if (outcome.isMultiSpin &&
+                      outcome.batchSummary != null) ...<Widget>[
+                    const SizedBox(height: 5),
+                    _buildMultiSpinSummaryBox(
+                      summary: outcome.batchSummary!,
+                      compact: true,
+                    ),
+                  ] else if (outcome.isDuplicate &&
                       outcome.duplicateReward != null) ...<Widget>[
                     const SizedBox(height: 5),
                     _buildDuplicateConversionBox(
@@ -1711,6 +1826,16 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     required Color rarityBg,
     required bool compact,
   }) {
+    final multi = outcome.batchSummary;
+    final String statusText;
+    if (multi != null && multi.isMultiSpin) {
+      statusText = '¡TIRADA x${multi.spinCount} COMPLETADA!';
+    } else {
+      statusText = outcome.isNewUnlock
+          ? '¡NUEVO VAQUERO DESBLOQUEADO!'
+          : 'DUPLICADO CONVERTIDO';
+    }
+
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -1742,9 +1867,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
             border: Border.all(color: WesternCartoonTheme.inkBlack, width: 2.0),
           ),
           child: Text(
-            outcome.isNewUnlock
-                ? '¡NUEVO VAQUERO DESBLOQUEADO!'
-                : 'DUPLICADO CONVERTIDO',
+            statusText,
             style: WesternCartoonTheme.outlinedLabelStyle(
               fontSize: compact ? 11 : 12,
               color: WesternCartoonTheme.parchmentCream,
@@ -1908,6 +2031,105 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
               height: 1.15,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMultiSpinSummaryBox({
+    required SlotBatchSpinSummary summary,
+    required bool compact,
+  }) {
+    final newHeroes = summary.newlyUnlockedCharacters;
+    return Container(
+      padding: EdgeInsets.all(compact ? 7 : 10),
+      decoration: BoxDecoration(
+        color: WesternCartoonTheme.saloonWoodDark.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: WesternCartoonTheme.sheriffGold,
+          width: 2.0,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 4,
+            children: <Widget>[
+              Text(
+                'Nuevos Vaqueros: +${newHeroes.length}',
+                style: TextStyle(
+                  color: WesternCartoonTheme.cactusGreen,
+                  fontWeight: FontWeight.w900,
+                  fontSize: compact ? 11.5 : 12.5,
+                ),
+              ),
+              Text(
+                'Repetidos (${summary.duplicateCount}): +${summary.totalDuplicateGold} Oro',
+                style: TextStyle(
+                  color: WesternCartoonTheme.sheriffGold,
+                  fontWeight: FontWeight.w900,
+                  fontSize: compact ? 11.5 : 12.5,
+                ),
+              ),
+            ],
+          ),
+          if (newHeroes.length > 1) ...<Widget>[
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: <Widget>[
+                  for (final h in newHeroes)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: WesternCartoonTheme.saloonWoodMid,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: SlotMachineOverlay.rarityColor(h.rarity),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: WesternAssetImage(
+                                  assetPath: h.portraitAsset,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              h.name,
+                              style: const TextStyle(
+                                color: WesternCartoonTheme.parchmentCream,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

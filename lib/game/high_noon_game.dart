@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../assets/asset_paths.dart';
+import '../audio/western_audio_service.dart';
+import '../models/achievement_service.dart';
 import '../models/character_model.dart';
 import '../models/game_session_state.dart';
 import '../models/meta_progression.dart';
@@ -34,6 +36,7 @@ abstract final class HighNoonOverlays {
   static const String characterSelect = 'CharacterSelect';
   static const String cantina = 'Cantina';
   static const String slotMachine = 'SlotMachine';
+  static const String achievements = 'Achievements';
   static const String settings = 'Settings';
   static const String hud = 'Hud';
   static const String levelUp = 'LevelUp';
@@ -46,6 +49,7 @@ abstract final class HighNoonOverlays {
     characterSelect,
     cantina,
     slotMachine,
+    achievements,
     settings,
     hud,
     levelUp,
@@ -74,6 +78,7 @@ class HighNoonGame extends FlameGame
     Random? rng,
   }) : _rng = rng ?? Random(1885),
        super(world: gameWorld ?? World(), camera: gameCamera) {
+    WesternAudioService.instance.bindMetaProgression(metaProgression);
     _initializePools();
   }
 
@@ -88,6 +93,10 @@ class HighNoonGame extends FlameGame
   final Random _rng;
   late final SaloonSlotMachineService slotMachineService =
       SaloonSlotMachineService(metaProgression: metaProgression, rng: _rng);
+  late final AchievementService achievementService = AchievementService(
+    metaProgression: metaProgression,
+    sessionState: sessionState,
+  );
 
   CharacterCatalog characterCatalog = CharacterCatalog.fallback();
   WeaponCatalog weaponCatalog = WeaponCatalog.empty();
@@ -214,6 +223,9 @@ class HighNoonGame extends FlameGame
         debugPrint('[HighNoonGame] MetaProgression load fallback: $err');
       }
     }
+    try {
+      await achievementService.load();
+    } catch (_) {}
 
     // Load data catalogs and preload generated spritesheets/projectiles with live progress.
     bootLoadingMessage.value = 'Cargando catálogo de vaqueros...';
@@ -566,6 +578,10 @@ class HighNoonGame extends FlameGame
     final arch = enemy.archetype;
 
     sessionState.recordKill();
+    WesternAudioService.instance.playEnemyDefeated(isBoss: arch.isBoss);
+    if (arch.isBoss) {
+      achievementService.recordBossDefeated();
+    }
     juiceManager.emitEnemyDeathBurst(deathPos, isBoss: arch.isBoss);
 
     final event = EnemyKilledEvent(
@@ -652,6 +668,7 @@ class HighNoonGame extends FlameGame
     pauseEngine();
     _cleanupTransientArenaEntities();
     sessionState.returnToMenu();
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.mainMenu]);
   }
 
@@ -659,15 +676,23 @@ class HighNoonGame extends FlameGame
   void returnToMainMenu() => showMainMenu();
 
   void openCharacterSelect() {
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.characterSelect]);
   }
 
   void openCantina() {
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.cantina]);
   }
 
   void openSlotMachine() {
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.slotMachine]);
+  }
+
+  void openAchievements() {
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
+    _setExclusiveOverlays(const <String>[HighNoonOverlays.achievements]);
   }
 
   void openSettings({bool fromPause = false}) {
@@ -721,6 +746,7 @@ class HighNoonGame extends FlameGame
     sessionState.activePooledEntities.value = pools.totalActiveEntities;
 
     onRunStarted?.call(hero);
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.desertDuel);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.hud]);
     resumeEngine();
   }

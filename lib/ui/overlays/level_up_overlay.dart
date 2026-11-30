@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/weapon_model.dart';
 import '../theme/western_cartoon_theme.dart';
@@ -58,6 +59,7 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
     }
 
     if (selectedIndex != null && selectedIndex < choices.length) {
+      WesternAudioService.instance.playButtonTap(heavyHaptic: true);
       widget.game.selectUpgradeChoice(choices[selectedIndex]);
       return true;
     }
@@ -187,8 +189,13 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
                                                   _pokerCornerPips.length]
                                               .$2,
                                       compact: compact,
-                                      onSelect: () => widget.game
-                                          .selectUpgradeChoice(choices[i]),
+                                      onSelect: () {
+                                        WesternAudioService.instance
+                                            .playButtonTap(heavyHaptic: true);
+                                        widget.game.selectUpgradeChoice(
+                                          choices[i],
+                                        );
+                                      },
                                     ),
                                   ),
                               ],

@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/character_model.dart';
 import '../../models/meta_progression.dart';
@@ -11,11 +12,12 @@ import '../theme/western_cartoon_theme.dart';
 
 /// Per-character Saloon Cantina overlay connected to [MetaProgression] (`SharedPreferences`).
 ///
-/// Each unlocked cowboy maintains:
-/// 1. **Independent Cantina stat progression** (`0..5` levels across all 5 stats).
-/// 2. **Cross-cowboy ability unlocks**: purchase other characters' signature
-///    weapons/abilities with gold so they can appear randomly in Level-Up Poker
-///    cards during runs with this cowboy.
+/// Redesigned with mobile-first responsiveness across Phones, Tablets, and PC:
+/// - Sleek single-row mobile header & side-by-side mobile footer buttons.
+/// - Edge-to-edge horizontally slidable cowboy strip (touch swipe, PC mouse drag,
+///   mouse wheel, and `<`/`>` arrows on wide screens).
+/// - Clean, compact shop cards for independent per-hero upgrades & cross-hero
+///   Poker card unlocks.
 class CantinaOverlay extends StatefulWidget {
   const CantinaOverlay({required this.game, super.key});
 
@@ -50,6 +52,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
   }
 
   void _scrollCowboyStripBy(double delta) {
+    WesternAudioService.instance.playButtonTap();
     if (!_cowboyStripController.hasClients) {
       return;
     }
@@ -119,8 +122,9 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
             final isMultiCol = constraints.maxWidth >= 620;
             final isThreeCol = constraints.maxWidth >= 1060;
             final isTablet = constraints.biggest.shortestSide >= 600;
-            final isShort = constraints.maxHeight < 500;
-            final compact = isShort || constraints.maxWidth < 450;
+            final isNarrow = constraints.maxWidth < 540;
+            final isShort = constraints.maxHeight < 480;
+            final compact = isShort || isNarrow;
 
             return Stack(
               fit: StackFit.expand,
@@ -140,7 +144,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                         colors: <Color>[
                           WesternCartoonTheme.inkBlack.withValues(alpha: 0.84),
                           WesternCartoonTheme.saloonWoodDark.withValues(
-                            alpha: 0.90,
+                            alpha: 0.92,
                           ),
                         ],
                       ),
@@ -150,8 +154,8 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                 SafeArea(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 10 : (isTablet ? 24 : 20),
-                      vertical: compact ? 6 : (isTablet ? 14 : 12),
+                      horizontal: compact ? 8 : (isTablet ? 24 : 20),
+                      vertical: compact ? 5 : (isTablet ? 14 : 12),
                     ),
                     child: Center(
                       child: ConstrainedBox(
@@ -161,12 +165,14 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                             _buildSaloonHeader(
                               activeHero: activeHero,
                               compact: compact,
+                              isNarrow: isNarrow,
                             ),
                             SizedBox(height: compact ? 4 : 8),
                             _buildCowboySelectorStrip(
                               unlockedHeroes: unlockedHeroes,
                               activeHero: activeHero,
                               compact: compact,
+                              isNarrow: isNarrow,
                             ),
                             SizedBox(height: compact ? 4 : 8),
                             Expanded(
@@ -180,7 +186,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                                       bonuses: bonuses,
                                       compact: compact,
                                     ),
-                                    SizedBox(height: compact ? 8 : 12),
+                                    SizedBox(height: compact ? 6 : 12),
                                     _buildSectionBanner(
                                       icon: Icons.military_tech_rounded,
                                       title:
@@ -227,32 +233,11 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                                 ),
                               ),
                             ),
-                            SizedBox(height: compact ? 6 : 10),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 12,
-                              runSpacing: 8,
-                              children: <Widget>[
-                                WesternPlankButton(
-                                  label: 'VOLVER AL SALOON',
-                                  icon: Icons.arrow_back_rounded,
-                                  fillColor: WesternCartoonTheme.saloonWoodDark,
-                                  compact: compact,
-                                  onPressed: widget.game.showMainMenu,
-                                ),
-                                WesternPlankButton(
-                                  label: 'SALIR AL DUELO',
-                                  icon: Icons.play_arrow_rounded,
-                                  fillColor: WesternCartoonTheme.cactusGreen,
-                                  compact: compact,
-                                  onPressed: () async {
-                                    await meta.selectCharacter(_activeCharId);
-                                    widget.game.startRun(
-                                      characterId: _activeCharId,
-                                    );
-                                  },
-                                ),
-                              ],
+                            SizedBox(height: compact ? 5 : 10),
+                            _buildBottomFooter(
+                              meta: meta,
+                              compact: compact,
+                              isNarrow: isNarrow,
                             ),
                           ],
                         ),
@@ -271,82 +256,126 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
   Widget _buildSaloonHeader({
     required CharacterModel activeHero,
     required bool compact,
+    required bool isNarrow,
   }) {
+    final meta = widget.game.metaProgression;
+    if (isNarrow) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: WesternCartoonTheme.saloonPanelDecoration(borderRadius: 14),
+        child: Row(
+          children: <Widget>[
+            const Icon(
+              Icons.local_bar_rounded,
+              color: WesternCartoonTheme.sheriffGold,
+              size: 19,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'LA CANTINA DEL SALOON',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: WesternCartoonTheme.outlinedDisplayStyle(fontSize: 15),
+              ),
+            ),
+            const SizedBox(width: 6),
+            WesternGoldBadge(gold: meta.totalGold, compact: true),
+            const SizedBox(width: 5),
+            WesternStatPill(
+              assetIcon: AssetPaths.iconCasinoToken,
+              value: '${meta.casinoTokens}',
+              accentColor: WesternCartoonTheme.sheriffGold,
+              compact: true,
+            ),
+            const SizedBox(width: 5),
+            GestureDetector(
+              onTap: () {
+                WesternAudioService.instance.playButtonTap();
+                widget.game.openSlotMachine();
+              },
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: WesternCartoonTheme.evolvedViolet,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: WesternCartoonTheme.inkBlack,
+                    width: 2.0,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.casino_rounded,
+                  size: 17,
+                  color: WesternCartoonTheme.parchmentCream,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 12 : 18,
-        vertical: compact ? 8 : 11,
+        vertical: compact ? 7 : 11,
       ),
       decoration: WesternCartoonTheme.saloonPanelDecoration(borderRadius: 18),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 10,
-        runSpacing: 6,
+      child: Row(
         children: <Widget>[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                Icons.local_bar_rounded,
-                color: WesternCartoonTheme.sheriffGold,
-                size: compact ? 22 : 28,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      'LA CANTINA DEL SALOON',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: WesternCartoonTheme.outlinedDisplayStyle(
-                        fontSize: compact ? 18 : 26,
-                      ),
-                    ),
-                    if (!compact)
-                      Text(
-                        'Barra privada de ${activeHero.name} • Mejoras y baraja independientes por vaquero.',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: WesternCartoonTheme.parchmentAged,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                  ],
+          Icon(
+            Icons.local_bar_rounded,
+            color: WesternCartoonTheme.sheriffGold,
+            size: compact ? 22 : 28,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'LA CANTINA DEL SALOON',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WesternCartoonTheme.outlinedDisplayStyle(
+                    fontSize: compact ? 18 : 26,
+                  ),
                 ),
-              ),
-            ],
+                if (!compact)
+                  Text(
+                    'Barra privada de ${activeHero.name} • Mejoras y baraja independientes por vaquero.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: WesternCartoonTheme.parchmentAged,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              WesternPlankButton(
-                label: 'TRAGAPERRAS',
-                icon: Icons.casino_rounded,
-                fillColor: WesternCartoonTheme.evolvedViolet,
-                compact: true,
-                onPressed: widget.game.openSlotMachine,
-              ),
-              WesternStatPill(
-                assetIcon: AssetPaths.iconCasinoToken,
-                value: '${widget.game.metaProgression.casinoTokens} Fichas',
-                accentColor: WesternCartoonTheme.sheriffGold,
-                compact: compact,
-              ),
-              WesternGoldBadge(
-                gold: widget.game.metaProgression.totalGold,
-                compact: compact,
-              ),
-            ],
+          const SizedBox(width: 8),
+          WesternPlankButton(
+            label: 'TRAGAPERRAS',
+            icon: Icons.casino_rounded,
+            fillColor: WesternCartoonTheme.evolvedViolet,
+            compact: true,
+            onPressed: widget.game.openSlotMachine,
           ),
+          const SizedBox(width: 8),
+          WesternStatPill(
+            assetIcon: AssetPaths.iconCasinoToken,
+            value: '${meta.casinoTokens} Fichas',
+            accentColor: WesternCartoonTheme.sheriffGold,
+            compact: compact,
+          ),
+          const SizedBox(width: 8),
+          WesternGoldBadge(gold: meta.totalGold, compact: compact),
         ],
       ),
     );
@@ -356,28 +385,30 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     required List<CharacterModel> unlockedHeroes,
     required CharacterModel activeHero,
     required bool compact,
+    required bool isNarrow,
   }) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 12,
-        vertical: compact ? 6 : 8,
+        horizontal: compact ? 7 : 12,
+        vertical: compact ? 5 : 8,
       ),
       decoration: WesternCartoonTheme.saloonPanelDecoration(borderRadius: 14),
       child: Row(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Text(
-              'VAQUERO:',
-              style: TextStyle(
-                color: WesternCartoonTheme.sheriffGold,
-                fontWeight: FontWeight.w900,
-                fontSize: compact ? 11 : 12,
-                letterSpacing: 0.5,
+          if (!isNarrow)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                'VAQUERO:',
+                style: TextStyle(
+                  color: WesternCartoonTheme.sheriffGold,
+                  fontWeight: FontWeight.w900,
+                  fontSize: compact ? 11 : 12,
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
-          ),
           Expanded(
             child: Listener(
               onPointerSignal: (event) {
@@ -413,7 +444,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                     children: <Widget>[
                       for (final hero in unlockedHeroes)
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.only(right: 7),
                           child: _buildCowboyTabChip(
                             hero: hero,
                             selected: hero.id == activeHero.id,
@@ -426,7 +457,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
               ),
             ),
           ),
-          if (unlockedHeroes.length > 1) ...<Widget>[
+          if (!isNarrow && unlockedHeroes.length > 1) ...<Widget>[
             const SizedBox(width: 4),
             _CantinaStripArrow(
               icon: Icons.chevron_left_rounded,
@@ -453,9 +484,8 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     final portraitPath = AssetPaths.portraitForCharacter(hero.id);
     return GestureDetector(
       onTap: () {
-        setState(() {
-          _activeCharId = hero.id;
-        });
+        WesternAudioService.instance.playButtonTap();
+        setState(() => _activeCharId = hero.id);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
@@ -504,6 +534,64 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     );
   }
 
+  Widget _buildBonusesSummaryStrip({
+    required CharacterModel activeHero,
+    required CantinaStatBonuses bonuses,
+    required bool compact,
+  }) {
+    final unlockedExtraCards = widget.game.metaProgression
+        .unlockedCrossWeaponsFor(activeHero.id)
+        .where((w) => w != activeHero.startingWeaponId)
+        .length;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 14,
+        vertical: compact ? 5 : 8,
+      ),
+      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 12),
+      child: Wrap(
+        alignment: WrapAlignment.spaceEvenly,
+        spacing: compact ? 6 : 10,
+        runSpacing: 4,
+        children: <Widget>[
+          _BonusPillText(
+            label: 'Daño',
+            value: '+${(bonuses.damageMultiplierBonus * 100).round()}%',
+            compact: compact,
+          ),
+          _BonusPillText(
+            label: 'Vida',
+            value: '+${bonuses.flatMaxHpBonus.round()}',
+            compact: compact,
+          ),
+          _BonusPillText(
+            label: 'Vel',
+            value: '+${(bonuses.moveSpeedMultiplierBonus * 100).round()}%',
+            compact: compact,
+          ),
+          _BonusPillText(
+            label: 'Imán',
+            value: '+${(bonuses.magnetMultiplierBonus * 100).round()}%',
+            compact: compact,
+          ),
+          _BonusPillText(
+            label: 'Oro',
+            value: '+${(bonuses.goldMultiplierBonus * 100).round()}%',
+            compact: compact,
+          ),
+          _BonusPillText(
+            label: 'Cartas',
+            value:
+                '$unlockedExtraCards/${CantinaCrossWeaponOffer.all.length - 1}',
+            compact: compact,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSectionBanner({
     required IconData icon,
     required String title,
@@ -522,7 +610,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
           Icon(
             icon,
             color: WesternCartoonTheme.sheriffGold,
-            size: compact ? 18 : 20,
+            size: compact ? 17 : 20,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -538,7 +626,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                     color: WesternCartoonTheme.sheriffGold,
                     fontWeight: FontWeight.w900,
                     fontSize: compact ? 11.5 : 13,
-                    letterSpacing: 0.4,
+                    letterSpacing: 0.3,
                   ),
                 ),
                 if (!compact)
@@ -560,58 +648,6 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     );
   }
 
-  Widget _buildBonusesSummaryStrip({
-    required CharacterModel activeHero,
-    required CantinaStatBonuses bonuses,
-    required bool compact,
-  }) {
-    final unlockedExtraCards = widget.game.metaProgression
-        .unlockedCrossWeaponsFor(activeHero.id)
-        .where((w) => w != activeHero.startingWeaponId)
-        .length;
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 14,
-        vertical: compact ? 5 : 8,
-      ),
-      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 12),
-      child: Wrap(
-        alignment: WrapAlignment.spaceEvenly,
-        spacing: 8,
-        runSpacing: 4,
-        children: <Widget>[
-          _BonusPillText(
-            label: 'Daño',
-            value: '+${(bonuses.damageMultiplierBonus * 100).round()}%',
-          ),
-          _BonusPillText(
-            label: 'Vida Máx',
-            value: '+${bonuses.flatMaxHpBonus.round()}',
-          ),
-          _BonusPillText(
-            label: 'Velocidad',
-            value: '+${(bonuses.moveSpeedMultiplierBonus * 100).round()}%',
-          ),
-          _BonusPillText(
-            label: 'Imán',
-            value: '+${(bonuses.magnetMultiplierBonus * 100).round()}%',
-          ),
-          _BonusPillText(
-            label: 'Oro',
-            value: '+${(bonuses.goldMultiplierBonus * 100).round()}%',
-          ),
-          _BonusPillText(
-            label: 'Cartas Extra',
-            value:
-                '$unlockedExtraCards/${CantinaCrossWeaponOffer.all.length - 1}',
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildMultiColumnStatShelf({
     required String characterId,
     required int columns,
@@ -620,7 +656,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     const upgrades = CantinaUpgradeType.values;
     return LayoutBuilder(
       builder: (context, inner) {
-        final spacing = 14.0;
+        const spacing = 12.0;
         final cardW =
             ((inner.maxWidth - spacing * (columns - 1)) / columns).clamp(
               220.0,
@@ -628,7 +664,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
             );
         return Wrap(
           spacing: spacing,
-          runSpacing: 12,
+          runSpacing: 10,
           alignment: WrapAlignment.center,
           children: <Widget>[
             for (final upgrade in upgrades)
@@ -655,7 +691,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
       children: <Widget>[
         for (final upgrade in CantinaUpgradeType.values)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: _buildUpgradeCard(
               upgrade,
               characterId: characterId,
@@ -681,30 +717,29 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     );
 
     return Container(
-      padding: EdgeInsets.all(compact ? 10 : 14),
-      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 16),
+      padding: EdgeInsets.all(compact ? 9 : 13),
+      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 15),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Container(
-                width: compact ? 46 : 56,
-                height: compact ? 46 : 56,
-                padding: const EdgeInsets.all(5),
+                width: compact ? 40 : 52,
+                height: compact ? 40 : 52,
+                padding: const EdgeInsets.all(4.5),
                 decoration: BoxDecoration(
                   color: WesternCartoonTheme.saloonWoodDark,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(11),
                   border: Border.all(
                     color: WesternCartoonTheme.inkBlack,
-                    width: 2.6,
+                    width: 2.4,
                   ),
                 ),
                 child: WesternAssetImage(assetPath: _iconForUpgrade(upgrade)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,10 +754,11 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                             style: TextStyle(
                               color: WesternCartoonTheme.inkBlack,
                               fontWeight: FontWeight.w900,
-                              fontSize: compact ? 15 : 17,
+                              fontSize: compact ? 14 : 16.5,
                             ),
                           ),
                         ),
+                        const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 7,
@@ -735,7 +771,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                               color: WesternCartoonTheme.inkBlack,
-                              width: 1.6,
+                              width: 1.5,
                             ),
                           ),
                           child: Text(
@@ -745,7 +781,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                                   ? WesternCartoonTheme.inkBlack
                                   : WesternCartoonTheme.sheriffGold,
                               fontWeight: FontWeight.w900,
-                              fontSize: 11,
+                              fontSize: 10.5,
                             ),
                           ),
                         ),
@@ -754,12 +790,12 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                     const SizedBox(height: 2),
                     Text(
                       upgrade.description,
-                      maxLines: 2,
+                      maxLines: compact ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WesternCartoonTheme.saloonWoodDark,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                        fontSize: compact ? 11 : 12,
                       ),
                     ),
                   ],
@@ -767,17 +803,16 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
               ),
             ],
           ),
-          SizedBox(height: compact ? 8 : 10),
+          SizedBox(height: compact ? 6 : 9),
 
-          // Level Pips (0..5) + Accumulated Bonus Badge
           Row(
             children: <Widget>[
               for (var i = 0; i < upgrade.maxLevel; i++)
                 Padding(
-                  padding: const EdgeInsets.only(right: 5),
+                  padding: const EdgeInsets.only(right: 4),
                   child: Container(
-                    width: compact ? 18 : 22,
-                    height: compact ? 10 : 12,
+                    width: compact ? 16 : 21,
+                    height: compact ? 9 : 11,
                     decoration: BoxDecoration(
                       color: i < level
                           ? WesternCartoonTheme.sheriffGold
@@ -787,7 +822,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: WesternCartoonTheme.inkBlack,
-                        width: 1.8,
+                        width: 1.6,
                       ),
                     ),
                   ),
@@ -799,16 +834,16 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                   textAlign: TextAlign.right,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: WesternCartoonTheme.cactusGreen,
                     fontWeight: FontWeight.w900,
-                    fontSize: 12,
+                    fontSize: compact ? 11 : 12,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: compact ? 8 : 10),
+          SizedBox(height: compact ? 6 : 9),
 
           if (maxed)
             const WesternPlankButton(
@@ -829,11 +864,20 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                   : WesternCartoonTheme.saloonWoodDark,
               width: double.infinity,
               compact: true,
+              fontSize: compact ? 13 : 14.5,
+              padding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+                  : null,
               onPressed: canAfford
-                  ? () => meta.upgradeCantinaStat(
-                      upgrade,
-                      characterId: characterId,
-                    )
+                  ? () async {
+                      final ok = await meta.upgradeCantinaStat(
+                        upgrade,
+                        characterId: characterId,
+                      );
+                      if (ok) {
+                        WesternAudioService.instance.playCantinaPurchase();
+                      }
+                    }
                   : null,
             ),
         ],
@@ -849,7 +893,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
   }) {
     return LayoutBuilder(
       builder: (context, inner) {
-        final spacing = 14.0;
+        const spacing = 12.0;
         final cardW =
             ((inner.maxWidth - spacing * (columns - 1)) / columns).clamp(
               220.0,
@@ -857,7 +901,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
             );
         return Wrap(
           spacing: spacing,
-          runSpacing: 12,
+          runSpacing: 10,
           alignment: WrapAlignment.center,
           children: <Widget>[
             for (final offer in offers)
@@ -885,7 +929,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
       children: <Widget>[
         for (final offer in offers)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: _buildCrossWeaponCard(
               activeHero: activeHero,
               offer: offer,
@@ -914,74 +958,81 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     );
 
     return Container(
-      padding: EdgeInsets.all(compact ? 10 : 14),
-      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 16),
+      padding: EdgeInsets.all(compact ? 9 : 13),
+      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 15),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Container(
-                width: compact ? 46 : 54,
-                height: compact ? 46 : 54,
-                padding: const EdgeInsets.all(5),
+                width: compact ? 40 : 52,
+                height: compact ? 40 : 52,
+                padding: const EdgeInsets.all(4.5),
                 decoration: BoxDecoration(
                   color: WesternCartoonTheme.saloonWoodDark,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(11),
                   border: Border.all(
                     color: WesternCartoonTheme.inkBlack,
-                    width: 2.6,
+                    width: 2.4,
                   ),
                 ),
                 child: WesternAssetImage(assetPath: offer.iconAsset),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      offer.weaponName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: WesternCartoonTheme.inkBlack,
-                        fontWeight: FontWeight.w900,
-                        fontSize: compact ? 14.5 : 16.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: WesternCartoonTheme.saloonWoodDark,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        'De ${offer.ownerCharacterName}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: WesternCartoonTheme.sheriffGold,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 10.5,
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            offer.weaponName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: WesternCartoonTheme.inkBlack,
+                              fontWeight: FontWeight.w900,
+                              fontSize: compact ? 13.5 : 16,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: WesternCartoonTheme.saloonWoodDark,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'De ${offer.ownerCharacterName}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: WesternCartoonTheme.sheriffGold,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       offer.description,
-                      maxLines: 2,
+                      maxLines: compact ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: WesternCartoonTheme.saloonWoodDark,
                         fontWeight: FontWeight.w700,
-                        fontSize: 11.5,
+                        fontSize: compact ? 11 : 11.5,
                       ),
                     ),
                   ],
@@ -989,7 +1040,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
               ),
             ],
           ),
-          SizedBox(height: compact ? 8 : 10),
+          SizedBox(height: compact ? 6 : 9),
           if (unlocked)
             const WesternPlankButton(
               label: 'EN BARAJA DE CARTAS',
@@ -1009,25 +1060,103 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                   : WesternCartoonTheme.saloonWoodDark,
               width: double.infinity,
               compact: true,
+              fontSize: compact ? 12.5 : 14,
+              padding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+                  : null,
               onPressed: canAfford
-                  ? () => meta.unlockCrossWeapon(
-                      characterId: activeHero.id,
-                      weaponId: offer.weaponId,
-                      nativeStarterWeaponId: activeHero.startingWeaponId,
-                    )
+                  ? () async {
+                      final ok = await meta.unlockCrossWeapon(
+                        characterId: activeHero.id,
+                        weaponId: offer.weaponId,
+                        nativeStarterWeaponId: activeHero.startingWeaponId,
+                      );
+                      if (ok) {
+                        WesternAudioService.instance.playCantinaPurchase();
+                      }
+                    }
                   : null,
             ),
         ],
       ),
     );
   }
+
+  Widget _buildBottomFooter({
+    required MetaProgression meta,
+    required bool compact,
+    required bool isNarrow,
+  }) {
+    if (isNarrow) {
+      return Row(
+        children: <Widget>[
+          Expanded(
+            child: WesternPlankButton(
+              label: 'VOLVER AL SALOON',
+              icon: Icons.arrow_back_rounded,
+              fillColor: WesternCartoonTheme.saloonWoodDark,
+              compact: true,
+              fontSize: 12,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              onPressed: widget.game.showMainMenu,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: WesternPlankButton(
+              label: 'SALIR AL DUELO',
+              icon: Icons.play_arrow_rounded,
+              fillColor: WesternCartoonTheme.cactusGreen,
+              compact: true,
+              fontSize: 12,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              onPressed: () async {
+                await meta.selectCharacter(_activeCharId);
+                widget.game.startRun(characterId: _activeCharId);
+              },
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 12,
+      runSpacing: 8,
+      children: <Widget>[
+        WesternPlankButton(
+          label: 'VOLVER AL SALOON',
+          icon: Icons.arrow_back_rounded,
+          fillColor: WesternCartoonTheme.saloonWoodDark,
+          compact: compact,
+          onPressed: widget.game.showMainMenu,
+        ),
+        WesternPlankButton(
+          label: 'SALIR AL DUELO',
+          icon: Icons.play_arrow_rounded,
+          fillColor: WesternCartoonTheme.cactusGreen,
+          compact: compact,
+          onPressed: () async {
+            await meta.selectCharacter(_activeCharId);
+            widget.game.startRun(characterId: _activeCharId);
+          },
+        ),
+      ],
+    );
+  }
 }
 
 class _BonusPillText extends StatelessWidget {
-  const _BonusPillText({required this.label, required this.value});
+  const _BonusPillText({
+    required this.label,
+    required this.value,
+    required this.compact,
+  });
 
   final String label;
   final String value;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -1036,18 +1165,18 @@ class _BonusPillText extends StatelessWidget {
       children: <Widget>[
         Text(
           '$label: ',
-          style: const TextStyle(
+          style: TextStyle(
             color: WesternCartoonTheme.saloonWoodDark,
             fontWeight: FontWeight.w800,
-            fontSize: 12,
+            fontSize: compact ? 11 : 12,
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: WesternCartoonTheme.inkBlack,
             fontWeight: FontWeight.w900,
-            fontSize: 12.5,
+            fontSize: compact ? 11.5 : 12.5,
           ),
         ),
       ],

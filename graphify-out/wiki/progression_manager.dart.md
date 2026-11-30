@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **progression_manager.dart** (49 connections) — `lib/game/managers/progression_manager.dart`
+- **progression_manager.dart** (50 connections) — `lib/game/managers/progression_manager.dart`
 - **../components/floating_text_component.dart** (4 connections)
 - **../components/pickup_component.dart** (2 connections)
 - **advanceQueuedLevelUpIfAny** (1 connections) — `lib/game/managers/progression_manager.dart`
@@ -33,17 +33,18 @@
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (7 shared connections)
+- [wave_director.dart](wave_director.dart.md) (5 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 53 (100%)
+- EXTRACTED: 54 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
+import '../../audio/western_audio_service.dart';
 import '../../ui/theme/western_cartoon_theme.dart';
 import '../high_noon_game.dart';
 
@@ -194,6 +195,7 @@ class JuiceManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   void emitHitSparks(Vector2 hitPos, {bool isCrit = false}) {
+    WesternAudioService.instance.playEnemyImpact(isCrit: isCrit);
     final count = isCrit ? 6 : 3;
     for (var i = 0; i < count; i++) {
       final angle = _rng.nextDouble() * pi * 2.0;
@@ -222,6 +224,7 @@ class JuiceManager extends Component with HasGameReference<HighNoonGame> {
     double radius = 80.0,
     bool isHeavy = false,
   }) {
+    WesternAudioService.instance.playExplosion(heavy: isHeavy);
     triggerScreenShake(
       intensity: isHeavy ? 12.5 : 7.5,
       duration: isHeavy ? 0.34 : 0.22,

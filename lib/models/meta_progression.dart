@@ -550,6 +550,9 @@ class MetaProgression extends ChangeNotifier {
   bool get canSpinWithTokens => _casinoTokens >= slotSpinTokenCost;
   bool get canAffordSlotSpin => canSpinWithTokens;
 
+  bool canAffordSlotSpins(int spinCount) =>
+      spinCount >= 1 && _casinoTokens >= (spinCount * slotSpinTokenCost);
+
   String get formattedBestTime {
     final totalSecs = _bestSurvivalSeconds.floor();
     final mins = (totalSecs ~/ 60).toString().padLeft(2, '0');
@@ -785,17 +788,34 @@ class MetaProgression extends ChangeNotifier {
   // Saloon Slot Machine Unlocks, Unlimited Casino Tokens & Gold Duplicates
   // ---------------------------------------------------------------------------
 
-  /// Deducts [slotSpinTokenCost] (`1 Ficha`) for one Saloon Slot Machine spin.
+  /// Deducts [slotSpinTokenCost] (`1 Ficha`) per spin for [spinCount] pulls.
   /// Gold is **never** accepted by the Slot Machine.
-  Future<bool> payForSlotSpin() async {
-    if (!canSpinWithTokens) {
+  Future<bool> payForSlotSpin({int spinCount = 1}) async {
+    if (!canAffordSlotSpins(spinCount)) {
       return false;
     }
-    _casinoTokens -= slotSpinTokenCost;
-    _totalSlotSpins += 1;
+    _casinoTokens -= spinCount * slotSpinTokenCost;
+    _totalSlotSpins += spinCount;
     await _persistCore();
     notifyListeners();
     return true;
+  }
+
+  /// Atomically commits newly unlocked characters and duplicate gold rewards
+  /// from a batch (`1`, `5`, `10`, or `100`) of Slot Machine spins.
+  Future<void> commitSlotBatchRewards({
+    required Iterable<String> newlyUnlockedIds,
+    required int totalDuplicateGold,
+  }) async {
+    for (final charId in newlyUnlockedIds) {
+      _unlockedCharacterIds.add(charId);
+      _ensureCharStatMap(charId);
+    }
+    if (totalDuplicateGold > 0) {
+      _totalGold += totalDuplicateGold;
+    }
+    await _persistCore();
+    notifyListeners();
   }
 
   /// Persists a newly won character from the Saloon Slot Machine (zero direct

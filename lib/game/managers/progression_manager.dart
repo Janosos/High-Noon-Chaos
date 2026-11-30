@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flame/components.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../models/enemy_model.dart';
 import '../../models/game_session_state.dart';
 import '../../models/weapon_model.dart';
@@ -255,9 +256,11 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
 
     switch (kind) {
       case PickupKind.xpStar:
+        WesternAudioService.instance.playXpCollected();
         collectXp(rawAmount);
 
       case PickupKind.goldCoin:
+        WesternAudioService.instance.playCoinCollected();
         final awarded = game.awardRunGold(rawAmount);
         game.juiceManager.emitHitSparks(collectPos, isCrit: true);
         if (awarded >= 10) {
@@ -269,6 +272,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         }
 
       case PickupKind.casinoToken:
+        WesternAudioService.instance.playTokenCollected();
         final awardedTokens = game.awardRunTokens(rawAmount);
         game.juiceManager.emitCelebrationBurst(collectPos);
         game.spawnFloatingLabel(
@@ -313,6 +317,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       return;
     }
     _pendingLevelUps -= 1;
+    WesternAudioService.instance.playLevelUpDraft();
     final choices = generateUpgradeChoices(maxCards: 3);
     game.presentLevelUp(choices, isBossChest: false);
   }
@@ -336,6 +341,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         baseWeaponId: recipe.baseWeaponId,
         evolvedWeaponId: recipe.evolvedWeaponId,
       );
+      game.achievementService.recordWeaponEvolved();
       bannerLabel = '¡${evolvedDef?.name.toUpperCase() ?? "EVOLUCIÓN"}!';
     } else {
       final upgradedName = _grantInstantOwnedUpgrade();
@@ -343,6 +349,8 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
           ? '¡COFRE: $upgradedName!'
           : '¡BOTÍN DE JEFE!';
     }
+
+    WesternAudioService.instance.playEvolutionOrChestFanfare();
 
     // Festive boss gold, guaranteed Saloon Casino Token, & healing.
     final goldAwarded = game.awardRunGold(65);
@@ -406,6 +414,12 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       game.juiceManager.emitCelebrationBurst(heroPos);
     } else {
       game.weaponManager.applyUpgradeChoice(choice);
+      if (choice.isEvolution) {
+        game.achievementService.recordWeaponEvolved();
+        WesternAudioService.instance.playEvolutionOrChestFanfare();
+      } else {
+        WesternAudioService.instance.playButtonTap();
+      }
       game.juiceManager.emitCelebrationBurst(
         heroPos,
         isEvolutionOrChest: choice.isEvolution,

@@ -36,7 +36,7 @@
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
 - [AssetPaths](AssetPaths.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)

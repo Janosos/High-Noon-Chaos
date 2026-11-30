@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../audio/western_audio_service.dart';
 import 'character_model.dart';
 import 'meta_progression.dart';
 
@@ -29,7 +30,24 @@ enum SlotReelSymbol {
   final String label;
 }
 
-/// Complete resolved outcome of a Saloon Slot Machine pull.
+/// Aggregated summary of a multi-spin batch (`x1`, `x5`, `x10`, `x100`).
+class SlotBatchSpinSummary {
+  const SlotBatchSpinSummary({
+    required this.spinCount,
+    required this.newlyUnlockedCharacters,
+    required this.duplicateCount,
+    required this.totalDuplicateGold,
+  });
+
+  final int spinCount;
+  final List<CharacterModel> newlyUnlockedCharacters;
+  final int duplicateCount;
+  final int totalDuplicateGold;
+
+  bool get isMultiSpin => spinCount > 1;
+}
+
+/// Complete resolved outcome of a Saloon Slot Machine pull (single or multi-spin).
 class SlotSpinOutcome {
   const SlotSpinOutcome({
     required this.character,
@@ -38,6 +56,7 @@ class SlotSpinOutcome {
     required this.isNewUnlock,
     required this.hasDramaticAnticipation,
     this.duplicateReward,
+    this.batchSummary,
   });
 
   final CharacterModel character;
@@ -46,8 +65,10 @@ class SlotSpinOutcome {
   final bool isNewUnlock;
   final bool hasDramaticAnticipation;
   final DuplicateSlotReward? duplicateReward;
+  final SlotBatchSpinSummary? batchSummary;
 
   bool get isDuplicate => !isNewUnlock;
+  bool get isMultiSpin => batchSummary != null && batchSummary!.isMultiSpin;
 }
 
 /// Service managing weighted rarity rolls, locked-cowboy prioritization,
@@ -126,9 +147,13 @@ class SaloonSlotMachineService extends ChangeNotifier {
     }
   }
 
+  /// Supported batch pull counts (`1`, `5`, `10`, `100` Fichas).
+  static const List<int> supportedBatchCounts = <int>[1, 5, 10, 100];
+
   /// Transitions into `SlotSpinState.pullingLever` if idle and affordable.
-  bool beginLeverPull() {
-    if (_state != SlotSpinState.idle || !metaProgression.canAffordSlotSpin) {
+  bool beginLeverPull({int spinCount = 1}) {
+    if (_state != SlotSpinState.idle ||
+        !metaProgression.canAffordSlotSpins(spinCount)) {
       return false;
     }
     _stoppedReelCount = 0;
@@ -136,58 +161,121 @@ class SaloonSlotMachineService extends ChangeNotifier {
     return true;
   }
 
-  /// Cancels an unconfirmed lever pull back to `idle` without charging gold/tokens.
+  /// Cancels an unconfirmed lever pull back to `idle` without charging tokens.
   void cancelLeverPull() {
     if (_state == SlotSpinState.pullingLever) {
       _setState(SlotSpinState.idle);
     }
   }
 
-  /// Charges the spin cost (`1 Ficha` — never gold), computes the weighted
-  /// outcome (unlocking the rolled cowboy if locked, or awarding **gold-only**
-  /// compensation if repeated), persists immediately in `SharedPreferences`,
-  /// and enters `SlotSpinState.spinning`.
-  Future<SlotSpinOutcome?> startSpin(CharacterCatalog catalog) async {
+  /// Single-spin convenience wrapper around [startMultiSpin].
+  Future<SlotSpinOutcome?> startSpin(CharacterCatalog catalog) =>
+      startMultiSpin(catalog, spinCount: 1);
+
+  /// Charges `spinCount` Fichas (`1`, `5`, `10`, or `100`), executes all
+  /// weighted rolls, unlocks new characters, awards gold-only compensation for
+  /// repeated pulls, persists atomically in `SharedPreferences`, and enters
+  /// `SlotSpinState.spinning` showcasing the best pull of the batch.
+  Future<SlotSpinOutcome?> startMultiSpin(
+    CharacterCatalog catalog, {
+    int spinCount = 1,
+  }) async {
+    if (spinCount < 1) {
+      return null;
+    }
     if (_state != SlotSpinState.idle && _state != SlotSpinState.pullingLever) {
       return null;
     }
-    final paid = await metaProgression.payForSlotSpin();
+    final paid = await metaProgression.payForSlotSpin(spinCount: spinCount);
     if (!paid) {
       _setState(SlotSpinState.idle);
       return null;
     }
 
-    final rolledRarity = rollWeightedRarity();
-    final tierCandidates = catalog
-        .byRarity(rolledRarity)
-        .where((c) => !c.isUnlockedByDefault)
-        .toList(growable: false);
+    WesternAudioService.instance.playSlotLeverPull();
 
-    final effectivePool = tierCandidates.isNotEmpty
-        ? tierCandidates
-        : catalog.slotMachinePool;
+    final workingUnlocked = <String>{...metaProgression.unlockedCharacterIds};
+    final newlyUnlockedChars = <CharacterModel>[];
+    final newlyUnlockedIds = <String>[];
+    var duplicateCount = 0;
+    var totalDuplicateGold = 0;
 
-    final chosen = effectivePool[_rng.nextInt(effectivePool.length)];
-    final bool isNewUnlock;
-    DuplicateSlotReward? duplicateReward;
+    CharacterModel? bestHero;
+    var bestIsNewUnlock = false;
+    DuplicateSlotReward? bestDupReward;
 
-    if (!metaProgression.isCharacterUnlocked(chosen.id)) {
-      isNewUnlock = true;
-      await metaProgression.unlockCharacterFromSlot(chosen.id);
-    } else {
-      isNewUnlock = false;
-      duplicateReward = await metaProgression.grantDuplicateSlotReward(chosen);
+    for (var i = 0; i < spinCount; i++) {
+      final rolledRarity = rollWeightedRarity();
+      final tierCandidates = catalog
+          .byRarity(rolledRarity)
+          .where((c) => !c.isUnlockedByDefault)
+          .toList(growable: false);
+      final effectivePool = tierCandidates.isNotEmpty
+          ? tierCandidates
+          : catalog.slotMachinePool;
+
+      final chosen = effectivePool[_rng.nextInt(effectivePool.length)];
+      final bool isNew = !workingUnlocked.contains(chosen.id);
+      DuplicateSlotReward? dupReward;
+
+      if (isNew) {
+        workingUnlocked.add(chosen.id);
+        newlyUnlockedIds.add(chosen.id);
+        newlyUnlockedChars.add(chosen);
+      } else {
+        duplicateCount += 1;
+        final gold = chosen.rarity.duplicateGoldReward;
+        totalDuplicateGold += gold;
+        dupReward = DuplicateSlotReward(goldAwarded: gold);
+      }
+
+      if (bestHero == null) {
+        bestHero = chosen;
+        bestIsNewUnlock = isNew;
+        bestDupReward = dupReward;
+      } else {
+        // Prefer newly unlocked characters first, then higher rarity!
+        final betterNew = isNew && !bestIsNewUnlock;
+        final sameNewHigherRarity =
+            (isNew == bestIsNewUnlock) &&
+            (chosen.rarity.index > bestHero.rarity.index);
+        if (betterNew || sameNewHigherRarity) {
+          bestHero = chosen;
+          bestIsNewUnlock = isNew;
+          bestDupReward = dupReward;
+        }
+      }
     }
 
+    await metaProgression.commitSlotBatchRewards(
+      newlyUnlockedIds: newlyUnlockedIds,
+      totalDuplicateGold: totalDuplicateGold,
+    );
+
+    final showcaseHero = bestHero!;
+    final summary = SlotBatchSpinSummary(
+      spinCount: spinCount,
+      newlyUnlockedCharacters: List<CharacterModel>.unmodifiable(
+        newlyUnlockedChars,
+      ),
+      duplicateCount: duplicateCount,
+      totalDuplicateGold: totalDuplicateGold,
+    );
+
     final outcome = SlotSpinOutcome(
-      character: chosen,
-      rarity: chosen.rarity,
-      reelSymbols: symbolsForRarity(chosen.rarity),
-      isNewUnlock: isNewUnlock,
+      character: showcaseHero,
+      rarity: showcaseHero.rarity,
+      reelSymbols: symbolsForRarity(showcaseHero.rarity),
+      isNewUnlock: bestIsNewUnlock,
       hasDramaticAnticipation:
-          chosen.rarity == CharacterRarity.epic ||
-          chosen.rarity == CharacterRarity.legendary,
-      duplicateReward: duplicateReward,
+          showcaseHero.rarity == CharacterRarity.epic ||
+          showcaseHero.rarity == CharacterRarity.legendary,
+      duplicateReward: spinCount == 1
+          ? bestDupReward
+          : (totalDuplicateGold > 0
+                ? DuplicateSlotReward(goldAwarded: totalDuplicateGold)
+                : null),
+      batchSummary: summary,
     );
 
     _lastOutcome = outcome;
@@ -212,6 +300,7 @@ class SaloonSlotMachineService extends ChangeNotifier {
     final nextCount = max(_stoppedReelCount, reelIndex + 1).clamp(0, 3);
     if (nextCount != _stoppedReelCount) {
       _stoppedReelCount = nextCount;
+      WesternAudioService.instance.playSlotReelLocked();
       notifyListeners();
     }
   }
@@ -221,6 +310,10 @@ class SaloonSlotMachineService extends ChangeNotifier {
     if (_state == SlotSpinState.stoppingReels ||
         _state == SlotSpinState.spinning) {
       _stoppedReelCount = 3;
+      final out = _lastOutcome;
+      if (out != null) {
+        WesternAudioService.instance.playSlotRevealByRarity(out.rarity);
+      }
       _setState(SlotSpinState.revealingCard);
     }
   }

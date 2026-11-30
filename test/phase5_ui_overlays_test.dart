@@ -267,7 +267,7 @@ void main() {
 
     for (final (label, resolution) in targetResolutions) {
       testWidgets(
-        'All 9 Overlays (including Creator IntroSplash) render with ZERO RenderFlex overflow on $label',
+        'All 10 Overlays (including Achievements & Creator IntroSplash) render with ZERO RenderFlex overflow on $label',
         (tester) async {
           final flutterErrors = <FlutterErrorDetails>[];
           final prevOnError = FlutterError.onError;
@@ -337,6 +337,10 @@ void main() {
           // 4. SettingsOverlay (from MainMenu + reset confirmation state)
           game.openSettings();
           await verifyCleanFrame('SettingsOverlay');
+
+          // 4b. AchievementsOverlay (Vitrina de Logros)
+          game.openAchievements();
+          await verifyCleanFrame('AchievementsOverlay');
 
           // 5. HudOverlay (active 6+6 loadout + Boss HP bar + Mirada de Acero x2)
           game.startRun(
@@ -796,6 +800,145 @@ void main() {
         expect(session.runKills.value, 0);
         expect(game.overlays.isActive(HighNoonOverlays.hud), isTrue);
         expect(game.overlays.isActive(HighNoonOverlays.gameOver), isFalse);
+      },
+    );
+
+    testWidgets(
+      'CharacterSelectOverlay enforces horizontal-only scrolling (zero vertical card scroll) and CantinaOverlay adapts cleanly on mobile',
+      (tester) async {
+        final ctx = await _mountAppAtSize(
+          tester,
+          size: const Size(390, 844),
+          initialGold: 800,
+        );
+
+        for (final hero in ctx.charCatalog.all.take(10)) {
+          await ctx.meta.unlockCharacterFromSlot(hero.id);
+        }
+
+        // 1. Open CharacterSelectOverlay on Mobile Portrait (390x844)
+        ctx.game.openCharacterSelect();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final carouselFinder = find.byKey(
+          const Key('character_select_horizontal_carousel'),
+        );
+        expect(carouselFinder, findsOneWidget);
+        final horizontalScroll = tester.widget<SingleChildScrollView>(
+          carouselFinder,
+        );
+        expect(horizontalScroll.scrollDirection, Axis.horizontal);
+
+        // Verify ZERO vertical SingleChildScrollView widgets exist on Wanted Poster cards!
+        final verticalScrollViews = tester
+            .widgetList<SingleChildScrollView>(
+              find.byType(SingleChildScrollView),
+            )
+            .where((s) => s.scrollDirection == Axis.vertical)
+            .toList();
+        expect(
+          verticalScrollViews,
+          isEmpty,
+          reason:
+              'CharacterSelectOverlay must only scroll horizontally, never vertically inside cards',
+        );
+
+        // Verify horizontal swipe scrolls the poster carousel cleanly on mobile
+        final startOffset = horizontalScroll.controller!.offset;
+        final touchSwipe = await tester.startGesture(
+          tester.getCenter(carouselFinder),
+          kind: PointerDeviceKind.touch,
+        );
+        await touchSwipe.moveBy(const Offset(-24, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+        await touchSwipe.moveBy(const Offset(-220, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+        await touchSwipe.up();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          horizontalScroll.controller!.offset,
+          greaterThan(startOffset + 60.0),
+        );
+
+        // Also check Mobile Landscape (667x375) -> still zero vertical SingleChildScrollView!
+        tester.view.physicalSize = const Size(667, 375);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        final landscapeVerticalScrollViews = tester
+            .widgetList<SingleChildScrollView>(
+              find.byType(SingleChildScrollView),
+            )
+            .where((s) => s.scrollDirection == Axis.vertical)
+            .toList();
+        expect(landscapeVerticalScrollViews, isEmpty);
+        expect(tester.takeException(), isNull);
+
+        // 2. Open CantinaOverlay on Mobile Portrait (390x844) -> verify mobile layout & horizontal cowboy strip
+        tester.view.physicalSize = const Size(390, 844);
+        ctx.game.openCantina();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.text('LA CANTINA DEL SALOON'), findsOneWidget);
+        expect(find.text('VOLVER AL SALOON'), findsOneWidget);
+        expect(find.text('SALIR AL DUELO'), findsOneWidget);
+        final cantinaStrip = find.byKey(
+          const Key('cantina_cowboy_selector_scroll'),
+        );
+        expect(cantinaStrip, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Achievements unlock in real time, show subtle toast notification, and display in AchievementsOverlay',
+      (tester) async {
+        final ctx = await _mountAppAtSize(
+          tester,
+          size: const Size(1280, 720),
+          initialGold: 0,
+        );
+        final game = ctx.game;
+        final session = ctx.session;
+
+        expect(game.achievementService.isUnlocked('primera_baja'), isFalse);
+
+        game.startRun(spawnInitialWave: false);
+        game.waveDirector.removeFromParent();
+        await tester.pump(const Duration(milliseconds: 16));
+
+        // Defeat 1st outlaw -> unlocks 'primera_baja' immediately in real time!
+        session.recordKill(count: 1);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 420));
+
+        expect(game.achievementService.isUnlocked('primera_baja'), isTrue);
+        expect(
+          find.byKey(const Key('achievement_realtime_toast')),
+          findsOneWidget,
+        );
+        expect(find.text('LOGRO DESBLOQUEADO'), findsOneWidget);
+        expect(find.text('Primera Sangre'), findsOneWidget);
+
+        // Let the subtle toast finish its 2.9s animation and auto-dismiss
+        await tester.pump(const Duration(milliseconds: 2800));
+        expect(
+          find.byKey(const Key('achievement_realtime_toast')),
+          findsNothing,
+        );
+
+        // Return to Main Menu and open Vitrina de Logros
+        game.returnToMainMenu();
+        await tester.pump();
+        await tester.tap(find.text('LOGROS'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(game.overlays.isActive(HighNoonOverlays.achievements), isTrue);
+        expect(find.text('LOGROS DEL VIEJO OESTE'), findsOneWidget);
+        expect(find.text('COMPLETADO'), findsWidgets);
+        expect(tester.takeException(), isNull);
       },
     );
   });

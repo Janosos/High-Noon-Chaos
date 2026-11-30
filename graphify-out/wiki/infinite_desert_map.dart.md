@@ -33,18 +33,18 @@
 
 ## Relationships
 
-- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [HasGameReference](HasGameReference.md) (3 shared connections)
-- [main.dart](main.dart.md) (2 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (2 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
+- [List](List.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
-- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 
 ## Source Files
 

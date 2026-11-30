@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/character_model.dart';
 import '../../models/meta_progression.dart';
@@ -75,7 +76,10 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
     final meta = widget.game.metaProgression;
 
     return AnimatedBuilder(
-      animation: meta,
+      animation: Listenable.merge(<Listenable>[
+        meta,
+        widget.game.achievementService,
+      ]),
       builder: (context, _) {
         final hero = widget.game.selectedCharacter;
         final (weaponName, weaponIcon) = _resolveStarterWeapon(hero);
@@ -248,6 +252,20 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                 accentColor: WesternCartoonTheme.desertSandLight,
                 compact: compact,
               ),
+              GestureDetector(
+                onTap: () {
+                  WesternAudioService.instance.playButtonTap();
+                  widget.game.openAchievements();
+                },
+                child: WesternStatPill(
+                  icon: Icons.emoji_events_rounded,
+                  label: compact ? null : 'Logros:',
+                  value:
+                      '${widget.game.achievementService.unlockedCount}/${widget.game.achievementService.totalCount}',
+                  accentColor: WesternCartoonTheme.sheriffGold,
+                  compact: compact,
+                ),
+              ),
             ],
           ),
         ],
@@ -385,7 +403,12 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
             children: <Widget>[
               Flexible(
                 child: GestureDetector(
-                  onTap: widget.game.startRun,
+                  onTap: () {
+                    WesternAudioService.instance.playButtonTap(
+                      heavyHaptic: true,
+                    );
+                    widget.game.startRun();
+                  },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 11,
@@ -412,7 +435,10 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: widget.game.openCharacterSelect,
+                onTap: () {
+                  WesternAudioService.instance.playButtonTap();
+                  widget.game.openCharacterSelect();
+                },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -491,14 +517,32 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           onPressed: widget.game.openCantina,
         ),
         SizedBox(height: gap),
-        WesternPlankButton(
-          label: 'AJUSTES',
-          icon: Icons.tune_rounded,
-          fillColor: WesternCartoonTheme.saloonWoodDark,
-          width: double.infinity,
-          compact: compact,
-          padding: btnPadding,
-          onPressed: widget.game.openSettings,
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: WesternPlankButton(
+                label: 'LOGROS',
+                icon: Icons.emoji_events_rounded,
+                fillColor: WesternCartoonTheme.sunsetOrange,
+                width: double.infinity,
+                compact: true,
+                padding: btnPadding,
+                onPressed: widget.game.openAchievements,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: WesternPlankButton(
+                label: 'AJUSTES',
+                icon: Icons.tune_rounded,
+                fillColor: WesternCartoonTheme.saloonWoodDark,
+                width: double.infinity,
+                compact: true,
+                padding: btnPadding,
+                onPressed: widget.game.openSettings,
+              ),
+            ),
+          ],
         ),
       ],
     );

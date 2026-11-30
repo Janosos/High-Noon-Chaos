@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:high_noon_chaos/audio/audio_synthesizer.dart';
+import 'package:high_noon_chaos/audio/western_audio_service.dart';
 import 'package:high_noon_chaos/game/abilities/expansion_constructs.dart';
 import 'package:high_noon_chaos/game/components/projectile_component.dart';
 import 'package:high_noon_chaos/game/high_noon_game.dart';
@@ -748,6 +750,212 @@ void main() {
         expect(sawStampede, isTrue);
 
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'WaveDirector reduces spawns strictly in first 1.5 minutes (0:00–1:30) and EnemyArchetype scales HP aggressively for minute 5+',
+      () {
+        final game = HighNoonGame(
+          metaProgression: MetaProgression(),
+          sessionState: GameSessionState(),
+        );
+        final director = game.waveDirector;
+
+        // 0:00 to 1:30 uses softened earlyPacingFactor (0.55 -> 0.72), then restores 1.0x at >= 1:30!
+        final rateAt0m = director.currentSpawnRatePerSecond(0.0);
+        final rateAt1m = director.currentSpawnRatePerSecond(1.0);
+        final rateJustBefore90s = director.currentSpawnRatePerSecond(1.49);
+        final rateAt90s = director.currentSpawnRatePerSecond(1.50);
+
+        expect(rateAt0m, closeTo(2.35 * 0.55, 0.02));
+        expect(rateAt1m, lessThan(2.55));
+        expect(
+          rateAt90s,
+          greaterThan(rateJustBefore90s * 1.35),
+          reason:
+              'At 1:30 (1.5m), spawn rate must restore full unthrottled intensity',
+        );
+
+        // Enemy HP scaling: minute 5+ enemies scale substantially higher (~4.87x at 5m, ~15.68x at 10m)
+        final banditBase = EnemyCatalog.bandit.baseHp;
+        final banditAt1m = EnemyCatalog.bandit.scaleForMinute(1.0).maxHp;
+        final banditAt5m = EnemyCatalog.bandit.scaleForMinute(5.0).maxHp;
+        final banditAt8m = EnemyCatalog.bandit.scaleForMinute(8.0).maxHp;
+        final banditAt10m = EnemyCatalog.bandit.scaleForMinute(10.0).maxHp;
+
+        expect(banditAt1m / banditBase, closeTo(1.42, 0.05));
+        expect(banditAt5m / banditBase, greaterThan(4.5));
+        expect(banditAt8m / banditBase, greaterThan(9.5));
+        expect(banditAt10m / banditBase, greaterThan(15.0));
+
+        // Boss HP scaling at minute 6 and minute 10
+        final boss6Base = EnemyCatalog.bossScorpionKing.baseHp;
+        final boss6Scaled = EnemyCatalog.bossScorpionKing
+            .scaleForMinute(6.0)
+            .maxHp;
+        expect(boss6Scaled / boss6Base, greaterThan(6.5));
+      },
+    );
+
+    testWidgets(
+      'SlotMachineOverlay supports x5, x10, and x100 multi-spin Fichas batches with aggregated summary',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final meta = MetaProgression();
+        await meta.load();
+        await meta.setCasinoTokens(120);
+
+        final charCatalog = CharacterCatalog.fromJsonString(
+          File('assets/data/characters.json').readAsStringSync(),
+        );
+        final weaponCatalog = WeaponCatalog.fromJsonString(
+          File('assets/data/weapons_evolutions.json').readAsStringSync(),
+        );
+        final session = GameSessionState();
+        final game = _Phase6HarnessGame(
+          metaProgression: meta,
+          sessionState: session,
+          preloadedCharacters: charCatalog,
+          preloadedWeapons: weaponCatalog,
+          rng: Random(99),
+        );
+
+        await tester.pumpWidget(
+          HighNoonChaosApp(
+            game: game,
+            metaProgression: meta,
+            sessionState: session,
+            showIntroOnBoot: false,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 32));
+
+        game.openSlotMachine();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // 1. Select x5 batch chip and spin!
+        await tester.tap(find.byKey(const Key('slot_batch_5')));
+        await tester.pump();
+        expect(find.text('¡TIRAR x5!'), findsOneWidget);
+
+        await tester.tap(find.text('¡TIRAR x5!'));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(find.text('SALTAR ANIMACIÓN'));
+        await tester.pump(const Duration(milliseconds: 700));
+
+        expect(meta.casinoTokens, 115);
+        expect(find.text('¡TIRADA x5 COMPLETADA!'), findsOneWidget);
+        expect(
+          game.slotMachineService.lastOutcome?.batchSummary?.spinCount,
+          5,
+        );
+
+        await tester.tap(
+          find.text(
+            game.slotMachineService.lastOutcome!.isNewUnlock
+                ? 'SEGUIR GIRANDO'
+                : 'CONTINUAR',
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // 2. Select x10 batch chip and spin!
+        await tester.tap(find.byKey(const Key('slot_batch_10')));
+        await tester.pump();
+        expect(find.text('¡TIRAR x10!'), findsOneWidget);
+
+        await tester.tap(find.text('¡TIRAR x10!'));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(find.text('SALTAR ANIMACIÓN'));
+        await tester.pump(const Duration(milliseconds: 700));
+
+        expect(meta.casinoTokens, 105);
+        expect(find.text('¡TIRADA x10 COMPLETADA!'), findsOneWidget);
+
+        await tester.tap(
+          find.text(
+            game.slotMachineService.lastOutcome!.isNewUnlock
+                ? 'SEGUIR GIRANDO'
+                : 'CONTINUAR',
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // 3. Select x100 batch chip and spin!
+        final goldBefore100 = meta.totalGold;
+        await tester.tap(find.byKey(const Key('slot_batch_100')));
+        await tester.pump();
+        expect(find.text('¡TIRAR x100!'), findsOneWidget);
+
+        await tester.tap(find.text('¡TIRAR x100!'));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(find.text('SALTAR ANIMACIÓN'));
+        await tester.pump(const Duration(milliseconds: 700));
+
+        expect(meta.casinoTokens, 5);
+        expect(meta.totalSlotSpins, 115);
+        expect(meta.unlockedCharacterIds.length, 29);
+        expect(meta.totalGold, greaterThan(goldBefore100));
+        expect(find.text('¡TIRADA x100 COMPLETADA!'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'WesternAudioSynthesizer generates valid RIFF WAV buffers and WesternAudioService dispatches SFX + haptics',
+      () async {
+        // Verify RIFF WAVE header for all synthesized SFX cues & music loops
+        for (final cue in WesternSfxCue.values) {
+          final wav = WesternAudioSynthesizer.wavForSfx(cue);
+          expect(wav.length, greaterThan(44));
+          expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+          expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+        }
+        for (final track in WesternMusicTrack.values) {
+          final wav = WesternAudioSynthesizer.wavForMusic(track);
+          expect(wav.length, greaterThan(500));
+          expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+          expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+        }
+
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final meta = MetaProgression();
+        await meta.load();
+        final audio = WesternAudioService.instance;
+        audio.bindMetaProgression(meta);
+        audio.resetDebugCounters();
+
+        audio.playButtonTap();
+        audio.playWeaponVolley(WeaponDefinition.idRevolverAccionSimple);
+        audio.playAchievementUnlocked();
+
+        final totalPlayed = audio.debugPlayedCounts.values.fold<int>(
+          0,
+          (sum, count) => sum + count,
+        );
+        expect(totalPlayed, 3);
+        expect(audio.debugHapticCount, greaterThanOrEqualTo(2));
+
+        // Muting SFX volume suppresses SFX playback while preserving optional haptics
+        await meta.updateSettings(
+          meta.settings.copyWith(sfxVolume: 0.0),
+        );
+        audio.playCoinCollected();
+        final totalAfterMuted = audio.debugPlayedCounts.values.fold<int>(
+          0,
+          (sum, count) => sum + count,
+        );
+        expect(totalAfterMuted, totalPlayed);
       },
     );
   });

@@ -1,33 +1,38 @@
 # GameSessionState
 
-> 4 nodes · cohesion 0.50
+> 5 nodes · cohesion 0.40
 
 ## Key Concepts
 
-- **GameSessionState** (6 connections) — `lib/models/game_session_state.dart`
-- **MetaProgression** (6 connections) — `lib/models/meta_progression.dart`
-- **ChangeNotifier** (3 connections)
+- **MetaProgression** (8 connections) — `lib/models/meta_progression.dart`
+- **GameSessionState** (7 connections) — `lib/models/game_session_state.dart`
+- **ChangeNotifier** (4 connections)
+- **AchievementService** (4 connections) — `lib/models/achievement_service.dart`
 - **SaloonSlotMachineService** (3 connections) — `lib/models/saloon_slot_machine_service.dart`
 
 ## Relationships
 
-- [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (4 shared connections)
+- [achievement_service.dart](achievement_service.dart.md) (3 shared connections)
 - [main.dart](main.dart.md) (2 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
+- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
 
 ## Source Files
 
+- `lib/models/achievement_service.dart`
 - `lib/models/game_session_state.dart`
 - `lib/models/meta_progression.dart`
 - `lib/models/saloon_slot_machine_service.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 15 (100%)
+- EXTRACTED: 22 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
