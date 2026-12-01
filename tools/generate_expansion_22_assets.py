@@ -2169,9 +2169,595 @@ def _render_chupacabras_beast_frame(dir_idx: int, frame: int) -> Image.Image:
     return c.finalize()
 
 
+def _render_colt_hero_frame(dir_idx: int, frame: int) -> Image.Image:
+    """Dedicated 8-directional Cartoon 2D sprite renderer for Colt (`polt_galan`)
+    matching `assets/images/ui/portraits/new_character_portraits/Polt.png`:
+    dark charcoal-brown sheriff cowboy hat with golden 5-point Sheriff Star on crown,
+    crimson-red hair + thick red mutton-chop sideburns, pale lilac-white rolled-sleeve
+    shirt, dark charcoal-slate vest with gold chest Sheriff Star, cartridge bullet belt
+    with gold buckle, dark wrist cuffs, shiny boots, and dual chunky silver revolvers.
+    """
+    vx, vy = DIR_VECTORS_8[dir_idx]
+    is_walk = frame >= 4
+    step_idx = frame % 4
+    if not is_walk:
+        bob = [0.0, -1.2, -0.5, 0.7][step_idx]
+        phase_sin = 0.0
+        blink = step_idx == 2
+    else:
+        bob = [-1.7, 0.9, -1.7, 0.9][step_idx]
+        phase_sin = [1.0, 0.0, -1.0, 0.0][step_idx]
+        blink = False
+
+    RED_HAIR: RGBA = (224, 34, 38, 255)
+    RED_DARK: RGBA = (152, 18, 24, 255)
+    RED_HI: RGBA = (255, 86, 86, 255)
+    HAT_CROWN: RGBA = (78, 56, 62, 255)
+    HAT_BRIM: RGBA = (56, 38, 44, 255)
+    HAT_HI: RGBA = (112, 84, 92, 255)
+    LILAC: RGBA = (218, 210, 228, 255)
+    LILAC_DARK: RGBA = (172, 162, 188, 255)
+    VEST: RGBA = (58, 48, 66, 255)
+    VEST_DARK: RGBA = (36, 28, 42, 255)
+    PANTS: RGBA = (44, 38, 54, 255)
+
+    c = CartoonCanvas(64, 64, scale=4)
+    c.ground_shadow(32, 58.5, 14.5, 4.4, alpha=95)
+    fg = c.new_layer()
+    cx = 32.0
+    hip_y = 43.0 + bob
+
+    # 1. Legs & Shiny Lustrous Boots
+    leg_sep_x = 4.2 * (1.0 - abs(vx) * 0.55)
+    l_dx = -leg_sep_x + vx * phase_sin * 5.4
+    r_dx = leg_sep_x - vx * phase_sin * 5.4
+    l_lift = max(0.0, phase_sin) * (3.6 if abs(vy) > 0.5 else 1.5)
+    r_lift = max(0.0, -phase_sin) * (3.6 if abs(vy) > 0.5 else 1.5)
+    l_dy = vy * phase_sin * 2.3 - l_lift
+    r_dy = -vy * phase_sin * 2.3 - r_lift
+    leg_order = [("L", l_dx, l_dy), ("R", r_dx, r_dy)]
+    leg_order.sort(key=lambda item: item[2])
+    for side, dx_off, dy_off in leg_order:
+        fx, fy = cx + dx_off, 56.0 + dy_off
+        fg.cel_capsule(cx + dx_off * 0.55, hip_y, fx, fy - 3.2, 3.2, fill=PANTS if side == "R" else P.INK, shade=P.INK, stroke=1.7)
+        toe_shift = vx * 2.5
+        fg.cel_round_rect(
+            fx - 3.6 + min(0.0, toe_shift), fy - 5.0, fx + 3.6 + max(0.0, toe_shift), fy + 1.3, 2.0,
+            fill=P.LEATHER, shade=P.LEATHER_DARK, hi=P.WHITE, stroke=1.6,
+        )
+
+    # 2. Back Arm + Off-Hand Silver Six-Shooter
+    arm_swing = phase_sin * 3.2
+    back_sgn = -1.0 if vx >= 0 else 1.0
+    back_arm_x = cx + back_sgn * (8.5 if abs(vx) < 0.8 else 2.5) - vx * arm_swing * 0.5
+    back_arm_y = 38.2 + bob - vy * arm_swing * 0.35
+    fg.cel_capsule(cx + back_sgn * 6.2, 31.8 + bob, back_arm_x, back_arm_y - 2.2, 3.2, fill=LILAC_DARK, shade=P.INK, stroke=1.7)
+    fg.cel_capsule(back_arm_x, back_arm_y - 2.2, back_arm_x, back_arm_y + 0.8, 2.8, fill=VEST_DARK, stroke=1.4)
+    fg.cel_ellipse(back_arm_x, back_arm_y + 1.4, 2.4, 2.3, fill=P.SKIN_DARK, stroke=1.4)
+    b_ax = vx if abs(vx) > 0.25 else back_sgn * 0.85
+    b_ay = vy * 0.55 + 0.2
+    b_mag = max(1e-4, math.hypot(b_ax, b_ay))
+    b_ax, b_ay = b_ax / b_mag, b_ay / b_mag
+    fg.cel_capsule(back_arm_x, back_arm_y + 1.2, back_arm_x + b_ax * 10.5, back_arm_y + 1.2 + b_ay * 10.5, 2.3, fill=P.STEEL_HI, shade=P.STEEL_DARK, hi=P.WHITE, stroke=1.5)
+
+    # 3. Torso: Lilac Shirt, Dark Charcoal Sheriff Vest + Gold Chest Star + Bullet Belt
+    torso_w = 17.6 - abs(vx) * 2.8
+    fg.cel_round_rect(cx - torso_w * 0.5, 28.5 + bob, cx + torso_w * 0.5, 44.5 + bob, 4.4, fill=LILAC, shade=LILAC_DARK, hi=P.WHITE, stroke=1.9)
+    if vy >= -0.15:
+        fg.cel_round_rect(cx - torso_w * 0.49, 29.0 + bob, cx - 1.8 + vx * 1.2, 42.2 + bob, 2.0, fill=VEST, shade=VEST_DARK, stroke=1.5)
+        fg.cel_round_rect(cx + 1.8 + vx * 1.2, 29.0 + bob, cx + torso_w * 0.49, 42.2 + bob, 2.0, fill=VEST, shade=VEST_DARK, stroke=1.5)
+        # Open lilac shirt V-collar
+        fg.cel_poly([(cx - 3.8 + vx * 1.2, 28.6 + bob), (cx + 3.8 + vx * 1.2, 28.6 + bob), (cx + vx * 1.2, 34.8 + bob)], fill=LILAC, stroke=1.2)
+        # Gold Sheriff Star on Colt's left chest (`+x` in portrait view)!
+        star_x = cx + 4.4 + vx * 1.2
+        if abs(star_x - cx) < torso_w * 0.44:
+            fg.cel_poly(star_polygon(star_x, 34.8 + bob, 5, 3.1, 1.4, -math.pi / 2), fill=P.GOLD_HI, shade=P.GOLD_DARK, outline=P.INK, stroke=1.0)
+    else:
+        fg.cel_round_rect(cx - torso_w * 0.49, 29.0 + bob, cx + torso_w * 0.49, 42.2 + bob, 2.2, fill=VEST, shade=VEST_DARK, stroke=1.5)
+
+    # Cartridge Bullet Belt + Bold Gold Buckle
+    fg.cel_round_rect(cx - torso_w * 0.52, 41.0 + bob, cx + torso_w * 0.52, 45.0 + bob, 1.6, fill=P.LEATHER_DARK, shade=P.INK, stroke=1.5)
+    for b_off in (-6.2, -4.0, 4.0, 6.2):
+        if abs(b_off) < torso_w * 0.44:
+            fg.stroke_polyline([(cx + b_off, 41.4 + bob), (cx + b_off, 44.4 + bob)], color=P.GOLD, width=1.4)
+    if vy > -0.2:
+        bx = cx + vx * 2.8
+        fg.cel_round_rect(bx - 3.2, 40.6 + bob, bx + 3.2, 45.4 + bob, 1.1, fill=P.GOLD_HI, shade=P.GOLD_DARK, stroke=1.3)
+
+    # 4. Head, Vibrant Crimson Hair & Mutton-Chop Sideburns, Dark Sheriff Hat with Gold Star!
+    head_y = 21.8 + bob
+    head_rx = 9.4 - abs(vx) * 0.7
+    # Back/side crimson hair flare under hat brim
+    fg.cel_poly(
+        [
+            (cx - 11.2, head_y - 2.5),
+            (cx - 12.6, head_y + 3.5),
+            (cx - 9.5, head_y + 7.6),
+            (cx + 9.5, head_y + 7.6),
+            (cx + 12.6, head_y + 3.5),
+            (cx + 11.2, head_y - 2.5),
+        ],
+        fill=RED_HAIR, shade=RED_DARK, hi=RED_HI, stroke=1.6,
+    )
+    fg.cel_ellipse(cx, head_y, head_rx, 8.4, fill=P.SKIN, shade=P.SKIN_DARK, hi=P.SKIN_HI, stroke=1.9)
+
+    if vy >= -0.25:
+        face_x = cx + vx * 3.5
+        eye_y = head_y - 0.1 + vy * 0.6
+        # Iconic thick crimson mutton-chop sideburns framing cheeks!
+        if abs(vx) > 0.82:
+            sb_x = cx - vx * 1.5
+            fg.cel_round_rect(sb_x - 2.4, head_y - 1.5, sb_x + 2.6, head_y + 6.4, 1.8, fill=RED_HAIR, shade=RED_DARK, stroke=1.3)
+        else:
+            for sgn in (-1.0, 1.0):
+                sb_x = cx + sgn * 7.2 + vx * 0.6
+                fg.cel_round_rect(sb_x - 2.1, head_y - 1.5, sb_x + 2.1, head_y + 6.2, 1.6, fill=RED_HAIR, shade=RED_DARK, stroke=1.3)
+
+        # Bold dark eyebrows + confident eyes + smirk
+        if abs(vx) > 0.85:
+            ex = cx + vx * 4.5
+            fg.stroke_polyline([(ex - 2.0, eye_y - 2.4), (ex + 2.0, eye_y - 1.8)], color=P.INK, width=1.8)
+            if blink:
+                fg.stroke_polyline([(ex - 1.5, eye_y), (ex + 1.5, eye_y)], color=P.INK, width=1.4)
+            else:
+                fg.cel_ellipse(ex, eye_y + 0.3, 1.9, 2.1, fill=P.INK, stroke=0.8)
+                fg.cel_ellipse(ex + 0.5, eye_y - 0.3, 0.7, 0.7, fill=P.WHITE, outline=None, stroke=0)
+        else:
+            for sgn in (-1.0, 1.0):
+                ex = face_x + sgn * 3.1
+                fg.stroke_polyline([(ex - sgn * 2.2, eye_y - 2.5), (ex + sgn * 1.8, eye_y - 1.6)], color=P.INK, width=1.8)
+                if blink:
+                    fg.stroke_polyline([(ex - 1.5, eye_y), (ex + 1.5, eye_y)], color=P.INK, width=1.4)
+                else:
+                    fg.cel_ellipse(ex, eye_y + 0.3, 1.9, 2.1, fill=P.INK, stroke=0.8)
+                    fg.cel_ellipse(ex - 0.4, eye_y - 0.3, 0.7, 0.7, fill=P.WHITE, outline=None, stroke=0)
+            fg.stroke_polyline([(face_x - 2.2, head_y + 4.3), (face_x + 2.6, head_y + 3.6)], color=P.INK, width=1.3)
+    else:
+        # Full crimson hair visible at the nape when facing UP!
+        fg.cel_round_rect(cx - 9.4, head_y - 2.0, cx + 9.4, head_y + 7.8, 3.4, fill=RED_HAIR, shade=RED_DARK, hi=RED_HI, stroke=1.6)
+
+    # Dark Charcoal-Brown Sheriff Cowboy Hat + Gold 5-Point Star on Crown!
+    fg.cel_poly(
+        [(cx - 9.8, 15.0 + bob), (cx - 7.4, 4.4 + bob), (cx, 6.0 + bob), (cx + 7.4, 4.4 + bob), (cx + 9.8, 15.0 + bob)],
+        fill=HAT_CROWN, shade=P.INK, hi=HAT_HI, stroke=1.9,
+    )
+    fg.stroke_polyline([(cx - 9.2, 14.0 + bob), (cx + 9.2, 14.0 + bob)], color=P.INK, width=2.1)
+    # Curved western hat brim
+    fg.cel_poly(
+        [(cx - 16.2, 13.6 + bob), (cx - 9.5, 15.2 + bob), (cx + 9.5, 15.2 + bob), (cx + 16.2, 13.6 + bob),
+         (cx + 13.8, 17.4 + bob), (cx, 18.2 + bob), (cx - 13.8, 17.4 + bob)],
+        fill=HAT_BRIM, shade=P.INK, hi=HAT_CROWN, stroke=1.9,
+    )
+    if vy >= -0.25:
+        hat_star_x = cx + vx * 3.2
+        fg.cel_poly(
+            star_polygon(hat_star_x, 10.2 + bob, 5, 4.4, 2.0, -math.pi / 2),
+            fill=P.GOLD_HI, shade=P.GOLD_DARK, outline=P.INK, stroke=1.2,
+        )
+
+    # 5. Front Arm + Chunky Silver Six-Shooter
+    front_sgn = 1.0 if vx >= 0 else -1.0
+    front_arm_x = cx + front_sgn * 7.5 + vx * 3.4
+    front_arm_y = 35.5 + bob + vy * 2.1 + arm_swing * 0.25
+    if vy >= -0.75:
+        fg.cel_capsule(cx + front_sgn * 5.5, 32.5 + bob, front_arm_x, front_arm_y - 1.6, 3.2, fill=LILAC, shade=LILAC_DARK, stroke=1.7)
+        fg.cel_capsule(front_arm_x - front_sgn * 0.8, front_arm_y - 1.8, front_arm_x, front_arm_y, 2.7, fill=VEST_DARK, stroke=1.3)
+        fg.cel_ellipse(front_arm_x, front_arm_y, 2.5, 2.3, fill=P.SKIN, stroke=1.4)
+        ax = vx if abs(vx) > 0.15 else 0.72
+        ay = vy * 0.62
+        mag = max(1e-4, math.hypot(ax, ay))
+        ax, ay = ax / mag, ay / mag
+        ex, ey = front_arm_x + ax * 11.5, front_arm_y + ay * 11.5
+        fg.cel_capsule(front_arm_x - ax * 1.5, front_arm_y + 1.8, front_arm_x + ax * 1.2, front_arm_y, 2.2, fill=P.LEATHER_DARK, stroke=1.3)
+        fg.cel_capsule(front_arm_x, front_arm_y, ex, ey, 2.6, fill=P.STEEL_HI, shade=P.STEEL_DARK, hi=P.WHITE, stroke=1.6)
+
+    c.composite(fg, outline_1x=0.85)
+    return c.finalize()
+
+
+def _render_sadie_hero_frame(dir_idx: int, frame: int) -> Image.Image:
+    """Dedicated 8-directional Cartoon 2D sprite renderer for Sadie Adler (`sara_furia`)
+    matching `assets/images/ui/portraits/new_character_portraits/sara furia.png`:
+    warm saddle-brown wide-brimmed cowboy hat, golden honey-blonde hair with loose
+    face strands + thick braided ponytail over shoulder/back, crimson-red bandana,
+    cream-white western shirt with vertical brown leather suspenders & brass buckles,
+    and walnut-and-steel lever-action repeater rifle.
+    """
+    vx, vy = DIR_VECTORS_8[dir_idx]
+    is_walk = frame >= 4
+    step_idx = frame % 4
+    if not is_walk:
+        bob = [0.0, -1.2, -0.5, 0.7][step_idx]
+        phase_sin = 0.0
+        blink = step_idx == 2
+    else:
+        bob = [-1.7, 0.9, -1.7, 0.9][step_idx]
+        phase_sin = [1.0, 0.0, -1.0, 0.0][step_idx]
+        blink = False
+
+    HAT_BROWN: RGBA = (142, 88, 48, 255)
+    HAT_DARK: RGBA = (92, 54, 28, 255)
+    HAT_HI: RGBA = (182, 122, 74, 255)
+    HONEY: RGBA = (208, 150, 68, 255)
+    HONEY_DARK: RGBA = (146, 96, 36, 255)
+    HONEY_HI: RGBA = (242, 196, 114, 255)
+    CREAM: RGBA = (238, 226, 204, 255)
+    CREAM_DARK: RGBA = (194, 176, 150, 255)
+    TROUSERS: RGBA = (78, 54, 38, 255)
+
+    c = CartoonCanvas(64, 64, scale=4)
+    c.ground_shadow(32, 58.5, 14.5, 4.4, alpha=95)
+    fg = c.new_layer()
+    cx = 32.0
+    hip_y = 43.0 + bob
+
+    # 1. Legs & Riding Boots
+    leg_sep_x = 4.0 * (1.0 - abs(vx) * 0.55)
+    l_dx = -leg_sep_x + vx * phase_sin * 5.2
+    r_dx = leg_sep_x - vx * phase_sin * 5.2
+    l_lift = max(0.0, phase_sin) * (3.5 if abs(vy) > 0.5 else 1.5)
+    r_lift = max(0.0, -phase_sin) * (3.5 if abs(vy) > 0.5 else 1.5)
+    l_dy = vy * phase_sin * 2.2 - l_lift
+    r_dy = -vy * phase_sin * 2.2 - r_lift
+    leg_order = [("L", l_dx, l_dy), ("R", r_dx, r_dy)]
+    leg_order.sort(key=lambda item: item[2])
+    for side, dx_off, dy_off in leg_order:
+        fx, fy = cx + dx_off, 56.0 + dy_off
+        fg.cel_capsule(cx + dx_off * 0.55, hip_y, fx, fy - 3.2, 3.1, fill=TROUSERS if side == "R" else P.WOOD_DEEP, shade=P.INK, stroke=1.7)
+        toe_shift = vx * 2.4
+        fg.cel_round_rect(
+            fx - 3.4 + min(0.0, toe_shift), fy - 5.0, fx + 3.4 + max(0.0, toe_shift), fy + 1.3, 2.0,
+            fill=P.LEATHER_DARK, shade=P.INK, hi=P.LEATHER_HI, stroke=1.6,
+        )
+
+    # 2. Back Arm
+    arm_swing = phase_sin * 3.0
+    back_sgn = -1.0 if vx >= 0 else 1.0
+    back_arm_x = cx + back_sgn * (8.2 if abs(vx) < 0.8 else 2.5) - vx * arm_swing * 0.5
+    back_arm_y = 38.2 + bob - vy * arm_swing * 0.35
+    fg.cel_capsule(cx + back_sgn * 6.0, 32.0 + bob, back_arm_x, back_arm_y, 2.9, fill=CREAM_DARK, shade=P.INK, stroke=1.7)
+    fg.cel_ellipse(back_arm_x, back_arm_y + 1.0, 2.3, 2.2, fill=P.SKIN_DARK, stroke=1.4)
+
+    # 3. Torso: Cream Shirt + Leather Suspenders (`tirantes`) + Crimson Bandana!
+    torso_w = 16.8 - abs(vx) * 2.6
+    fg.cel_round_rect(cx - torso_w * 0.5, 28.6 + bob, cx + torso_w * 0.5, 44.2 + bob, 4.4, fill=CREAM, shade=CREAM_DARK, hi=P.WHITE, stroke=1.9)
+
+    # Vertical Brown Leather Suspenders + Brass Buckles!
+    for s_off in (-4.4, 4.4):
+        sx = cx + s_off + vx * 1.0
+        if abs(sx - cx) < torso_w * 0.44:
+            fg.stroke_polyline([(sx, 29.2 + bob), (sx, 41.8 + bob)], color=P.LEATHER_DARK, width=2.4)
+            if vy >= -0.15:
+                fg.cel_round_rect(sx - 1.7, 34.6 + bob, sx + 1.7, 36.8 + bob, 0.7, fill=P.GOLD, stroke=1.0)
+
+    # Gunbelt
+    fg.cel_round_rect(cx - torso_w * 0.52, 41.2 + bob, cx + torso_w * 0.52, 44.8 + bob, 1.6, fill=P.LEATHER_DARK, shade=P.INK, stroke=1.5)
+    if vy > -0.2:
+        bx = cx + vx * 2.6
+        fg.cel_round_rect(bx - 2.2, 40.9 + bob, bx + 2.2, 45.0 + bob, 0.9, fill=P.GOLD, hi=P.GOLD_HI, stroke=1.2)
+
+    # Prominent Crimson-Red Folded Neckerchief / Bandana (`sara furia.png`)!
+    if vy >= -0.25:
+        fg.cel_poly(
+            [
+                (cx - 7.4, 27.6 + bob),
+                (cx + 7.4, 27.6 + bob),
+                (cx + 5.8 + vx * 1.6, 32.2 + bob),
+                (cx + 1.8 + vx * 2.4, 37.0 + bob),
+                (cx - 5.2 + vx * 1.2, 32.0 + bob),
+            ],
+            fill=P.CRIMSON, shade=P.CRIMSON_DARK, hi=P.CRIMSON_HI, stroke=1.7,
+        )
+    else:
+        fg.cel_round_rect(cx - 6.8, 27.6 + bob, cx + 6.8, 30.8 + bob, 1.5, fill=P.CRIMSON, shade=P.CRIMSON_DARK, stroke=1.4)
+
+    # 4. Head, Honey-Blonde Hair & Thick Segmented Braid, Fierce Brows & Saddle-Brown Hat!
+    head_y = 21.8 + bob
+    head_rx = 9.1 - abs(vx) * 0.7
+
+    # Honey-blonde hair volume behind head
+    fg.cel_round_rect(cx - 9.8, head_y - 2.5, cx + 9.8, head_y + 7.4, 3.6, fill=HONEY, shade=HONEY_DARK, hi=HONEY_HI, stroke=1.5)
+
+    # Iconic Thick Honey-Blonde Braid (`trenza rubia` draped over shoulder on front/side, down center-left on back!)
+    braid_sway = phase_sin * 1.4
+    if vy < -0.25:
+        # Back view: segmented braid hanging down her upper back!
+        bx_b = cx - 1.5 + braid_sway * 0.6
+        for seg_i in range(4):
+            sy_seg = head_y + 5.2 + seg_i * 3.1
+            fg.cel_ellipse(bx_b, sy_seg, 2.9 - seg_i * 0.25, 2.2, fill=HONEY, shade=HONEY_DARK, hi=HONEY_HI, stroke=1.3)
+        fg.cel_poly([(bx_b - 1.8, head_y + 17.0), (bx_b + 1.8, head_y + 17.0), (bx_b + braid_sway, head_y + 21.0)], fill=HONEY_HI, shade=HONEY_DARK, stroke=1.2)
+    else:
+        # Front / 3-4 / Side view: thick braid draped forward over left-viewer shoulder (`cx - 6.8`)!
+        br_x = cx - (6.8 if vx >= -0.4 else -5.8) + braid_sway * 0.4
+        for seg_i in range(4):
+            sy_seg = head_y + 4.4 + seg_i * 3.0
+            fg.cel_ellipse(br_x - seg_i * 0.35, sy_seg, 2.7 - seg_i * 0.2, 2.1, fill=HONEY, shade=HONEY_DARK, hi=HONEY_HI, stroke=1.3)
+        fg.stroke_polyline([(br_x - 2.6, head_y + 14.5), (br_x + 0.8, head_y + 14.5)], color=P.LEATHER_DARK, width=1.4)
+        fg.cel_poly([(br_x - 2.4, head_y + 15.0), (br_x + 0.8, head_y + 15.0), (br_x - 1.6, head_y + 18.8)], fill=HONEY_HI, shade=HONEY, stroke=1.2)
+
+    fg.cel_ellipse(cx, head_y, head_rx, 8.2, fill=P.SKIN, shade=P.SKIN_DARK, hi=P.SKIN_HI, stroke=1.9)
+
+    if vy >= -0.25:
+        face_x = cx + vx * 3.4
+        eye_y = head_y - 0.1 + vy * 0.6
+        # Loose honey-blonde face-framing strands on temples!
+        for sgn in (-1.0, 1.0):
+            st_x = cx + sgn * (head_rx - 0.8)
+            fg.cel_poly(
+                [(st_x - sgn * 1.4, head_y - 4.0), (st_x + sgn * 1.6, head_y + 1.5), (st_x + sgn * 0.4, head_y + 5.8), (st_x - sgn * 1.2, head_y + 1.0)],
+                fill=HONEY_HI, shade=HONEY, stroke=1.2,
+            )
+
+        # Fierce determined brows + dark eyes
+        if abs(vx) > 0.85:
+            ex = cx + vx * 4.4
+            fg.stroke_polyline([(ex - 1.8, eye_y - 2.2), (ex + 1.8, eye_y - 1.4)], color=P.WOOD_DEEP, width=1.6)
+            if blink:
+                fg.stroke_polyline([(ex - 1.5, eye_y), (ex + 1.5, eye_y)], color=P.INK, width=1.4)
+            else:
+                fg.cel_ellipse(ex, eye_y + 0.2, 1.8, 2.0, fill=P.INK, stroke=0.8)
+        else:
+            for sgn in (-1.0, 1.0):
+                ex = face_x + sgn * 3.0
+                fg.stroke_polyline([(ex - sgn * 2.0, eye_y - 2.3), (ex + sgn * 1.6, eye_y - 1.4)], color=P.WOOD_DEEP, width=1.6)
+                if blink:
+                    fg.stroke_polyline([(ex - 1.5, eye_y), (ex + 1.5, eye_y)], color=P.INK, width=1.4)
+                else:
+                    fg.cel_ellipse(ex, eye_y + 0.2, 1.8, 2.0, fill=P.INK, stroke=0.8)
+                    fg.cel_ellipse(ex - 0.4, eye_y - 0.3, 0.6, 0.6, fill=P.WHITE, outline=None, stroke=0)
+
+    # Warm Saddle-Brown Wide-Brimmed Cowboy Hat (`sara furia.png`)!
+    fg.cel_poly(
+        [(cx - 9.6, 15.0 + bob), (cx - 6.8, 5.2 + bob), (cx, 6.8 + bob), (cx + 6.8, 5.2 + bob), (cx + 9.6, 15.0 + bob)],
+        fill=HAT_BROWN, shade=HAT_DARK, hi=HAT_HI, stroke=1.9,
+    )
+    fg.stroke_polyline([(cx - 9.0, 14.2 + bob), (cx + 9.0, 14.2 + bob)], color=P.WOOD_DEEP, width=2.0)
+    fg.cel_poly(
+        [(cx - 17.2, 14.2 + bob), (cx - 9.5, 15.2 + bob), (cx + 9.5, 15.2 + bob), (cx + 17.2, 14.2 + bob),
+         (cx + 14.6, 17.6 + bob), (cx, 18.2 + bob), (cx - 14.6, 17.6 + bob)],
+        fill=HAT_DARK, shade=P.INK, hi=HAT_BROWN, stroke=1.9,
+    )
+
+    # 5. Front Arm + Walnut & Steel Lever-Action Repeater Rifle!
+    front_sgn = 1.0 if vx >= 0 else -1.0
+    front_arm_x = cx + front_sgn * 7.2 + vx * 3.4
+    front_arm_y = 35.6 + bob + vy * 2.1 + arm_swing * 0.25
+    if vy >= -0.75:
+        fg.cel_capsule(cx + front_sgn * 5.4, 32.8 + bob, front_arm_x, front_arm_y, 2.9, fill=CREAM, shade=CREAM_DARK, stroke=1.7)
+        fg.cel_ellipse(front_arm_x, front_arm_y, 2.4, 2.2, fill=P.SKIN, stroke=1.4)
+        ax = vx if abs(vx) > 0.15 else 0.72
+        ay = vy * 0.58 + 0.18
+        mag = max(1e-4, math.hypot(ax, ay))
+        ax, ay = ax / mag, ay / mag
+        # Walnut stock behind hand + steel receiver + walnut forend + long steel barrel
+        fg.cel_capsule(front_arm_x - ax * 4.2, front_arm_y - ay * 3.8, front_arm_x, front_arm_y, 2.4, fill=P.WOOD_MID, shade=P.WOOD_DARK, stroke=1.4)
+        fg.cel_capsule(front_arm_x, front_arm_y, front_arm_x + ax * 16.0, front_arm_y + ay * 14.0, 2.0, fill=P.STEEL_DARK, shade=P.INK, hi=P.STEEL_HI, stroke=1.5)
+        fg.cel_capsule(front_arm_x + ax * 2.8, front_arm_y + ay * 2.4, front_arm_x + ax * 8.6, front_arm_y + ay * 7.5, 2.3, fill=P.WOOD_LIGHT, shade=P.WOOD_MID, stroke=1.3)
+
+    c.composite(fg, outline_1x=0.85)
+    return c.finalize()
+
+
+def _render_vash_hero_frame(dir_idx: int, frame: int) -> Image.Image:
+    """Dedicated 8-directional Cartoon 2D sprite renderer for Vash the Stampede (`tifon_rojo`)
+    matching `assets/images/ui/portraits/new_character_portraits/tifon rojo.png`:
+    wild multi-spike golden-blond anime hair fanning radially outward + twin forehead bangs
+    (never a flat crown!), small round amber-orange wire-rimmed sunglasses, tall standing
+    asymmetric scarlet-red trenchcoat collar with black buttons & fluttering red coat tails,
+    black leather shooting glove, and massive rectangular-barrel silver .45 Long Colt revolver.
+    """
+    vx, vy = DIR_VECTORS_8[dir_idx]
+    is_walk = frame >= 4
+    step_idx = frame % 4
+    if not is_walk:
+        bob = [0.0, -1.2, -0.5, 0.7][step_idx]
+        phase_sin = [0.0, 0.25, 0.0, -0.25][step_idx]
+        blink = step_idx == 2
+    else:
+        bob = [-1.8, 0.9, -1.8, 0.9][step_idx]
+        phase_sin = [1.0, 0.0, -1.0, 0.0][step_idx]
+        blink = False
+
+    COAT: RGBA = (230, 24, 28, 255)
+    COAT_DARK: RGBA = (148, 12, 18, 255)
+    COAT_HI: RGBA = (255, 78, 74, 255)
+    BLOND: RGBA = (248, 208, 72, 255)
+    BLOND_DARK: RGBA = (192, 138, 28, 255)
+    BLOND_HI: RGBA = (255, 242, 152, 255)
+    AMBER: RGBA = (252, 178, 34, 255)
+
+    c = CartoonCanvas(64, 64, scale=4)
+    c.ground_shadow(32, 58.5, 15.0, 4.5, alpha=98)
+    fg = c.new_layer()
+    cx = 32.0
+    hip_y = 43.5 + bob
+    coat_sway = phase_sin * 2.8
+
+    # 1. Back Coat-Tails fluttering behind legs (when facing camera/side)
+    if vy >= -0.15:
+        fg.cel_poly(
+            [
+                (cx - 9.5, 36.0 + bob),
+                (cx + 9.5, 36.0 + bob),
+                (cx + 13.5 - vx * 2.5 + coat_sway, 53.5 + bob),
+                (cx + 2.0 + coat_sway * 0.5, 49.5 + bob),
+                (cx - 2.0 + coat_sway * 0.5, 49.5 + bob),
+                (cx - 13.5 - vx * 2.5 + coat_sway, 53.5 + bob),
+            ],
+            fill=COAT_DARK, shade=P.INK, stroke=1.7,
+        )
+
+    # 2. Dark Trousers & Armored Black Boots
+    leg_sep_x = 4.2 * (1.0 - abs(vx) * 0.55)
+    l_dx = -leg_sep_x + vx * phase_sin * 5.4
+    r_dx = leg_sep_x - vx * phase_sin * 5.4
+    l_lift = max(0.0, phase_sin) * (3.6 if abs(vy) > 0.5 else 1.5)
+    r_lift = max(0.0, -phase_sin) * (3.6 if abs(vy) > 0.5 else 1.5)
+    l_dy = vy * phase_sin * 2.3 - l_lift
+    r_dy = -vy * phase_sin * 2.3 - r_lift
+    leg_order = [("L", l_dx, l_dy), ("R", r_dx, r_dy)]
+    leg_order.sort(key=lambda item: item[2])
+    for side, dx_off, dy_off in leg_order:
+        fx, fy = cx + dx_off, 56.2 + dy_off
+        fg.cel_capsule(cx + dx_off * 0.55, hip_y, fx, fy - 3.2, 3.2, fill=P.IRON_DARK if side == "R" else P.INK, shade=P.INK, stroke=1.7)
+        toe_shift = vx * 2.5
+        fg.cel_round_rect(
+            fx - 3.6 + min(0.0, toe_shift), fy - 5.0, fx + 3.6 + max(0.0, toe_shift), fy + 1.4, 2.0,
+            fill=P.INK, shade=P.INK, hi=P.IRON, stroke=1.6,
+        )
+
+    # 3. Back Arm with Red Trenchcoat Sleeve & Black Leather Straps
+    arm_swing = phase_sin * 3.2
+    back_sgn = -1.0 if vx >= 0 else 1.0
+    back_arm_x = cx + back_sgn * (8.8 if abs(vx) < 0.8 else 2.5) - vx * arm_swing * 0.5
+    back_arm_y = 39.0 + bob - vy * arm_swing * 0.35
+    fg.cel_capsule(cx + back_sgn * 6.5, 31.5 + bob, back_arm_x, back_arm_y, 3.3, fill=COAT_DARK, shade=P.INK, stroke=1.7)
+    fg.cel_ellipse(back_arm_x, back_arm_y + 1.0, 2.5, 2.3, fill=P.INK, hi=P.IRON, stroke=1.4)
+
+    # 4. Asymmetric Scarlet Trenchcoat Torso + Black Lapel Buttons + Split Duster Coat!
+    torso_w = 18.2 - abs(vx) * 2.8
+    fg.cel_poly(
+        [
+            (cx - torso_w * 0.54, 28.0 + bob),
+            (cx + torso_w * 0.54, 28.0 + bob),
+            (cx + torso_w * 0.64, 49.5 + bob),
+            (cx - torso_w * 0.64, 49.5 + bob),
+        ],
+        fill=COAT, shade=COAT_DARK, hi=COAT_HI, stroke=1.9,
+    )
+    if vy >= -0.15:
+        # Asymmetric diagonal coat overlap + 3 signature black round buttons (`tifon rojo.png`)!
+        lapel_x = cx + 1.8 + vx * 1.6
+        fg.stroke_polyline([(lapel_x - 3.5, 29.0 + bob), (lapel_x, 34.0 + bob), (lapel_x - 0.8, 48.0 + bob)], color=P.INK, width=1.6)
+        for btn_y in (32.2, 37.2, 42.2):
+            fg.cel_ellipse(lapel_x - 1.4, btn_y + bob, 1.5, 1.5, fill=P.INK, hi=P.IRON, stroke=0.9)
+    else:
+        # Full flowing red trenchcoat back with split tail seam!
+        fg.cel_poly(
+            [
+                (cx - 9.8, 28.5 + bob),
+                (cx + 9.8, 28.5 + bob),
+                (cx + 13.0 + coat_sway, 53.0 + bob),
+                (cx + 1.2 + coat_sway * 0.5, 48.0 + bob),
+                (cx - 1.2 + coat_sway * 0.5, 48.0 + bob),
+                (cx - 13.0 + coat_sway, 53.0 + bob),
+            ],
+            fill=COAT, shade=COAT_DARK, hi=COAT_HI, stroke=1.8,
+        )
+
+    # 5. Head, Wild Radial Spiky Blond Anime Hair + Twin Forehead Bangs + Round Amber Glasses!
+    head_y = 21.6 + bob
+    head_rx = 8.8 - abs(vx) * 0.6
+
+    # Radial multi-spike golden-blond anime hair burst (11 sharp jagged spikes fanning out & up!)
+    sp_lean = -vx * 1.8
+    hair_burst = [
+        (cx - 8.2, head_y + 2.5),
+        (cx - 15.2 + sp_lean * 0.5, head_y - 0.5),
+        (cx - 10.0, head_y - 2.6),
+        (cx - 16.5 + sp_lean, head_y - 6.8),
+        (cx - 9.6, head_y - 5.8),
+        (cx - 13.8 + sp_lean, head_y - 12.6),
+        (cx - 6.6, head_y - 8.2),
+        (cx - 7.8 + sp_lean, head_y - 16.8),
+        (cx - 2.4, head_y - 9.2),
+        (cx - 0.6 + sp_lean, head_y - 18.0),
+        (cx + 2.4, head_y - 9.2),
+        (cx + 6.8 + sp_lean, head_y - 16.8),
+        (cx + 6.4, head_y - 8.0),
+        (cx + 13.5 + sp_lean, head_y - 12.2),
+        (cx + 9.4, head_y - 5.6),
+        (cx + 16.0 + sp_lean, head_y - 6.2),
+        (cx + 9.8, head_y - 2.2),
+        (cx + 14.6 + sp_lean * 0.5, head_y - 0.2),
+        (cx + 8.2, head_y + 2.5),
+    ]
+    fg.cel_poly(hair_burst, fill=BLOND, shade=BLOND_DARK, hi=BLOND_HI, stroke=1.8)
+
+    if vy >= -0.25:
+        fg.cel_ellipse(cx, head_y + 0.8, head_rx, 7.8, fill=P.SKIN, shade=P.SKIN_DARK, hi=P.SKIN_HI, stroke=1.8)
+        face_x = cx + vx * 3.2
+        eye_y = head_y + 0.8 + vy * 0.5
+
+        # Small Round Amber-Orange Wire-Rimmed Sunglasses (`tifon rojo.png`)!
+        if abs(vx) > 0.84:
+            ex = cx + vx * 4.4
+            fg.stroke_polyline([(cx, eye_y - 0.2), (ex - vx * 2.4, eye_y)], color=P.INK, width=1.2)
+            fg.cel_ellipse(ex, eye_y, 2.8, 2.5, fill=AMBER, hi=P.WHITE, outline=P.INK, stroke=1.3)
+        else:
+            lx, rx = face_x - 3.3, face_x + 3.3
+            fg.stroke_polyline([(cx - head_rx + 1.0, eye_y - 0.3), (lx - 2.5, eye_y)], color=P.INK, width=1.1)
+            fg.stroke_polyline([(rx + 2.5, eye_y), (cx + head_rx - 1.0, eye_y - 0.3)], color=P.INK, width=1.1)
+            fg.stroke_polyline([(lx + 2.3, eye_y - 0.3), (rx - 2.3, eye_y - 0.3)], color=P.INK, width=1.3)
+            for gx in (lx, rx):
+                if blink:
+                    fg.cel_ellipse(gx, eye_y, 2.7, 2.4, fill=BLOND_DARK, outline=P.INK, stroke=1.3)
+                else:
+                    fg.cel_ellipse(gx, eye_y, 2.7, 2.4, fill=AMBER, hi=P.WHITE, outline=P.INK, stroke=1.3)
+
+        # Two iconic golden bangs/antenna strands hanging down over forehead (`tifon rojo.png`)!
+        for b_sgn in (-1.0, 1.0):
+            bx_s = face_x + b_sgn * 2.1
+            fg.cel_poly(
+                [(bx_s - 1.1, head_y - 6.8), (bx_s + 1.1, head_y - 6.8), (bx_s + b_sgn * 0.8, eye_y - 0.8)],
+                fill=BLOND_HI, shade=BLOND, stroke=1.1,
+            )
+
+    # Tall Standing Scarlet Trenchcoat Collar wrapping jaw/chin (`tifon rojo.png`)!
+    fg.cel_poly(
+        [
+            (cx - 9.6, 25.0 + bob),
+            (cx + 9.6, 25.0 + bob),
+            (cx + 8.2, 30.8 + bob),
+            (cx - 8.2, 30.8 + bob),
+        ],
+        fill=COAT, shade=COAT_DARK, hi=COAT_HI, stroke=1.8,
+    )
+    if vy >= -0.15:
+        fg.cel_ellipse(cx + 1.4 + vx * 1.4, 27.8 + bob, 1.4, 1.4, fill=P.INK, hi=P.IRON, stroke=0.9)
+
+    # 6. Front Arm + Black Leather Glove + Massive Silver Rectangular-Barrel .45 Long Colt!
+    front_sgn = 1.0 if vx >= 0 else -1.0
+    front_arm_x = cx + front_sgn * 7.6 + vx * 3.4
+    front_arm_y = 35.6 + bob + vy * 2.0 + arm_swing * 0.25
+    if vy >= -0.75:
+        fg.cel_capsule(cx + front_sgn * 5.6, 32.2 + bob, front_arm_x, front_arm_y, 3.3, fill=COAT, shade=COAT_DARK, stroke=1.7)
+        # Black gloved shooting hand
+        fg.cel_ellipse(front_arm_x, front_arm_y, 2.7, 2.5, fill=P.INK, hi=P.IRON, stroke=1.4)
+        ax = vx if abs(vx) > 0.15 else 0.72
+        ay = vy * 0.55 - 0.12
+        mag = max(1e-4, math.hypot(ax, ay))
+        ax, ay = ax / mag, ay / mag
+        px, py = -ay, ax
+        # Heavy rectangular slab barrel of Vash's silver revolver!
+        b_len = 15.8
+        b_hw = 2.6
+        barrel_poly = [
+            (front_arm_x + px * b_hw, front_arm_y + py * b_hw),
+            (front_arm_x + ax * b_len + px * b_hw, front_arm_y + ay * b_len + py * b_hw),
+            (front_arm_x + ax * b_len - px * b_hw, front_arm_y + ay * b_len - py * b_hw),
+            (front_arm_x - px * b_hw, front_arm_y - py * b_hw),
+        ]
+        fg.cel_poly(barrel_poly, fill=P.STEEL_HI, shade=P.STEEL, hi=P.WHITE, stroke=1.6)
+        fg.stroke_polyline(
+            [(front_arm_x + ax * 2.5, front_arm_y + ay * 2.5), (front_arm_x + ax * (b_len - 1.5), front_arm_y + ay * (b_len - 1.5))],
+            color=P.INK, width=1.1,
+        )
+
+    c.composite(fg, outline_1x=0.85)
+    return c.finalize()
+
+
 def _render_expansion_hero_frame(spec: ExpansionHeroSpec, dir_idx: int, frame: int) -> Image.Image:
     if spec.hero_id == "chupacabras":
         return _render_chupacabras_beast_frame(dir_idx, frame)
+    if spec.hero_id == "polt_galan":
+        return _render_colt_hero_frame(dir_idx, frame)
+    if spec.hero_id == "sara_furia":
+        return _render_sadie_hero_frame(dir_idx, frame)
+    if spec.hero_id == "tifon_rojo":
+        return _render_vash_hero_frame(dir_idx, frame)
     vx, vy = DIR_VECTORS_8[dir_idx]
     is_walk = frame >= 4
     step_idx = frame % 4

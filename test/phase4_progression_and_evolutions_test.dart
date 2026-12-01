@@ -620,6 +620,11 @@ void main() {
         );
         expect(player.currentHp, greaterThan(damagedHp + 20.0));
         expect(game.sessionState.runGold.value, greaterThan(initialGold + 60));
+        expect(
+          game.sessionState.runTokens.value,
+          5,
+          reason: 'Boss Chest must award exact 5 Fichas instead of 1',
+        );
       },
     );
 

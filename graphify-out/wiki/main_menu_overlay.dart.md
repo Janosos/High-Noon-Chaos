@@ -33,14 +33,14 @@
 
 ## Relationships
 
-- [game_over_overlay.dart](game_over_overlay.dart.md) (4 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (5 shared connections)
 - [State](State.md) (2 shared connections)
 - [List](List.md) (1 shared connections)
 - [CustomPainter](CustomPainter.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
 - [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)

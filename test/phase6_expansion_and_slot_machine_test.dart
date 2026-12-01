@@ -334,7 +334,13 @@ void main() {
         SharedPreferences.setMockInitialValues(<String, Object>{});
         final meta = MetaProgression();
         await meta.load();
+        expect(
+          meta.casinoTokens,
+          0,
+          reason: 'Brand-new players must start with 0 Fichas instead of 3',
+        );
         await meta.addGold(500);
+        await meta.addCasinoTokens(3);
 
         final charCatalog = CharacterCatalog.fromJsonString(
           File('assets/data/characters.json').readAsStringSync(),

@@ -30,6 +30,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
 
   /// Active pickup count above which off-screen XP stars merge automatically.
   static const int offscreenMergeThreshold = 115;
+  static const int bossChestTokenReward = 5;
   static const int fallbackGoldPouchReward = 50;
   static const double fallbackHealReward = 40.0;
   static const double basicImmunityDuration = 3.0;
@@ -354,9 +355,9 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
 
     WesternAudioService.instance.playEvolutionOrChestFanfare();
 
-    // Festive boss gold, guaranteed Saloon Casino Token, & healing.
+    // Festive boss gold, 5 guaranteed Saloon Casino Tokens, & healing.
     final goldAwarded = game.awardRunGold(65);
-    game.awardRunTokens(1);
+    game.awardRunTokens(bossChestTokenReward);
     if (player != null && !player.isDead) {
       player.heal(max(35.0, player.maxHp * 0.35));
     }
@@ -366,7 +367,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       isEvolutionOrChest: true,
     );
     game.spawnFloatingLabel(
-      label: '$bannerLabel +$goldAwarded ORO • +1 FICHA',
+      label: '$bannerLabel +$goldAwarded ORO • +$bossChestTokenReward FICHAS',
       worldPosition: chestPosition,
       kind: FloatingTextKind.critical,
     );

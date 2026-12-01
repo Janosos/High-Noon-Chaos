@@ -28,7 +28,8 @@
 
 ## Relationships
 
-- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (4 shared connections)
+- [math](math.md) (3 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (1 shared connections)
 - [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (1 shared connections)
 
 ## Source Files

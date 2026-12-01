@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **western_audio_service.dart** (54 connections) — `lib/audio/western_audio_service.dart`
-- **double get** (9 connections)
+- **int get** (11 connections)
 - **audio_backend_io.dart** (1 connections)
 - **audio_backend_web.dart** (1 connections)
 - **activeMusicTrack** (1 connections) — `lib/audio/western_audio_service.dart`
@@ -36,15 +36,15 @@
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [audio_backend_io.dart](audio_backend_io.dart.md) (2 shared connections)
 - [audio_backend_stub.dart](audio_backend_stub.dart.md) (2 shared connections)
+- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [character_model.dart](character_model.dart.md) (1 shared connections)
-- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
-- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
+- [achievement_service.dart](achievement_service.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
-- [GameSessionState](GameSessionState.md) (1 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
+- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 62 (100%)
+- EXTRACTED: 64 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

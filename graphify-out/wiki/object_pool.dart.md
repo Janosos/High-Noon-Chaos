@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **object_pool.dart** (45 connections) — `lib/game/pools/object_pool.dart`
-- **int get** (11 connections)
+- **double get** (9 connections)
 - **static const String** (7 connections)
 - **EntityPool** (2 connections) — `lib/game/pools/object_pool.dart`
 - **PoolRegistry** (2 connections) — `lib/game/pools/object_pool.dart`
@@ -34,17 +34,17 @@
 ## Relationships
 
 - [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
-- [achievement_service.dart](achievement_service.dart.md) (2 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [western_audio_service.dart](western_audio_service.dart.md) (2 shared connections)
+- [character_model.dart](character_model.dart.md) (2 shared connections)
+- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
-- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
-- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
+- [wave_director.dart](wave_director.dart.md) (1 shared connections)
+- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [audio_backend_io.dart](audio_backend_io.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 63 (100%)
+- EXTRACTED: 61 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

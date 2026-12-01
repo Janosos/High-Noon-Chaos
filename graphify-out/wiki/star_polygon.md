@@ -1,19 +1,20 @@
 # star_polygon()
 
-> God node · 21 connections · `tools/_art_core.py`
+> God node · 22 connections · `tools/_art_core.py`
 
-**Community:** [with_alpha](with_alpha.md)
+**Community:** [math](math.md)
 
 ## Connections by Relation
 
 ### calls
-- math `EXTRACTED`
+- [math](math.md) `EXTRACTED`
 - generate_logo_high_noon_chaos() `EXTRACTED`
 - generate_all_projectiles_and_pickups() `EXTRACTED`
 - generate_slot_machine_ui() `EXTRACTED`
 - generate_icon_gold_coin() `EXTRACTED`
 - generate_expansion_22_portraits() `EXTRACTED`
 - generate_expansion_22_weapons_and_projectiles() `EXTRACTED`
+- _render_colt_hero_frame() `EXTRACTED`
 - _draw_reel_symbol() `EXTRACTED`
 - _draw_bullet_hole() `EXTRACTED`
 - generate_all_weapon_icons() `EXTRACTED`

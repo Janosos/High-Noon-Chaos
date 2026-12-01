@@ -4,14 +4,14 @@
 
 ## Key Concepts
 
-- **progression_manager.dart** (52 connections) — `lib/game/managers/progression_manager.dart`
+- **progression_manager.dart** (53 connections) — `lib/game/managers/progression_manager.dart`
 - **../high_noon_game.dart** (11 connections)
-- **../../models/enemy_model.dart** (4 connections)
 - **../components/pickup_component.dart** (2 connections)
 - **advanceQueuedLevelUpIfAny** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **applySelectedChoice** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **basicImmunityDuration** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **basicLootPulseRadius** (1 connections) — `lib/game/managers/progression_manager.dart`
+- **bossChestTokenReward** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_buildFallbackChoices** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_buildPassiveSynergyHint** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **_buildWeaponSynergyHint** (1 connections) — `lib/game/managers/progression_manager.dart`
@@ -34,17 +34,17 @@
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (6 shared connections)
-- [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
+- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
 - [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 66 (100%)
+- EXTRACTED: 64 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

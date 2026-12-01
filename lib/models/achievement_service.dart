@@ -178,6 +178,14 @@ class AchievementService extends ChangeNotifier {
       targetValue: 10,
     ),
     AchievementDefinition(
+      id: 'coleccion_completa_29',
+      title: 'Leyenda del Salvaje Oeste',
+      description: 'Desbloquea todos los 29 personajes del juego.',
+      category: AchievementCategory.saloon,
+      iconAsset: AssetPaths.iconCasinoToken,
+      targetValue: 29,
+    ),
+    AchievementDefinition(
       id: 'mito_legendario',
       title: 'Mito del Viejo Oeste',
       description: 'Recluta un vaquero de rareza Legendaria.',
@@ -292,6 +300,7 @@ class AchievementService extends ChangeNotifier {
       case 'apostador_25':
         return metaProgression.totalSlotSpins.clamp(0, def.targetValue);
       case 'banda_10_vaqueros':
+      case 'coleccion_completa_29':
         return metaProgression.unlockedCharacterIds.length.clamp(
           0,
           def.targetValue,

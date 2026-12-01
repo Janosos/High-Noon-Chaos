@@ -327,6 +327,8 @@ void main() {
           // 3b. SlotMachineOverlay (idle + spinning + 3D card reveal)
           game.openSlotMachine();
           await verifyCleanFrame('SlotMachineOverlay (Idle)');
+          expect(ctx.meta.casinoTokens, 0);
+          await ctx.meta.addCasinoTokens(2);
           await game.slotMachineService.startSpin(ctx.charCatalog);
           await verifyCleanFrame('SlotMachineOverlay (Spinning)');
           game.slotMachineService.revealOutcomeCard();
@@ -430,6 +432,13 @@ void main() {
         expect(find.text('TRAGAPERRAS DE LA CANTINA'), findsOneWidget);
         expect(find.text('JACKPOT DEL SALOON'), findsNothing);
 
+        // Brand-new players must start with 0 Fichas (not 3)!
+        expect(ctx.meta.casinoTokens, 0);
+        expect(ctx.meta.canAffordSlotSpin, isFalse);
+
+        // Earn 3 Fichas, then pull lever via button!
+        await ctx.meta.addCasinoTokens(3);
+        await tester.pump();
         final tokensBeforeSpin = ctx.meta.casinoTokens;
 
         // Pull lever via button (spends 1 Ficha, NEVER gold!), fast-forward reel animation, and equip & play!
@@ -930,6 +939,20 @@ void main() {
         expect(
           find.byKey(const Key('achievement_realtime_toast')),
           findsNothing,
+        );
+
+        // Unlock all 29 characters -> unlocks 'coleccion_completa_29' ("Leyenda del Salvaje Oeste") in real time!
+        expect(
+          game.achievementService.isUnlocked('coleccion_completa_29'),
+          isFalse,
+        );
+        for (final hero in ctx.charCatalog.all) {
+          await ctx.meta.unlockCharacterFromSlot(hero.id);
+        }
+        await tester.pump();
+        expect(
+          game.achievementService.isUnlocked('coleccion_completa_29'),
+          isTrue,
         );
 
         // Return to Main Menu and open Vitrina de Logros

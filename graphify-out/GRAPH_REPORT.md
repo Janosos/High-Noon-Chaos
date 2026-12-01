@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3146 nodes · 4524 edges · 96 communities (70 shown, 26 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 227 edges (avg confidence: 0.88)
+- 3157 nodes · 4563 edges · 96 communities (70 shown, 26 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 242 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `da81c791`
+- Built from commit: `1c194fad`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,7 +31,7 @@
 - High Noon Chaos
 - AssetPaths
 - sync_graphify.py
-- generate_cartoon_assets.py
+- math
 - hazard_component.dart
 - progression_manager.dart
 - enemy_component.dart
@@ -64,18 +64,18 @@
 - install_character_portraits.py
 - CustomPainter
 - hero_passive_behaviors.dart
-- .finalize
+- generate_cartoon_assets.py
 - saloon_slot_machine_service.dart
 - CartoonCanvas
 - P
-- with_alpha
+- .ground_shadow
 - HeroPassiveBehavior
 - phase6_expansion_and_slot_machine_test.dart
 - PooledConstructComponent
 - GameSessionState
 - Explosion
 - generate_8dir_character_sheets.py
-- weapons_evolutions.json
+- _SlotMachineOverlayState
 - western_audio_service.dart
 - audio_backend_io.dart
 - audio_synthesizer.dart
@@ -84,8 +84,9 @@
 - List
 - State
 - generate_cartoon_assets.py
-- characters.json
+- weapons_evolutions.json
 - _reflectConstruct
+- characters.json
 - Hero:Boothill
 - Hero:Buster Scruggs
 - Hero:Hol Horse
@@ -108,20 +109,19 @@
 - Hero:Jessie
 - Hero:El Llanero Solitario
 - Hero:Django
-- WesternScrollBehavior
 - HighNoonGame
 
 ## God Nodes (most connected - your core abstractions)
 1. `AssetPaths` - 165 edges
-2. `CartoonCanvas` - 72 edges
-3. `_` - 60 edges
-4. `P` - 58 edges
+2. `CartoonCanvas` - 75 edges
+3. `P` - 61 edges
+4. `_` - 60 edges
 5. `save_png()` - 36 edges
 6. `with_alpha()` - 32 edges
 7. `HeroPassiveBehavior` - 31 edges
 8. `generate_all()` - 27 edges
-9. `HighNoonGame` - 22 edges
-10. `star_polygon()` - 21 edges
+9. `star_polygon()` - 22 edges
+10. `HighNoonGame` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `_TestHarnessGame` --inherits--> `HighNoonGame`  [EXTRACTED]
@@ -178,7 +178,7 @@ Nodes (58): accentColor, assetIcon, assetPath, banditCrimson, build, cactusGreen
 
 ### Community 9 - "main.dart"
 Cohesion: 0.07
-Nodes (13): _bootDarkColor, build, createState, didUpdateWidget, dragDevices, game, HighNoonChaosApp, _HighNoonChaosAppState (+5 more)
+Nodes (12): _bootDarkColor, build, createState, didUpdateWidget, dragDevices, game, initState, main (+4 more)
 
 ### Community 10 - "pickup_component.dart"
 Cohesion: 0.04
@@ -204,9 +204,9 @@ Nodes (8): Características del MVP Jugable, Despliegue Web Jugable en Vercel, E
 Cohesion: 0.14
 Nodes (10): build_characters(), build_weapons(), _char(), _levels_5(), main(), _starter_weapon(), _enrich_assets_and_catalogs(), main() (+2 more)
 
-### Community 17 - "generate_cartoon_assets.py"
-Cohesion: 0.10
-Nodes (19): apply_silhouette_ink(), downscale_supersampled(), lerp_color(), normalize_transparent_zero(), save_png(), _draw_poker_card_base(), generate_btn_wood_plank(), generate_desert_mesa_parallax() (+11 more)
+### Community 17 - "math"
+Cohesion: 0.13
+Nodes (10): apply_silhouette_ink(), downscale_supersampled(), normalize_transparent_zero(), regular_polygon(), star_polygon(), generate_desert_mesa_parallax(), generate_all_projectiles_and_pickups(), generate_all_weapon_icons() (+2 more)
 
 ### Community 18 - "hazard_component.dart"
 Cohesion: 0.02
@@ -214,7 +214,7 @@ Nodes (97): angularSpeed, _appliedImpact, _applyFlamePulse, _applyImmediateWaveD
 
 ### Community 19 - "progression_manager.dart"
 Cohesion: 0.05
-Nodes (34): advanceQueuedLevelUpIfAny, applySelectedChoice, basicImmunityDuration, basicLootPulseRadius, _buildFallbackChoices, _buildPassiveSynergyHint, _buildWeaponSynergyHint, choice (+26 more)
+Nodes (35): advanceQueuedLevelUpIfAny, applySelectedChoice, basicImmunityDuration, basicLootPulseRadius, bossChestTokenReward, _buildFallbackChoices, _buildPassiveSynergyHint, _buildWeaponSynergyHint (+27 more)
 
 ### Community 20 - "enemy_component.dart"
 Cohesion: 0.02
@@ -249,7 +249,7 @@ Cohesion: 0.02
 Nodes (88): _activeSpinTotalMs, allReelsLocked, ambientPhase, angle, _animateLeverSpringBack, _beginSpinAnimationForOutcome, build, _buildBatchSpinSelector (+80 more)
 
 ### Community 28 - "wave_director.dart"
-Cohesion: 0.06
+Cohesion: 0.05
 Nodes (31): _bossesSpawned, bossIntervalSeconds, _computeOffscreenPerimeterPoint, currentSpawnRatePerSecond, _effectiveViewportWorldRect, hordeAppearanceChance, hordeCheckIntervalSeconds, hordeDurationSeconds (+23 more)
 
 ### Community 29 - "phase3_gameplay_loop_test.dart"
@@ -281,8 +281,8 @@ Cohesion: 0.07
 Nodes (25): _ambientController, baseX, baseY, build, _buildLandscapeBody, _buildMenuButtonsColumn, _buildPortraitBody, _buildQuickCowboyCard (+17 more)
 
 ### Community 36 - "hud_overlay.dart"
-Cohesion: 0.06
-Nodes (31): _BonusPillText, _CantinaStripArrow, _CarouselNavArrow, _HeroStatChip, _FinalArsenalIcon, GameOverOverlay, _BossAlertBanner, bossName (+23 more)
+Cohesion: 0.07
+Nodes (29): _BonusPillText, _CantinaStripArrow, _CarouselNavArrow, _HeroStatChip, _BossAlertBanner, bossName, build, _buildLandscapeHudHeader (+21 more)
 
 ### Community 37 - "pause_overlay.dart"
 Cohesion: 0.07
@@ -305,8 +305,8 @@ Cohesion: 0.10
 Nodes (18): action, build, compact, _confirmingReset, _ControlKeyBadge, createState, game, icon (+10 more)
 
 ### Community 42 - "game_over_overlay.dart"
-Cohesion: 0.08
-Nodes (21): EquippedSlotInfo, _AchievementFilter, build, _buildAchievementCard, _buildFilterRow, _buildHeader, createState, _filter (+13 more)
+Cohesion: 0.11
+Nodes (15): EquippedSlotInfo, assetIcon, build, compact, _FinalArsenalIcon, game, GameOverOverlay, highlightGold (+7 more)
 
 ### Community 43 - "HasGameReference"
 Cohesion: 0.11
@@ -332,25 +332,25 @@ Nodes (5): _DesertAtmospherePainter, _MarqueeBulbsPainter, _MechanicalLeverShaft
 Cohesion: 0.02
 Nodes (109): _acquireHighestHpTarget, _aimScratch, _attackCount, _auraAngle, _auraPhase, _backDirScratch, _bossScratch, _breezeRingPaint (+101 more)
 
-### Community 50 - ".finalize"
-Cohesion: 0.16
-Nodes (15): _actor_pose(), _draw_cowboy_boots_and_legs(), _draw_mini_revolver(), generate_all_portraits(), generate_arturo_morgan_sheet(), generate_bandit_sheet(), generate_boss_scorpion_king_sheet(), generate_boss_sheriff_skull_sheet() (+7 more)
+### Community 50 - "generate_cartoon_assets.py"
+Cohesion: 0.11
+Nodes (28): _actor_pose(), _draw_cowboy_boots_and_legs(), generate_all_portraits(), generate_arturo_morgan_sheet(), generate_bandit_sheet(), generate_boss_scorpion_king_sheet(), generate_boss_sheriff_skull_sheet(), generate_comisario_leno_sheet() (+20 more)
 
 ### Community 51 - "saloon_slot_machine_service.dart"
 Cohesion: 0.05
 Nodes (40): CharacterModel, DuplicateSlotReward, batchSummary, beginLeverPull, beginStoppingReels, cancelLeverPull, cellIndex, character (+32 more)
 
 ### Community 52 - "CartoonCanvas"
-Cohesion: 0.17
-Nodes (9): CartoonCanvas, _draw_bullet_hole(), _draw_crossed_revolver(), _draw_weapon_prop(), _create_western_portrait_base(), _draw_expansion_weapon_prop(), _draw_portrait_cowboy_hat(), _draw_portrait_hand_and_revolver() (+1 more)
+Cohesion: 0.14
+Nodes (13): _draw_mini_revolver(), CartoonCanvas, lerp_color(), _draw_bullet_hole(), _draw_crossed_revolver(), generate_menu_desert_bg_if_needed(), _draw_weapon_prop(), _create_western_portrait_base() (+5 more)
 
 ### Community 53 - "P"
-Cohesion: 0.17
-Nodes (18): load_western_font(), P, _draw_portrait_shoulders(), EP, ExpansionHeroSpec, _finalize_portrait(), generate_expansion_22_portraits(), generate_expansion_22_sheets() (+10 more)
+Cohesion: 0.20
+Nodes (15): load_western_font(), with_alpha(), _draw_reel_symbol(), EP, _finalize_portrait(), generate_expansion_22_portraits(), generate_expansion_22_sheets(), generate_expansion_22_weapons_and_projectiles() (+7 more)
 
-### Community 54 - "with_alpha"
-Cohesion: 0.28
-Nodes (9): regular_polygon(), star_polygon(), with_alpha(), generate_icon_gold_coin(), generate_all_projectiles_and_pickups(), generate_all_weapon_icons(), _new_icon(), _save_icon() (+1 more)
+### Community 54 - ".ground_shadow"
+Cohesion: 0.29
+Nodes (6): ExpansionHeroSpec, _render_chupacabras_beast_frame(), _render_colt_hero_frame(), _render_expansion_hero_frame(), _render_sadie_hero_frame(), _render_vash_hero_frame()
 
 ### Community 55 - "HeroPassiveBehavior"
 Cohesion: 0.08
@@ -373,12 +373,8 @@ Cohesion: 0.50
 Nodes (3): ZorroMarkComponent, GalloTuertoPassiveBehavior, SamBigotesPassiveBehavior
 
 ### Community 60 - "generate_8dir_character_sheets.py"
-Cohesion: 0.24
-Nodes (5): generate_all_8dir_hero_sheets(), generate_new_character_weapon_assets(), HeroVisualSpec, main(), _render_hero_frame()
-
-### Community 61 - "weapons_evolutions.json"
-Cohesion: 0.18
-Nodes (16): Passive:Bolsa de Pepitas, Passive:Botas con Espuelas, Passive:Cerillos, Passive:Fertilizante, Passive:Imán, Passive:Placa de Hierro, Passive:Reloj de Bolsillo, Passive:Whisky Añejo (+8 more)
+Cohesion: 0.19
+Nodes (7): _portrait_backdrop(), P, generate_all_8dir_hero_sheets(), generate_new_character_weapon_assets(), HeroVisualSpec, main(), _render_hero_frame()
 
 ### Community 62 - "western_audio_service.dart"
 Cohesion: 0.05
@@ -386,15 +382,15 @@ Nodes (37): activeMusicTrack, _activeTrack, _backend, bindMetaProgression, _boun
 
 ### Community 63 - "audio_backend_io.dart"
 Cohesion: 0.05
-Nodes (31): createAudioPlatformBackend, _currentMusicTrack, _ensureMusicWavFile, _ensureSfxWavFile, _initWindowsIfNeeded, _lastMusicVolumeStep, _lmemZerinit, _localAlloc (+23 more)
+Nodes (34): _androidAudioChannel, createAudioPlatformBackend, _currentMusicTrack, _ensureMusicWavFile, _ensureSfxWavFile, _ensureTempAudioDir, _initWindowsIfNeeded, _lastMusicVolumeStep (+26 more)
 
 ### Community 64 - "audio_synthesizer.dart"
 Cohesion: 0.08
 Nodes (22): amp, _burstWithPitchDrop, durSec, _encodeWav, freqEnd, freqStart, _mixNotes, _musicWavCache (+14 more)
 
 ### Community 65 - "../../assets/asset_paths.dart"
-Cohesion: 0.14
-Nodes (10): AchievementDefinition, build, _controller, createState, didUpdateWidget, _displayed, dispose, _handleToastChanged (+2 more)
+Cohesion: 0.08
+Nodes (18): AchievementDefinition, _AchievementFilter, build, _buildAchievementCard, _buildFilterRow, _buildHeader, createState, _filter (+10 more)
 
 ### Community 66 - "audio_backend_stub.dart"
 Cohesion: 0.18
@@ -405,14 +401,18 @@ Cohesion: 0.20
 Nodes (3): _curatedClassicPortraits, main, _pngSignature
 
 ### Community 68 - "State"
-Cohesion: 0.15
-Nodes (16): AchievementsOverlay, _AchievementsOverlayState, CantinaOverlay, _CantinaOverlayState, CharacterSelectOverlay, _CharacterSelectOverlayState, IntroSplashOverlay, _IntroSplashOverlayState (+8 more)
+Cohesion: 0.16
+Nodes (16): HighNoonChaosApp, _HighNoonChaosAppState, AchievementsOverlay, _AchievementsOverlayState, CantinaOverlay, _CantinaOverlayState, CharacterSelectOverlay, _CharacterSelectOverlayState (+8 more)
 
 ### Community 69 - "generate_cartoon_assets.py"
-Cohesion: 0.23
-Nodes (5): main(), _mean_border_diff_x(), _mean_border_diff_y(), parse_dart_asset_paths(), verify_all()
+Cohesion: 0.32
+Nodes (4): _mean_border_diff_x(), _mean_border_diff_y(), parse_dart_asset_paths(), verify_all()
 
-### Community 70 - "characters.json"
+### Community 70 - "weapons_evolutions.json"
+Cohesion: 0.18
+Nodes (16): Passive:Bolsa de Pepitas, Passive:Botas con Espuelas, Passive:Cerillos, Passive:Fertilizante, Passive:Imán, Passive:Placa de Hierro, Passive:Reloj de Bolsillo, Passive:Whisky Añejo (+8 more)
+
+### Community 72 - "characters.json"
 Cohesion: 0.13
 Nodes (14): Hero:Arthur Morgan, Hero:El Chupacabras, Hero:Woody, Hero:Dutch van der Linde, Hero:Ghost Rider, Hero:Lucky Luke, Hero:Clint Eastwood, Weapon:Bolsas de Dinero Explosivas (+6 more)
 
@@ -421,24 +421,24 @@ Cohesion: 0.25
 Nodes (6): FlameGame, HighNoonGame, _TestHarnessGame, _Phase4HarnessGame, _Phase5UiHarnessGame, _Phase6HarnessGame
 
 ## Knowledge Gaps
-- **2238 isolated node(s):** `areaRadius`, `baseWeaponId`, `bonusPerLevel`, `bounceCount`, `canEvolve` (+2233 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2606 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **2242 isolated node(s):** `areaRadius`, `baseWeaponId`, `bonusPerLevel`, `bounceCount`, `canEvolve` (+2237 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2614 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AssetPaths` connect `AssetPaths` to `asset_paths.dart`, `weapons_evolutions.json`, `characters.json`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+- **Why does `AssetPaths` connect `AssetPaths` to `characters.json`, `asset_paths.dart`, `weapons_evolutions.json`?**
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `CartoonCanvas` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?**
   _`CartoonCanvas` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `areaRadius`, `baseWeaponId`, `bonusPerLevel` to the rest of the system?**
-  _2238 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2242 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `weapon_model.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.015037593984962405 - nodes in this community are weakly interconnected._
 - **Why does `_` connect `_` to `audio_synthesizer.dart`, `audio_backend_stub.dart`, `List`, `_reflectConstruct`, `audio_backend_io.dart`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
-- **Are the 51 inferred relationships involving `P` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?**
-  _`P` has 51 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Are the 54 inferred relationships involving `P` (e.g. with `_draw_cowboy_boots_and_legs()` and `_draw_mini_revolver()`) actually correct?**
+  _`P` has 54 INFERRED edges - model-reasoned connections that need verification._
 - **Should `asset_paths.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.010309278350515464 - nodes in this community are weakly interconnected._

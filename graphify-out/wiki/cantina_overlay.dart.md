@@ -33,16 +33,16 @@
 
 ## Relationships
 
-- [game_over_overlay.dart](game_over_overlay.dart.md) (4 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (4 shared connections)
 - [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [State](State.md) (2 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (2 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) (1 shared connections)
 
 ## Source Files

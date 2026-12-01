@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <application
-        android:label="high_noon_chaos"
+        android:label="High Noon Chaos"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

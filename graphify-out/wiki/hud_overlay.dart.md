@@ -1,6 +1,6 @@
 # hud_overlay.dart
 
-> 35 nodes · cohesion 0.06
+> 33 nodes · cohesion 0.07
 
 ## Key Concepts
 
@@ -12,8 +12,6 @@
 - **_CantinaStripArrow** (2 connections) — `lib/ui/overlays/cantina_overlay.dart`
 - **_CarouselNavArrow** (2 connections) — `lib/ui/overlays/character_select_overlay.dart`
 - **_HeroStatChip** (2 connections) — `lib/ui/overlays/character_select_overlay.dart`
-- **_FinalArsenalIcon** (2 connections) — `lib/ui/overlays/game_over_overlay.dart`
-- **GameOverOverlay** (2 connections) — `lib/ui/overlays/game_over_overlay.dart`
 - **_BossAlertBanner** (2 connections) — `lib/ui/overlays/hud_overlay.dart`
 - **_EquippedArsenalRack** (2 connections) — `lib/ui/overlays/hud_overlay.dart`
 - **HudOverlay** (2 connections) — `lib/ui/overlays/hud_overlay.dart`
@@ -29,13 +27,16 @@
 - **WesternStatPill** (2 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **WesternXpRailBar** (2 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **bossName** (1 connections) — `lib/ui/overlays/hud_overlay.dart`
-- *... and 10 more nodes in this community*
+- **build** (1 connections) — `lib/ui/overlays/hud_overlay.dart`
+- **_buildLandscapeHudHeader** (1 connections) — `lib/ui/overlays/hud_overlay.dart`
+- *... and 8 more nodes in this community*
 
 ## Relationships
 
-- [game_over_overlay.dart](game_over_overlay.dart.md) (7 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (5 shared connections)
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (5 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (4 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (4 shared connections)
 - [settings_overlay.dart](settings_overlay.dart.md) (4 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (3 shared connections)
 - [cantina_overlay.dart](cantina_overlay.dart.md) (2 shared connections)
@@ -44,13 +45,11 @@
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [progression_manager.dart](progression_manager.dart.md) (2 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
-- [GameSessionState](GameSessionState.md) (1 shared connections)
 
 ## Source Files
 
 - `lib/ui/overlays/cantina_overlay.dart`
 - `lib/ui/overlays/character_select_overlay.dart`
-- `lib/ui/overlays/game_over_overlay.dart`
 - `lib/ui/overlays/hud_overlay.dart`
 - `lib/ui/overlays/pause_overlay.dart`
 - `lib/ui/overlays/slot_machine_overlay.dart`
@@ -58,7 +57,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 87 (100%)
+- EXTRACTED: 85 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

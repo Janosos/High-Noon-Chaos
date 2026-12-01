@@ -1,6 +1,6 @@
 # CartoonCanvas
 
-> God node · 72 connections · `tools/_art_core.py`
+> God node · 75 connections · `tools/_art_core.py`
 
 **Community:** [CartoonCanvas](CartoonCanvas.md)
 
@@ -15,6 +15,7 @@
 - generate_arturo_morgan_sheet() `EXTRACTED`
 - generate_bandit_sheet() `EXTRACTED`
 - generate_skeleton_cowboy_sheet() `EXTRACTED`
+- _render_expansion_hero_frame() `EXTRACTED`
 - generate_comisario_leno_sheet() `EXTRACTED`
 - generate_tipo_sin_apodo_sheet() `EXTRACTED`
 - generate_desert_mesa_parallax() `EXTRACTED`
@@ -26,8 +27,7 @@
 - generate_desert_props_sheet() `EXTRACTED`
 - generate_desert_sand_tile() `EXTRACTED`
 - generate_wanted_poster_frame() `EXTRACTED`
-- generate_all_portraits() `EXTRACTED`
-- *…and 14 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 17 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - _art_core.py `EXTRACTED`

@@ -1306,7 +1306,6 @@ class PlayerComponent extends PositionComponent
 
     // 3. Cartoon Cowboy Hat flying off in a spinning arc (for hatted cowboys)!
     if (_character.id != CharacterModel.idChupacabras &&
-        _character.id != CharacterModel.idPoltGalan &&
         _character.id != CharacterModel.idTifonRojo &&
         _character.id != CharacterModel.idEspikeEspacial) {
       final hatT = (t / 0.68).clamp(0.0, 1.0);

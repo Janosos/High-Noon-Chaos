@@ -1,18 +1,20 @@
 # audio_backend_io.dart
 
-> 37 nodes · cohesion 0.05
+> 41 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- **audio_backend_io.dart** (42 connections) — `lib/audio/audio_backend_io.dart`
+- **audio_backend_io.dart** (46 connections) — `lib/audio/audio_backend_io.dart`
 - **Map** (10 connections)
 - **audio_backend_stub.dart** (3 connections)
 - **dart:ffi** (1 connections)
 - **Directory?** (1 connections)
+- **_androidAudioChannel** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **createAudioPlatformBackend** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_currentMusicTrack** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_ensureMusicWavFile** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_ensureSfxWavFile** (1 connections) — `lib/audio/audio_backend_io.dart`
+- **_ensureTempAudioDir** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_initWindowsIfNeeded** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_lastMusicVolumeStep** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_lmemZerinit** (1 connections) — `lib/audio/audio_backend_io.dart`
@@ -27,9 +29,7 @@
 - **_MciSendStringWNative** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **playSfx** (1 connections) — `lib/audio/audio_backend_io.dart`
 - **_playSoundW** (1 connections) — `lib/audio/audio_backend_io.dart`
-- **_PlaySoundWDart** (1 connections) — `lib/audio/audio_backend_io.dart`
-- **_PlaySoundWNative** (1 connections) — `lib/audio/audio_backend_io.dart`
-- *... and 12 more nodes in this community*
+- *... and 16 more nodes in this community*
 
 ## Relationships
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 53 (100%)
+- EXTRACTED: 57 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

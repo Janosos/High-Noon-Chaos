@@ -40,14 +40,20 @@ AudioPlatformBackend createAudioPlatformBackend() => _IoAudioBackend();
 /// - On Windows: uses `winmm.dll` (`PlaySoundW` for async WAV SFX +
 ///   `mciSendStringW` for simultaneous looping Saloon/Duel music) with zero
 ///   external C++ CMake plugins.
-/// - On Android / iOS: triggers native `HapticFeedback` + `SystemSound`.
+/// - On Android: uses `MethodChannel('com.highnoonchaos/audio')` backed by
+///   native `MediaPlayer` + `Vibrator` in `MainActivity.kt`.
+/// - On iOS / other: triggers native `HapticFeedback` + `SystemSound`.
 class _IoAudioBackend implements AudioPlatformBackend {
   static const int _sndAsync = 0x0001;
   static const int _sndNoDefault = 0x0002;
   static const int _sndFilename = 0x00020000;
   static const int _lmemZerinit = 0x0040;
+  static const MethodChannel _androidAudioChannel = MethodChannel(
+    'com.highnoonchaos/audio',
+  );
 
   bool _winInitialized = false;
+  bool _tempDirInitialized = false;
   _PlaySoundWDart? _playSoundW;
   _MciSendStringWDart? _mciSendStringW;
   _LocalAllocDart? _localAlloc;
@@ -58,11 +64,28 @@ class _IoAudioBackend implements AudioPlatformBackend {
   WesternMusicTrack _currentMusicTrack = WesternMusicTrack.none;
   int _lastMusicVolumeStep = -1;
 
+  void _ensureTempAudioDir() {
+    if (_tempDirInitialized) {
+      return;
+    }
+    _tempDirInitialized = true;
+    try {
+      final dir = Directory(
+        '${Directory.systemTemp.path}${Platform.pathSeparator}high_noon_chaos_audio',
+      );
+      if (!dir.existsSync()) {
+        dir.createSync(recursive: true);
+      }
+      _tempAudioDir = dir;
+    } catch (_) {}
+  }
+
   void _initWindowsIfNeeded() {
     if (_winInitialized || !Platform.isWindows) {
       return;
     }
     _winInitialized = true;
+    _ensureTempAudioDir();
     try {
       final winmm = DynamicLibrary.open('winmm.dll');
       final kernel32 = DynamicLibrary.open('kernel32.dll');
@@ -77,14 +100,6 @@ class _IoAudioBackend implements AudioPlatformBackend {
           .lookupFunction<_LocalAllocNative, _LocalAllocDart>('LocalAlloc');
       _localFree = kernel32
           .lookupFunction<_LocalFreeNative, _LocalFreeDart>('LocalFree');
-
-      final dir = Directory(
-        '${Directory.systemTemp.path}${Platform.pathSeparator}high_noon_chaos_audio',
-      );
-      if (!dir.existsSync()) {
-        dir.createSync(recursive: true);
-      }
-      _tempAudioDir = dir;
     } catch (_) {}
   }
 
@@ -114,6 +129,7 @@ class _IoAudioBackend implements AudioPlatformBackend {
   }
 
   String? _ensureSfxWavFile(WesternSfxCue cue, int volStep) {
+    _ensureTempAudioDir();
     final dir = _tempAudioDir;
     if (dir == null) {
       return null;
@@ -141,6 +157,7 @@ class _IoAudioBackend implements AudioPlatformBackend {
   }
 
   String? _ensureMusicWavFile(WesternMusicTrack track, int volStep) {
+    _ensureTempAudioDir();
     final dir = _tempAudioDir;
     if (dir == null || track == WesternMusicTrack.none) {
       return null;
@@ -188,6 +205,19 @@ class _IoAudioBackend implements AudioPlatformBackend {
       return;
     }
 
+    if (Platform.isAndroid) {
+      final wavPath = _ensureSfxWavFile(cue, 5);
+      if (wavPath != null) {
+        _androidAudioChannel
+            .invokeMethod<void>('playSfx', <String, Object>{
+              'path': wavPath,
+              'volume': volume.clamp(0.0, 1.0),
+            })
+            .catchError((_) {});
+      }
+      return;
+    }
+
     if (cue == WesternSfxCue.buttonClick) {
       SystemSound.play(SystemSoundType.click);
     }
@@ -195,6 +225,25 @@ class _IoAudioBackend implements AudioPlatformBackend {
 
   @override
   void setMusic(WesternMusicTrack track, double volume) {
+    if (Platform.isAndroid) {
+      if (track == WesternMusicTrack.none || volume <= 0.01) {
+        stopMusic();
+        return;
+      }
+      final wavPath = _ensureMusicWavFile(track, 5);
+      if (wavPath == null) {
+        return;
+      }
+      _currentMusicTrack = track;
+      _androidAudioChannel
+          .invokeMethod<void>('setMusic', <String, Object>{
+            'path': wavPath,
+            'volume': (volume.clamp(0.0, 1.0) * 0.65).clamp(0.0, 1.0),
+          })
+          .catchError((_) {});
+      return;
+    }
+
     if (!Platform.isWindows) {
       _currentMusicTrack = track;
       return;
@@ -239,7 +288,9 @@ class _IoAudioBackend implements AudioPlatformBackend {
 
   @override
   void stopMusic() {
-    if (Platform.isWindows && _mciSendStringW != null) {
+    if (Platform.isAndroid) {
+      _androidAudioChannel.invokeMethod<void>('stopMusic').catchError((_) {});
+    } else if (Platform.isWindows && _mciSendStringW != null) {
       _withUtf16('close hnc_bgm', (cmd) => _mciSendStringW!(cmd, nullptr, 0, 0));
     }
     _currentMusicTrack = WesternMusicTrack.none;
@@ -248,7 +299,20 @@ class _IoAudioBackend implements AudioPlatformBackend {
 
   @override
   void vibrate(int durationMs) {
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (Platform.isAndroid) {
+      _androidAudioChannel
+          .invokeMethod<void>('vibrate', <String, Object>{
+            'durationMs': durationMs,
+          })
+          .catchError((_) {});
+      if (durationMs >= 35) {
+        HapticFeedback.mediumImpact();
+      } else {
+        HapticFeedback.lightImpact();
+      }
+      return;
+    }
+    if (Platform.isIOS) {
       if (durationMs >= 35) {
         HapticFeedback.mediumImpact();
       } else {

@@ -460,8 +460,8 @@ class MetaProgression extends ChangeNotifier {
   /// Spins operate **exclusively** with unlimited `Fichas` (never with Gold).
   static const int slotSpinTokenCost = 1;
 
-  /// Welcome Casino Tokens granted on a brand-new profile (`SharedPreferences`).
-  static const int defaultInitialCasinoTokens = 3;
+  /// Welcome Casino Tokens granted on a brand-new profile (`0` — earned in duels).
+  static const int defaultInitialCasinoTokens = 0;
 
   static const String _keyTotalGold = 'hnc_total_gold';
   static const String _keyCasinoTokens = 'hnc_casino_tokens';
