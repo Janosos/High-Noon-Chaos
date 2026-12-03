@@ -1,3 +1,6 @@
+import 'dart:async' show unawaited;
+import 'dart:math' show max;
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -215,15 +218,20 @@ class AchievementService extends ChangeNotifier {
   final GameSessionState sessionState;
 
   SharedPreferences? _prefs;
-  bool _suppressToasts = false;
+  int _suppressionDepth = 0;
   int _totalBossesDefeated = 0;
   int _totalWeaponsEvolved = 0;
   final Set<String> _unlockedIds = <String>{};
   final List<AchievementDefinition> _toastQueue = <AchievementDefinition>[];
 
+  /// Optional hook invoked only when a genuinely new achievement unlocks live
+  /// (never during initial boot load or cloud snapshot merges).
+  VoidCallback? onLiveUnlock;
+
   final ValueNotifier<AchievementDefinition?> activeToast =
       ValueNotifier<AchievementDefinition?>(null);
 
+  bool get _suppressToasts => _suppressionDepth > 0;
   Set<String> get unlockedIds => Set<String>.unmodifiable(_unlockedIds);
   int get unlockedCount => _unlockedIds.length;
   int get totalCount => catalog.length;
@@ -231,6 +239,24 @@ class AchievementService extends ChangeNotifier {
   int get totalWeaponsEvolved => _totalWeaponsEvolved;
 
   bool isUnlocked(String achievementId) => _unlockedIds.contains(achievementId);
+
+  /// Executes [action] while suppressing achievement unlock toasts and sounds.
+  Future<T> runWithToastsSuppressed<T>(Future<T> Function() action) async {
+    _suppressionDepth += 1;
+    try {
+      return await action();
+    } finally {
+      _suppressionDepth = max(0, _suppressionDepth - 1);
+    }
+  }
+
+  /// Clears any queued or currently displayed toast banner without firing audio.
+  void clearPendingToasts() {
+    _toastQueue.clear();
+    if (activeToast.value != null) {
+      activeToast.value = null;
+    }
+  }
 
   void _attachListeners() {
     metaProgression.addListener(evaluateAll);
@@ -244,20 +270,23 @@ class AchievementService extends ChangeNotifier {
   /// Loads persisted achievement unlocks without triggering pop-up toasts for
   /// already-earned achievements.
   Future<void> load() async {
-    _prefs ??= await SharedPreferences.getInstance();
-    final prefs = _prefs!;
-    _suppressToasts = true;
-    try {
+    await runWithToastsSuppressed(() async {
+      clearPendingToasts();
+      _prefs ??= await SharedPreferences.getInstance();
+      final prefs = _prefs!;
       final saved = prefs.getStringList(_keyUnlockedIds) ?? const <String>[];
-      _unlockedIds
-        ..clear()
-        ..addAll(saved);
-      _totalBossesDefeated = prefs.getInt(_keyBossesDefeated) ?? 0;
-      _totalWeaponsEvolved = prefs.getInt(_keyWeaponsEvolved) ?? 0;
+      _unlockedIds.addAll(saved.where((id) => id.isNotEmpty));
+      _totalBossesDefeated = max(
+        _totalBossesDefeated,
+        prefs.getInt(_keyBossesDefeated) ?? 0,
+      );
+      _totalWeaponsEvolved = max(
+        _totalWeaponsEvolved,
+        prefs.getInt(_keyWeaponsEvolved) ?? 0,
+      );
       evaluateAll();
-    } finally {
-      _suppressToasts = false;
-    }
+      await _persistNow();
+    });
     notifyListeners();
   }
 
@@ -330,6 +359,7 @@ class AchievementService extends ChangeNotifier {
   /// Checks all achievements in real time and unlocks any newly completed ones.
   void evaluateAll() {
     var changed = false;
+    var unlockedLive = false;
     for (final def in catalog) {
       if (_unlockedIds.contains(def.id)) {
         continue;
@@ -338,6 +368,7 @@ class AchievementService extends ChangeNotifier {
         _unlockedIds.add(def.id);
         changed = true;
         if (!_suppressToasts) {
+          unlockedLive = true;
           _enqueueToast(def);
         }
       }
@@ -345,18 +376,21 @@ class AchievementService extends ChangeNotifier {
     if (changed) {
       _persistAsync();
       notifyListeners();
+      if (unlockedLive) {
+        onLiveUnlock?.call();
+      }
     }
   }
 
   void recordBossDefeated() {
     _totalBossesDefeated += 1;
-    _prefs?.setInt(_keyBossesDefeated, _totalBossesDefeated);
+    unawaited(_persistCounter(_keyBossesDefeated, _totalBossesDefeated));
     evaluateAll();
   }
 
   void recordWeaponEvolved() {
     _totalWeaponsEvolved += 1;
-    _prefs?.setInt(_keyWeaponsEvolved, _totalWeaponsEvolved);
+    unawaited(_persistCounter(_keyWeaponsEvolved, _totalWeaponsEvolved));
     evaluateAll();
   }
 
@@ -387,23 +421,29 @@ class AchievementService extends ChangeNotifier {
     _totalBossesDefeated = 0;
     _totalWeaponsEvolved = 0;
     activeToast.value = null;
-    final prefs = _prefs;
-    if (prefs != null) {
-      await prefs.remove(_keyUnlockedIds);
-      await prefs.remove(_keyBossesDefeated);
-      await prefs.remove(_keyWeaponsEvolved);
-    }
+    _prefs ??= await SharedPreferences.getInstance();
+    final prefs = _prefs!;
+    await prefs.remove(_keyUnlockedIds);
+    await prefs.remove(_keyBossesDefeated);
+    await prefs.remove(_keyWeaponsEvolved);
     notifyListeners();
   }
 
+  Future<void> _persistNow() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs!.setStringList(
+      _keyUnlockedIds,
+      _unlockedIds.toList(growable: false),
+    );
+  }
+
+  Future<void> _persistCounter(String key, int value) async {
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs!.setInt(key, value);
+  }
+
   void _persistAsync() {
-    final prefs = _prefs;
-    if (prefs != null) {
-      prefs.setStringList(
-        _keyUnlockedIds,
-        _unlockedIds.toList(growable: false),
-      );
-    }
+    unawaited(_persistNow());
   }
 
   @override
@@ -422,10 +462,10 @@ class AchievementService extends ChangeNotifier {
   /// without firing pop-up toasts for previously earned achievements.
   Future<void> mergeCloudSnapshot(Map<String, dynamic> cloud) async {
     if (cloud.isEmpty) return;
-    _prefs ??= await SharedPreferences.getInstance();
-    final prefs = _prefs!;
-    _suppressToasts = true;
-    try {
+    await runWithToastsSuppressed(() async {
+      clearPendingToasts();
+      _prefs ??= await SharedPreferences.getInstance();
+      final prefs = _prefs!;
       final list = cloud['unlockedAchievements'];
       if (list is List) {
         for (final id in list) {
@@ -436,20 +476,24 @@ class AchievementService extends ChangeNotifier {
         }
       }
       final bosses = cloud['totalBossesDefeated'];
-      if (bosses is num && bosses.toInt() > _totalBossesDefeated) {
-        _totalBossesDefeated = bosses.toInt();
+      final bossesInt = bosses is num
+          ? bosses.toInt()
+          : int.tryParse('${bosses ?? ''}');
+      if (bossesInt != null && bossesInt > _totalBossesDefeated) {
+        _totalBossesDefeated = bossesInt;
         await prefs.setInt(_keyBossesDefeated, _totalBossesDefeated);
       }
       final evolved = cloud['totalWeaponsEvolved'];
-      if (evolved is num && evolved.toInt() > _totalWeaponsEvolved) {
-        _totalWeaponsEvolved = evolved.toInt();
+      final evolvedInt = evolved is num
+          ? evolved.toInt()
+          : int.tryParse('${evolved ?? ''}');
+      if (evolvedInt != null && evolvedInt > _totalWeaponsEvolved) {
+        _totalWeaponsEvolved = evolvedInt;
         await prefs.setInt(_keyWeaponsEvolved, _totalWeaponsEvolved);
       }
-      _persistAsync();
       evaluateAll();
-    } finally {
-      _suppressToasts = false;
-    }
+      await _persistNow();
+    });
     notifyListeners();
   }
 }

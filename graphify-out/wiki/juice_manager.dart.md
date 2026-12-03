@@ -37,7 +37,6 @@
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
 - [bool get](bool_get.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
@@ -45,6 +44,7 @@
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
+- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
 
 ## Source Files
 

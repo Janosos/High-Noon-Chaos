@@ -1,10 +1,10 @@
 # high_noon_game.dart
 
-> 117 nodes · cohesion 0.02
+> 118 nodes · cohesion 0.02
 
 ## Key Concepts
 
-- **high_noon_game.dart** (169 connections) — `lib/game/high_noon_game.dart`
+- **high_noon_game.dart** (170 connections) — `lib/game/high_noon_game.dart`
 - **CharacterModel get** (2 connections)
 - **package:flame/events.dart** (2 connections)
 - **world/infinite_desert_map.dart** (2 connections)
@@ -29,13 +29,12 @@
 - **closeAuthOverlay** (1 connections) — `lib/game/high_noon_game.dart`
 - **closeSubMenuOverlay** (1 connections) — `lib/game/high_noon_game.dart`
 - **_computeEarnedRunTokens** (1 connections) — `lib/game/high_noon_game.dart`
-- *... and 92 more nodes in this community*
+- *... and 93 more nodes in this community*
 
 ## Relationships
 
 - [HasGameReference](HasGameReference.md) (14 shared connections)
 - [GameSessionState](GameSessionState.md) (5 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
 - [player_component.dart](player_component.dart.md) (3 shared connections)
 - [object_pool.dart](object_pool.dart.md) (3 shared connections)
 - [wave_director.dart](wave_director.dart.md) (3 shared connections)
@@ -43,8 +42,9 @@
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (2 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (2 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [main_menu_overlay.dart](main_menu_overlay.dart.md) (2 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 172 (100%)
+- EXTRACTED: 173 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

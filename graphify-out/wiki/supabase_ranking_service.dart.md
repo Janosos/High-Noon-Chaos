@@ -37,7 +37,7 @@
 - [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [leaderboard_overlay.dart](leaderboard_overlay.dart.md) (2 shared connections)
 - [dart:io](dart-io.md) (2 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [achievement_service.dart](achievement_service.dart.md) (1 shared connections)

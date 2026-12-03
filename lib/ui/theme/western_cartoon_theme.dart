@@ -243,14 +243,17 @@ class WesternAssetImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLargePortrait = assetPath.contains('portraits/');
     return Image.asset(
       AssetPaths.flutterPath(assetPath),
       width: width,
       height: height,
+      cacheWidth: isLargePortrait ? 512 : null,
+      cacheHeight: isLargePortrait ? 512 : null,
       fit: fit,
       color: color,
       colorBlendMode: colorBlendMode,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.low,
       errorBuilder: (context, _, _) {
         return SizedBox(
           width: width,

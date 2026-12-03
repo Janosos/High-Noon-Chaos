@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **progression_manager.dart** (53 connections) — `lib/game/managers/progression_manager.dart`
-- **Vector2** (12 connections)
+- **../high_noon_game.dart** (11 connections)
 - **../components/pickup_component.dart** (2 connections)
 - **advanceQueuedLevelUpIfAny** (1 connections) — `lib/game/managers/progression_manager.dart`
 - **applySelectedChoice** (1 connections) — `lib/game/managers/progression_manager.dart`
@@ -34,17 +34,17 @@
 ## Relationships
 
 - [wave_director.dart](wave_director.dart.md) (6 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (3 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [HasGameReference](HasGameReference.md) (1 shared connections)
-- [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
-- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
+- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
+- [player_component.dart](player_component.dart.md) (1 shared connections)
+- [projectile_component.dart](projectile_component.dart.md) (1 shared connections)
+- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 65 (100%)
+- EXTRACTED: 64 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

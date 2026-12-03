@@ -33,9 +33,11 @@
 
 ## Relationships
 
-- [hud_overlay.dart](hud_overlay.dart.md) (7 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (5 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
 - [asset_paths.dart](asset_paths.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
@@ -43,7 +45,6 @@
 - [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [weapon_manager.dart](weapon_manager.dart.md) (1 shared connections)
 - [achievement_service.dart](achievement_service.dart.md) (1 shared connections)
-- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 
 ## Source Files
 

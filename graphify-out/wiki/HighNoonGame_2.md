@@ -36,7 +36,7 @@
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) `EXTRACTED`
 - [pause_overlay.dart](pause_overlay.dart.md) `EXTRACTED`
 - [leaderboard_overlay.dart](leaderboard_overlay.dart.md) `EXTRACTED`
-- game_over_overlay.dart `EXTRACTED`
+- [game_over_overlay.dart](game_over_overlay.dart.md) `EXTRACTED`
 - [settings_overlay.dart](settings_overlay.dart.md) `EXTRACTED`
 - [hud_overlay.dart](hud_overlay.dart.md) `EXTRACTED`
 - achievements_overlay.dart `EXTRACTED`

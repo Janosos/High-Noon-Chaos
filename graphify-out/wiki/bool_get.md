@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **bool get** (18 connections)
+- **bool get** (19 connections)
 - **supabase_http_stub.dart** (12 connections) — `lib/services/supabase_http_stub.dart`
 - **String? get** (9 connections)
 - **SupabaseHttpTransport** (6 connections) — `lib/services/supabase_http_stub.dart`
@@ -45,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 45 (100%)
+- EXTRACTED: 46 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

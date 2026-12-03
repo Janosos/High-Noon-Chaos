@@ -1,13 +1,12 @@
 # audio_synthesizer.dart
 
-> 25 nodes · cohesion 0.08
+> 24 nodes · cohesion 0.08
 
 ## Key Concepts
 
 - **audio_synthesizer.dart** (26 connections) — `lib/audio/audio_synthesizer.dart`
-- **dart:math** (22 connections)
-- **static const int** (14 connections)
-- **WesternMusicTrack** (4 connections) — `lib/audio/audio_synthesizer.dart`
+- **dart:math** (23 connections)
+- **static const int** (13 connections)
 - **amp** (1 connections) — `lib/audio/audio_synthesizer.dart`
 - **_burstWithPitchDrop** (1 connections) — `lib/audio/audio_synthesizer.dart`
 - **durSec** (1 connections) — `lib/audio/audio_synthesizer.dart`
@@ -41,9 +40,9 @@
 - [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
-- [audio_backend_io.dart](audio_backend_io.dart.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
+- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,7 +50,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 63 (100%)
+- EXTRACTED: 60 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

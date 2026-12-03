@@ -38,7 +38,7 @@
 - [hud_overlay.dart](hud_overlay.dart.md) (3 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
-- [State](State.md) (2 shared connections)
+- [_SlotMachineOverlayState](_SlotMachineOverlayState.md) (2 shared connections)
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) (2 shared connections)
 - [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)

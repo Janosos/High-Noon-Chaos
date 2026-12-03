@@ -5,11 +5,10 @@
 ## Key Concepts
 
 - **phase6_expansion_and_slot_machine_test.dart** (45 connections) — `test/phase6_expansion_and_slot_machine_test.dart`
-- **required int frames,
-  Duration** (3 connections)
+- **package:flame/game.dart** (5 connections)
 - **package:high_noon_chaos/game/components/projectile_component.dart** (2 connections)
+- **package:high_noon_chaos/game/world/infinite_desert_map.dart** (2 connections)
 - **package:high_noon_chaos/audio/audio_synthesizer.dart** (1 connections)
-- **package:high_noon_chaos/audio/western_audio_service.dart** (1 connections)
 - **package:high_noon_chaos/game/abilities/expansion_constructs.dart** (1 connections)
 - **package:high_noon_chaos/game/managers/wave_director.dart** (1 connections)
 - **package:high_noon_chaos/models/saloon_slot_machine_service.dart** (1 connections)
@@ -30,17 +29,18 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (9 shared connections)
+- [widget_test.dart](widget_test.dart.md) (10 shared connections)
 - [PooledConstructComponent](PooledConstructComponent.md) (5 shared connections)
 - [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (3 shared connections)
 - [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (3 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
+- [main.dart](main.dart.md) (1 shared connections)
 - [Explosion](Explosion.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
 - [dart:io](dart-io.md) (1 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
-- [List](List.md) (1 shared connections)
 
 ## Source Files
 
@@ -48,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 48 (100%)
+- EXTRACTED: 51 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

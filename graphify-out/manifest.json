@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1796254979.470537,
-    "seen": 1796255753.6736875,
-    "ast_hash": "1ccd927b9333ac3c0aa6b6efdf86bb7a",
+    "mtime": 1796315012.3823724,
+    "seen": 1796315136.0991347,
+    "ast_hash": "10a3832c285546947bb30d31b7602c81",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "lib/ui/theme/western_cartoon_theme.dart": {
-    "mtime": 1796064050.1804605,
-    "seen": 1796070597.4899752,
-    "ast_hash": "d20c1819c440309c40537199715d368c",
+    "mtime": 1796315013.1096582,
+    "seen": 1796315136.105127,
+    "ast_hash": "cf8c35eda1a9614b48cbfe34bc0c9834",
     "semantic_hash": ""
   },
   "pubspec.yaml": {
@@ -564,8 +564,8 @@
     "semantic_hash": ""
   },
   "test/phase3_gameplay_loop_test.dart": {
-    "mtime": 1796255276.1727135,
-    "seen": 1796255753.6781015,
+    "mtime": 1796259236.4378061,
+    "seen": 1796315136.108073,
     "ast_hash": "e1486e019fe6d6df4816a5ac9ecccc2d",
     "semantic_hash": ""
   },
@@ -582,8 +582,8 @@
     "semantic_hash": ""
   },
   "test/phase4_progression_and_evolutions_test.dart": {
-    "mtime": 1796254783.7248626,
-    "seen": 1796255753.678105,
+    "mtime": 1796259235.636274,
+    "seen": 1796315136.1080792,
     "ast_hash": "c8cac10da5316cb134dc0470b4b406f6",
     "semantic_hash": ""
   },
@@ -600,8 +600,8 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/game_over_overlay.dart": {
-    "mtime": 1796254518.8601801,
-    "seen": 1796255753.6760633,
+    "mtime": 1796259233.4899125,
+    "seen": 1796315136.103698,
     "ast_hash": "864d958a64dbba73da678d039526c4fa",
     "semantic_hash": ""
   },
@@ -612,14 +612,14 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/level_up_overlay.dart": {
-    "mtime": 1796254207.0025356,
-    "seen": 1796255753.6762679,
+    "mtime": 1796259234.5858407,
+    "seen": 1796315136.1045797,
     "ast_hash": "d9f38698b20534cd9e95c5458ea05dee",
     "semantic_hash": ""
   },
   "lib/ui/overlays/main_menu_overlay.dart": {
-    "mtime": 1796254512.9437656,
-    "seen": 1796255753.67627,
+    "mtime": 1796259234.9093196,
+    "seen": 1796315136.1045852,
     "ast_hash": "49a448568390df24f48dbdb0710099c7",
     "semantic_hash": ""
   },
@@ -786,14 +786,14 @@
     "semantic_hash": ""
   },
   "lib/models/saloon_slot_machine_service.dart": {
-    "mtime": 1796254316.8572817,
-    "seen": 1796255753.6747735,
+    "mtime": 1796259232.6994278,
+    "seen": 1796315136.1011853,
     "ast_hash": "882edb7cba3b03e348bf98e1f64043c3",
     "semantic_hash": ""
   },
   "lib/ui/overlays/slot_machine_overlay.dart": {
-    "mtime": 1796254382.7056744,
-    "seen": 1796255753.6766574,
+    "mtime": 1796259235.4091408,
+    "seen": 1796315136.1051219,
     "ast_hash": "c79f8234abf3e45115ba8c847dfb292f",
     "semantic_hash": ""
   },
@@ -1170,8 +1170,8 @@
     "semantic_hash": ""
   },
   "test/phase6_expansion_and_slot_machine_test.dart": {
-    "mtime": 1796255335.3051987,
-    "seen": 1796255753.678282,
+    "mtime": 1796259235.9311066,
+    "seen": 1796315136.1084127,
     "ast_hash": "49bc8d51bbf661e44113715e4977eb04",
     "semantic_hash": ""
   },
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "lib/audio/audio_backend_io.dart": {
-    "mtime": 1796087696.661502,
-    "seen": 1796088105.3607721,
-    "ast_hash": "bffae210d44e9f3d8d034c9f129a55ed",
+    "mtime": 1796315012.0770962,
+    "seen": 1796315136.0968719,
+    "ast_hash": "05d3a82751e433737b0e53997405ea57",
     "semantic_hash": ""
   },
   "lib/audio/audio_backend_stub.dart": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "lib/models/achievement_service.dart": {
-    "mtime": 1796254101.3572874,
-    "seen": 1796255753.6744099,
-    "ast_hash": "416f080eb198c64c118b5fbf7ef9dda0",
+    "mtime": 1796315012.657275,
+    "seen": 1796315136.1004477,
+    "ast_hash": "23aed88a9cb8363f17877b7f0b7f95d9",
     "semantic_hash": ""
   },
   "lib/ui/overlays/achievements_overlay.dart": {
@@ -1416,9 +1416,9 @@
     "semantic_hash": ""
   },
   "lib/services/supabase_ranking_service.dart": {
-    "mtime": 1796241862.609487,
-    "seen": 1796255753.675424,
-    "ast_hash": "c82048dab3c8c02c80c79709dcd164a2",
+    "mtime": 1796314899.8277667,
+    "seen": 1796315136.10208,
+    "ast_hash": "58d76b61b4e26b9eadb06672ad8eaded",
     "semantic_hash": ""
   },
   "lib/ui/overlays/auth_overlay.dart": {
@@ -1458,9 +1458,9 @@
     "semantic_hash": ""
   },
   "test/phase7_supabase_auth_and_ranking_test.dart": {
-    "mtime": 1796255580.2138216,
-    "seen": 1796255753.6782851,
-    "ast_hash": "0585ee532b7a89a5d18b5d507180be9f",
+    "mtime": 1796314943.0426784,
+    "seen": 1796315136.1084194,
+    "ast_hash": "015864c6ebf1a73d2c324555bce4fa84",
     "semantic_hash": ""
   },
   "api/progress/sync.js": {

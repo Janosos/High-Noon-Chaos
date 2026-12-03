@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **leaderboard_overlay.dart** (30 connections) — `lib/ui/overlays/leaderboard_overlay.dart`
-- **VoidCallback?** (6 connections)
+- **VoidCallback?** (7 connections)
 - **LeaderboardOverlay** (3 connections) — `lib/ui/overlays/leaderboard_overlay.dart`
 - **_LeaderboardOverlayState** (3 connections) — `lib/ui/overlays/leaderboard_overlay.dart`
 - **LeaderboardEntry** (2 connections) — `lib/services/supabase_ranking_service.dart`
@@ -32,11 +32,12 @@
 ## Relationships
 
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (4 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (3 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (3 shared connections)
 - [supabase_ranking_service.dart](supabase_ranking_service.dart.md) (2 shared connections)
-- [State](State.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
+- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
+- [achievement_service.dart](achievement_service.dart.md) (1 shared connections)
 - [auth_overlay.dart](auth_overlay.dart.md) (1 shared connections)
 - [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
@@ -49,7 +50,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 42 (100%)
+- EXTRACTED: 43 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -8,61 +7,25 @@ import 'audio_synthesizer.dart';
 
 export 'audio_backend_stub.dart' show AudioPlatformBackend;
 
-typedef _PlaySoundWNative =
-    Int32 Function(Pointer<Uint16> pszSound, IntPtr hmod, Uint32 fdwSound);
-typedef _PlaySoundWDart =
-    int Function(Pointer<Uint16> pszSound, int hmod, int fdwSound);
-
-typedef _MciSendStringWNative =
-    Uint32 Function(
-      Pointer<Uint16> lpszCommand,
-      Pointer<Uint16> lpszReturnString,
-      Uint32 cchReturn,
-      IntPtr hwndCallback,
-    );
-typedef _MciSendStringWDart =
-    int Function(
-      Pointer<Uint16> lpszCommand,
-      Pointer<Uint16> lpszReturnString,
-      int cchReturn,
-      int hwndCallback,
-    );
-
-typedef _LocalAllocNative = Pointer<Void> Function(Uint32 uFlags, IntPtr uBytes);
-typedef _LocalAllocDart = Pointer<Void> Function(int uFlags, int uBytes);
-
-typedef _LocalFreeNative = Pointer<Void> Function(Pointer<Void> hMem);
-typedef _LocalFreeDart = Pointer<Void> Function(Pointer<Void> hMem);
-
 AudioPlatformBackend createAudioPlatformBackend() => _IoAudioBackend();
 
 /// Native Desktop & Mobile Audio + Haptics backend:
-/// - On Windows: uses `winmm.dll` (`PlaySoundW` for async WAV SFX +
-///   `mciSendStringW` for simultaneous looping Saloon/Duel music) with zero
-///   external C++ CMake plugins.
+/// - On Windows: uses `MethodChannel('com.highnoonchaos/audio')` backed by
+///   native `waveOutOpen` looping PCM BGM + `PlaySoundW` async WAV SFX in
+///   `windows/runner/flutter_window.cpp` (zero DirectShow `mpegvideo` / D3D11
+///   conflicts and zero raw FFI pointer lifetimes).
 /// - On Android: uses `MethodChannel('com.highnoonchaos/audio')` backed by
 ///   native `MediaPlayer` + `Vibrator` in `MainActivity.kt`.
 /// - On iOS / other: triggers native `HapticFeedback` + `SystemSound`.
 class _IoAudioBackend implements AudioPlatformBackend {
-  static const int _sndAsync = 0x0001;
-  static const int _sndNoDefault = 0x0002;
-  static const int _sndFilename = 0x00020000;
-  static const int _lmemZerinit = 0x0040;
-  static const MethodChannel _androidAudioChannel = MethodChannel(
+  static const MethodChannel _nativeAudioChannel = MethodChannel(
     'com.highnoonchaos/audio',
   );
 
-  bool _winInitialized = false;
   bool _tempDirInitialized = false;
-  _PlaySoundWDart? _playSoundW;
-  _MciSendStringWDart? _mciSendStringW;
-  _LocalAllocDart? _localAlloc;
-  _LocalFreeDart? _localFree;
-
   Directory? _tempAudioDir;
   final Map<String, String> _writtenWavPaths = <String, String>{};
   WesternMusicTrack _currentMusicTrack = WesternMusicTrack.none;
-  int _lastMusicVolumeStep = -1;
 
   void _ensureTempAudioDir() {
     if (_tempDirInitialized) {
@@ -78,54 +41,6 @@ class _IoAudioBackend implements AudioPlatformBackend {
       }
       _tempAudioDir = dir;
     } catch (_) {}
-  }
-
-  void _initWindowsIfNeeded() {
-    if (_winInitialized || !Platform.isWindows) {
-      return;
-    }
-    _winInitialized = true;
-    _ensureTempAudioDir();
-    try {
-      final winmm = DynamicLibrary.open('winmm.dll');
-      final kernel32 = DynamicLibrary.open('kernel32.dll');
-
-      _playSoundW = winmm
-          .lookupFunction<_PlaySoundWNative, _PlaySoundWDart>('PlaySoundW');
-      _mciSendStringW = winmm
-          .lookupFunction<_MciSendStringWNative, _MciSendStringWDart>(
-            'mciSendStringW',
-          );
-      _localAlloc = kernel32
-          .lookupFunction<_LocalAllocNative, _LocalAllocDart>('LocalAlloc');
-      _localFree = kernel32
-          .lookupFunction<_LocalFreeNative, _LocalFreeDart>('LocalFree');
-    } catch (_) {}
-  }
-
-  void _withUtf16(String text, void Function(Pointer<Uint16> ptr) action) {
-    final alloc = _localAlloc;
-    final free = _localFree;
-    if (alloc == null || free == null) {
-      return;
-    }
-    final units = text.codeUnits;
-    final byteCount = (units.length + 1) * 2;
-    final rawPtr = alloc(_lmemZerinit, byteCount);
-    if (rawPtr == nullptr) {
-      return;
-    }
-    final u16Ptr = rawPtr.cast<Uint16>();
-    try {
-      final view = u16Ptr.asTypedList(units.length + 1);
-      for (var i = 0; i < units.length; i++) {
-        view[i] = units[i];
-      }
-      view[units.length] = 0;
-      action(u16Ptr);
-    } finally {
-      free(rawPtr);
-    }
   }
 
   String? _ensureSfxWavFile(WesternSfxCue cue, int volStep) {
@@ -190,17 +105,15 @@ class _IoAudioBackend implements AudioPlatformBackend {
       return;
     }
     if (Platform.isWindows) {
-      _initWindowsIfNeeded();
-      final fn = _playSoundW;
-      if (fn == null) {
-        return;
-      }
       final volStep = (volume.clamp(0.0, 1.0) * 5.0).ceil().clamp(1, 5);
       final wavPath = _ensureSfxWavFile(cue, volStep);
       if (wavPath != null) {
-        _withUtf16(wavPath, (ptr) {
-          fn(ptr, 0, _sndFilename | _sndAsync | _sndNoDefault);
-        });
+        _nativeAudioChannel
+            .invokeMethod<void>('playSfx', <String, Object>{
+              'path': wavPath,
+              'volume': volume.clamp(0.0, 1.0),
+            })
+            .catchError((_) {});
       }
       return;
     }
@@ -208,7 +121,7 @@ class _IoAudioBackend implements AudioPlatformBackend {
     if (Platform.isAndroid) {
       final wavPath = _ensureSfxWavFile(cue, 5);
       if (wavPath != null) {
-        _androidAudioChannel
+        _nativeAudioChannel
             .invokeMethod<void>('playSfx', <String, Object>{
               'path': wavPath,
               'volume': volume.clamp(0.0, 1.0),
@@ -225,7 +138,7 @@ class _IoAudioBackend implements AudioPlatformBackend {
 
   @override
   void setMusic(WesternMusicTrack track, double volume) {
-    if (Platform.isAndroid) {
+    if (Platform.isWindows || Platform.isAndroid) {
       if (track == WesternMusicTrack.none || volume <= 0.01) {
         stopMusic();
         return;
@@ -235,7 +148,7 @@ class _IoAudioBackend implements AudioPlatformBackend {
         return;
       }
       _currentMusicTrack = track;
-      _androidAudioChannel
+      _nativeAudioChannel
           .invokeMethod<void>('setMusic', <String, Object>{
             'path': wavPath,
             'volume': (volume.clamp(0.0, 1.0) * 0.65).clamp(0.0, 1.0),
@@ -244,39 +157,7 @@ class _IoAudioBackend implements AudioPlatformBackend {
       return;
     }
 
-    if (!Platform.isWindows) {
-      _currentMusicTrack = track;
-      return;
-    }
-    _initWindowsIfNeeded();
-    final mci = _mciSendStringW;
-    if (mci == null) {
-      return;
-    }
-
-    if (track == WesternMusicTrack.none || volume <= 0.01) {
-      stopMusic();
-      return;
-    }
-
-    final volStep = (volume.clamp(0.0, 1.0) * 5.0).ceil().clamp(1, 5);
-    if (_currentMusicTrack == track && _lastMusicVolumeStep == volStep) {
-      return;
-    }
-
-    final wavPath = _ensureMusicWavFile(track, volStep);
-    if (wavPath == null) {
-      return;
-    }
-
-    _withUtf16('close hnc_bgm', (cmd) => mci(cmd, nullptr, 0, 0));
-    _withUtf16(
-      'open "$wavPath" type mpegvideo alias hnc_bgm',
-      (cmd) => mci(cmd, nullptr, 0, 0),
-    );
-    _withUtf16('play hnc_bgm repeat', (cmd) => mci(cmd, nullptr, 0, 0));
     _currentMusicTrack = track;
-    _lastMusicVolumeStep = volStep;
   }
 
   @override
@@ -288,19 +169,16 @@ class _IoAudioBackend implements AudioPlatformBackend {
 
   @override
   void stopMusic() {
-    if (Platform.isAndroid) {
-      _androidAudioChannel.invokeMethod<void>('stopMusic').catchError((_) {});
-    } else if (Platform.isWindows && _mciSendStringW != null) {
-      _withUtf16('close hnc_bgm', (cmd) => _mciSendStringW!(cmd, nullptr, 0, 0));
+    if (Platform.isWindows || Platform.isAndroid) {
+      _nativeAudioChannel.invokeMethod<void>('stopMusic').catchError((_) {});
     }
     _currentMusicTrack = WesternMusicTrack.none;
-    _lastMusicVolumeStep = -1;
   }
 
   @override
   void vibrate(int durationMs) {
     if (Platform.isAndroid) {
-      _androidAudioChannel
+      _nativeAudioChannel
           .invokeMethod<void>('vibrate', <String, Object>{
             'durationMs': durationMs,
           })

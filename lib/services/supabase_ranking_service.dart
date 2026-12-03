@@ -370,9 +370,9 @@ class SupabaseRankingService extends ChangeNotifier {
 
     if (hasServerApi) {
       await _ensurePublicConfigProbed();
-      if (isAuthenticated) {
-        await refreshProfileSilently();
-      }
+    }
+    if (isAuthenticated && (hasServerApi || hasDirectSupabaseConfig)) {
+      await refreshProfileSilently();
     }
   }
 
@@ -791,6 +791,36 @@ class SupabaseRankingService extends ChangeNotifier {
         );
         await _notifyCloudSaveIfPresent(prof);
         notifyListeners();
+        return;
+      }
+    }
+
+    if (hasDirectSupabaseConfig && _currentUser != null) {
+      final uid = _currentUser!.id;
+      final profResp = await _transport.send(
+        method: 'GET',
+        url: '$_supabaseUrl/rest/v1/profiles?select=*&id=eq.$uid&limit=1',
+        headers: _supabasePublicHeaders(bearerToken: token),
+      );
+      if (profResp.statusCode == 401) {
+        await _clearSession();
+        notifyListeners();
+        return;
+      }
+      if (profResp.isOk && profResp.body.trim().startsWith('[')) {
+        final rows = jsonDecode(profResp.body) as List<dynamic>;
+        if (rows.isNotEmpty && rows.first is Map<String, dynamic>) {
+          final prof = rows.first as Map<String, dynamic>;
+          _currentUser = _buildUserFromProfile(
+            id: uid,
+            email: _currentUser!.email,
+            username: prof['username']?.toString() ?? _currentUser!.username,
+            profile: prof,
+            globalRank: _currentUser!.globalRank,
+          );
+          await _notifyCloudSaveIfPresent(prof);
+          notifyListeners();
+        }
       }
     }
   }
@@ -1044,8 +1074,61 @@ class SupabaseRankingService extends ChangeNotifier {
   Future<void> _notifyCloudSaveIfPresent(Map<String, dynamic>? profile) async {
     if (profile == null || onCloudSnapshotReceived == null) return;
     final raw = profile['cloud_save_data'];
-    if (raw is Map<String, dynamic> && raw.isNotEmpty) {
-      await onCloudSnapshotReceived!(raw);
+    final merged = <String, dynamic>{
+      if (raw is Map<String, dynamic>) ...raw,
+    };
+
+    double maxDouble(Object? a, Object? b) {
+      final da = double.tryParse('${a ?? 0}') ?? 0.0;
+      final db = double.tryParse('${b ?? 0}') ?? 0.0;
+      return da >= db ? da : db;
+    }
+
+    int maxInt(Object? a, Object? b) {
+      final ia = _asIntOrNull(a) ?? 0;
+      final ib = _asIntOrNull(b) ?? 0;
+      return ia >= ib ? ia : ib;
+    }
+
+    final bestSurv = maxDouble(
+      merged['bestSurvivalSeconds'],
+      profile['best_survival_seconds'],
+    );
+    final totKills = maxInt(merged['totalKills'], profile['total_kills']);
+    final totRuns = maxInt(merged['totalRuns'], profile['total_runs']);
+    final totBosses = maxInt(
+      merged['totalBossesDefeated'],
+      profile['total_bosses_defeated'],
+    );
+    final totEvolved = maxInt(
+      merged['totalWeaponsEvolved'],
+      profile['total_weapons_evolved'],
+    );
+
+    if (bestSurv > 0) {
+      merged['bestSurvivalSeconds'] = bestSurv;
+    }
+    if (totKills > 0) {
+      merged['totalKills'] = totKills;
+    }
+    if (totRuns > 0) {
+      merged['totalRuns'] = totRuns;
+    }
+    if (totBosses > 0) {
+      merged['totalBossesDefeated'] = totBosses;
+    }
+    if (totEvolved > 0) {
+      merged['totalWeaponsEvolved'] = totEvolved;
+    }
+    final favChar = profile['favorite_character_id']?.toString();
+    if (merged['selectedCharacter'] == null &&
+        favChar != null &&
+        favChar.isNotEmpty) {
+      merged['selectedCharacter'] = favChar;
+    }
+
+    if (merged.isNotEmpty) {
+      await onCloudSnapshotReceived!(merged);
     }
   }
 

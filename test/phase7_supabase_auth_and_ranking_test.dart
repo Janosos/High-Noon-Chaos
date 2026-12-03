@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:high_noon_chaos/audio/western_audio_service.dart';
 import 'package:high_noon_chaos/game/high_noon_game.dart';
 import 'package:high_noon_chaos/main.dart';
 import 'package:high_noon_chaos/models/character_model.dart';
@@ -440,6 +441,146 @@ void main() {
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'Boot reload and new-device cloud login restore achievements persistently without firing duplicate unlock sounds or toasts',
+      () async {
+        // 1. Simulate reopening app (Windows / PWA) with saved career stats
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'hnc_total_kills': 620,
+          'hnc_best_survival_seconds': 310.0,
+          'hnc_total_slot_spins': 30,
+          'hnc_unlocked_achievements': <String>[
+            'primera_baja',
+            'leyenda_gatillo_500',
+            'sobrevive_90s',
+            'sobrevive_3m',
+            'sobrevive_5m',
+            'primer_giro',
+            'apostador_25',
+          ],
+        });
+        WesternAudioService.instance.resetDebugCounters();
+
+        final bootMeta = MetaProgression();
+        final bootSession = GameSessionState();
+        final bootGame = HighNoonGame(
+          metaProgression: bootMeta,
+          sessionState: bootSession,
+          rankingService: SupabaseRankingService(
+            transport: _MockServerTransport(),
+          ),
+        );
+        // Touch achievementService before load (mirrors AchievementToastBanner on Frame #1)
+        expect(bootGame.achievementService.activeToast.value, isNull);
+
+        await bootGame.achievementService.runWithToastsSuppressed(() async {
+          await bootGame.achievementService.load();
+          await bootMeta.load();
+          bootGame.achievementService.evaluateAll();
+          bootGame.achievementService.clearPendingToasts();
+        });
+
+        expect(bootGame.achievementService.isUnlocked('primera_baja'), isTrue);
+        expect(
+          bootGame.achievementService.isUnlocked('leyenda_gatillo_500'),
+          isTrue,
+        );
+        expect(bootGame.achievementService.isUnlocked('sobrevive_5m'), isTrue);
+        expect(bootGame.achievementService.isUnlocked('apostador_25'), isTrue);
+        expect(bootGame.achievementService.activeToast.value, isNull);
+        expect(
+          WesternAudioService.instance
+              .debugPlayedCounts[WesternSfxCue.achievementUnlock],
+          isNull,
+        );
+
+        // 2. Simulate logging into existing account on a brand-new device (empty SharedPreferences)
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        WesternAudioService.instance.resetDebugCounters();
+
+        final transport = _MockServerTransport();
+        transport.profilesByUsername['veteran_cowboy'] = <String, dynamic>{
+          'id': 'uid_vet',
+          'username': 'veteran_cowboy',
+          'favorite_character_id': 'jinete_calavera',
+          'best_survival_seconds': 615.0,
+          'total_kills': 900,
+          'total_coins': 4200,
+          'total_runs': 18,
+          'total_bosses_defeated': 3,
+          'total_weapons_evolved': 2,
+          'cloud_save_data': <String, dynamic>{
+            'totalGold': 1800,
+            'totalSlotSpins': 28,
+            'bestSurvivalSeconds': 615.0,
+            'totalKills': 900,
+            'unlockedCharacters': <String>[
+              'arturo_morgan',
+              'jinete_calavera',
+            ],
+            'unlockedAchievements': <String>[
+              'primera_baja',
+              'leyenda_gatillo_500',
+              'mata_jefe',
+              'sobrevive_10m',
+              'primera_evolucion',
+              'primer_giro',
+              'apostador_25',
+              'mito_legendario',
+            ],
+            'totalBossesDefeated': 3,
+            'totalWeaponsEvolved': 2,
+          },
+        };
+
+        final newDeviceMeta = MetaProgression();
+        await newDeviceMeta.load();
+        final newDeviceSession = GameSessionState();
+        final newDeviceRanking = SupabaseRankingService(transport: transport);
+        final newDeviceGame = HighNoonGame(
+          metaProgression: newDeviceMeta,
+          sessionState: newDeviceSession,
+          rankingService: newDeviceRanking,
+        );
+        await newDeviceGame.achievementService.load();
+        await newDeviceRanking.initialize();
+
+        final loggedIn = await newDeviceRanking.login(
+          identifier: 'veteran_cowboy',
+          password: 'secretPassword123',
+        );
+        expect(loggedIn, isTrue);
+
+        // Verify all cloud & derived achievements unlocked with ZERO toast/audio spam
+        expect(
+          newDeviceGame.achievementService.isUnlocked('sobrevive_10m'),
+          isTrue,
+        );
+        expect(
+          newDeviceGame.achievementService.isUnlocked('mata_jefe'),
+          isTrue,
+        );
+        expect(
+          newDeviceGame.achievementService.isUnlocked('mito_legendario'),
+          isTrue,
+        );
+        expect(newDeviceGame.achievementService.activeToast.value, isNull);
+        expect(
+          WesternAudioService.instance
+              .debugPlayedCounts[WesternSfxCue.achievementUnlock],
+          isNull,
+        );
+
+        // Verify achievements were persisted to SharedPreferences on the new device
+        final prefs = await SharedPreferences.getInstance();
+        final persistedIds =
+            prefs.getStringList('hnc_unlocked_achievements') ?? const <String>[];
+        expect(persistedIds, contains('sobrevive_10m'));
+        expect(persistedIds, contains('mata_jefe'));
+        expect(persistedIds, contains('mito_legendario'));
       },
     );
   });

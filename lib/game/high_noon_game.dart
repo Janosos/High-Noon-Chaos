@@ -106,7 +106,7 @@ class HighNoonGame extends FlameGame
   late final AchievementService achievementService = AchievementService(
     metaProgression: metaProgression,
     sessionState: sessionState,
-  );
+  )..onLiveUnlock = _handleLiveAchievementUnlocked;
   late final SupabaseRankingService rankingService =
       _injectedRankingService ?? SupabaseRankingService();
 
@@ -230,21 +230,25 @@ class HighNoonGame extends FlameGame
     camera.viewfinder.anchor = Anchor.center;
     camera.viewfinder.zoom = 1.0;
 
-    if (!metaProgression.isLoaded) {
-      bootLoadingMessage.value = 'Cargando perfil del vaquero...';
-      bootLoadingProgress.value = 0.04;
+    await achievementService.runWithToastsSuppressed(() async {
       try {
-        await metaProgression.load();
-      } catch (err) {
-        debugPrint('[HighNoonGame] MetaProgression load fallback: $err');
+        await achievementService.load();
+      } catch (_) {}
+      if (!metaProgression.isLoaded) {
+        bootLoadingMessage.value = 'Cargando perfil del vaquero...';
+        bootLoadingProgress.value = 0.04;
+        try {
+          await metaProgression.load();
+        } catch (err) {
+          debugPrint('[HighNoonGame] MetaProgression load fallback: $err');
+        }
       }
-    }
-    try {
-      await achievementService.load();
-    } catch (_) {}
-    try {
-      await rankingService.initialize();
-    } catch (_) {}
+      achievementService.evaluateAll();
+      try {
+        await rankingService.initialize();
+      } catch (_) {}
+      achievementService.clearPendingToasts();
+    });
 
     // Load data catalogs and preload generated spritesheets/projectiles with live progress.
     bootLoadingMessage.value = 'Cargando catálogo de vaqueros...';
@@ -988,9 +992,24 @@ class HighNoonGame extends FlameGame
     return rankingService.saveCloudProgress(buildCloudSavePayload());
   }
 
+  void _handleLiveAchievementUnlocked() {
+    final isWidgetTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+    if (!isWidgetTest &&
+        rankingService.isAuthenticated &&
+        !rankingService.isCloudSaving) {
+      unawaited(saveCloudProgress());
+    }
+  }
+
   Future<void> _applyIncomingCloudSnapshot(Map<String, dynamic> cloud) async {
-    await metaProgression.mergeCloudSnapshot(cloud);
-    await achievementService.mergeCloudSnapshot(cloud);
+    await achievementService.runWithToastsSuppressed(() async {
+      achievementService.clearPendingToasts();
+      await achievementService.mergeCloudSnapshot(cloud);
+      await metaProgression.mergeCloudSnapshot(cloud);
+      achievementService.evaluateAll();
+    });
   }
 
   Future<void> _submitCurrentRunToRanking({

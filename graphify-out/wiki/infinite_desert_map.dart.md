@@ -39,7 +39,7 @@
 - [pickup_component.dart](pickup_component.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
