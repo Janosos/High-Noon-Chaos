@@ -33,12 +33,11 @@
 
 ## Relationships
 
+- [bool get](bool_get.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 
 ## Source Files

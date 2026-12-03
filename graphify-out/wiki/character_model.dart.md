@@ -1,11 +1,10 @@
 # character_model.dart
 
-> 100 nodes · cohesion 0.02
+> 99 nodes · cohesion 0.02
 
 ## Key Concepts
 
 - **character_model.dart** (110 connections) — `lib/models/character_model.dart`
-- **dart:convert** (2 connections)
 - **CharacterStats get** (1 connections)
 - **all** (1 connections) — `lib/models/character_model.dart`
 - **areaRadiusBonus** (1 connections) — `lib/models/character_model.dart`
@@ -29,21 +28,22 @@
 - **fiestaShockwaveEveryNShots** (1 connections) — `lib/models/character_model.dart`
 - **fromJson** (1 connections) — `lib/models/character_model.dart`
 - **fromJsonString** (1 connections) — `lib/models/character_model.dart`
-- *... and 75 more nodes in this community*
+- **goldMultiplierBonus** (1 connections) — `lib/models/character_model.dart`
+- *... and 74 more nodes in this community*
 
 ## Relationships
 
-- [object_pool.dart](object_pool.dart.md) (2 shared connections)
-- [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
+- [bool get](bool_get.md) (2 shared connections)
+- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [audio_backend_io.dart](audio_backend_io.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [dart:io](dart-io.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 111 (100%)
+- EXTRACTED: 110 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

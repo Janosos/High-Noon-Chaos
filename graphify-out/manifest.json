@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1796070752.3577995,
-    "seen": 1796088105.3610663,
-    "ast_hash": "9643845cb95994965915f1e12ea6a7bf",
+    "mtime": 1796254979.470537,
+    "seen": 1796255753.6736875,
+    "ast_hash": "1ccd927b9333ac3c0aa6b6efdf86bb7a",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "lib/main.dart": {
-    "mtime": 1796062220.3332162,
-    "seen": 1796063378.516894,
-    "ast_hash": "8de8fa5f7ab04bb00241bee18a77f707",
+    "mtime": 1796254101.0713472,
+    "seen": 1796255753.6744075,
+    "ast_hash": "d76956278111d8a634cf826d39a3bf57",
     "semantic_hash": ""
   },
   "lib/models/character_model.dart": {
@@ -54,21 +54,21 @@
     "semantic_hash": ""
   },
   "lib/models/game_session_state.dart": {
-    "mtime": 1796070757.3899028,
-    "seen": 1796088105.361137,
-    "ast_hash": "125607072a1bfda92b2baafbe9892e30",
+    "mtime": 1796242162.946203,
+    "seen": 1796255753.674768,
+    "ast_hash": "52d820c06b75c0b12ad31e65a1a55e3f",
     "semantic_hash": ""
   },
   "lib/models/meta_progression.dart": {
-    "mtime": 1796080416.2179825,
-    "seen": 1796088105.3611422,
-    "ast_hash": "90efff0f50572a3edf5edc0f1832df94",
+    "mtime": 1796254102.4273949,
+    "seen": 1796255753.6747706,
+    "ast_hash": "80ab6519539d2f525bf99dc3ca1c79b0",
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
-    "mtime": 1796070758.6292436,
-    "seen": 1796088105.3611531,
-    "ast_hash": "ded1f069503714c59dfae249fde94d9a",
+    "mtime": 1796254102.7390933,
+    "seen": 1796255753.6747758,
+    "ast_hash": "259356ddb1efe6737f29c43a20cbcb78",
     "semantic_hash": ""
   },
   "lib/ui/theme/western_cartoon_theme.dart": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "lib/game/components/player_component.dart": {
-    "mtime": 1796080413.237387,
-    "seen": 1796088105.3610525,
-    "ast_hash": "83b027e5eb34139ea86ec7a7e67dea55",
+    "mtime": 1796254099.1978717,
+    "seen": 1796255753.6735096,
+    "ast_hash": "ec1e3f002323361156b34cd038767287",
     "semantic_hash": ""
   },
   "lib/game/components/projectile_component.dart": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "lib/game/managers/weapon_manager.dart": {
-    "mtime": 1795807705.524915,
-    "seen": 1795807903.0880537,
-    "ast_hash": "8759116170430a94f9f155b3019fd687",
+    "mtime": 1796254100.8706293,
+    "seen": 1796255753.6740499,
+    "ast_hash": "5b4673e1ca3090aa76e3e4500f1b2272",
     "semantic_hash": ""
   },
   "lib/game/world/infinite_desert_map.dart": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "test/phase3_gameplay_loop_test.dart": {
-    "mtime": 1796070760.6120832,
-    "seen": 1796088105.3619783,
-    "ast_hash": "b85467b6577678ee3f52112fdab47fa4",
+    "mtime": 1796255276.1727135,
+    "seen": 1796255753.6781015,
+    "ast_hash": "e1486e019fe6d6df4816a5ac9ecccc2d",
     "semantic_hash": ""
   },
   "lib/game/components/pickup_component.dart": {
@@ -576,15 +576,15 @@
     "semantic_hash": ""
   },
   "lib/game/managers/progression_manager.dart": {
-    "mtime": 1796080413.66907,
-    "seen": 1796088105.3610816,
-    "ast_hash": "eb424a99e54c0d545cebf0e4ea2229a8",
+    "mtime": 1796254100.009295,
+    "seen": 1796255753.67387,
+    "ast_hash": "0e4363e212c107ed2638acbf7281dc19",
     "semantic_hash": ""
   },
   "test/phase4_progression_and_evolutions_test.dart": {
-    "mtime": 1796077487.498309,
-    "seen": 1796088105.3619876,
-    "ast_hash": "6c740688d9ffbbe3fca0fd4eece78af1",
+    "mtime": 1796254783.7248626,
+    "seen": 1796255753.678105,
+    "ast_hash": "c8cac10da5316cb134dc0470b4b406f6",
     "semantic_hash": ""
   },
   "lib/ui/overlays/cantina_overlay.dart": {
@@ -600,33 +600,33 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/game_over_overlay.dart": {
-    "mtime": 1795899593.4593074,
-    "seen": 1795899625.7797441,
-    "ast_hash": "f6e021d2ec3f6e69f37f8d306bfdce4f",
+    "mtime": 1796254518.8601801,
+    "seen": 1796255753.6760633,
+    "ast_hash": "864d958a64dbba73da678d039526c4fa",
     "semantic_hash": ""
   },
   "lib/ui/overlays/hud_overlay.dart": {
-    "mtime": 1795899595.1580162,
-    "seen": 1795899625.7797465,
-    "ast_hash": "bda18abcb63d45fc93d53c287b009e5a",
+    "mtime": 1796254103.7486067,
+    "seen": 1796255753.676067,
+    "ast_hash": "07ed8c7c77b45cf334f4dd3edcb1b835",
     "semantic_hash": ""
   },
   "lib/ui/overlays/level_up_overlay.dart": {
-    "mtime": 1796070760.2361586,
-    "seen": 1796088105.3611917,
-    "ast_hash": "751b63a5e73a9a5e5bec39cd10f75e84",
+    "mtime": 1796254207.0025356,
+    "seen": 1796255753.6762679,
+    "ast_hash": "d9f38698b20534cd9e95c5458ea05dee",
     "semantic_hash": ""
   },
   "lib/ui/overlays/main_menu_overlay.dart": {
-    "mtime": 1796064049.253868,
-    "seen": 1796070597.4899554,
-    "ast_hash": "86e6ba6c1b7f6632b0e529c4d5c3e17a",
+    "mtime": 1796254512.9437656,
+    "seen": 1796255753.67627,
+    "ast_hash": "49a448568390df24f48dbdb0710099c7",
     "semantic_hash": ""
   },
   "lib/ui/overlays/pause_overlay.dart": {
-    "mtime": 1795899598.3117385,
-    "seen": 1795899625.7797563,
-    "ast_hash": "109ac885948c6deabca66298d331b799",
+    "mtime": 1796254104.0705233,
+    "seen": 1796255753.6762726,
+    "ast_hash": "b8f54253db2db0bc1fae11382e00f2f1",
     "semantic_hash": ""
   },
   "lib/ui/overlays/settings_overlay.dart": {
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "scripts/vercel_build.sh": {
-    "mtime": 1795654326.7601485,
-    "seen": 1795654429.7483363,
-    "ast_hash": "2ec74fad7bcc0151169c729b2fc537db",
+    "mtime": 1796236582.5826678,
+    "seen": 1796237837.4432542,
+    "ast_hash": "75b46ff414c8db31a8672045635b25a7",
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1795654295.3157642,
-    "seen": 1795654429.7483654,
-    "ast_hash": "4f301874dba8c0f92231a30aec45dc43",
+    "mtime": 1796236580.821283,
+    "seen": 1796237837.4492254,
+    "ast_hash": "3d90b907b45dc1027d31dd4456f8eff5",
     "semantic_hash": ""
   },
   "tools/install_character_portraits.py": {
@@ -786,15 +786,15 @@
     "semantic_hash": ""
   },
   "lib/models/saloon_slot_machine_service.dart": {
-    "mtime": 1796064047.8402934,
-    "seen": 1796070597.4899101,
-    "ast_hash": "a0b82239685a50be4c626bb7c4f16d09",
+    "mtime": 1796254316.8572817,
+    "seen": 1796255753.6747735,
+    "ast_hash": "882edb7cba3b03e348bf98e1f64043c3",
     "semantic_hash": ""
   },
   "lib/ui/overlays/slot_machine_overlay.dart": {
-    "mtime": 1796064049.9021175,
-    "seen": 1796070597.4899702,
-    "ast_hash": "43b43ca7f0d95b2cd0439e9f81a24149",
+    "mtime": 1796254382.7056744,
+    "seen": 1796255753.6766574,
+    "ast_hash": "c79f8234abf3e45115ba8c847dfb292f",
     "semantic_hash": ""
   },
   "tools/build_catalogs_json.py": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "test/phase6_expansion_and_slot_machine_test.dart": {
-    "mtime": 1796077510.8230634,
-    "seen": 1796088105.3621054,
-    "ast_hash": "5186136635555984cc7127e83c4744a7",
+    "mtime": 1796255335.3051987,
+    "seen": 1796255753.678282,
+    "ast_hash": "49bc8d51bbf661e44113715e4977eb04",
     "semantic_hash": ""
   },
   "assets/images/ui/portraits/new_character_portraits/Botas de acero.png": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "lib/models/achievement_service.dart": {
-    "mtime": 1796076973.603048,
-    "seen": 1796088105.3611212,
-    "ast_hash": "daa0e62d832e4e8a9205cacddda25d08",
+    "mtime": 1796254101.3572874,
+    "seen": 1796255753.6744099,
+    "ast_hash": "416f080eb198c64c118b5fbf7ef9dda0",
     "semantic_hash": ""
   },
   "lib/ui/overlays/achievements_overlay.dart": {
@@ -1353,6 +1353,144 @@
     "mtime": 1796061722.243515,
     "seen": 1796063378.5172565,
     "ast_hash": "00c7a65259f2e5bf7c5ad0b6e5b3a1ab",
+    "semantic_hash": ""
+  },
+  "api/auth/login.js": {
+    "mtime": 1796241618.4798222,
+    "seen": 1796255753.6709185,
+    "ast_hash": "58405c0d3cb02ef5dcfa27af6fb44b84",
+    "semantic_hash": ""
+  },
+  "api/auth/logout.js": {
+    "mtime": 1796241620.1344085,
+    "seen": 1796255753.670924,
+    "ast_hash": "729c0fc16b38d1cf2c386419ff22f6a6",
+    "semantic_hash": ""
+  },
+  "api/auth/me.js": {
+    "mtime": 1796241621.4158533,
+    "seen": 1796255753.670927,
+    "ast_hash": "def2e7d501b7fd11bb55eb7439addd5c",
+    "semantic_hash": ""
+  },
+  "api/auth/register.js": {
+    "mtime": 1796241616.9406235,
+    "seen": 1796255753.6709301,
+    "ast_hash": "8892793f114150e7c467d177ab10d8ac",
+    "semantic_hash": ""
+  },
+  "api/leaderboard.js": {
+    "mtime": 1796241682.9189687,
+    "seen": 1796255753.6709328,
+    "ast_hash": "5ac329ec0d88bcbef528a5bb58564739",
+    "semantic_hash": ""
+  },
+  "api/public-config.js": {
+    "mtime": 1796241615.5605657,
+    "seen": 1796255753.6709383,
+    "ast_hash": "d037f15b4e2feab0c905a08e6c66e714",
+    "semantic_hash": ""
+  },
+  "api/runs/submit.js": {
+    "mtime": 1796241681.4213758,
+    "seen": 1796255753.6709406,
+    "ast_hash": "d00721ff52e3142b927516d3f17bcd89",
+    "semantic_hash": ""
+  },
+  "lib/services/supabase_http_io.dart": {
+    "mtime": 1796236995.720593,
+    "seen": 1796237837.441134,
+    "ast_hash": "396172eee701c5c139177a19eb349825",
+    "semantic_hash": ""
+  },
+  "lib/services/supabase_http_stub.dart": {
+    "mtime": 1796236993.9599257,
+    "seen": 1796237837.441137,
+    "ast_hash": "7826fb45e0acbfa11f418857a9b058de",
+    "semantic_hash": ""
+  },
+  "lib/services/supabase_http_web.dart": {
+    "mtime": 1796236997.0577698,
+    "seen": 1796237837.4411395,
+    "ast_hash": "34b80cdacadd2bf09b35c616702d04de",
+    "semantic_hash": ""
+  },
+  "lib/services/supabase_ranking_service.dart": {
+    "mtime": 1796241862.609487,
+    "seen": 1796255753.675424,
+    "ast_hash": "c82048dab3c8c02c80c79709dcd164a2",
+    "semantic_hash": ""
+  },
+  "lib/ui/overlays/auth_overlay.dart": {
+    "mtime": 1796254514.3714752,
+    "seen": 1796255753.6756692,
+    "ast_hash": "dcc124e3711379ff0fee1da6f496a51d",
+    "semantic_hash": ""
+  },
+  "lib/ui/overlays/leaderboard_overlay.dart": {
+    "mtime": 1796254515.9011807,
+    "seen": 1796255753.676265,
+    "ast_hash": "0321001f2027bb97b222e15c30c8db3c",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1796236584.4493961,
+    "seen": 1796237837.4430788,
+    "ast_hash": "0994a5ccb787b444f925ddc73d408823",
+    "semantic_hash": ""
+  },
+  "supabase/client.js": {
+    "mtime": 1796241612.2596865,
+    "seen": 1796255753.6777284,
+    "ast_hash": "0184c737965a6303e5001b2a700ec51a",
+    "semantic_hash": ""
+  },
+  "supabase/env.js": {
+    "mtime": 1796236679.8679478,
+    "seen": 1796237837.4432597,
+    "ast_hash": "574f30aa181a76cf54907449ac8258ba",
+    "semantic_hash": ""
+  },
+  "supabase/server.js": {
+    "mtime": 1796241613.7468243,
+    "seen": 1796255753.6779118,
+    "ast_hash": "bc64718caeffc03d18d7b1ee3129507d",
+    "semantic_hash": ""
+  },
+  "test/phase7_supabase_auth_and_ranking_test.dart": {
+    "mtime": 1796255580.2138216,
+    "seen": 1796255753.6782851,
+    "ast_hash": "0585ee532b7a89a5d18b5d507180be9f",
+    "semantic_hash": ""
+  },
+  "api/progress/sync.js": {
+    "mtime": 1796241684.68228,
+    "seen": 1796255753.6709359,
+    "ast_hash": "f3d03c57be2777045198be1106191cd0",
+    "semantic_hash": ""
+  },
+  "lib/services/web_visibility_stub.dart": {
+    "mtime": 1796242149.343012,
+    "seen": 1796255753.6754284,
+    "ast_hash": "781f02c851095c593b89a0852624e3b8",
+    "semantic_hash": ""
+  },
+  "lib/services/web_visibility_web.dart": {
+    "mtime": 1796242150.9638674,
+    "seen": 1796255753.675431,
+    "ast_hash": "c0e2392db8ad9b0a3e9aa009a86c1f4d",
+    "semantic_hash": ""
+  },
+  "docs/ERROR_CODES.md": {
+    "mtime": 1796254780.4557252,
+    "seen": 1796255753.6805246,
+    "ast_hash": "369e12bb3c9124a9141f7202ff7ecd07",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1796236705.9651413,
+    "seen": 1796237837.484887,
+    "ast_hash": "2a3e2a2753b6a5cb5b75c00d26d6dcc5",
     "semantic_hash": ""
   }
 }

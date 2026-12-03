@@ -6,12 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../assets/asset_paths.dart';
 import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
+import '../../models/game_session_state.dart';
 import '../../models/weapon_model.dart';
 import '../theme/western_cartoon_theme.dart';
 
 /// Poker-card upgrade draft modal (`LevelUpOverlay`) pausing Flame and
 /// presenting 3 Wild West playing cards (`poker_card_frame.png` /
-/// `poker_card_evolved.png`) with mouse/touch selection and `1`/`2`/`3` hotkeys.
+/// `poker_card_evolved.png`) with mouse/touch selection, `1`/`2`/`3` hotkeys,
+/// and 4-slot Group assignment (`Grupo 1` / `Grupo 2`) when acquiring a new
+/// weapon or passive that occupies a slot.
 class LevelUpOverlay extends StatefulWidget {
   const LevelUpOverlay({required this.game, super.key});
 
@@ -29,6 +32,9 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
     ('J♥', WesternCartoonTheme.banditCrimson),
   ];
 
+  UpgradeChoice? _pendingGroupChoice;
+  List<UpgradeChoice>? _lastObservedChoices;
+
   @override
   void initState() {
     super.initState();
@@ -41,10 +47,57 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
     super.dispose();
   }
 
+  void _onCardChosen(UpgradeChoice choice) {
+    if (choice.isNewAcquisition) {
+      final wm = widget.game.weaponManager;
+      final canG0 = wm.canAssignNewItemToGroup(0);
+      final canG1 = wm.canAssignNewItemToGroup(1);
+      if (canG0 && canG1) {
+        setState(() => _pendingGroupChoice = choice);
+        return;
+      }
+      final autoGroup = canG0 ? 0 : (canG1 ? 1 : 0);
+      widget.game.selectUpgradeChoice(choice, targetGroup: autoGroup);
+      return;
+    }
+    widget.game.selectUpgradeChoice(choice);
+  }
+
+  void _confirmGroupSelection(int groupIndex) {
+    final choice = _pendingGroupChoice;
+    if (choice == null) return;
+    if (!widget.game.weaponManager.canAssignNewItemToGroup(groupIndex)) {
+      return;
+    }
+    WesternAudioService.instance.playButtonTap(heavyHaptic: true);
+    setState(() => _pendingGroupChoice = null);
+    widget.game.selectUpgradeChoice(choice, targetGroup: groupIndex);
+  }
+
   bool _handleHardwareKey(KeyEvent event) {
     if (!mounted || event is! KeyDownEvent) {
       return false;
     }
+
+    if (_pendingGroupChoice != null) {
+      if (event.logicalKey == LogicalKeyboardKey.digit1 ||
+          event.logicalKey == LogicalKeyboardKey.numpad1) {
+        _confirmGroupSelection(0);
+        return true;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.digit2 ||
+          event.logicalKey == LogicalKeyboardKey.numpad2) {
+        _confirmGroupSelection(1);
+        return true;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.escape) {
+        WesternAudioService.instance.playButtonTap();
+        setState(() => _pendingGroupChoice = null);
+        return true;
+      }
+      return false;
+    }
+
     final choices = widget.game.sessionState.pendingUpgradeChoices.value;
     int? selectedIndex;
     if (event.logicalKey == LogicalKeyboardKey.digit1 ||
@@ -60,7 +113,7 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
 
     if (selectedIndex != null && selectedIndex < choices.length) {
       WesternAudioService.instance.playButtonTap(heavyHaptic: true);
-      widget.game.selectUpgradeChoice(choices[selectedIndex]);
+      _onCardChosen(choices[selectedIndex]);
       return true;
     }
     return false;
@@ -71,146 +124,391 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
     final state = widget.game.sessionState;
 
     return ColoredBox(
-        color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.82),
-        child: SafeArea(
-          child: ValueListenableBuilder<List<UpgradeChoice>>(
-            valueListenable: state.pendingUpgradeChoices,
-            builder: (context, choices, _) {
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final isLandscape =
-                      constraints.maxWidth > constraints.maxHeight;
-                  final isTablet = constraints.biggest.shortestSide >= 600;
-                  final isWide =
-                      constraints.maxWidth >= 720 ||
-                      (isLandscape && constraints.maxWidth >= 580);
-                  final isShort = constraints.maxHeight < 500;
-                  final compact = isShort || constraints.maxWidth < 440;
+      color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.82),
+      child: SafeArea(
+        child: ValueListenableBuilder<List<UpgradeChoice>>(
+          valueListenable: state.pendingUpgradeChoices,
+          builder: (context, choices, _) {
+            if (!identical(_lastObservedChoices, choices)) {
+              _lastObservedChoices = choices;
+              _pendingGroupChoice = null;
+            }
 
-                  final double cardWidth;
-                  if (isWide) {
-                    final maxCardCap = isTablet ? 304.0 : 286.0;
-                    cardWidth = min(
-                      maxCardCap,
-                      (constraints.maxWidth - (compact ? 52.0 : 72.0)) /
-                          max(1, choices.length),
-                    ).clamp(172.0, maxCardCap);
-                  } else {
-                    cardWidth = min(
-                      isTablet ? 360.0 : 312.0,
-                      constraints.maxWidth - 28.0,
-                    ).clamp(200.0, 360.0);
-                  }
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final isLandscape =
+                    constraints.maxWidth > constraints.maxHeight;
+                final isTablet = constraints.biggest.shortestSide >= 600;
+                final isWide =
+                    constraints.maxWidth >= 720 ||
+                    (isLandscape && constraints.maxWidth >= 580);
+                final isShort = constraints.maxHeight < 500;
+                final compact = isShort || constraints.maxWidth < 440;
 
-                  return Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 10 : 20,
-                        vertical: compact ? 8 : 16,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 980),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            // Level-Up Banner (exact header required by tests)
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: compact ? 14 : 24,
-                                vertical: compact ? 6 : 10,
-                              ),
-                              decoration: WesternCartoonTheme
-                                  .saloonPanelDecoration(
-                                    borderRadius: 16,
-                                    borderColor:
-                                        WesternCartoonTheme.sheriffGold,
-                                  ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    '¡SUBIDA DE NIVEL! ELIGE TU CARTA',
-                                    textAlign: TextAlign.center,
-                                    style: WesternCartoonTheme
-                                        .outlinedDisplayStyle(
-                                          fontSize: compact ? 18 : 28,
-                                          color:
-                                              WesternCartoonTheme.sheriffGold,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  AnimatedBuilder(
-                                    animation: Listenable.merge(<Listenable>[
-                                      state.playerLevel,
-                                      state.isBossChestReward,
-                                    ]),
-                                    builder: (context, _) {
-                                      final chest =
-                                          state.isBossChestReward.value;
-                                      return Text(
-                                        chest
-                                            ? '★ RECOMPENSA DE JEFE • NIVEL ${state.playerLevel.value} ★'
-                                            : 'NIVEL ALCANZADO: ${state.playerLevel.value} • Pulsa 1, 2 o 3 para elegir rápido',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: chest
-                                              ? WesternCartoonTheme.sheriffGold
-                                              : WesternCartoonTheme
-                                                    .parchmentAged,
-                                          fontSize: compact ? 11 : 12.5,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
+                if (_pendingGroupChoice != null) {
+                  return _buildGroupPickerModal(
+                    choice: _pendingGroupChoice!,
+                    state: state,
+                    compact: compact,
+                  );
+                }
+
+                final double cardWidth;
+                if (isWide) {
+                  final maxCardCap = isTablet ? 304.0 : 286.0;
+                  cardWidth = min(
+                    maxCardCap,
+                    (constraints.maxWidth - (compact ? 52.0 : 72.0)) /
+                        max(1, choices.length),
+                  ).clamp(172.0, maxCardCap);
+                } else {
+                  cardWidth = min(
+                    isTablet ? 360.0 : 312.0,
+                    constraints.maxWidth - 28.0,
+                  ).clamp(200.0, 360.0);
+                }
+
+                return Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 10 : 20,
+                      vertical: compact ? 8 : 16,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 980),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          // Level-Up Banner
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 14 : 24,
+                              vertical: compact ? 6 : 10,
                             ),
-                            SizedBox(height: compact ? 10 : 18),
-
-                            // 3 Poker Playing Cards
-                            Wrap(
-                              spacing: compact ? 10 : 18,
-                              runSpacing: compact ? 10 : 14,
-                              alignment: WrapAlignment.center,
+                            decoration: WesternCartoonTheme
+                                .saloonPanelDecoration(
+                                  borderRadius: 16,
+                                  borderColor: WesternCartoonTheme.sheriffGold,
+                                ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                for (var i = 0; i < choices.length; i++)
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _PokerUpgradeCard(
-                                      choice: choices[i],
-                                      cardIndex: i,
-                                      pipLabel:
-                                          _pokerCornerPips[i %
-                                                  _pokerCornerPips.length]
-                                              .$1,
-                                      pipColor:
-                                          _pokerCornerPips[i %
-                                                  _pokerCornerPips.length]
-                                              .$2,
-                                      compact: compact,
-                                      onSelect: () {
-                                        WesternAudioService.instance
-                                            .playButtonTap(heavyHaptic: true);
-                                        widget.game.selectUpgradeChoice(
-                                          choices[i],
-                                        );
-                                      },
-                                    ),
-                                  ),
+                                Text(
+                                  '¡SUBIDA DE NIVEL! ELIGE TU CARTA',
+                                  textAlign: TextAlign.center,
+                                  style: WesternCartoonTheme
+                                      .outlinedDisplayStyle(
+                                        fontSize: compact ? 18 : 28,
+                                        color: WesternCartoonTheme.sheriffGold,
+                                      ),
+                                ),
+                                const SizedBox(height: 3),
+                                AnimatedBuilder(
+                                  animation: Listenable.merge(<Listenable>[
+                                    state.playerLevel,
+                                    state.isBossChestReward,
+                                  ]),
+                                  builder: (context, _) {
+                                    final chest = state.isBossChestReward.value;
+                                    return Text(
+                                      chest
+                                          ? '★ RECOMPENSA DE JEFE • NIVEL ${state.playerLevel.value} ★'
+                                          : 'NIVEL ALCANZADO: ${state.playerLevel.value} • Pulsa 1, 2 o 3 para elegir rápido',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: chest
+                                            ? WesternCartoonTheme.sheriffGold
+                                            : WesternCartoonTheme.parchmentAged,
+                                        fontSize: compact ? 11 : 12.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
                             ),
-                          ],
-                        ),
+                          ),
+                          SizedBox(height: compact ? 10 : 18),
+
+                          // 3 Poker Playing Cards
+                          Wrap(
+                            spacing: compact ? 10 : 18,
+                            runSpacing: compact ? 10 : 14,
+                            alignment: WrapAlignment.center,
+                            children: <Widget>[
+                              for (var i = 0; i < choices.length; i++)
+                                SizedBox(
+                                  width: cardWidth,
+                                  child: _PokerUpgradeCard(
+                                    choice: choices[i],
+                                    cardIndex: i,
+                                    pipLabel:
+                                        _pokerCornerPips[i %
+                                                _pokerCornerPips.length]
+                                            .$1,
+                                    pipColor:
+                                        _pokerCornerPips[i %
+                                                _pokerCornerPips.length]
+                                            .$2,
+                                    compact: compact,
+                                    onSelect: () {
+                                      WesternAudioService.instance
+                                          .playButtonTap(heavyHaptic: true);
+                                      _onCardChosen(choices[i]);
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                },
-              );
-            },
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGroupPickerModal({
+    required UpgradeChoice choice,
+    required GameSessionState state,
+    required bool compact,
+  }) {
+    final groups = state.skillGroups.value;
+    final activeIdx = state.activeSkillGroup.value;
+    final g0 = groups.isNotEmpty ? groups[0] : const <EquippedSlotInfo>[];
+    final g1 = groups.length > 1 ? groups[1] : const <EquippedSlotInfo>[];
+    final canG0 = widget.game.weaponManager.canAssignNewItemToGroup(0);
+    final canG1 = widget.game.weaponManager.canAssignNewItemToGroup(1);
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(compact ? 10 : 20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: Container(
+            padding: EdgeInsets.all(compact ? 14 : 20),
+            decoration: WesternCartoonTheme.wantedPosterDecoration(
+              borderRadius: 20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: compact ? 8 : 10,
+                  ),
+                  decoration: WesternCartoonTheme.saloonPanelDecoration(
+                    borderRadius: 14,
+                    borderColor: WesternCartoonTheme.sheriffGold,
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        'ELIGE EL GRUPO DE HABILIDAD',
+                        textAlign: TextAlign.center,
+                        style: WesternCartoonTheme.outlinedDisplayStyle(
+                          fontSize: compact ? 17 : 22,
+                          color: WesternCartoonTheme.sheriffGold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${choice.title} ocupará 1 espacio en el grupo elegido (máx. 4 por grupo)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: WesternCartoonTheme.parchmentCream,
+                          fontWeight: FontWeight.w800,
+                          fontSize: compact ? 11 : 12.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: compact ? 10 : 14),
+                _GroupOptionTile(
+                  groupNumber: 1,
+                  slots: g0,
+                  isActiveInCombat: activeIdx == 0,
+                  enabled: canG0,
+                  compact: compact,
+                  onTap: () => _confirmGroupSelection(0),
+                ),
+                SizedBox(height: compact ? 8 : 10),
+                _GroupOptionTile(
+                  groupNumber: 2,
+                  slots: g1,
+                  isActiveInCombat: activeIdx == 1,
+                  enabled: canG1,
+                  compact: compact,
+                  onTap: () => _confirmGroupSelection(1),
+                ),
+                SizedBox(height: compact ? 10 : 14),
+                WesternPlankButton(
+                  label: 'ELEGIR OTRA CARTA',
+                  icon: Icons.arrow_back_rounded,
+                  fillColor: WesternCartoonTheme.saloonWoodMid,
+                  width: double.infinity,
+                  compact: true,
+                  onPressed: () {
+                    WesternAudioService.instance.playButtonTap();
+                    setState(() => _pendingGroupChoice = null);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
-      );
+      ),
+    );
+  }
+}
+
+class _GroupOptionTile extends StatelessWidget {
+  const _GroupOptionTile({
+    required this.groupNumber,
+    required this.slots,
+    required this.isActiveInCombat,
+    required this.enabled,
+    required this.compact,
+    required this.onTap,
+  });
+
+  final int groupNumber;
+  final List<EquippedSlotInfo> slots;
+  final bool isActiveInCombat;
+  final bool enabled;
+  final bool compact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: Key('assign_skill_group_$groupNumber'),
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.55,
+        child: Container(
+          padding: EdgeInsets.all(compact ? 10 : 12),
+          decoration: BoxDecoration(
+            color: WesternCartoonTheme.saloonWoodDark.withValues(alpha: 0.94),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: enabled
+                  ? WesternCartoonTheme.sheriffGold
+                  : WesternCartoonTheme.inkBlack,
+              width: 2.2,
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          'GRUPO $groupNumber (${slots.length}/${WeaponCatalog.slotsPerSkillGroup})',
+                          style: WesternCartoonTheme.outlinedDisplayStyle(
+                            fontSize: compact ? 15 : 18,
+                            color: WesternCartoonTheme.sheriffGold,
+                          ),
+                        ),
+                        if (isActiveInCombat) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: WesternCartoonTheme.cactusGreen,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Text(
+                              'ACTIVO',
+                              style: TextStyle(
+                                color: WesternCartoonTheme.parchmentCream,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: <Widget>[
+                        for (
+                          var i = 0;
+                          i < WeaponCatalog.slotsPerSkillGroup;
+                          i++
+                        )
+                          Container(
+                            width: compact ? 30 : 34,
+                            height: compact ? 30 : 34,
+                            decoration: WesternCartoonTheme.slotBoxDecoration(
+                              isEmpty: i >= slots.length,
+                              isEvolved:
+                                  i < slots.length && slots[i].isEvolved,
+                            ),
+                            child: i < slots.length
+                                ? Padding(
+                                    padding: const EdgeInsets.all(3),
+                                    child: Image.asset(
+                                      slots[i].iconFlutterPath,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.add_rounded,
+                                    size: 16,
+                                    color: WesternCartoonTheme.parchmentAged,
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: enabled
+                      ? WesternCartoonTheme.cactusGreen
+                      : WesternCartoonTheme.banditCrimson,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: WesternCartoonTheme.inkBlack,
+                    width: 2.0,
+                  ),
+                ),
+                child: Text(
+                  enabled ? 'ASIGNAR [$groupNumber]' : 'LLENO',
+                  style: WesternCartoonTheme.outlinedLabelStyle(
+                    fontSize: compact ? 11 : 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -305,52 +603,32 @@ class _PokerUpgradeCardState extends State<_PokerUpgradeCard> {
               borderRadius: BorderRadius.circular(18),
               child: Stack(
                 children: <Widget>[
-                  // Authentic Poker Card Frame PNG (`poker_card_frame.png` / `poker_card_evolved.png`)
                   Positioned.fill(
                     child: WesternAssetImage(
                       assetPath: frameAsset,
                       fit: BoxFit.fill,
                     ),
                   ),
-
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       compact ? 14 : 18,
                       compact ? 12 : 16,
                       compact ? 14 : 18,
-                      compact ? 12 : 16,
+                      compact ? 14 : 18,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        // Top Row: Poker Rank/Suit + Hotkey Pill [1]/[2]/[3]
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: WesternCartoonTheme.parchmentCream
-                                    .withValues(alpha: 0.90),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: WesternCartoonTheme.inkBlack,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Text(
-                                widget.pipLabel,
-                                style: TextStyle(
-                                  color: isEvolved
-                                      ? WesternCartoonTheme.evolvedViolet
-                                      : widget.pipColor,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: compact ? 13 : 16,
-                                ),
+                            Text(
+                              widget.pipLabel,
+                              style: TextStyle(
+                                color: widget.pipColor,
+                                fontWeight: FontWeight.w900,
+                                fontSize: compact ? 15 : 18,
                               ),
                             ),
                             Container(
@@ -362,72 +640,34 @@ class _PokerUpgradeCardState extends State<_PokerUpgradeCard> {
                                 color: WesternCartoonTheme.saloonWoodDark,
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: WesternCartoonTheme.sheriffGold,
+                                  color: WesternCartoonTheme.inkBlack,
                                   width: 1.5,
                                 ),
                               ),
                               child: Text(
-                                'TECLA ${widget.cardIndex + 1}',
+                                '[${widget.cardIndex + 1}]',
                                 style: const TextStyle(
                                   color: WesternCartoonTheme.sheriffGold,
                                   fontWeight: FontWeight.w900,
-                                  fontSize: 10,
+                                  fontSize: 10.5,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: compact ? 6 : 12),
-
-                        // Center Medallion with 64x64 Weapon/Passive Icon
-                        Center(
-                          child: Container(
-                            width: compact ? 58 : 78,
-                            height: compact ? 58 : 78,
-                            padding: EdgeInsets.all(compact ? 7 : 10),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: isEvolved
-                                    ? const <Color>[
-                                        Color(0xFFFFF8CC),
-                                        Color(0xFFD59BFF),
-                                      ]
-                                    : const <Color>[
-                                        WesternCartoonTheme.parchmentCream,
-                                        WesternCartoonTheme.desertSandLight,
-                                      ],
-                              ),
-                              border: Border.all(
-                                color: isEvolved
-                                    ? WesternCartoonTheme.evolvedViolet
-                                    : WesternCartoonTheme.inkBlack,
-                                width: 3.0,
-                              ),
-                              boxShadow:
-                                  WesternCartoonTheme.compactCartoonShadow,
-                            ),
-                            child: Image.asset(
-                              choice.iconFlutterPath,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: compact ? 6 : 10),
-
-                        // Category / Level Tag
+                        SizedBox(height: compact ? 4 : 8),
                         Center(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
+                              horizontal: 10,
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
                               color: isEvolved
                                   ? WesternCartoonTheme.evolvedViolet
-                                  : choice.isNewAcquisition
-                                  ? WesternCartoonTheme.cactusGreen
-                                  : WesternCartoonTheme.saloonWoodDark,
+                                  : (choice.isNewAcquisition
+                                        ? WesternCartoonTheme.cactusGreen
+                                        : WesternCartoonTheme.saloonWoodMid),
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
                                 color: WesternCartoonTheme.inkBlack,
@@ -436,10 +676,8 @@ class _PokerUpgradeCardState extends State<_PokerUpgradeCard> {
                             ),
                             child: Text(
                               _categoryTag(choice),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: WesternCartoonTheme.outlinedLabelStyle(
-                                fontSize: compact ? 10 : 11,
+                                fontSize: compact ? 9.5 : 11,
                                 color: isEvolved
                                     ? WesternCartoonTheme.sheriffGold
                                     : WesternCartoonTheme.parchmentCream,
@@ -447,55 +685,66 @@ class _PokerUpgradeCardState extends State<_PokerUpgradeCard> {
                             ),
                           ),
                         ),
-                        SizedBox(height: compact ? 6 : 8),
-
-                        // Card Title & Effect Description
-                        Container(
-                          padding: EdgeInsets.all(compact ? 7 : 10),
-                          decoration: BoxDecoration(
-                            color: WesternCartoonTheme.parchmentCream
-                                .withValues(alpha: 0.94),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: WesternCartoonTheme.inkBlack,
-                              width: 1.8,
+                        SizedBox(height: compact ? 8 : 12),
+                        Center(
+                          child: Container(
+                            width: compact ? 62 : 78,
+                            height: compact ? 62 : 78,
+                            padding: const EdgeInsets.all(8),
+                            decoration: WesternCartoonTheme.slotBoxDecoration(
+                              isEvolved: isEvolved,
+                            ),
+                            child: WesternAssetImage(
+                              assetPath: choice.iconAsset,
+                              fit: BoxFit.contain,
                             ),
                           ),
-                          child: Column(
-                            children: <Widget>[
-                              Text(
-                                choice.title,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: WesternCartoonTheme.inkBlack,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: compact ? 14 : 17,
-                                  height: 1.15,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                choice.description,
-                                textAlign: TextAlign.center,
-                                maxLines: compact ? 3 : 4,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: WesternCartoonTheme.saloonWoodDark,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: compact ? 11 : 12.5,
-                                  height: 1.2,
-                                ),
-                              ),
-                            ],
+                        ),
+                        SizedBox(height: compact ? 8 : 12),
+                        Text(
+                          choice.title,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: WesternCartoonTheme.inkBlack,
+                            fontWeight: FontWeight.w900,
+                            fontSize: compact ? 15 : 18,
+                            height: 1.15,
                           ),
                         ),
-
-                        // Synergy / Evolution Recipe Hint Strip
+                        const SizedBox(height: 3),
+                        Text(
+                          choice.subtitle,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isEvolved
+                                ? WesternCartoonTheme.evolvedViolet
+                                : WesternCartoonTheme.saloonWoodMid,
+                            fontWeight: FontWeight.w800,
+                            fontSize: compact ? 11 : 12.5,
+                          ),
+                        ),
+                        SizedBox(height: compact ? 6 : 10),
+                        Text(
+                          choice.description,
+                          textAlign: TextAlign.center,
+                          maxLines: compact ? 3 : 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: WesternCartoonTheme.inkBlack.withValues(
+                              alpha: 0.88,
+                            ),
+                            fontWeight: FontWeight.w700,
+                            fontSize: compact ? 11.5 : 12.5,
+                            height: 1.24,
+                          ),
+                        ),
                         if (choice.synergyHint != null &&
                             choice.synergyHint!.isNotEmpty) ...<Widget>[
-                          SizedBox(height: compact ? 5 : 8),
+                          SizedBox(height: compact ? 8 : 12),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,

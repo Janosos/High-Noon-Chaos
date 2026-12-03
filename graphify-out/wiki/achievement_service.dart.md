@@ -4,11 +4,11 @@
 
 ## Key Concepts
 
-- **achievement_service.dart** (55 connections) — `lib/models/achievement_service.dart`
+- **achievement_service.dart** (56 connections) — `lib/models/achievement_service.dart`
 - **character_model.dart** (4 connections)
+- **SharedPreferences?** (3 connections)
 - **ValueNotifier** (3 connections)
 - **meta_progression.dart** (2 connections)
-- **SharedPreferences?** (2 connections)
 - **game_session_state.dart** (1 connections)
 - **AchievementCategory** (1 connections) — `lib/models/achievement_service.dart`
 - **activeToast** (1 connections) — `lib/models/achievement_service.dart`
@@ -38,13 +38,13 @@
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
-- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [dart:io](dart-io.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 62 (100%)
+- EXTRACTED: 64 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -399,7 +399,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
 
   /// Applies the player's selected [UpgradeChoice] and advances or closes the
   /// `LevelUpOverlay` depending on remaining [pendingLevelUps].
-  void applySelectedChoice(UpgradeChoice choice) {
+  void applySelectedChoice(UpgradeChoice choice, {int? targetGroup}) {
     final heroPos = game.followedTarget.position;
 
     if (choice.isFallbackReward) {
@@ -416,6 +416,19 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       }
       if (choice.immunitySeconds > 0.0) {
         game.playerComponent?.grantDamageImmunity(choice.immunitySeconds);
+      }
+      if (choice.bonusCritDamagePercent > 0.0) {
+        game.playerComponent?.addBonusCritDamagePercent(
+          choice.bonusCritDamagePercent,
+        );
+      }
+      if (choice.bonusArmorPercent > 0.0) {
+        game.playerComponent?.addBonusArmorPercent(choice.bonusArmorPercent);
+      }
+      if (choice.bonusCritChancePercent > 0.0) {
+        game.playerComponent?.addBonusCritChancePercent(
+          choice.bonusCritChancePercent,
+        );
       }
       if (choice.instantReloadAll) {
         game.weaponManager.resetAllCooldownsInstant();
@@ -436,7 +449,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       WesternAudioService.instance.playButtonTap();
       game.juiceManager.emitCelebrationBurst(heroPos);
     } else {
-      game.weaponManager.applyUpgradeChoice(choice);
+      game.weaponManager.applyUpgradeChoice(choice, targetGroup: targetGroup);
       if (choice.isEvolution) {
         game.achievementService.recordWeaponEvolved();
         WesternAudioService.instance.playEvolutionOrChestFanfare();
@@ -498,9 +511,9 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
   List<UpgradeChoice> generateUpgradeChoices({int maxCards = 3}) {
     final weaponLevels = game.weaponManager.weaponLevels;
     final passiveLevels = game.weaponManager.passiveLevels;
-    final weaponSlotsFull = weaponLevels.length >= WeaponCatalog.maxWeaponSlots;
-    final passiveSlotsFull =
-        passiveLevels.length >= WeaponCatalog.maxPassiveSlots;
+    final allGroupsFull = !game.weaponManager.hasAnyFreeGroupSlot;
+    final weaponSlotsFull = allGroupsFull;
+    final passiveSlotsFull = allGroupsFull;
 
     final drafted = <UpgradeChoice>[];
     final draftedIds = <String>{};
@@ -723,8 +736,10 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
       draftedIds.add(selected.choice.itemId);
     }
 
-    // 3. Fallback rewards when all 6+6 slots are maxed (or <3 upgrades remain).
-    final fallbacks = _buildFallbackChoices();
+    // 3. Fallback & stackable micro-stat rewards when all group slots are maxed
+    //    (shuffled so maxed-out level-ups always offer fresh stackable upgrades).
+    final fallbacks = List<UpgradeChoice>.of(_buildFallbackChoices())
+      ..shuffle(_rng);
     for (final fallback in fallbacks) {
       if (drafted.length >= maxCards) {
         break;
@@ -778,8 +793,60 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   List<UpgradeChoice> _buildFallbackChoices() {
-    return const <UpgradeChoice>[
+    final critDmgPct =
+        ((game.playerComponent?.bonusCritDamageFraction ?? 0.0) * 100.0)
+            .round();
+    final armorPct =
+        ((game.playerComponent?.bonusArmorReductionFraction ?? 0.0) * 100.0)
+            .round();
+    final critChancePct =
+        ((game.playerComponent?.bonusCritChanceFraction ?? 0.0) * 100.0)
+            .round();
+
+    return <UpgradeChoice>[
       UpgradeChoice(
+        itemId: UpgradeChoice.idBasicCritDamage1Pct,
+        title: '+1% Daño Crítico',
+        subtitle: 'Pólvora Refinada (Acumulable)',
+        description:
+            'Aumenta permanentemente tu daño crítico en +1% durante toda la partida.',
+        iconAsset: AssetPaths.iconWhiskyAnejo,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        bonusCritDamagePercent: 0.01,
+        synergyHint: 'Acumulado actual: +$critDmgPct% daño crítico',
+      ),
+      UpgradeChoice(
+        itemId: UpgradeChoice.idBasicArmor1Pct,
+        title: '+1% Armadura',
+        subtitle: 'Placa Templada (Acumulable)',
+        description:
+            'Reduce el daño recibido un +1% adicional de forma acumulable en este duelo.',
+        iconAsset: AssetPaths.iconPlacaHierro,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        bonusArmorPercent: 0.01,
+        synergyHint: 'Acumulado actual: +$armorPct% armadura',
+      ),
+      UpgradeChoice(
+        itemId: UpgradeChoice.idBasicCritChance1Pct,
+        title: '+1% Prob. Crítica',
+        subtitle: 'Ojo de Halcón (Acumulable)',
+        description:
+            'Incrementa +1% la probabilidad de asestar golpes críticos en esta partida.',
+        iconAsset: AssetPaths.iconHerraduraSuerte,
+        currentLevel: 0,
+        nextLevel: 0,
+        category: WeaponCategory.passive,
+        isFallbackReward: true,
+        bonusCritChancePercent: 0.01,
+        synergyHint: 'Acumulado actual: +$critChancePct% prob. crítica',
+      ),
+      const UpgradeChoice(
         itemId: UpgradeChoice.idFallbackSarsaparillaHeal,
         title: '+40 de Vida',
         subtitle: 'Tónico del Saloon',
@@ -793,7 +860,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         fallbackHealAmount: fallbackHealReward,
         synergyHint: 'Curación directa inmediata (+40 HP)',
       ),
-      UpgradeChoice(
+      const UpgradeChoice(
         itemId: UpgradeChoice.idBasicImmunity3s,
         title: 'Inmunidad durante 3 segundos',
         subtitle: 'Poncho Bendito',
@@ -807,7 +874,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         immunitySeconds: basicImmunityDuration,
         synergyHint: 'Escudo temporal total de 3s al cerrar este menú',
       ),
-      UpgradeChoice(
+      const UpgradeChoice(
         itemId: UpgradeChoice.idFallbackGoldPouch,
         title: 'Bolsa de Pepitas de Oro',
         subtitle: 'Botín de Forajido',
@@ -821,7 +888,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         fallbackGoldAmount: fallbackGoldPouchReward,
         synergyHint: 'Oro instantáneo para La Cantina',
       ),
-      UpgradeChoice(
+      const UpgradeChoice(
         itemId: UpgradeChoice.idBasicInstantReload,
         title: 'Tambor Recargado',
         subtitle: 'Manos Rápidas',
@@ -835,7 +902,7 @@ class ProgressionManager extends Component with HasGameReference<HighNoonGame> {
         instantReloadAll: true,
         synergyHint: 'Descarga inmediata de todo tu arsenal',
       ),
-      UpgradeChoice(
+      const UpgradeChoice(
         itemId: UpgradeChoice.idBasicLootPulse,
         title: 'Pulso de Botín',
         subtitle: 'Viento del Cañón',

@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:math';
 
 import 'package:flame/components.dart';
@@ -14,6 +15,7 @@ import '../models/game_session_state.dart';
 import '../models/meta_progression.dart';
 import '../models/saloon_slot_machine_service.dart';
 import '../models/weapon_model.dart';
+import '../services/supabase_ranking_service.dart';
 import 'abilities/expansion_constructs.dart';
 import 'components/enemy_component.dart';
 import 'components/floating_text_component.dart';
@@ -37,6 +39,8 @@ abstract final class HighNoonOverlays {
   static const String cantina = 'Cantina';
   static const String slotMachine = 'SlotMachine';
   static const String achievements = 'Achievements';
+  static const String leaderboard = 'Leaderboard';
+  static const String auth = 'Auth';
   static const String settings = 'Settings';
   static const String hud = 'Hud';
   static const String levelUp = 'LevelUp';
@@ -50,6 +54,8 @@ abstract final class HighNoonOverlays {
     cantina,
     slotMachine,
     achievements,
+    leaderboard,
+    auth,
     settings,
     hud,
     levelUp,
@@ -73,12 +79,15 @@ class HighNoonGame extends FlameGame
   HighNoonGame({
     required this.metaProgression,
     required this.sessionState,
+    SupabaseRankingService? rankingService,
     World? gameWorld,
     CameraComponent? gameCamera,
     Random? rng,
   }) : _rng = rng ?? Random(1885),
+       _injectedRankingService = rankingService,
        super(world: gameWorld ?? World(), camera: gameCamera) {
     WesternAudioService.instance.bindMetaProgression(metaProgression);
+    this.rankingService.onCloudSnapshotReceived = _applyIncomingCloudSnapshot;
     _initializePools();
   }
 
@@ -89,6 +98,7 @@ class HighNoonGame extends FlameGame
 
   final MetaProgression metaProgression;
   final GameSessionState sessionState;
+  final SupabaseRankingService? _injectedRankingService;
   final PoolRegistry pools = PoolRegistry();
   final Random _rng;
   late final SaloonSlotMachineService slotMachineService =
@@ -97,6 +107,12 @@ class HighNoonGame extends FlameGame
     metaProgression: metaProgression,
     sessionState: sessionState,
   );
+  late final SupabaseRankingService rankingService =
+      _injectedRankingService ?? SupabaseRankingService();
+
+  String _authReturnOverlay = HighNoonOverlays.mainMenu;
+  int _runStartBossesDefeated = 0;
+  int _runStartWeaponsEvolved = 0;
 
   CharacterCatalog characterCatalog = CharacterCatalog.fallback();
   WeaponCatalog weaponCatalog = WeaponCatalog.empty();
@@ -225,6 +241,9 @@ class HighNoonGame extends FlameGame
     }
     try {
       await achievementService.load();
+    } catch (_) {}
+    try {
+      await rankingService.initialize();
     } catch (_) {}
 
     // Load data catalogs and preload generated spritesheets/projectiles with live progress.
@@ -419,6 +438,15 @@ class HighNoonGame extends FlameGame
         return KeyEventResult.handled;
       }
     }
+
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.tab ||
+            event.logicalKey == LogicalKeyboardKey.keyQ) &&
+        sessionState.phase.value == GameRunPhase.playing &&
+        !(playerComponent?.isDead ?? false)) {
+      switchSkillGroup();
+      return KeyEventResult.handled;
+    }
     return KeyEventResult.ignored;
   }
 
@@ -428,15 +456,39 @@ class HighNoonGame extends FlameGame
     camera.follow(playerTarget, snap: snap);
   }
 
-  // ---------------------------------------------------------------------------
-  // Combat Helpers (Pooled Projectiles, Damage Numbers, Enemy Deaths, Gold)
-  // ---------------------------------------------------------------------------
+  /// Switches the active 4-slot ability group (`Grupo 1` <-> `Grupo 2`).
+  void switchSkillGroup([int? groupIndex]) {
+    if (groupIndex != null) {
+      weaponManager.setActiveGroup(groupIndex);
+    } else {
+      weaponManager.toggleActiveGroup();
+    }
+    WesternAudioService.instance.playButtonTap();
+    if (playerComponent != null && sessionState.phase.value == GameRunPhase.playing) {
+      spawnFloatingLabel(
+        label: '¡GRUPO ${weaponManager.activeGroupIndex + 1} ACTIVO!',
+        worldPosition: playerComponent!.position,
+        kind: FloatingTextKind.heal,
+      );
+    }
+  }
 
-  /// Rolls critical strike against `playerComponent.effectiveCritChance`.
+  /// Automatically pauses the active duel when the player switches browser tabs,
+  /// minimizes the desktop window, or switches apps/locks screen on Android.
+  void autoPauseOnFocusLost() {
+    if (sessionState.phase.value == GameRunPhase.playing &&
+        !(playerComponent?.isDead ?? false)) {
+      pauseRun();
+    }
+  }
+
+  /// Rolls critical strike against `playerComponent.effectiveCritChance` and
+  /// `playerComponent.effectiveCritDamageMultiplier`.
   (double, bool) rollCriticalDamage(double baseDamage) {
     final critChance = playerComponent?.effectiveCritChance ?? 0.05;
     if (_rng.nextDouble() < critChance) {
-      return (baseDamage * 1.75, true);
+      final critMult = playerComponent?.effectiveCritDamageMultiplier ?? 1.75;
+      return (baseDamage * critMult, true);
     }
     return (baseDamage, false);
   }
@@ -695,6 +747,38 @@ class HighNoonGame extends FlameGame
     _setExclusiveOverlays(const <String>[HighNoonOverlays.achievements]);
   }
 
+  void openLeaderboard() {
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
+    if (sessionState.phase.value == GameRunPhase.gameOver ||
+        sessionState.phase.value == GameRunPhase.victory) {
+      _authReturnOverlay = HighNoonOverlays.gameOver;
+    } else {
+      _authReturnOverlay = HighNoonOverlays.mainMenu;
+    }
+    _setExclusiveOverlays(const <String>[HighNoonOverlays.leaderboard]);
+  }
+
+  void openAuth({String? returnOverlay}) {
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
+    _authReturnOverlay = returnOverlay ?? HighNoonOverlays.mainMenu;
+    _setExclusiveOverlays(const <String>[HighNoonOverlays.auth]);
+  }
+
+  void closeAuthOverlay() {
+    if (_authReturnOverlay == HighNoonOverlays.leaderboard) {
+      _setExclusiveOverlays(const <String>[HighNoonOverlays.leaderboard]);
+    } else if (_authReturnOverlay == HighNoonOverlays.gameOver &&
+        (sessionState.phase.value == GameRunPhase.gameOver ||
+            sessionState.phase.value == GameRunPhase.victory)) {
+      _setExclusiveOverlays(const <String>[
+        HighNoonOverlays.hud,
+        HighNoonOverlays.gameOver,
+      ]);
+    } else {
+      showMainMenu();
+    }
+  }
+
   void openSettings({bool fromPause = false}) {
     if (fromPause) {
       _safeAddOverlay(HighNoonOverlays.settings);
@@ -726,6 +810,9 @@ class HighNoonGame extends FlameGame
     _ensureCoreComponentsAttachedSync(hero);
 
     playerCameraAnchor.position.setZero();
+
+    _runStartBossesDefeated = achievementService.totalBossesDefeated;
+    _runStartWeaponsEvolved = achievementService.totalWeaponsEvolved;
 
     sessionState.startNewRun(
       characterId: hero.id,
@@ -796,10 +883,11 @@ class HighNoonGame extends FlameGame
     _safeAddOverlay(HighNoonOverlays.levelUp);
   }
 
-  /// Applies the chosen Poker-card upgrade; if more level-ups are queued,
-  /// immediately drafts the next 3 cards, otherwise resumes combat.
-  void selectUpgradeChoice(UpgradeChoice choice) {
-    progressionManager.applySelectedChoice(choice);
+  /// Applies the chosen Poker-card upgrade (and optional [targetGroup] for new
+  /// acquisitions); if more level-ups are queued, immediately drafts the next 3
+  /// cards, otherwise resumes combat.
+  void selectUpgradeChoice(UpgradeChoice choice, {int? targetGroup}) {
+    progressionManager.applySelectedChoice(choice, targetGroup: targetGroup);
     onUpgradeSelected?.call(choice);
 
     if (progressionManager.advanceQueuedLevelUpIfAny()) {
@@ -835,6 +923,14 @@ class HighNoonGame extends FlameGame
       survivalSeconds: sessionState.exactElapsedSeconds,
       kills: sessionState.runKills.value,
     );
+    unawaited(
+      _submitCurrentRunToRanking(
+        victory: victory,
+        voluntaryRetreat: false,
+        bankedGold: earnedGold,
+        bankedTokens: earnedTokens,
+      ),
+    );
     _setExclusiveOverlays(const <String>[
       HighNoonOverlays.hud,
       HighNoonOverlays.gameOver,
@@ -864,10 +960,74 @@ class HighNoonGame extends FlameGame
       survivalSeconds: sessionState.exactElapsedSeconds,
       kills: sessionState.runKills.value,
     );
+    unawaited(
+      _submitCurrentRunToRanking(
+        victory: false,
+        voluntaryRetreat: true,
+        bankedGold: halfGold,
+        bankedTokens: halfTokens,
+      ),
+    );
     _setExclusiveOverlays(const <String>[
       HighNoonOverlays.hud,
       HighNoonOverlays.gameOver,
     ]);
+  }
+
+  Map<String, dynamic> buildCloudSavePayload() {
+    return metaProgression.exportCloudSnapshot(
+      unlockedAchievements: achievementService.unlockedIds.toList(
+        growable: false,
+      ),
+      totalBossesDefeated: achievementService.totalBossesDefeated,
+      totalWeaponsEvolved: achievementService.totalWeaponsEvolved,
+    );
+  }
+
+  Future<bool> saveCloudProgress() async {
+    return rankingService.saveCloudProgress(buildCloudSavePayload());
+  }
+
+  Future<void> _applyIncomingCloudSnapshot(Map<String, dynamic> cloud) async {
+    await metaProgression.mergeCloudSnapshot(cloud);
+    await achievementService.mergeCloudSnapshot(cloud);
+  }
+
+  Future<void> _submitCurrentRunToRanking({
+    required bool victory,
+    required bool voluntaryRetreat,
+    required int bankedGold,
+    required int bankedTokens,
+  }) async {
+    final bossesDelta = max(
+      0,
+      achievementService.totalBossesDefeated - _runStartBossesDefeated,
+    );
+    final evolvedSlots = sessionState.skillGroups.value
+        .expand((g) => g)
+        .where((slot) => slot.isEvolved)
+        .length;
+    final evolvedDelta = max(
+      evolvedSlots,
+      max(0, achievementService.totalWeaponsEvolved - _runStartWeaponsEvolved),
+    );
+    await rankingService.submitFinishedRun(
+      characterId: sessionState.activeCharacterId,
+      characterName: sessionState.activeCharacterName,
+      survivalSeconds: sessionState.exactElapsedSeconds,
+      kills: sessionState.runKills.value,
+      playerLevel: sessionState.playerLevel.value,
+      goldEarned: bankedGold,
+      tokensEarned: bankedTokens,
+      bossesDefeated: bossesDelta,
+      weaponsEvolved: evolvedDelta,
+      victory: victory,
+      voluntaryRetreat: voluntaryRetreat,
+      unlockedCharactersCount: metaProgression.unlockedCharacterIds.length,
+      achievementsUnlockedCount: achievementService.unlockedCount,
+      totalWalletCoins: metaProgression.totalGold,
+      cloudSaveData: buildCloudSavePayload(),
+    );
   }
 
   void _safeAddOverlay(String name) {

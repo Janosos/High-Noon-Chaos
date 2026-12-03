@@ -2,7 +2,7 @@
 
 > God node · 36 connections · `tools/_art_core.py`
 
-**Community:** [generate_cartoon_assets.py](generate_cartoon_assets.py.md)
+**Community:** [.finalize](finalize.md)
 
 ## Connections by Relation
 

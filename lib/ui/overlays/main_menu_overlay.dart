@@ -79,6 +79,7 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
       animation: Listenable.merge(<Listenable>[
         meta,
         widget.game.achievementService,
+        widget.game.rankingService,
       ]),
       builder: (context, _) {
         final hero = widget.game.selectedCharacter;
@@ -263,6 +264,24 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                   value:
                       '${widget.game.achievementService.unlockedCount}/${widget.game.achievementService.totalCount}',
                   accentColor: WesternCartoonTheme.sheriffGold,
+                  compact: compact,
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  WesternAudioService.instance.playButtonTap();
+                  widget.game.openAuth();
+                },
+                child: WesternStatPill(
+                  icon: widget.game.rankingService.isAuthenticated
+                      ? Icons.verified_user_rounded
+                      : Icons.person_outline_rounded,
+                  value: widget.game.rankingService.isAuthenticated
+                      ? '@${widget.game.rankingService.currentUser!.username}'
+                      : 'Cuenta',
+                  accentColor: widget.game.rankingService.isAuthenticated
+                      ? WesternCartoonTheme.cactusGreen
+                      : WesternCartoonTheme.parchmentCream,
                   compact: compact,
                 ),
               ),
@@ -521,6 +540,18 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
           children: <Widget>[
             Expanded(
               child: WesternPlankButton(
+                label: 'RANKING',
+                icon: Icons.leaderboard_rounded,
+                fillColor: WesternCartoonTheme.saloonWoodMid,
+                width: double.infinity,
+                compact: true,
+                padding: btnPadding,
+                onPressed: widget.game.openLeaderboard,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: WesternPlankButton(
                 label: 'LOGROS',
                 icon: Icons.emoji_events_rounded,
                 fillColor: WesternCartoonTheme.sunsetOrange,
@@ -528,6 +559,26 @@ class _MainMenuOverlayState extends State<MainMenuOverlay>
                 compact: true,
                 padding: btnPadding,
                 onPressed: widget.game.openAchievements,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: WesternPlankButton(
+                label: widget.game.rankingService.isAuthenticated
+                    ? 'PERFIL'
+                    : 'CUENTA',
+                icon: widget.game.rankingService.isAuthenticated
+                    ? Icons.verified_user_rounded
+                    : Icons.login_rounded,
+                fillColor: WesternCartoonTheme.saloonWoodMid,
+                width: double.infinity,
+                compact: true,
+                padding: btnPadding,
+                onPressed: widget.game.openAuth,
               ),
             ),
             const SizedBox(width: 8),

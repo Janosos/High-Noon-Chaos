@@ -628,6 +628,13 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                     accentColor: WesternCartoonTheme.parchmentCream,
                     compact: compact,
                   ),
+                  WesternStatPill(
+                    icon: Icons.stars_rounded,
+                    value:
+                        'Legendario: ${_meta.spinsTowardLegendaryPity}/${MetaProgression.legendaryPityGuaranteeSpins}',
+                    accentColor: WesternCartoonTheme.sheriffGold,
+                    compact: compact,
+                  ),
                 ],
               ),
             ],
@@ -657,15 +664,15 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
         ),
       ),
       child: Text(
-        'Común 50% • Raro 30% • Épico 15% • Legendario 5%',
+        'Común 73% • Raro 21.5% • Épico 3.25% • Legendario 0.40% • Fichas (1/5/10/100) 1.85% • Legendario asegurado cada 100 tiradas',
         textAlign: TextAlign.center,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: WesternCartoonTheme.parchmentCream,
           fontWeight: FontWeight.w800,
-          fontSize: compact ? 11 : 12.5,
-          letterSpacing: 0.3,
+          fontSize: compact ? 10.5 : 12,
+          letterSpacing: 0.25,
         ),
       ),
     );
@@ -1329,8 +1336,8 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           ),
           SizedBox(height: compact ? 4 : 7),
           Text(
-            'Elige cuántas Fichas tirar a la vez (1, 5, 10 o 100) y jala la palanca. '
-            '¡Si sale un vaquero repetido recibes una compensación de Oro!',
+            'Elige 1, 5, 10 o 100 Fichas (faltan ${_meta.spinsUntilGuaranteedLegendary} tiradas para Legendario asegurado). '
+            '¡Puedes ganar premios de 1, 5, 10 o 100 Fichas!',
             maxLines: compact ? 2 : 3,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -1717,20 +1724,27 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
         SizedBox(height: compact ? 8 : 10),
         Center(
           child: _buildRevealPortraitBox(
+            outcome: outcome,
             hero: hero,
             rarityAccent: rarityAccent,
             dimension: portraitDim,
           ),
         ),
         SizedBox(height: compact ? 8 : 10),
-        _buildRevealHeroNameBanner(hero: hero, compact: compact),
-        SizedBox(height: compact ? 6 : 8),
-        _buildRevealWeaponAndPassiveBox(
+        _buildRevealHeroNameBanner(
+          outcome: outcome,
           hero: hero,
-          weaponName: weaponName,
-          weaponIcon: weaponIcon,
           compact: compact,
         ),
+        if (!outcome.isTokenPrize) ...<Widget>[
+          SizedBox(height: compact ? 6 : 8),
+          _buildRevealWeaponAndPassiveBox(
+            hero: hero,
+            weaponName: weaponName,
+            weaponIcon: weaponIcon,
+            compact: compact,
+          ),
+        ],
         if (outcome.isMultiSpin && outcome.batchSummary != null) ...<Widget>[
           SizedBox(height: compact ? 6 : 8),
           _buildMultiSpinSummaryBox(
@@ -1775,6 +1789,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             _buildRevealPortraitBox(
+              outcome: outcome,
               hero: hero,
               rarityAccent: rarityAccent,
               dimension: 112,
@@ -1785,14 +1800,20 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _buildRevealHeroNameBanner(hero: hero, compact: true),
-                  const SizedBox(height: 5),
-                  _buildRevealWeaponAndPassiveBox(
+                  _buildRevealHeroNameBanner(
+                    outcome: outcome,
                     hero: hero,
-                    weaponName: weaponName,
-                    weaponIcon: weaponIcon,
                     compact: true,
                   ),
+                  if (!outcome.isTokenPrize) ...<Widget>[
+                    const SizedBox(height: 5),
+                    _buildRevealWeaponAndPassiveBox(
+                      hero: hero,
+                      weaponName: weaponName,
+                      weaponIcon: weaponIcon,
+                      compact: true,
+                    ),
+                  ],
                   if (outcome.isMultiSpin &&
                       outcome.batchSummary != null) ...<Widget>[
                     const SizedBox(height: 5),
@@ -1830,6 +1851,10 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
     final String statusText;
     if (multi != null && multi.isMultiSpin) {
       statusText = '¡TIRADA x${multi.spinCount} COMPLETADA!';
+    } else if (outcome.isTokenPrize) {
+      statusText = '¡PREMIO DE +${outcome.tokenPrizeAwarded} FICHAS!';
+    } else if (outcome.wasGuaranteedLegendaryPity) {
+      statusText = '¡LEGENDARIO ASEGURADO (100)!';
     } else {
       statusText = outcome.isNewUnlock
           ? '¡NUEVO VAQUERO DESBLOQUEADO!'
@@ -1879,6 +1904,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
   }
 
   Widget _buildRevealPortraitBox({
+    required SlotSpinOutcome outcome,
     required CharacterModel hero,
     required Color rarityAccent,
     required double dimension,
@@ -1895,8 +1921,10 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
       child: ClipRRect(
         borderRadius: BorderRadius.circular(13),
         child: WesternAssetImage(
-          assetPath: hero.portraitAsset,
-          fit: BoxFit.cover,
+          assetPath: outcome.isTokenPrize
+              ? AssetPaths.iconCasinoToken
+              : hero.portraitAsset,
+          fit: outcome.isTokenPrize ? BoxFit.contain : BoxFit.cover,
           fallbackIcon: Icons.person_rounded,
         ),
       ),
@@ -1904,9 +1932,17 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
   }
 
   Widget _buildRevealHeroNameBanner({
+    required SlotSpinOutcome outcome,
     required CharacterModel hero,
     required bool compact,
   }) {
+    final displayTitle = outcome.isTokenPrize
+        ? '+${outcome.tokenPrizeAwarded} ${outcome.tokenPrizeAwarded == 1 ? "FICHA" : "FICHAS"}'
+        : hero.name;
+    final subTitle = outcome.isTokenPrize
+        ? 'Añadidas directamente a tu saldo de Fichas'
+        : hero.title;
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: 10,
@@ -1921,7 +1957,7 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            hero.name,
+            displayTitle,
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1930,9 +1966,9 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
               color: WesternCartoonTheme.sheriffGold,
             ),
           ),
-          if (hero.title.isNotEmpty)
+          if (subTitle.isNotEmpty)
             Text(
-              hero.title,
+              subTitle,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -2075,6 +2111,24 @@ class _SlotMachineOverlayState extends State<SlotMachineOverlay>
                   fontSize: compact ? 11.5 : 12.5,
                 ),
               ),
+              if (summary.totalBonusTokensWon > 0)
+                Text(
+                  'Premios Fichas: +${summary.totalBonusTokensWon}',
+                  style: TextStyle(
+                    color: WesternCartoonTheme.parchmentCream,
+                    fontWeight: FontWeight.w900,
+                    fontSize: compact ? 11.5 : 12.5,
+                  ),
+                ),
+              if (summary.guaranteedLegendariesCount > 0)
+                Text(
+                  'Legendario Asegurado x${summary.guaranteedLegendariesCount}',
+                  style: TextStyle(
+                    color: WesternCartoonTheme.sunsetOrange,
+                    fontWeight: FontWeight.w900,
+                    fontSize: compact ? 11.5 : 12.5,
+                  ),
+                ),
             ],
           ),
           if (newHeroes.length > 1) ...<Widget>[

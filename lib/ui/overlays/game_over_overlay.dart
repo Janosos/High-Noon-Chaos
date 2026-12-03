@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/game_session_state.dart';
+import '../../services/supabase_ranking_service.dart';
 import '../theme/western_cartoon_theme.dart';
 
 /// End-of-run Summary Poster overlay (`GameOverOverlay`) handling both Defeat
@@ -24,6 +26,7 @@ class GameOverOverlay extends StatelessWidget {
         child: AnimatedBuilder(
           animation: Listenable.merge(<Listenable>[
             meta,
+            game.rankingService,
             state.phase,
             state.elapsedWholeSeconds,
             state.runKills,
@@ -35,6 +38,7 @@ class GameOverOverlay extends StatelessWidget {
             state.playerLevel,
             state.equippedWeapons,
             state.equippedPassives,
+            state.skillGroups,
           ]),
           builder: (context, _) {
             final victory = state.phase.value == GameRunPhase.victory;
@@ -276,7 +280,11 @@ class GameOverOverlay extends StatelessWidget {
                                 );
                               },
                             ),
-                            SizedBox(height: compact ? 10 : 14),
+                            SizedBox(height: compact ? 8 : 12),
+
+                            // Global Ranking Sync Banner
+                            _RankingSyncBanner(game: game, compact: compact),
+                            SizedBox(height: compact ? 8 : 12),
 
                             // Final Arsenal Icons
                             Container(
@@ -303,8 +311,9 @@ class GameOverOverlay extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 6),
-                                  if (state.equippedWeapons.value.isEmpty &&
-                                      state.equippedPassives.value.isEmpty)
+                                  if (state.skillGroups.value
+                                      .expand((g) => g)
+                                      .isEmpty)
                                     const Text(
                                       'Sin equipamiento adicional registrado.',
                                       style: TextStyle(
@@ -320,10 +329,9 @@ class GameOverOverlay extends StatelessWidget {
                                       runSpacing: 6,
                                       children: <Widget>[
                                         for (final slot
-                                            in state.equippedWeapons.value)
-                                          _FinalArsenalIcon(slot: slot),
-                                        for (final slot
-                                            in state.equippedPassives.value)
+                                            in state.skillGroups.value.expand(
+                                              (g) => g,
+                                            ))
                                           _FinalArsenalIcon(slot: slot),
                                       ],
                                     ),
@@ -527,6 +535,143 @@ class _FinalArsenalIcon extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RankingSyncBanner extends StatelessWidget {
+  const _RankingSyncBanner({required this.game, required this.compact});
+
+  final HighNoonGame game;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final ranking = game.rankingService;
+    final isSaved = ranking.runSyncStatus == RunSyncStatus.saved;
+    final isSubmitting = ranking.runSyncStatus == RunSyncStatus.submitting;
+    final isLoggedIn = ranking.isAuthenticated;
+
+    final statusText = ranking.runSyncMessage ??
+        (isLoggedIn
+            ? 'Conectado como @${ranking.currentUser!.username}'
+            : 'Inicia sesión para registrar tus récords en el Top 50');
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 10 : 12,
+        vertical: compact ? 7 : 9,
+      ),
+      decoration: BoxDecoration(
+        color: WesternCartoonTheme.saloonWoodDark.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isSaved
+              ? WesternCartoonTheme.cactusGreen
+              : WesternCartoonTheme.inkBlack,
+          width: 2.0,
+        ),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
+        children: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                isSaved
+                    ? Icons.cloud_done_rounded
+                    : (isSubmitting
+                          ? Icons.sync_rounded
+                          : Icons.leaderboard_rounded),
+                size: 16,
+                color: isSaved
+                    ? WesternCartoonTheme.cactusGreen
+                    : WesternCartoonTheme.sheriffGold,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  statusText,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: WesternCartoonTheme.parchmentCream,
+                    fontWeight: FontWeight.w800,
+                    fontSize: compact ? 11 : 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: <Widget>[
+              if (!isLoggedIn)
+                GestureDetector(
+                  onTap: () {
+                    WesternAudioService.instance.playButtonTap();
+                    game.openAuth(returnOverlay: HighNoonOverlays.gameOver);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: WesternCartoonTheme.cactusGreen,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: WesternCartoonTheme.inkBlack,
+                        width: 1.6,
+                      ),
+                    ),
+                    child: const Text(
+                      'LOGIN',
+                      style: TextStyle(
+                        color: WesternCartoonTheme.parchmentCream,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ),
+                ),
+              GestureDetector(
+                onTap: () {
+                  WesternAudioService.instance.playButtonTap();
+                  game.openLeaderboard();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: WesternCartoonTheme.sheriffGold,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: WesternCartoonTheme.inkBlack,
+                      width: 1.6,
+                    ),
+                  ),
+                  child: const Text(
+                    'TOP 50',
+                    style: TextStyle(
+                      color: WesternCartoonTheme.inkBlack,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

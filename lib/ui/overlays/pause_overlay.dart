@@ -78,6 +78,8 @@ class PauseOverlay extends StatelessWidget {
             state.runGold,
             state.equippedWeapons,
             state.equippedPassives,
+            state.skillGroups,
+            state.activeSkillGroup,
           ]),
           builder: (context, _) {
             return LayoutBuilder(
@@ -255,8 +257,10 @@ class PauseOverlay extends StatelessWidget {
     required GameSessionState state,
     required bool compact,
   }) {
-    final weapons = state.equippedWeapons.value;
-    final passives = state.equippedPassives.value;
+    final groups = state.skillGroups.value;
+    final activeIdx = state.activeSkillGroup.value;
+    final g0 = groups.isNotEmpty ? groups[0] : const <EquippedSlotInfo>[];
+    final g1 = groups.length > 1 ? groups[1] : const <EquippedSlotInfo>[];
 
     return Container(
       padding: EdgeInsets.all(compact ? 10 : 14),
@@ -268,27 +272,93 @@ class PauseOverlay extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            'ARSENAL EQUIPADO (${weapons.length}/${WeaponCatalog.maxWeaponSlots} ARMAS • ${passives.length}/${WeaponCatalog.maxPassiveSlots} PASIVAS)',
-            style: const TextStyle(
-              color: WesternCartoonTheme.inkBlack,
-              fontWeight: FontWeight.w900,
-              fontSize: 12,
-              letterSpacing: 0.4,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  'GRUPO 1 (${g0.length}/${WeaponCatalog.slotsPerSkillGroup}) ${activeIdx == 0 ? "• ACTIVO" : ""}',
+                  style: const TextStyle(
+                    color: WesternCartoonTheme.inkBlack,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              if (activeIdx != 0)
+                GestureDetector(
+                  onTap: () => game.switchSkillGroup(0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: WesternCartoonTheme.cactusGreen,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'ACTIVAR G1',
+                      style: TextStyle(
+                        color: WesternCartoonTheme.parchmentCream,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           _buildDetailedSlotWrap(
-            slots: weapons,
-            maxSlots: WeaponCatalog.maxWeaponSlots,
-            emptyLabel: 'Arma vacía',
+            slots: g0,
+            maxSlots: WeaponCatalog.slotsPerSkillGroup,
+            emptyLabel: 'Slot libre',
             compact: compact,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  'GRUPO 2 (${g1.length}/${WeaponCatalog.slotsPerSkillGroup}) ${activeIdx == 1 ? "• ACTIVO" : ""}',
+                  style: const TextStyle(
+                    color: WesternCartoonTheme.inkBlack,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              if (activeIdx != 1)
+                GestureDetector(
+                  onTap: () => game.switchSkillGroup(1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: WesternCartoonTheme.cactusGreen,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'ACTIVAR G2',
+                      style: TextStyle(
+                        color: WesternCartoonTheme.parchmentCream,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
           _buildDetailedSlotWrap(
-            slots: passives,
-            maxSlots: WeaponCatalog.maxPassiveSlots,
-            emptyLabel: 'Pasiva vacía',
+            slots: g1,
+            maxSlots: WeaponCatalog.slotsPerSkillGroup,
+            emptyLabel: 'Slot libre',
             compact: compact,
           ),
         ],
@@ -320,11 +390,14 @@ class PauseOverlay extends StatelessWidget {
     required GameSessionState state,
     required bool compact,
   }) {
+    final allSlots = state.skillGroups.value.expand((g) => g);
     final weaponIds = <String, int>{
-      for (final w in state.equippedWeapons.value) w.id: w.level,
+      for (final w in allSlots)
+        if (!w.isPassive) w.id: w.level,
     };
     final passiveIds = <String>{
-      for (final p in state.equippedPassives.value) p.id,
+      for (final p in allSlots)
+        if (p.isPassive) p.id,
     };
 
     return Container(

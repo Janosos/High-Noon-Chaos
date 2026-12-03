@@ -1,6 +1,6 @@
 # CartoonCanvas
 
-> 40 nodes · cohesion 0.14
+> 39 nodes · cohesion 0.15
 
 ## Key Concepts
 
@@ -16,7 +16,6 @@
 - **_draw_portrait_head_and_eyes()** (12 connections) — `tools/generate_expansion_22_assets.py`
 - **.cel_round_rect()** (11 connections) — `tools/_art_core.py`
 - **_draw_portrait_hand_and_revolver()** (11 connections) — `tools/generate_expansion_22_assets.py`
-- **_draw_mini_revolver()** (10 connections) — `tools/_art_actors_and_portraits.py`
 - **_draw_bullet_hole()** (10 connections) — `tools/_art_environment_and_ui.py`
 - **_draw_crossed_revolver()** (10 connections) — `tools/_art_environment_and_ui.py`
 - **_draw_portrait_cowboy_hat()** (10 connections) — `tools/generate_expansion_22_assets.py`
@@ -29,19 +28,19 @@
 - **.spts()** (6 connections) — `tools/_art_core.py`
 - **lerp_color()** (6 connections) — `tools/_art_core.py`
 - **RGBA** (6 connections)
-- *... and 15 more nodes in this community*
+- **.draw_sheriff_star()** (5 connections) — `tools/_art_core.py`
+- *... and 14 more nodes in this community*
 
 ## Relationships
 
-- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (50 shared connections)
-- [P](P.md) (33 shared connections)
+- [P](P.md) (48 shared connections)
+- [.finalize](finalize.md) (29 shared connections)
+- [generate_cartoon_assets.py](generate_cartoon_assets.py.md) (25 shared connections)
 - [math](math.md) (20 shared connections)
-- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (17 shared connections)
-- [.ground_shadow](ground_shadow.md) (9 shared connections)
+- [generate_8dir_character_sheets.py](generate_8dir_character_sheets.py.md) (5 shared connections)
 
 ## Source Files
 
-- `tools/_art_actors_and_portraits.py`
 - `tools/_art_core.py`
 - `tools/_art_environment_and_ui.py`
 - `tools/generate_8dir_character_sheets.py`
@@ -49,8 +48,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 162 (67%)
-- INFERRED: 80 (33%)
+- EXTRACTED: 157 (67%)
+- INFERRED: 79 (33%)
 - AMBIGUOUS: 0 (0%)
 
 ---

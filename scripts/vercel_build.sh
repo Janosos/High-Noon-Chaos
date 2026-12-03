@@ -26,7 +26,21 @@ flutter --version
 flutter config --no-analytics --enable-web
 flutter pub get
 
+# Resolve public Supabase URL & Anon/Publishable Key from Vercel / .env.local
+# (NEVER pass SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY to the client bundle)
+PUBLIC_SB_URL="${NEXT_PUBLIC_SUPABASE_URL:-${SUPABASE_URL:-}}"
+PUBLIC_SB_ANON="${NEXT_PUBLIC_SUPABASE_ANON_KEY:-${SUPABASE_ANON_KEY:-${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-${SUPABASE_PUBLISHABLE_KEY:-}}}}"
+
+if [ "${PUBLIC_SB_URL}" = "[SENSITIVE]" ]; then
+  PUBLIC_SB_URL=""
+fi
+if [ "${PUBLIC_SB_ANON}" = "[SENSITIVE]" ]; then
+  PUBLIC_SB_ANON=""
+fi
+
 echo "=== [High Noon Chaos] Building Flutter Web Release ==="
-flutter build web --release --base-href /
+flutter build web --release --base-href / \
+  --dart-define="NEXT_PUBLIC_SUPABASE_URL=${PUBLIC_SB_URL}" \
+  --dart-define="NEXT_PUBLIC_SUPABASE_ANON_KEY=${PUBLIC_SB_ANON}"
 
 echo "=== [High Noon Chaos] Web build ready in build/web ==="

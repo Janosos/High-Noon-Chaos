@@ -466,6 +466,8 @@ class MetaProgression extends ChangeNotifier {
   static const String _keyTotalGold = 'hnc_total_gold';
   static const String _keyCasinoTokens = 'hnc_casino_tokens';
   static const String _keyTotalSlotSpins = 'hnc_total_slot_spins';
+  static const String _keySlotLegendaryPity = 'hnc_slot_legendary_pity';
+  static const int legendaryPityGuaranteeSpins = 100;
   static const String _keyUnlockedCharacters = 'hnc_unlocked_characters';
   static const String _keySelectedCharacter = 'hnc_selected_character';
   static const String _keyBestSurvivalSeconds = 'hnc_best_survival_seconds';
@@ -517,6 +519,7 @@ class MetaProgression extends ChangeNotifier {
   int _totalGold = 0;
   int _casinoTokens = defaultInitialCasinoTokens;
   int _totalSlotSpins = 0;
+  int _spinsTowardLegendaryPity = 0;
   final Set<String> _unlockedCharacterIds = <String>{
     CharacterModel.idArturoMorgan,
   };
@@ -536,6 +539,12 @@ class MetaProgression extends ChangeNotifier {
   int get totalGold => _totalGold;
   int get casinoTokens => _casinoTokens;
   int get totalSlotSpins => _totalSlotSpins;
+  int get spinsTowardLegendaryPity => _spinsTowardLegendaryPity;
+  int get spinsUntilGuaranteedLegendary =>
+      (legendaryPityGuaranteeSpins - _spinsTowardLegendaryPity).clamp(
+        1,
+        legendaryPityGuaranteeSpins,
+      );
   Set<String> get unlockedCharacterIds =>
       Set<String>.unmodifiable(_unlockedCharacterIds);
   String get selectedCharacterId => _selectedCharacterId;
@@ -586,6 +595,9 @@ class MetaProgression extends ChangeNotifier {
     _casinoTokens =
         prefs.getInt(_keyCasinoTokens) ?? defaultInitialCasinoTokens;
     _totalSlotSpins = prefs.getInt(_keyTotalSlotSpins) ?? 0;
+    _spinsTowardLegendaryPity = (prefs.getInt(_keySlotLegendaryPity) ??
+            (_totalSlotSpins % legendaryPityGuaranteeSpins))
+        .clamp(0, legendaryPityGuaranteeSpins - 1);
 
     final savedUnlocked =
         prefs.getStringList(_keyUnlockedCharacters) ?? const <String>[];
@@ -801,11 +813,14 @@ class MetaProgression extends ChangeNotifier {
     return true;
   }
 
-  /// Atomically commits newly unlocked characters and duplicate gold rewards
-  /// from a batch (`1`, `5`, `10`, or `100`) of Slot Machine spins.
+  /// Atomically commits newly unlocked characters, duplicate gold rewards,
+  /// bonus Fichas won, and updated 100-spin Legendary pity counter from a batch
+  /// (`1`, `5`, `10`, or `100`) of Slot Machine spins.
   Future<void> commitSlotBatchRewards({
     required Iterable<String> newlyUnlockedIds,
     required int totalDuplicateGold,
+    int bonusTokensAwarded = 0,
+    int? nextLegendaryPityCounter,
   }) async {
     for (final charId in newlyUnlockedIds) {
       _unlockedCharacterIds.add(charId);
@@ -813,6 +828,15 @@ class MetaProgression extends ChangeNotifier {
     }
     if (totalDuplicateGold > 0) {
       _totalGold += totalDuplicateGold;
+    }
+    if (bonusTokensAwarded > 0) {
+      _casinoTokens += bonusTokensAwarded;
+    }
+    if (nextLegendaryPityCounter != null) {
+      _spinsTowardLegendaryPity = nextLegendaryPityCounter.clamp(
+        0,
+        legendaryPityGuaranteeSpins - 1,
+      );
     }
     await _persistCore();
     notifyListeners();
@@ -938,6 +962,7 @@ class MetaProgression extends ChangeNotifier {
     _totalGold = 0;
     _casinoTokens = defaultInitialCasinoTokens;
     _totalSlotSpins = 0;
+    _spinsTowardLegendaryPity = 0;
     _unlockedCharacterIds
       ..clear()
       ..add(CharacterModel.idArturoMorgan);
@@ -972,6 +997,7 @@ class MetaProgression extends ChangeNotifier {
     await prefs.setInt(_keyTotalGold, _totalGold);
     await prefs.setInt(_keyCasinoTokens, _casinoTokens);
     await prefs.setInt(_keyTotalSlotSpins, _totalSlotSpins);
+    await prefs.setInt(_keySlotLegendaryPity, _spinsTowardLegendaryPity);
     await prefs.setStringList(
       _keyUnlockedCharacters,
       _unlockedCharacterIds.toList(growable: false),
@@ -980,5 +1006,149 @@ class MetaProgression extends ChangeNotifier {
     await prefs.setDouble(_keyBestSurvivalSeconds, _bestSurvivalSeconds);
     await prefs.setInt(_keyTotalKills, _totalKills);
     await prefs.setInt(_keyTotalRuns, _totalRuns);
+  }
+
+  /// Exports full cross-platform save payload for multi-device Cloud Sync.
+  Map<String, dynamic> exportCloudSnapshot({
+    List<String> unlockedAchievements = const <String>[],
+    int totalBossesDefeated = 0,
+    int totalWeaponsEvolved = 0,
+  }) {
+    final cantinaJson = <String, Map<String, int>>{};
+    _cantinaLevelsByChar.forEach((charId, levels) {
+      final nonZero = <String, int>{};
+      levels.forEach((type, lvl) {
+        if (lvl > 0) {
+          nonZero[type.storageKey] = lvl;
+        }
+      });
+      if (nonZero.isNotEmpty) {
+        cantinaJson[charId] = nonZero;
+      }
+    });
+
+    final crossJson = <String, List<String>>{};
+    _unlockedCrossWeaponsByChar.forEach((charId, weapons) {
+      if (weapons.isNotEmpty) {
+        crossJson[charId] = weapons.toList(growable: false);
+      }
+    });
+
+    return <String, dynamic>{
+      'totalGold': _totalGold,
+      'casinoTokens': _casinoTokens,
+      'totalSlotSpins': _totalSlotSpins,
+      'spinsTowardLegendaryPity': _spinsTowardLegendaryPity,
+      'unlockedCharacters': _unlockedCharacterIds.toList(growable: false),
+      'selectedCharacter': _selectedCharacterId,
+      'bestSurvivalSeconds': _bestSurvivalSeconds,
+      'totalKills': _totalKills,
+      'totalRuns': _totalRuns,
+      'cantinaByChar': cantinaJson,
+      'crossWeaponsByChar': crossJson,
+      'unlockedAchievements': unlockedAchievements,
+      'totalBossesDefeated': totalBossesDefeated,
+      'totalWeaponsEvolved': totalWeaponsEvolved,
+    };
+  }
+
+  /// Merges a cloud save snapshot into local progression without losing any
+  /// unlocks or higher upgrades earned locally.
+  Future<void> mergeCloudSnapshot(Map<String, dynamic> cloud) async {
+    if (cloud.isEmpty) return;
+    _prefs ??= await SharedPreferences.getInstance();
+    final prefs = _prefs!;
+
+    int asInt(Object? v, int fallback) {
+      if (v is int) return v;
+      if (v is num) return v.round();
+      if (v is String) return int.tryParse(v) ?? fallback;
+      return fallback;
+    }
+
+    double asDouble(Object? v, double fallback) {
+      if (v is double) return v;
+      if (v is num) return v.toDouble();
+      if (v is String) return double.tryParse(v) ?? fallback;
+      return fallback;
+    }
+
+    _totalGold = max(_totalGold, asInt(cloud['totalGold'], _totalGold));
+    _casinoTokens = max(
+      _casinoTokens,
+      asInt(cloud['casinoTokens'], _casinoTokens),
+    );
+    if (asInt(cloud['totalSlotSpins'], 0) > _totalSlotSpins) {
+      _totalSlotSpins = asInt(cloud['totalSlotSpins'], _totalSlotSpins);
+      _spinsTowardLegendaryPity = asInt(
+        cloud['spinsTowardLegendaryPity'],
+        _spinsTowardLegendaryPity,
+      ).clamp(0, legendaryPityGuaranteeSpins - 1);
+    }
+    _bestSurvivalSeconds = max(
+      _bestSurvivalSeconds,
+      asDouble(cloud['bestSurvivalSeconds'], _bestSurvivalSeconds),
+    );
+    _totalKills = max(_totalKills, asInt(cloud['totalKills'], _totalKills));
+    _totalRuns = max(_totalRuns, asInt(cloud['totalRuns'], _totalRuns));
+
+    final cloudUnlocked = cloud['unlockedCharacters'];
+    if (cloudUnlocked is List) {
+      for (final item in cloudUnlocked) {
+        final id = item.toString();
+        if (id.isNotEmpty) {
+          _unlockedCharacterIds.add(id);
+        }
+      }
+    }
+
+    final cloudSelected = cloud['selectedCharacter']?.toString();
+    if (cloudSelected != null &&
+        _unlockedCharacterIds.contains(cloudSelected)) {
+      _selectedCharacterId = cloudSelected;
+    }
+
+    final cantinaRaw = cloud['cantinaByChar'];
+    if (cantinaRaw is Map) {
+      for (final entry in cantinaRaw.entries) {
+        final charId = entry.key.toString();
+        final charMap = _ensureCharStatMap(charId);
+        final val = entry.value;
+        if (val is Map) {
+          for (final upgrade in CantinaUpgradeType.values) {
+            final cloudLvl = asInt(val[upgrade.storageKey], 0)
+                .clamp(0, upgrade.maxLevel);
+            if (cloudLvl > (charMap[upgrade] ?? 0)) {
+              charMap[upgrade] = cloudLvl;
+              await prefs.setInt(_charCantinaStatKey(charId, upgrade), cloudLvl);
+            }
+          }
+        }
+      }
+    }
+
+    final crossRaw = cloud['crossWeaponsByChar'];
+    if (crossRaw is Map) {
+      for (final entry in crossRaw.entries) {
+        final charId = entry.key.toString();
+        final list = entry.value;
+        if (list is List && list.isNotEmpty) {
+          final set = _unlockedCrossWeaponsByChar.putIfAbsent(
+            charId,
+            () => <String>{},
+          );
+          for (final wid in list) {
+            set.add(wid.toString());
+          }
+          await prefs.setStringList(
+            _charCrossWeaponsKey(charId),
+            set.toList(growable: false),
+          );
+        }
+      }
+    }
+
+    await _persistCore();
+    notifyListeners();
   }
 }

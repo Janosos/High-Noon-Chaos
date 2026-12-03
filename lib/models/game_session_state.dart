@@ -18,6 +18,8 @@ class EquippedSlotInfo {
     required this.level,
     required this.maxLevel,
     this.isEvolved = false,
+    this.isPassive = false,
+    this.groupIndex = 0,
   });
 
   final String id;
@@ -26,6 +28,8 @@ class EquippedSlotInfo {
   final int level;
   final int maxLevel;
   final bool isEvolved;
+  final bool isPassive;
+  final int groupIndex;
 
   String get iconFlutterPath => AssetPaths.flutterPath(iconAsset);
 }
@@ -68,6 +72,17 @@ class GameSessionState extends ChangeNotifier {
       ValueNotifier<List<EquippedSlotInfo>>(const <EquippedSlotInfo>[]);
   final ValueNotifier<List<EquippedSlotInfo>> equippedPassives =
       ValueNotifier<List<EquippedSlotInfo>>(const <EquippedSlotInfo>[]);
+
+  /// Active 4-slot ability group index (`0` = Grupo 1, `1` = Grupo 2) and
+  /// per-group slot contents (`skillGroups.value[0]`, `skillGroups.value[1]`).
+  final ValueNotifier<int> activeSkillGroup = ValueNotifier<int>(0);
+  final ValueNotifier<List<List<EquippedSlotInfo>>> skillGroups =
+      ValueNotifier<List<List<EquippedSlotInfo>>>(
+        const <List<EquippedSlotInfo>>[
+          <EquippedSlotInfo>[],
+          <EquippedSlotInfo>[],
+        ],
+      );
 
   /// Pending Poker-card choices when `phase.value == GameRunPhase.levelUp`.
   final ValueNotifier<List<UpgradeChoice>> pendingUpgradeChoices =
@@ -144,6 +159,11 @@ class GameSessionState extends ChangeNotifier {
     activeBossHpRatio.value = 0.0;
     equippedWeapons.value = List<EquippedSlotInfo>.unmodifiable(starterWeapons);
     equippedPassives.value = const <EquippedSlotInfo>[];
+    activeSkillGroup.value = 0;
+    skillGroups.value = <List<EquippedSlotInfo>>[
+      List<EquippedSlotInfo>.unmodifiable(starterWeapons),
+      const <EquippedSlotInfo>[],
+    ];
     pendingUpgradeChoices.value = const <UpgradeChoice>[];
     isBossChestReward.value = false;
     virtualJoystickDelta.value = Offset.zero;
@@ -241,12 +261,44 @@ class GameSessionState extends ChangeNotifier {
   void setEquippedLoadout({
     List<EquippedSlotInfo>? weapons,
     List<EquippedSlotInfo>? passives,
+    int? activeGroupIndex,
+    List<List<EquippedSlotInfo>>? groups,
   }) {
     if (weapons != null) {
       equippedWeapons.value = List<EquippedSlotInfo>.unmodifiable(weapons);
     }
     if (passives != null) {
       equippedPassives.value = List<EquippedSlotInfo>.unmodifiable(passives);
+    }
+    if (activeGroupIndex != null &&
+        activeSkillGroup.value != activeGroupIndex) {
+      activeSkillGroup.value = activeGroupIndex;
+    }
+    if (groups != null) {
+      skillGroups.value = List<List<EquippedSlotInfo>>.unmodifiable(
+        groups.map(
+          (g) => List<EquippedSlotInfo>.unmodifiable(g),
+        ),
+      );
+    } else if (weapons != null || passives != null) {
+      // Synthesize 4-slot groups when populated directly in UI tests
+      final combined = <EquippedSlotInfo>[
+        ...equippedWeapons.value,
+        ...equippedPassives.value,
+      ];
+      final g0 = <EquippedSlotInfo>[];
+      final g1 = <EquippedSlotInfo>[];
+      for (final slot in combined) {
+        if (g0.length < WeaponCatalog.slotsPerSkillGroup) {
+          g0.add(slot);
+        } else if (g1.length < WeaponCatalog.slotsPerSkillGroup) {
+          g1.add(slot);
+        }
+      }
+      skillGroups.value = <List<EquippedSlotInfo>>[
+        List<EquippedSlotInfo>.unmodifiable(g0),
+        List<EquippedSlotInfo>.unmodifiable(g1),
+      ];
     }
   }
 
@@ -326,6 +378,8 @@ class GameSessionState extends ChangeNotifier {
     activeBossHpRatio.dispose();
     equippedWeapons.dispose();
     equippedPassives.dispose();
+    activeSkillGroup.dispose();
+    skillGroups.dispose();
     pendingUpgradeChoices.dispose();
     isBossChestReward.dispose();
     activePooledEntities.dispose();

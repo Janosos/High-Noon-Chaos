@@ -140,10 +140,10 @@ class AchievementService extends ChangeNotifier {
     AchievementDefinition(
       id: 'arsenal_completo',
       title: 'Armado Hasta los Dientes',
-      description: 'Equipa el máximo de 6 armas simultáneamente en duelo.',
+      description: 'Completa un grupo entero de 4 habilidades en pleno duelo.',
       category: AchievementCategory.arsenal,
       iconAsset: AssetPaths.iconCactusGatling,
-      targetValue: 6,
+      targetValue: 4,
     ),
     AchievementDefinition(
       id: 'fiebre_oro_250',
@@ -238,6 +238,7 @@ class AchievementService extends ChangeNotifier {
     sessionState.elapsedWholeSeconds.addListener(evaluateAll);
     sessionState.runGold.addListener(evaluateAll);
     sessionState.equippedWeapons.addListener(evaluateAll);
+    sessionState.equippedPassives.addListener(evaluateAll);
   }
 
   /// Loads persisted achievement unlocks without triggering pop-up toasts for
@@ -290,10 +291,10 @@ class AchievementService extends ChangeNotifier {
         final count = _totalWeaponsEvolved + (hasLiveEvo ? 1 : 0);
         return count.clamp(0, def.targetValue);
       case 'arsenal_completo':
-        return sessionState.equippedWeapons.value.length.clamp(
-          0,
-          def.targetValue,
-        );
+        final activeGroupFill =
+            sessionState.equippedWeapons.value.length +
+            sessionState.equippedPassives.value.length;
+        return activeGroupFill.clamp(0, def.targetValue);
       case 'fiebre_oro_250':
         return sessionState.runGold.value.clamp(0, def.targetValue);
       case 'primer_giro':
@@ -412,7 +413,43 @@ class AchievementService extends ChangeNotifier {
     sessionState.elapsedWholeSeconds.removeListener(evaluateAll);
     sessionState.runGold.removeListener(evaluateAll);
     sessionState.equippedWeapons.removeListener(evaluateAll);
+    sessionState.equippedPassives.removeListener(evaluateAll);
     activeToast.dispose();
     super.dispose();
+  }
+
+  /// Merges unlocked achievements and boss/evolution counters from a cloud save
+  /// without firing pop-up toasts for previously earned achievements.
+  Future<void> mergeCloudSnapshot(Map<String, dynamic> cloud) async {
+    if (cloud.isEmpty) return;
+    _prefs ??= await SharedPreferences.getInstance();
+    final prefs = _prefs!;
+    _suppressToasts = true;
+    try {
+      final list = cloud['unlockedAchievements'];
+      if (list is List) {
+        for (final id in list) {
+          final clean = id.toString();
+          if (clean.isNotEmpty) {
+            _unlockedIds.add(clean);
+          }
+        }
+      }
+      final bosses = cloud['totalBossesDefeated'];
+      if (bosses is num && bosses.toInt() > _totalBossesDefeated) {
+        _totalBossesDefeated = bosses.toInt();
+        await prefs.setInt(_keyBossesDefeated, _totalBossesDefeated);
+      }
+      final evolved = cloud['totalWeaponsEvolved'];
+      if (evolved is num && evolved.toInt() > _totalWeaponsEvolved) {
+        _totalWeaponsEvolved = evolved.toInt();
+        await prefs.setInt(_keyWeaponsEvolved, _totalWeaponsEvolved);
+      }
+      _persistAsync();
+      evaluateAll();
+    } finally {
+      _suppressToasts = false;
+    }
+    notifyListeners();
   }
 }

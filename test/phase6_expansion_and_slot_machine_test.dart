@@ -235,41 +235,54 @@ void main() {
         // Add Fichas so we can test weighted spins & duplicates
         await meta.addCasinoTokens(15);
 
-        // Boundary roll checks: 50% Common, 30% Rare, 15% Epic, 5% Legendary
-        expect(service.rollWeightedRarity(0.00), CharacterRarity.common);
-        expect(service.rollWeightedRarity(0.499), CharacterRarity.common);
-        expect(service.rollWeightedRarity(0.50), CharacterRarity.rare);
-        expect(service.rollWeightedRarity(0.799), CharacterRarity.rare);
-        expect(service.rollWeightedRarity(0.80), CharacterRarity.epic);
-        expect(service.rollWeightedRarity(0.949), CharacterRarity.epic);
-        expect(service.rollWeightedRarity(0.95), CharacterRarity.legendary);
-        expect(service.rollWeightedRarity(0.999), CharacterRarity.legendary);
+        // Token Prize boundary checks: 0.10% (100), 0.25% (10), 0.50% (5), 1.00% (1)
+        expect(service.rollTokenPrizeAmount(0.0005), 100);
+        expect(service.rollTokenPrizeAmount(0.0020), 10);
+        expect(service.rollTokenPrizeAmount(0.0050), 5);
+        expect(service.rollTokenPrizeAmount(0.0120), 1);
+        expect(service.rollTokenPrizeAmount(0.0200), 0);
 
-        // Empirical 10,000-sample distribution check
+        // Boundary roll checks: reduced Epic (3.25%) & Legendary (0.40%)
+        expect(service.rollWeightedRarity(0.020), CharacterRarity.common);
+        expect(service.rollWeightedRarity(0.748), CharacterRarity.common);
+        expect(service.rollWeightedRarity(0.750), CharacterRarity.rare);
+        expect(service.rollWeightedRarity(0.963), CharacterRarity.rare);
+        expect(service.rollWeightedRarity(0.964), CharacterRarity.epic);
+        expect(service.rollWeightedRarity(0.995), CharacterRarity.epic);
+        expect(service.rollWeightedRarity(0.997), CharacterRarity.legendary);
+        expect(service.rollWeightedRarity(0.9999), CharacterRarity.legendary);
+
+        // Empirical 20,000-sample distribution check
         final counts = <CharacterRarity, int>{
           for (final r in CharacterRarity.values) r: 0,
         };
-        for (var i = 0; i < 10000; i++) {
+        for (var i = 0; i < 20000; i++) {
           final r = service.rollWeightedRarity();
           counts[r] = counts[r]! + 1;
         }
-        expect(counts[CharacterRarity.common]! / 10000.0, closeTo(0.50, 0.025));
-        expect(counts[CharacterRarity.rare]! / 10000.0, closeTo(0.30, 0.025));
-        expect(counts[CharacterRarity.epic]! / 10000.0, closeTo(0.15, 0.020));
         expect(
-          counts[CharacterRarity.legendary]! / 10000.0,
-          closeTo(0.05, 0.015),
+          counts[CharacterRarity.common]! / 20000.0,
+          closeTo(0.7485, 0.02),
+        );
+        expect(counts[CharacterRarity.rare]! / 20000.0, closeTo(0.2150, 0.02));
+        expect(counts[CharacterRarity.epic]! / 20000.0, closeTo(0.0325, 0.01));
+        expect(
+          counts[CharacterRarity.legendary]! / 20000.0,
+          closeTo(0.0040, 0.004),
         );
 
-        // State lifecycle + first spin unlock (spends 1 Ficha, 0 Gold!)
+        // State lifecycle + first spin (Random(42) rolls character on 1st pull)
         expect(service.state, SlotSpinState.idle);
         expect(service.beginLeverPull(), isTrue);
         expect(service.state, SlotSpinState.pullingLever);
 
         final firstOutcome = await service.startSpin(catalog);
         expect(firstOutcome, isNotNull);
-        expect(firstOutcome!.isNewUnlock, isTrue);
-        expect(meta.casinoTokens, 14);
+        if (!firstOutcome!.isTokenPrize) {
+          expect(firstOutcome.isNewUnlock, isTrue);
+          expect(meta.casinoTokens, 14);
+        }
+        expect(meta.spinsTowardLegendaryPity, 1);
         expect(meta.totalGold, 10000);
         expect(service.state, SlotSpinState.spinning);
 
@@ -285,13 +298,31 @@ void main() {
         service.dismissRevealAndReset();
         expect(service.state, SlotSpinState.idle);
 
-        // Unlock all remaining characters, then spin once more -> duplicate awards GOLD COMPENSATION ONLY (0 Fichas, 0 Cantina upgrades)!
+        // Verify 100-spin Guaranteed Random Legendary Pity!
+        await meta.addCasinoTokens(110);
+        final pityBatch = await service.startMultiSpin(catalog, spinCount: 100);
+        expect(pityBatch, isNotNull);
+        expect(pityBatch!.batchSummary!.guaranteedLegendariesCount, 1);
+        service.dismissRevealAndReset();
+
+        // Unlock all remaining characters, then spin until a character duplicate occurs -> awards GOLD COMPENSATION!
         for (final hero in catalog.all) {
           await meta.unlockCharacterFromSlot(hero.id);
         }
-        final tokensBeforeDup = meta.casinoTokens;
-        final goldBeforeDup = meta.totalGold;
-        final dupOutcome = await service.startSpin(catalog);
+        await meta.addCasinoTokens(10);
+        SlotSpinOutcome? dupOutcome;
+        int tokensBeforeDup = meta.casinoTokens;
+        int goldBeforeDup = meta.totalGold;
+        for (var attempt = 0; attempt < 8; attempt++) {
+          tokensBeforeDup = meta.casinoTokens;
+          goldBeforeDup = meta.totalGold;
+          final candidate = await service.startSpin(catalog);
+          service.dismissRevealAndReset();
+          if (candidate != null && !candidate.isTokenPrize) {
+            dupOutcome = candidate;
+            break;
+          }
+        }
         expect(dupOutcome, isNotNull);
         expect(dupOutcome!.isDuplicate, isTrue);
         expect(dupOutcome.duplicateReward, isNotNull);
@@ -313,11 +344,13 @@ void main() {
         service.dismissRevealAndReset();
 
         // Reload from SharedPreferences and verify all 29 cowboys & unlimited Fichas persist!
+        final expectedSpins = meta.totalSlotSpins;
+        final expectedTokens = meta.casinoTokens;
         final reloaded = MetaProgression();
         await reloaded.load();
         expect(reloaded.unlockedCharacterIds.length, 29);
-        expect(reloaded.totalSlotSpins, 2);
-        expect(reloaded.casinoTokens, 13);
+        expect(reloaded.totalSlotSpins, expectedSpins);
+        expect(reloaded.casinoTokens, expectedTokens);
       },
     );
 
@@ -932,7 +965,13 @@ void main() {
         await tester.tap(find.text('SALTAR ANIMACIÓN'));
         await tester.pump(const Duration(milliseconds: 700));
 
-        expect(meta.casinoTokens, 115);
+        final bonus5 = game
+            .slotMachineService
+            .lastOutcome!
+            .batchSummary!
+            .totalBonusTokensWon;
+        final expectedAfter5 = 120 - 5 + bonus5;
+        expect(meta.casinoTokens, expectedAfter5);
         expect(find.text('¡TIRADA x5 COMPLETADA!'), findsOneWidget);
         expect(
           game.slotMachineService.lastOutcome?.batchSummary?.spinCount,
@@ -958,7 +997,13 @@ void main() {
         await tester.tap(find.text('SALTAR ANIMACIÓN'));
         await tester.pump(const Duration(milliseconds: 700));
 
-        expect(meta.casinoTokens, 105);
+        final bonus10 = game
+            .slotMachineService
+            .lastOutcome!
+            .batchSummary!
+            .totalBonusTokensWon;
+        final expectedAfter10 = expectedAfter5 - 10 + bonus10;
+        expect(meta.casinoTokens, expectedAfter10);
         expect(find.text('¡TIRADA x10 COMPLETADA!'), findsOneWidget);
 
         await tester.tap(
@@ -981,9 +1026,24 @@ void main() {
         await tester.tap(find.text('SALTAR ANIMACIÓN'));
         await tester.pump(const Duration(milliseconds: 700));
 
-        expect(meta.casinoTokens, 5);
+        final bonus100 = game
+            .slotMachineService
+            .lastOutcome!
+            .batchSummary!
+            .totalBonusTokensWon;
+        final expectedAfter100 = expectedAfter10 - 100 + bonus100;
+        expect(meta.casinoTokens, expectedAfter100);
         expect(meta.totalSlotSpins, 115);
-        expect(meta.unlockedCharacterIds.length, 29);
+        expect(
+          game
+              .slotMachineService
+              .lastOutcome!
+              .batchSummary!
+              .guaranteedLegendariesCount,
+          1,
+        );
+        expect(meta.unlockedCharacterIds.length, greaterThan(10));
+        expect(meta.unlockedCharacterIds.length, lessThan(29));
         expect(meta.totalGold, greaterThan(goldBefore100));
         expect(find.text('¡TIRADA x100 COMPLETADA!'), findsOneWidget);
         expect(tester.takeException(), isNull);

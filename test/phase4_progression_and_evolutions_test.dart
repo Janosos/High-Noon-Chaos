@@ -347,10 +347,15 @@ void main() {
         await tester.pump();
         expect(find.text('¡SUBIDA DE NIVEL! ELIGE TU CARTA'), findsOneWidget);
 
-        // Tap the first Poker card widget in _BootstrapLevelUpOverlay!
-        final firstChoiceTitle = session.pendingUpgradeChoices.value.first.title;
-        await tester.tap(find.text(firstChoiceTitle).first);
+        // Tap the first Poker card widget in LevelUpOverlay!
+        final firstChoice = session.pendingUpgradeChoices.value.first;
+        await tester.tap(find.text(firstChoice.title).first);
         await tester.pump();
+        if (firstChoice.isNewAcquisition) {
+          expect(find.text('ELIGE EL GRUPO DE HABILIDAD'), findsOneWidget);
+          await tester.tap(find.byKey(const Key('assign_skill_group_1')));
+          await tester.pump();
+        }
 
         expect(session.phase.value, GameRunPhase.playing);
         expect(game.paused, isFalse);
@@ -462,7 +467,7 @@ void main() {
     );
 
     testWidgets(
-      'Enforces max 6 weapons + max 6 passives and falls back to Gold Pouch / Sarsaparilla when maxed',
+      'Enforces 2 skill groups of 4 slots each, isolates active group passives, and offers stackable basic cards when maxed',
       (tester) async {
         final game = await _mountPhase4Game(tester);
         game.startNewRun(
@@ -472,58 +477,99 @@ void main() {
         game.waveDirector.removeFromParent();
         await _pumpFrames(tester, frames: 2);
 
-        // Fill all 6 weapon slots (Revolver already in slot 0 + 5 more).
-        final extraWeapons = <String>[
-          WeaponDefinition.idLazoGiratorio,
-          WeaponDefinition.idRifleFrancotirador,
-          WeaponDefinition.idDinamita,
-          WeaponDefinition.idBotellaTequila,
-          WeaponDefinition.idHerraduraSuerte,
-        ];
-        for (final wid in extraWeapons) {
-          expect(game.weaponManager.equipOrUpgradeWeapon(wid), isTrue);
-        }
-        // 7th distinct weapon must be rejected!
+        // Grupo 1 already holds Revolver (1/4). Fill remaining 3 slots of Grupo 1.
+        expect(
+          game.weaponManager.equipOrUpgradeWeapon(
+            WeaponDefinition.idDinamita,
+            targetGroup: 0,
+          ),
+          isTrue,
+        );
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idRelojBolsillo,
+            targetGroup: 0,
+          ),
+          isTrue,
+        );
+        expect(
+          game.weaponManager.equipOrUpgradeWeapon(
+            WeaponDefinition.idBotellaTequila,
+            targetGroup: 0,
+          ),
+          isTrue,
+        );
+        expect(game.weaponManager.groupSize(0), 4);
+        // 5th item into Grupo 1 must be rejected!
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idCerillos,
+            targetGroup: 0,
+          ),
+          isFalse,
+        );
+
+        // Fill all 4 slots of Grupo 2.
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idCerillos,
+            targetGroup: 1,
+          ),
+          isTrue,
+        );
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idWhiskyAnejo,
+            targetGroup: 1,
+          ),
+          isTrue,
+        );
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idBotasEspuelas,
+            targetGroup: 1,
+          ),
+          isTrue,
+        );
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idPlacaHierro,
+            targetGroup: 1,
+          ),
+          isTrue,
+        );
+        expect(game.weaponManager.groupSize(1), 4);
+        expect(game.weaponManager.hasAnyFreeGroupSlot, isFalse);
+
+        // Any 9th distinct ability must be rejected because both 4-slot groups are full!
         expect(
           game.weaponManager.equipOrUpgradeWeapon(
             WeaponDefinition.idCactusMaceta,
           ),
           isFalse,
         );
-        expect(game.weaponManager.weaponLevels.length, 6);
 
-        // Fill all 6 passive slots.
-        final sixPassives = <String>[
-          PassiveDefinition.idBotasEspuelas,
-          PassiveDefinition.idPlacaHierro,
-          PassiveDefinition.idWhiskyAnejo,
-          PassiveDefinition.idBolsaPepitas,
-          PassiveDefinition.idRelojBolsillo,
-          PassiveDefinition.idCerillos,
-        ];
-        for (final pid in sixPassives) {
-          expect(game.weaponManager.equipOrUpgradePassive(pid), isTrue);
-        }
-        // 7th passive must be rejected!
-        expect(
-          game.weaponManager.equipOrUpgradePassive(PassiveDefinition.idIman),
-          isFalse,
-        );
-        expect(game.weaponManager.passiveLevels.length, 6);
+        // Active group isolation: Whisky Añejo is in Grupo 2, so while Grupo 1 is active its bonus is 0, and switching to Grupo 2 activates it!
+        expect(game.weaponManager.activeGroupIndex, 0);
+        expect(game.weaponManager.damageBonus, closeTo(0.0, 0.0001));
+        game.switchSkillGroup(1);
+        expect(game.weaponManager.activeGroupIndex, 1);
+        expect(game.weaponManager.damageBonus, closeTo(0.10, 0.0001));
+        game.switchSkillGroup(0);
 
-        // Draft must NOT contain any unowned 7th weapon or 7th passive.
+        // Draft must NOT contain any unowned new weapon or passive when both 4-slot groups are full.
         final cappedDraft = game.progressionManager.generateUpgradeChoices();
         for (final card in cappedDraft) {
           expect(card.isNewAcquisition, isFalse);
         }
 
-        // Max out all 6 weapons & 6 passives, and complete the 2 ready evolutions (C4 & Molotov).
+        // Max out all equipped items across both groups & complete evolutions.
         for (final wid in List<String>.from(game.weaponManager.weaponLevels.keys)) {
           for (var i = 0; i < 5; i++) {
             game.weaponManager.equipOrUpgradeWeapon(wid);
           }
         }
-        for (final pid in sixPassives) {
+        for (final pid in List<String>.from(game.weaponManager.passiveLevels.keys)) {
           for (var i = 0; i < 5; i++) {
             game.weaponManager.equipOrUpgradePassive(pid);
           }
@@ -537,28 +583,42 @@ void main() {
           evolvedWeaponId: WeaponDefinition.idCoctelMolotov,
         );
 
-        // Now every single equipped slot is 100% maxed -> fallback cards must appear!
+        // Now every single slot in both groups is 100% maxed -> basic/stackable cards appear!
         final maxedDraft = game.progressionManager.generateUpgradeChoices();
+        expect(maxedDraft, hasLength(3));
         expect(maxedDraft.every((c) => c.isFallbackReward), isTrue);
-        expect(
-          maxedDraft.map((c) => c.itemId),
-          containsAll(<String>[
-            UpgradeChoice.idFallbackGoldPouch,
-            UpgradeChoice.idFallbackSarsaparillaHeal,
-          ]),
-        );
 
-        // Hurt player slightly, then apply both fallbacks to verify gold & heal!
+        // Verify stackable +1% Crit Damage and +1% Armor cards accumulate cleanly!
         final player = game.playerComponent!;
-        player.takeDamage(55.0);
-        final hpAfterHit = player.currentHp;
-        final goldBefore = game.sessionState.runGold.value;
-
-        for (final card in maxedDraft) {
-          game.progressionManager.applySelectedChoice(card);
-        }
-        expect(game.sessionState.runGold.value, greaterThan(goldBefore + 45));
-        expect(player.currentHp, greaterThan(hpAfterHit));
+        const critDmgCard = UpgradeChoice(
+          itemId: UpgradeChoice.idBasicCritDamage1Pct,
+          title: '+1% Daño Crítico',
+          subtitle: 'Pólvora Refinada',
+          description: '+1% daño crítico.',
+          iconAsset: 'weapons/icons/whisky_anejo.png',
+          currentLevel: 0,
+          nextLevel: 0,
+          category: WeaponCategory.passive,
+          isFallbackReward: true,
+          bonusCritDamagePercent: 0.01,
+        );
+        const armorCard = UpgradeChoice(
+          itemId: UpgradeChoice.idBasicArmor1Pct,
+          title: '+1% Armadura',
+          subtitle: 'Placa Templada',
+          description: '+1% armadura.',
+          iconAsset: 'weapons/icons/placa_hierro.png',
+          currentLevel: 0,
+          nextLevel: 0,
+          category: WeaponCategory.passive,
+          isFallbackReward: true,
+          bonusArmorPercent: 0.01,
+        );
+        game.progressionManager.applySelectedChoice(critDmgCard);
+        game.progressionManager.applySelectedChoice(critDmgCard);
+        game.progressionManager.applySelectedChoice(armorCard);
+        expect(player.effectiveCritDamageMultiplier, closeTo(1.77, 0.0001));
+        expect(player.bonusArmorReductionFraction, closeTo(0.01, 0.0001));
       },
     );
 

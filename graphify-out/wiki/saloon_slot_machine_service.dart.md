@@ -1,10 +1,10 @@
 # saloon_slot_machine_service.dart
 
-> 44 nodes · cohesion 0.05
+> 52 nodes · cohesion 0.04
 
 ## Key Concepts
 
-- **saloon_slot_machine_service.dart** (56 connections) — `lib/models/saloon_slot_machine_service.dart`
+- **saloon_slot_machine_service.dart** (65 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **CharacterModel** (3 connections) — `lib/models/character_model.dart`
 - **DuplicateSlotReward** (2 connections) — `lib/models/meta_progression.dart`
 - **SlotReelSymbol** (2 connections) — `lib/models/saloon_slot_machine_service.dart`
@@ -18,33 +18,33 @@
 - **dismissRevealAndReset** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **duplicateCount** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **duplicateReward** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
+- **guaranteedLegendariesCount** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **hasDramaticAnticipation** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **isBusy** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **isDuplicate** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **isMultiSpin** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **isNewUnlock** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
+- **isTokenPrize** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **label** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **_lastOutcome** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
+- **legendaryPityThreshold** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
 - **markReelStopped** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
-- **metaProgression** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
-- **newlyUnlockedCharacters** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
-- **rarity** (1 connections) — `lib/models/saloon_slot_machine_service.dart`
-- *... and 19 more nodes in this community*
+- *... and 27 more nodes in this community*
 
 ## Relationships
 
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (2 shared connections)
 - [GameSessionState](GameSessionState.md) (2 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (2 shared connections)
 - [achievement_service.dart](achievement_service.dart.md) (2 shared connections)
 - [slot_machine_overlay.dart](slot_machine_overlay.dart.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
-- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [bool get](bool_get.md) (1 shared connections)
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -54,7 +54,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 61 (100%)
+- EXTRACTED: 70 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

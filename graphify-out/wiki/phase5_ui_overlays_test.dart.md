@@ -1,12 +1,11 @@
 # phase5_ui_overlays_test.dart
 
-> 23 nodes · cohesion 0.09
+> 22 nodes · cohesion 0.09
 
 ## Key Concepts
 
 - **phase5_ui_overlays_test.dart** (37 connections) — `test/phase5_ui_overlays_test.dart`
 - **dart:ui** (16 connections)
-- **package:high_noon_chaos/models/weapon_model.dart** (5 connections)
 - **CharacterCatalog** (3 connections) — `lib/models/character_model.dart`
 - **WeaponCatalog** (3 connections) — `lib/models/weapon_model.dart`
 - **required Size size,
@@ -32,9 +31,9 @@
 ## Relationships
 
 - [widget_test.dart](widget_test.dart.md) (8 shared connections)
-- [List](List.md) (3 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [GameSessionState](GameSessionState.md) (2 shared connections)
+- [List](List.md) (2 shared connections)
 - [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
@@ -52,7 +51,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 60 (100%)
+- EXTRACTED: 56 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

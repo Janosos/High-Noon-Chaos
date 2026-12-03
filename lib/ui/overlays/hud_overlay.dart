@@ -120,7 +120,7 @@ class HudOverlay extends StatelessWidget {
                 ),
               ),
 
-              // 2. ONLY Interactive HUD Element: Pause Button
+              // 2. Interactive HUD Controls: Active Group Switch + Pause Button
               Positioned(
                 top: pauseTopOffset,
                 right: pad,
@@ -128,21 +128,41 @@ class HudOverlay extends StatelessWidget {
                   animation: Listenable.merge(<Listenable>[
                     state.phase,
                     state.currentHp,
+                    state.activeSkillGroup,
                   ]),
                   builder: (context, _) {
-                    final canPause =
+                    final canInteract =
                         state.phase.value == GameRunPhase.playing &&
                         !(game.playerComponent?.isDead ?? false);
-                    return WesternPlankButton(
-                      label: 'PAUSA',
-                      icon: Icons.pause_rounded,
-                      compact: true,
-                      fontSize: compact ? 12.5 : 14.5,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 10 : 14,
-                        vertical: compact ? 6 : 8,
-                      ),
-                      onPressed: canPause ? game.pauseRun : null,
+                    final activeGrp = state.activeSkillGroup.value;
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        WesternPlankButton(
+                          label: 'G${activeGrp + 1}',
+                          icon: Icons.swap_horiz_rounded,
+                          fillColor: WesternCartoonTheme.evolvedViolet,
+                          compact: true,
+                          fontSize: compact ? 11.5 : 13.5,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 8 : 10,
+                            vertical: compact ? 6 : 8,
+                          ),
+                          onPressed: canInteract ? game.switchSkillGroup : null,
+                        ),
+                        const SizedBox(width: 6),
+                        WesternPlankButton(
+                          label: 'PAUSA',
+                          icon: Icons.pause_rounded,
+                          compact: true,
+                          fontSize: compact ? 12.5 : 14.5,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 10 : 14,
+                            vertical: compact ? 6 : 8,
+                          ),
+                          onPressed: canInteract ? game.pauseRun : null,
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -240,8 +260,8 @@ class HudOverlay extends StatelessWidget {
           ),
         ),
 
-        // Right spacer matching Pause button footprint so nothing hides beneath it
-        SizedBox(width: compact ? 96 : 112),
+        // Right spacer matching G1/G2 + Pause buttons footprint so nothing hides beneath it
+        SizedBox(width: compact ? 148 : 176),
       ],
     );
   }
@@ -271,7 +291,7 @@ class HudOverlay extends StatelessWidget {
               },
             ),
             const Spacer(),
-            const SizedBox(width: 96),
+            const SizedBox(width: 148),
           ],
         ),
         const SizedBox(height: 6),
@@ -517,8 +537,8 @@ class _BossAlertBanner extends StatelessWidget {
   }
 }
 
-/// Compact 2-row x 6-column HUD rack displaying up to 6 equipped weapons and
-/// 6 equipped passives with their `64x64` icons, levels, and evolved borders.
+/// Compact 2-group x 4-slot HUD rack displaying Grupo 1 and Grupo 2 (4 slots
+/// each), highlighting whichever 4-slot group is currently active in combat.
 class _EquippedArsenalRack extends StatelessWidget {
   const _EquippedArsenalRack({
     required this.state,
@@ -530,62 +550,98 @@ class _EquippedArsenalRack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.56),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.9),
-          width: 2.0,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          ValueListenableBuilder<List<EquippedSlotInfo>>(
-            valueListenable: state.equippedWeapons,
-            builder: (context, weapons, _) {
-              return _buildSlotRow(
-                slots: weapons,
-                maxSlots: WeaponCatalog.maxWeaponSlots,
-                emptyIcon: Icons.gps_not_fixed_rounded,
-              );
-            },
+    return AnimatedBuilder(
+      animation: Listenable.merge(<Listenable>[
+        state.skillGroups,
+        state.activeSkillGroup,
+      ]),
+      builder: (context, _) {
+        final groups = state.skillGroups.value;
+        final activeIdx = state.activeSkillGroup.value;
+        final g0 = groups.isNotEmpty ? groups[0] : const <EquippedSlotInfo>[];
+        final g1 = groups.length > 1 ? groups[1] : const <EquippedSlotInfo>[];
+
+        return Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.56),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.9),
+              width: 2.0,
+            ),
           ),
-          const SizedBox(height: 4),
-          ValueListenableBuilder<List<EquippedSlotInfo>>(
-            valueListenable: state.equippedPassives,
-            builder: (context, passives, _) {
-              return _buildSlotRow(
-                slots: passives,
-                maxSlots: WeaponCatalog.maxPassiveSlots,
-                emptyIcon: Icons.shield_outlined,
-              );
-            },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildGroupRow(
+                groupNumber: 1,
+                slots: g0,
+                isActive: activeIdx == 0,
+              ),
+              const SizedBox(height: 4),
+              _buildGroupRow(
+                groupNumber: 2,
+                slots: g1,
+                isActive: activeIdx == 1,
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildSlotRow({
+  Widget _buildGroupRow({
+    required int groupNumber,
     required List<EquippedSlotInfo> slots,
-    required int maxSlots,
-    required IconData emptyIcon,
+    required bool isActive,
   }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (var i = 0; i < maxSlots; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: 4),
-          _buildSingleSlot(
-            slot: i < slots.length ? slots[i] : null,
-            emptyIcon: emptyIcon,
+    return Opacity(
+      opacity: isActive ? 1.0 : 0.58,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          color: isActive
+              ? WesternCartoonTheme.sheriffGold.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isActive
+                ? WesternCartoonTheme.sheriffGold
+                : Colors.transparent,
+            width: 1.4,
           ),
-        ],
-      ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            SizedBox(
+              width: 20,
+              child: Text(
+                'G$groupNumber',
+                style: TextStyle(
+                  color: isActive
+                      ? WesternCartoonTheme.sheriffGold
+                      : WesternCartoonTheme.parchmentAged,
+                  fontWeight: FontWeight.w900,
+                  fontSize: slotSize < 32 ? 9.5 : 10.5,
+                ),
+              ),
+            ),
+            for (var i = 0; i < WeaponCatalog.slotsPerSkillGroup; i++) ...<
+              Widget
+            >[
+              if (i > 0) const SizedBox(width: 4),
+              _buildSingleSlot(
+                slot: i < slots.length ? slots[i] : null,
+                emptyIcon: Icons.grid_view_rounded,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 

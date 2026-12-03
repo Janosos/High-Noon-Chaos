@@ -1,11 +1,11 @@
 # western_cartoon_theme.dart
 
-> 65 nodes · cohesion 0.03
+> 64 nodes · cohesion 0.03
 
 ## Key Concepts
 
 - **western_cartoon_theme.dart** (81 connections) — `lib/ui/theme/western_cartoon_theme.dart`
-- **int?** (2 connections)
+- **int?** (3 connections)
 - **BlendMode?** (1 connections)
 - **BoxFit** (1 connections)
 - **double?** (1 connections)
@@ -29,20 +29,22 @@
 - **fallbackIcon** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **fillColor** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
 - **fit** (1 connections) — `lib/ui/theme/western_cartoon_theme.dart`
-- *... and 40 more nodes in this community*
+- *... and 39 more nodes in this community*
 
 ## Relationships
 
-- [hud_overlay.dart](hud_overlay.dart.md) (5 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (7 shared connections)
 - [State](State.md) (2 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
+- [supabase_ranking_service.dart](supabase_ranking_service.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
+- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [auth_overlay.dart](auth_overlay.dart.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [settings_overlay.dart](settings_overlay.dart.md) (1 shared connections)
+- [leaderboard_overlay.dart](leaderboard_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -50,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 82 (100%)
+- EXTRACTED: 83 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

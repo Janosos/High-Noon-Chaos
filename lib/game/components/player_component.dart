@@ -398,6 +398,11 @@ class PlayerComponent extends PositionComponent
   double _stationarySeconds = 0.0;
   int _dodgesTriggered = 0;
 
+  // Stackable basic level-up card bonuses (reset each run)
+  double _bonusCritDamageFraction = 0.0;
+  double _bonusArmorReductionFraction = 0.0;
+  double _bonusCritChanceFraction = 0.0;
+
   // 8-directional animation tickers (index = FacingDirection8.rowIndex 0..7)
   final List<SpriteAnimationTicker> _idleTickers8 = <SpriteAnimationTicker>[];
   final List<SpriteAnimationTicker> _walkTickers8 = <SpriteAnimationTicker>[];
@@ -483,8 +488,15 @@ class PlayerComponent extends PositionComponent
   double get effectiveCritChance =>
       (_character.stats.critChance +
               game.weaponManager.critChanceBonus +
+              _bonusCritChanceFraction +
               _passiveBehavior.modifyCritChance(this))
           .clamp(0.0, 0.90);
+
+  /// Effective critical damage multiplier (`1.75` base + stackable `+1%` basic cards).
+  double get effectiveCritDamageMultiplier => 1.75 + _bonusCritDamageFraction;
+  double get bonusCritDamageFraction => _bonusCritDamageFraction;
+  double get bonusArmorReductionFraction => _bonusArmorReductionFraction;
+  double get bonusCritChanceFraction => _bonusCritChanceFraction;
 
   /// Effective flat armor reducing contact damage.
   double get effectiveArmor =>
@@ -552,6 +564,9 @@ class PlayerComponent extends PositionComponent
     _regenHealFeedbackAccumulator = 0.0;
     _stationarySeconds = 0.0;
     _dodgesTriggered = 0;
+    _bonusCritDamageFraction = 0.0;
+    _bonusArmorReductionFraction = 0.0;
+    _bonusCritChanceFraction = 0.0;
 
     game.sessionState.setStationaryFocus(false);
     _passiveBehavior.onRunStart(this);
@@ -646,6 +661,43 @@ class PlayerComponent extends PositionComponent
       label: '¡INMUNIDAD ${seconds.round()}S!',
       worldPosition: position,
       kind: FloatingTextKind.heal,
+    );
+  }
+
+  /// Grants stackable critical damage bonus (e.g. `0.01` = `+1%` crit damage).
+  void addBonusCritDamagePercent(double fraction) {
+    if (fraction <= 0.0) return;
+    _bonusCritDamageFraction += fraction;
+    final totalPct = (_bonusCritDamageFraction * 100.0).round();
+    game.spawnFloatingLabel(
+      label: '+1% DAÑO CRÍTICO (+$totalPct%)',
+      worldPosition: position,
+      kind: FloatingTextKind.critical,
+    );
+  }
+
+  /// Grants stackable percentage armor damage reduction (e.g. `0.01` = `+1%`, max `70%`).
+  void addBonusArmorPercent(double fraction) {
+    if (fraction <= 0.0) return;
+    _bonusArmorReductionFraction = (_bonusArmorReductionFraction + fraction)
+        .clamp(0.0, 0.70);
+    final totalPct = (_bonusArmorReductionFraction * 100.0).round();
+    game.spawnFloatingLabel(
+      label: '+1% ARMADURA (+$totalPct%)',
+      worldPosition: position,
+      kind: FloatingTextKind.heal,
+    );
+  }
+
+  /// Grants stackable critical strike probability bonus (e.g. `0.01` = `+1%`).
+  void addBonusCritChancePercent(double fraction) {
+    if (fraction <= 0.0) return;
+    _bonusCritChanceFraction += fraction;
+    final totalPct = (_bonusCritChanceFraction * 100.0).round();
+    game.spawnFloatingLabel(
+      label: '+1% PROB. CRÍTICA (+$totalPct%)',
+      worldPosition: position,
+      kind: FloatingTextKind.critical,
     );
   }
 
@@ -992,7 +1044,11 @@ class PlayerComponent extends PositionComponent
     }
 
     final bonusVenom = inflictsVenom ? 2.5 : 0.0;
-    final mitigated = max(1.0, (rawDamage + bonusVenom) - effectiveArmor);
+    final afterFlat = max(1.0, (rawDamage + bonusVenom) - effectiveArmor);
+    final mitigated = max(
+      1.0,
+      afterFlat * (1.0 - _bonusArmorReductionFraction.clamp(0.0, 0.70)),
+    );
     _currentHp = max(0.0, _currentHp - mitigated);
     _invulnerabilityTimer = contactInvulnerabilityDuration;
     _hurtFlashTimer = 0.12;

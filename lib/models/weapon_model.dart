@@ -379,6 +379,9 @@ class UpgradeChoice {
     this.immunitySeconds = 0.0,
     this.instantReloadAll = false,
     this.magnetBurstRadius = 0.0,
+    this.bonusCritDamagePercent = 0.0,
+    this.bonusArmorPercent = 0.0,
+    this.bonusCritChancePercent = 0.0,
   });
 
   static const String idFallbackGoldPouch = 'fallback_gold_pouch';
@@ -386,6 +389,9 @@ class UpgradeChoice {
   static const String idBasicImmunity3s = 'basic_immunity_3s';
   static const String idBasicInstantReload = 'basic_instant_reload';
   static const String idBasicLootPulse = 'basic_loot_pulse';
+  static const String idBasicCritDamage1Pct = 'basic_crit_damage_1pct';
+  static const String idBasicArmor1Pct = 'basic_armor_1pct';
+  static const String idBasicCritChance1Pct = 'basic_crit_chance_1pct';
 
   final String itemId;
   final String title;
@@ -411,6 +417,9 @@ class UpgradeChoice {
   final double immunitySeconds;
   final bool instantReloadAll;
   final double magnetBurstRadius;
+  final double bonusCritDamagePercent;
+  final double bonusArmorPercent;
+  final double bonusCritChancePercent;
 
   bool get isEvolution => category == WeaponCategory.evolvedWeapon;
   bool get isPassive => category == WeaponCategory.passive;
@@ -472,11 +481,20 @@ class WeaponCatalog {
     return WeaponCatalog.fromJsonString(raw);
   }
 
-  /// Maximum simultaneous weapon slots in a run.
-  static const int maxWeaponSlots = 6;
+  /// Number of tactical ability groups available to the player (`Grupo 1`, `Grupo 2`).
+  static const int skillGroupCount = 2;
 
-  /// Maximum simultaneous passive slots in a run.
-  static const int maxPassiveSlots = 6;
+  /// Maximum slots inside each ability group (`4` abilities per group).
+  static const int slotsPerSkillGroup = 4;
+
+  /// Maximum total slotted abilities across all groups (`2 * 4 = 8`).
+  static const int maxTotalSlottedSkills = skillGroupCount * slotsPerSkillGroup;
+
+  /// Maximum simultaneous weapon slots per active group (`4`).
+  static const int maxWeaponSlots = slotsPerSkillGroup;
+
+  /// Maximum simultaneous passive slots per active group (`4`).
+  static const int maxPassiveSlots = slotsPerSkillGroup;
 
   final List<WeaponDefinition> weapons;
   final List<PassiveDefinition> passives;

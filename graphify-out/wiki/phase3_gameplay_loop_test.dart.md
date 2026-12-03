@@ -5,8 +5,7 @@
 ## Key Concepts
 
 - **phase3_gameplay_loop_test.dart** (43 connections) — `test/phase3_gameplay_loop_test.dart`
-- **required int frames,
-  Duration** (3 connections)
+- **package:high_noon_chaos/game/world/infinite_desert_map.dart** (2 connections)
 - **package:high_noon_chaos/game/components/enemy_component.dart** (1 connections)
 - **package:high_noon_chaos/game/components/hazard_component.dart** (1 connections)
 - **package:high_noon_chaos/game/components/player_component.dart** (1 connections)
@@ -30,13 +29,13 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (6 shared connections)
+- [widget_test.dart](widget_test.dart.md) (8 shared connections)
 - [HasGameReference](HasGameReference.md) (5 shared connections)
-- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (4 shared connections)
-- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (4 shared connections)
-- [List](List.md) (3 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (3 shared connections)
+- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (3 shared connections)
+- [List](List.md) (2 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [dart:io](dart-io.md) (1 shared connections)
 
 ## Source Files
 
@@ -44,7 +43,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 45 (100%)
+- EXTRACTED: 44 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

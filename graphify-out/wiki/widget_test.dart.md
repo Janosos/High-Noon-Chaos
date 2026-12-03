@@ -1,46 +1,59 @@
 # widget_test.dart
 
-> 14 nodes · cohesion 0.14
+> 28 nodes · cohesion 0.09
 
 ## Key Concepts
 
-- **package:flame/components.dart** (20 connections)
+- **phase7_supabase_auth_and_ranking_test.dart** (27 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **package:flame/components.dart** (21 connections)
 - **widget_test.dart** (19 connections) — `test/widget_test.dart`
-- **package:shared_preferences/shared_preferences.dart** (7 connections)
-- **package:high_noon_chaos/game/high_noon_game.dart** (5 connections)
-- **package:high_noon_chaos/models/character_model.dart** (5 connections)
-- **package:high_noon_chaos/models/game_session_state.dart** (5 connections)
-- **package:high_noon_chaos/models/meta_progression.dart** (5 connections)
-- **package:high_noon_chaos/main.dart** (4 connections)
+- **Map** (11 connections)
+- **package:shared_preferences/shared_preferences.dart** (9 connections)
+- **package:high_noon_chaos/game/high_noon_game.dart** (6 connections)
+- **package:high_noon_chaos/models/character_model.dart** (6 connections)
+- **package:high_noon_chaos/models/game_session_state.dart** (6 connections)
+- **package:high_noon_chaos/models/meta_progression.dart** (6 connections)
+- **package:high_noon_chaos/models/weapon_model.dart** (6 connections)
+- **package:high_noon_chaos/main.dart** (5 connections)
+- **package:high_noon_chaos/models/enemy_model.dart** (4 connections)
 - **package:high_noon_chaos/game/pools/object_pool.dart** (1 connections)
+- **package:high_noon_chaos/services/supabase_http_stub.dart** (1 connections)
+- **package:high_noon_chaos/services/supabase_ranking_service.dart** (1 connections)
+- **main** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **onLoad** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **profilesByUsername** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **readLocalPublicEnv** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **sameOriginApiBase** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **savedProgressPayloads** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **send** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
+- **submittedRuns** (1 connections) — `test/phase7_supabase_auth_and_ranking_test.dart`
 - **acquireCalls** (1 connections) — `test/widget_test.dart`
 - **main** (1 connections) — `test/widget_test.dart`
-- **onAcquire** (1 connections) — `test/widget_test.dart`
-- **onRelease** (1 connections) — `test/widget_test.dart`
-- **releaseCalls** (1 connections) — `test/widget_test.dart`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (8 shared connections)
+- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (9 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (9 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (8 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (8 shared connections)
-- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (7 shared connections)
-- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (6 shared connections)
-- [List](List.md) (3 shared connections)
-- [expansion_constructs.dart](expansion_constructs.dart.md) (1 shared connections)
-- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
-- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [hazard_component.dart](hazard_component.dart.md) (1 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
+- [List](List.md) (4 shared connections)
+- [dart:io](dart-io.md) (3 shared connections)
+- [weapon_manager.dart](weapon_manager.dart.md) (2 shared connections)
+- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
+- [expansion_constructs.dart](expansion_constructs.dart.md) (2 shared connections)
+- [hazard_component.dart](hazard_component.dart.md) (2 shared connections)
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
+- [bool get](bool_get.md) (2 shared connections)
 
 ## Source Files
 
+- `test/phase7_supabase_auth_and_ranking_test.dart`
 - `test/widget_test.dart`
 
 ## Audit Trail
 
-- EXTRACTED: 63 (100%)
+- EXTRACTED: 108 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

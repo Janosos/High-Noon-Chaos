@@ -37,12 +37,16 @@ class SlotBatchSpinSummary {
     required this.newlyUnlockedCharacters,
     required this.duplicateCount,
     required this.totalDuplicateGold,
+    this.totalBonusTokensWon = 0,
+    this.guaranteedLegendariesCount = 0,
   });
 
   final int spinCount;
   final List<CharacterModel> newlyUnlockedCharacters;
   final int duplicateCount;
   final int totalDuplicateGold;
+  final int totalBonusTokensWon;
+  final int guaranteedLegendariesCount;
 
   bool get isMultiSpin => spinCount > 1;
 }
@@ -55,6 +59,8 @@ class SlotSpinOutcome {
     required this.reelSymbols,
     required this.isNewUnlock,
     required this.hasDramaticAnticipation,
+    this.tokenPrizeAwarded = 0,
+    this.wasGuaranteedLegendaryPity = false,
     this.duplicateReward,
     this.batchSummary,
   });
@@ -64,30 +70,51 @@ class SlotSpinOutcome {
   final List<SlotReelSymbol> reelSymbols;
   final bool isNewUnlock;
   final bool hasDramaticAnticipation;
+  final int tokenPrizeAwarded;
+  final bool wasGuaranteedLegendaryPity;
   final DuplicateSlotReward? duplicateReward;
   final SlotBatchSpinSummary? batchSummary;
 
-  bool get isDuplicate => !isNewUnlock;
+  bool get isTokenPrize => tokenPrizeAwarded > 0 && !isMultiSpin;
+  bool get isDuplicate => !isNewUnlock && !isTokenPrize;
   bool get isMultiSpin => batchSummary != null && batchSummary!.isMultiSpin;
 }
 
-/// Service managing weighted rarity rolls, locked-cowboy prioritization,
-/// duplicate conversion, `SharedPreferences` persistence, and spin states
-/// (`idle` -> `pullingLever` -> `spinning` -> `stoppingReels` -> `revealingCard`).
+/// Service managing weighted rarity rolls, Ficha jackpot prizes (`1`, `5`, `10`,
+/// `100`), 100-spin guaranteed random Legendary pity, duplicate gold conversion,
+/// `SharedPreferences` persistence, and spin states.
 class SaloonSlotMachineService extends ChangeNotifier {
   SaloonSlotMachineService({
     required this.metaProgression,
     Random? rng,
   }) : _rng = rng ?? Random();
 
-  /// Exact weighted drop probabilities required by design:
-  /// Común 50%, Raro 30%, Épico 15%, Legendario 5%.
+  static const int legendaryPityThreshold =
+      MetaProgression.legendaryPityGuaranteeSpins; // 100 spins
+
+  /// Exact token prize probabilities (`1.85%` combined):
+  /// - 100 Fichas: 0.10% (`0.0010`)
+  /// - 10 Fichas:  0.25% (`0.0025`)
+  /// - 5 Fichas:   0.50% (`0.0050`)
+  /// - 1 Ficha:    1.00% (`0.0100`)
+  static const Map<int, double> tokenPrizeProbabilities = <int, double>{
+    100: 0.0010,
+    10: 0.0025,
+    5: 0.0050,
+    1: 0.0100,
+  };
+
+  /// Reduced Epic & Legendary character probabilities (`98.15%` combined + `1.85%` Fichas = `100%`):
+  /// - Común:      73.00%
+  /// - Raro:       21.50%
+  /// - Épico:       3.25%
+  /// - Legendario:  0.40% (+ guaranteed random Legendary every 100 spins)
   static const Map<CharacterRarity, double> rarityProbabilities =
       <CharacterRarity, double>{
-        CharacterRarity.common: 0.50,
-        CharacterRarity.rare: 0.30,
-        CharacterRarity.epic: 0.15,
-        CharacterRarity.legendary: 0.05,
+        CharacterRarity.common: 0.7300,
+        CharacterRarity.rare: 0.2150,
+        CharacterRarity.epic: 0.0325,
+        CharacterRarity.legendary: 0.0040,
       };
 
   final MetaProgression metaProgression;
@@ -102,23 +129,59 @@ class SaloonSlotMachineService extends ChangeNotifier {
   int get stoppedReelCount => _stoppedReelCount;
   bool get isBusy => _state != SlotSpinState.idle;
 
-  /// Rolls a [CharacterRarity] using the exact 50% / 30% / 15% / 5% distribution.
+  /// Evaluates whether a `[0, 1)` roll awards a Ficha prize (`100`, `10`, `5`, `1`, or `0`).
+  int rollTokenPrizeAmount([double? overrideUnitRoll]) {
+    final u = (overrideUnitRoll ?? _rng.nextDouble()).clamp(0.0, 0.999999);
+    if (u < 0.0010) {
+      return 100;
+    }
+    if (u < 0.0035) {
+      return 10;
+    }
+    if (u < 0.0085) {
+      return 5;
+    }
+    if (u < 0.0185) {
+      return 1;
+    }
+    return 0;
+  }
+
+  /// Rolls a [CharacterRarity] across the character segment (`[0.0185, 1.0)` or
+  /// normalized `[0, 1)` when called directly with an override roll).
   CharacterRarity rollWeightedRarity([double? overrideUnitRoll]) {
     final u = (overrideUnitRoll ?? _rng.nextDouble()).clamp(0.0, 0.999999);
-    if (u < 0.50) {
+    if (u < 0.7485) {
       return CharacterRarity.common;
     }
-    if (u < 0.80) {
+    if (u < 0.9635) {
       return CharacterRarity.rare;
     }
-    if (u < 0.95) {
+    if (u < 0.9960) {
       return CharacterRarity.epic;
     }
     return CharacterRarity.legendary;
   }
 
-  /// Resolves the 3 reel symbols displayed when the 3 reels lock in for [rarity].
-  List<SlotReelSymbol> symbolsForRarity(CharacterRarity rarity) {
+  /// Resolves the 3 reel symbols displayed when the 3 reels lock in.
+  List<SlotReelSymbol> symbolsForRarity(
+    CharacterRarity rarity, {
+    int tokenPrize = 0,
+  }) {
+    if (tokenPrize >= 100) {
+      return const <SlotReelSymbol>[
+        SlotReelSymbol.diamond,
+        SlotReelSymbol.sheriffStar,
+        SlotReelSymbol.diamond,
+      ];
+    }
+    if (tokenPrize > 0) {
+      return const <SlotReelSymbol>[
+        SlotReelSymbol.sheriffStar,
+        SlotReelSymbol.sheriffStar,
+        SlotReelSymbol.sheriffStar,
+      ];
+    }
     switch (rarity) {
       case CharacterRarity.common:
         return const <SlotReelSymbol>[
@@ -150,7 +213,6 @@ class SaloonSlotMachineService extends ChangeNotifier {
   /// Supported batch pull counts (`1`, `5`, `10`, `100` Fichas).
   static const List<int> supportedBatchCounts = <int>[1, 5, 10, 100];
 
-  /// Transitions into `SlotSpinState.pullingLever` if idle and affordable.
   bool beginLeverPull({int spinCount = 1}) {
     if (_state != SlotSpinState.idle ||
         !metaProgression.canAffordSlotSpins(spinCount)) {
@@ -161,21 +223,19 @@ class SaloonSlotMachineService extends ChangeNotifier {
     return true;
   }
 
-  /// Cancels an unconfirmed lever pull back to `idle` without charging tokens.
   void cancelLeverPull() {
     if (_state == SlotSpinState.pullingLever) {
       _setState(SlotSpinState.idle);
     }
   }
 
-  /// Single-spin convenience wrapper around [startMultiSpin].
   Future<SlotSpinOutcome?> startSpin(CharacterCatalog catalog) =>
       startMultiSpin(catalog, spinCount: 1);
 
-  /// Charges `spinCount` Fichas (`1`, `5`, `10`, or `100`), executes all
-  /// weighted rolls, unlocks new characters, awards gold-only compensation for
-  /// repeated pulls, persists atomically in `SharedPreferences`, and enters
-  /// `SlotSpinState.spinning` showcasing the best pull of the batch.
+  /// Charges `spinCount` Fichas (`1`, `5`, `10`, or `100`), executes all rolls
+  /// (including `1`/`5`/`10`/`100` Ficha prizes and the 100-spin guaranteed
+  /// random Legendary pity), unlocks new characters, converts duplicates to
+  /// Gold, and enters `SlotSpinState.spinning`.
   Future<SlotSpinOutcome?> startMultiSpin(
     CharacterCatalog catalog, {
     int spinCount = 1,
@@ -186,6 +246,8 @@ class SaloonSlotMachineService extends ChangeNotifier {
     if (_state != SlotSpinState.idle && _state != SlotSpinState.pullingLever) {
       return null;
     }
+
+    final startingPity = metaProgression.spinsTowardLegendaryPity;
     final paid = await metaProgression.payForSlotSpin(spinCount: spinCount);
     if (!paid) {
       _setState(SlotSpinState.idle);
@@ -199,60 +261,127 @@ class SaloonSlotMachineService extends ChangeNotifier {
     final newlyUnlockedIds = <String>[];
     var duplicateCount = 0;
     var totalDuplicateGold = 0;
+    var totalBonusTokensWon = 0;
+    var guaranteedLegendariesCount = 0;
+    var workingPity = startingPity;
 
     CharacterModel? bestHero;
     var bestIsNewUnlock = false;
+    var bestWasGuaranteedPity = false;
     DuplicateSlotReward? bestDupReward;
+    var singleSpinTokenPrize = 0;
 
     for (var i = 0; i < spinCount; i++) {
-      final rolledRarity = rollWeightedRarity();
-      final tierCandidates = catalog
-          .byRarity(rolledRarity)
-          .where((c) => !c.isUnlockedByDefault)
-          .toList(growable: false);
-      final effectivePool = tierCandidates.isNotEmpty
-          ? tierCandidates
-          : catalog.slotMachinePool;
+      workingPity += 1;
+      final bool isGuaranteedPitySpin = workingPity >= legendaryPityThreshold;
 
-      final chosen = effectivePool[_rng.nextInt(effectivePool.length)];
-      final bool isNew = !workingUnlocked.contains(chosen.id);
-      DuplicateSlotReward? dupReward;
-
-      if (isNew) {
-        workingUnlocked.add(chosen.id);
-        newlyUnlockedIds.add(chosen.id);
-        newlyUnlockedChars.add(chosen);
+      if (isGuaranteedPitySpin) {
+        workingPity = 0;
+        guaranteedLegendariesCount += 1;
       } else {
-        duplicateCount += 1;
-        final gold = chosen.rarity.duplicateGoldReward;
-        totalDuplicateGold += gold;
-        dupReward = DuplicateSlotReward(goldAwarded: gold);
-      }
+        final unitRoll = _rng.nextDouble();
+        final wonTokens = rollTokenPrizeAmount(unitRoll);
+        if (wonTokens > 0) {
+          totalBonusTokensWon += wonTokens;
+          if (spinCount == 1) {
+            singleSpinTokenPrize = wonTokens;
+          }
+          continue;
+        }
+        // Map remaining roll onto character rarity distribution
+        final charRarity = rollWeightedRarity(unitRoll);
+        final tierCandidates = catalog
+            .byRarity(charRarity)
+            .where((c) => !c.isUnlockedByDefault)
+            .toList(growable: false);
+        final effectivePool = tierCandidates.isNotEmpty
+            ? tierCandidates
+            : catalog.slotMachinePool;
 
-      if (bestHero == null) {
-        bestHero = chosen;
-        bestIsNewUnlock = isNew;
-        bestDupReward = dupReward;
-      } else {
-        // Prefer newly unlocked characters first, then higher rarity!
-        final betterNew = isNew && !bestIsNewUnlock;
-        final sameNewHigherRarity =
-            (isNew == bestIsNewUnlock) &&
-            (chosen.rarity.index > bestHero.rarity.index);
-        if (betterNew || sameNewHigherRarity) {
+        final chosen = effectivePool[_rng.nextInt(effectivePool.length)];
+        final bool isNew = !workingUnlocked.contains(chosen.id);
+        DuplicateSlotReward? dupReward;
+
+        if (isNew) {
+          workingUnlocked.add(chosen.id);
+          newlyUnlockedIds.add(chosen.id);
+          newlyUnlockedChars.add(chosen);
+        } else {
+          duplicateCount += 1;
+          final gold = chosen.rarity.duplicateGoldReward;
+          totalDuplicateGold += gold;
+          dupReward = DuplicateSlotReward(goldAwarded: gold);
+        }
+
+        if (bestHero == null) {
           bestHero = chosen;
           bestIsNewUnlock = isNew;
           bestDupReward = dupReward;
+        } else {
+          final betterNew = isNew && !bestIsNewUnlock;
+          final sameNewHigherRarity =
+              (isNew == bestIsNewUnlock) &&
+              (chosen.rarity.index > bestHero.rarity.index);
+          if (betterNew || sameNewHigherRarity) {
+            bestHero = chosen;
+            bestIsNewUnlock = isNew;
+            bestDupReward = dupReward;
+            bestWasGuaranteedPity = false;
+          }
         }
+        continue;
+      }
+
+      // Guaranteed 100-spin random Legendary character!
+      final legendaryPool = catalog
+          .byRarity(CharacterRarity.legendary)
+          .where((c) => !c.isUnlockedByDefault)
+          .toList(growable: false);
+      final effectiveLegendaries = legendaryPool.isNotEmpty
+          ? legendaryPool
+          : catalog.slotMachinePool;
+      final guaranteedHero =
+          effectiveLegendaries[_rng.nextInt(effectiveLegendaries.length)];
+      final bool isNewLeg = !workingUnlocked.contains(guaranteedHero.id);
+      DuplicateSlotReward? legDupReward;
+
+      if (isNewLeg) {
+        workingUnlocked.add(guaranteedHero.id);
+        newlyUnlockedIds.add(guaranteedHero.id);
+        newlyUnlockedChars.add(guaranteedHero);
+      } else {
+        duplicateCount += 1;
+        final gold = guaranteedHero.rarity.duplicateGoldReward;
+        totalDuplicateGold += gold;
+        legDupReward = DuplicateSlotReward(goldAwarded: gold);
+      }
+
+      if (bestHero == null ||
+          isNewLeg ||
+          guaranteedHero.rarity.index >= bestHero.rarity.index) {
+        bestHero = guaranteedHero;
+        bestIsNewUnlock = isNewLeg;
+        bestDupReward = legDupReward;
+        bestWasGuaranteedPity = true;
       }
     }
 
     await metaProgression.commitSlotBatchRewards(
       newlyUnlockedIds: newlyUnlockedIds,
       totalDuplicateGold: totalDuplicateGold,
+      bonusTokensAwarded: totalBonusTokensWon,
+      nextLegendaryPityCounter: workingPity,
     );
 
-    final showcaseHero = bestHero!;
+    final showcaseHero = bestHero ?? catalog.byId(metaProgression.selectedCharacterId);
+    final showcaseRarity = singleSpinTokenPrize >= 100
+        ? CharacterRarity.legendary
+        : (singleSpinTokenPrize >= 10
+              ? CharacterRarity.epic
+              : (singleSpinTokenPrize > 0
+                    ? CharacterRarity.rare
+                    : showcaseHero.rarity));
+
     final summary = SlotBatchSpinSummary(
       spinCount: spinCount,
       newlyUnlockedCharacters: List<CharacterModel>.unmodifiable(
@@ -260,16 +389,24 @@ class SaloonSlotMachineService extends ChangeNotifier {
       ),
       duplicateCount: duplicateCount,
       totalDuplicateGold: totalDuplicateGold,
+      totalBonusTokensWon: totalBonusTokensWon,
+      guaranteedLegendariesCount: guaranteedLegendariesCount,
     );
 
     final outcome = SlotSpinOutcome(
       character: showcaseHero,
-      rarity: showcaseHero.rarity,
-      reelSymbols: symbolsForRarity(showcaseHero.rarity),
-      isNewUnlock: bestIsNewUnlock,
+      rarity: showcaseRarity,
+      reelSymbols: symbolsForRarity(
+        showcaseRarity,
+        tokenPrize: singleSpinTokenPrize,
+      ),
+      isNewUnlock: singleSpinTokenPrize > 0 ? false : bestIsNewUnlock,
       hasDramaticAnticipation:
-          showcaseHero.rarity == CharacterRarity.epic ||
-          showcaseHero.rarity == CharacterRarity.legendary,
+          showcaseRarity == CharacterRarity.epic ||
+          showcaseRarity == CharacterRarity.legendary ||
+          singleSpinTokenPrize >= 10,
+      tokenPrizeAwarded: singleSpinTokenPrize,
+      wasGuaranteedLegendaryPity: bestWasGuaranteedPity,
       duplicateReward: spinCount == 1
           ? bestDupReward
           : (totalDuplicateGold > 0
@@ -284,7 +421,6 @@ class SaloonSlotMachineService extends ChangeNotifier {
     return outcome;
   }
 
-  /// Advances from `spinning` into sequential reel braking (`stoppingReels`).
   void beginStoppingReels() {
     if (_state == SlotSpinState.spinning) {
       _stoppedReelCount = 0;
@@ -292,7 +428,6 @@ class SaloonSlotMachineService extends ChangeNotifier {
     }
   }
 
-  /// Marks reel [reelIndex] (`0`, `1`, `2`) as locked in during `stoppingReels`.
   void markReelStopped(int reelIndex) {
     if (_state != SlotSpinState.stoppingReels) {
       return;
@@ -305,7 +440,6 @@ class SaloonSlotMachineService extends ChangeNotifier {
     }
   }
 
-  /// Enters `SlotSpinState.revealingCard` once all 3 reels have stopped.
   void revealOutcomeCard() {
     if (_state == SlotSpinState.stoppingReels ||
         _state == SlotSpinState.spinning) {
@@ -318,7 +452,6 @@ class SaloonSlotMachineService extends ChangeNotifier {
     }
   }
 
-  /// Dismisses the revealed character card and returns to `SlotSpinState.idle`.
   void dismissRevealAndReset() {
     _stoppedReelCount = 0;
     _setState(SlotSpinState.idle);

@@ -6,12 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'game/high_noon_game.dart';
 import 'models/game_session_state.dart';
 import 'models/meta_progression.dart';
+import 'services/web_visibility_stub.dart'
+    if (dart.library.js_interop) 'services/web_visibility_web.dart';
 import 'ui/overlays/achievements_overlay.dart';
+import 'ui/overlays/auth_overlay.dart';
 import 'ui/overlays/cantina_overlay.dart';
 import 'ui/overlays/character_select_overlay.dart';
 import 'ui/overlays/game_over_overlay.dart';
 import 'ui/overlays/hud_overlay.dart';
 import 'ui/overlays/intro_splash_overlay.dart';
+import 'ui/overlays/leaderboard_overlay.dart';
 import 'ui/overlays/level_up_overlay.dart';
 import 'ui/overlays/main_menu_overlay.dart';
 import 'ui/overlays/pause_overlay.dart';
@@ -64,13 +68,36 @@ class HighNoonChaosApp extends StatefulWidget {
   State<HighNoonChaosApp> createState() => _HighNoonChaosAppState();
 }
 
-class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
+class _HighNoonChaosAppState extends State<HighNoonChaosApp>
+    with WidgetsBindingObserver {
   static const Color _bootDarkColor = Color(0xFF140B06);
+  PlatformFocusWatcher? _focusWatcher;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _focusWatcher = registerPlatformFocusWatcher(
+      () => widget.game.autoPauseOnFocusLost(),
+    );
     widget.game.introSplashVisible.value = widget.showIntroOnBoot;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      widget.game.autoPauseOnFocusLost();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _focusWatcher?.dispose();
+    super.dispose();
   }
 
   @override
@@ -116,6 +143,10 @@ class _HighNoonChaosAppState extends State<HighNoonChaosApp> {
                     SlotMachineOverlay(game: game),
                 HighNoonOverlays.achievements: (context, game) =>
                     AchievementsOverlay(game: game),
+                HighNoonOverlays.leaderboard: (context, game) =>
+                    LeaderboardOverlay(game: game),
+                HighNoonOverlays.auth: (context, game) =>
+                    AuthOverlay(game: game),
                 HighNoonOverlays.settings: (context, game) =>
                     SettingsOverlay(game: game),
                 HighNoonOverlays.hud: (context, game) => HudOverlay(game: game),

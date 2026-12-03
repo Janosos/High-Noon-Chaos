@@ -7,7 +7,7 @@
 - **phase4_progression_and_evolutions_test.dart** (34 connections) — `test/phase4_progression_and_evolutions_test.dart`
 - **package:flame/game.dart** (5 connections)
 - **package:flutter/widgets.dart** (4 connections)
-- **package:high_noon_chaos/models/enemy_model.dart** (4 connections)
+- **return** (3 connections)
 - **package:high_noon_chaos/game/components/pickup_component.dart** (1 connections)
 - **addGold** (1 connections) — `test/phase4_progression_and_evolutions_test.dart`
 - **charCatalog** (1 connections) — `test/phase4_progression_and_evolutions_test.dart`
@@ -29,15 +29,15 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (8 shared connections)
-- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (4 shared connections)
+- [widget_test.dart](widget_test.dart.md) (9 shared connections)
+- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (3 shared connections)
 - [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (3 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
-- [List](List.md) (2 shared connections)
 - [main.dart](main.dart.md) (1 shared connections)
 - [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [dart:io](dart-io.md) (1 shared connections)
+- [List](List.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 44 (100%)
+- EXTRACTED: 43 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

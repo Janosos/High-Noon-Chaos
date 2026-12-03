@@ -393,7 +393,11 @@ void main() {
         var magneticPulses = 0;
         game.onMagneticPulse = (_, _) => magneticPulses += 1;
 
-        await _pumpFrames(tester, frames: 90);
+        // First 4 weapons (including Cóctel Molotov) occupy Grupo 1;
+        // 5th & 6th weapons (Herradura Magnética & Cactus Gatling) occupy Grupo 2.
+        await _pumpFrames(tester, frames: 45);
+        game.switchSkillGroup(1);
+        await _pumpFrames(tester, frames: 45);
 
         expect(
           game.world.children.whereType<FirePuddleComponent>().isNotEmpty,

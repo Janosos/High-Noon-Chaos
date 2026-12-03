@@ -32,7 +32,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   final Random _rng;
   final Map<String, int> _weaponLevels = <String, int>{};
   final Map<String, int> _passiveLevels = <String, int>{};
+  final Map<String, int> _itemGroupIndex = <String, int>{};
   final Map<String, double> _cooldownTimers = <String, double>{};
+  int _activeGroupIndex = 0;
 
   final List<SpinningLassoComponent> _activeLassos = <SpinningLassoComponent>[];
   final List<SpinningLassoComponent> _activeHellfireChains =
@@ -51,76 +53,137 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       Map<String, int>.unmodifiable(_weaponLevels);
   Map<String, int> get passiveLevels =>
       Map<String, int>.unmodifiable(_passiveLevels);
+  Map<String, int> get itemGroupIndex =>
+      Map<String, int>.unmodifiable(_itemGroupIndex);
+  int get activeGroupIndex => _activeGroupIndex;
+
+  int groupSize(int groupIndex) {
+    var count = 0;
+    for (final g in _itemGroupIndex.values) {
+      if (g == groupIndex) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  bool canAssignNewItemToGroup(int groupIndex) =>
+      groupIndex >= 0 &&
+      groupIndex < WeaponCatalog.skillGroupCount &&
+      groupSize(groupIndex) < WeaponCatalog.slotsPerSkillGroup;
+
+  int? firstAvailableGroupIndex() {
+    if (canAssignNewItemToGroup(_activeGroupIndex)) {
+      return _activeGroupIndex;
+    }
+    for (var g = 0; g < WeaponCatalog.skillGroupCount; g++) {
+      if (canAssignNewItemToGroup(g)) {
+        return g;
+      }
+    }
+    return null;
+  }
+
+  bool get hasAnyFreeGroupSlot => firstAvailableGroupIndex() != null;
+
+  int _activePassiveLevel(String passiveId) {
+    if (_itemGroupIndex[passiveId] != _activeGroupIndex) {
+      return 0;
+    }
+    return _passiveLevels[passiveId] ?? 0;
+  }
+
+  int _activeWeaponLevel(String weaponId) {
+    if (_itemGroupIndex[weaponId] != _activeGroupIndex) {
+      return 0;
+    }
+    return _weaponLevels[weaponId] ?? 0;
+  }
+
+  void setActiveGroup(int groupIndex) {
+    final clamped = groupIndex.clamp(0, WeaponCatalog.skillGroupCount - 1);
+    if (_activeGroupIndex == clamped) {
+      return;
+    }
+    _activeGroupIndex = clamped;
+    _syncOrbitalWeapons();
+    game.playerComponent?.refreshMaxHpFromPassives();
+    _syncSessionLoadout();
+  }
+
+  void toggleActiveGroup() {
+    setActiveGroup((_activeGroupIndex + 1) % WeaponCatalog.skillGroupCount);
+  }
 
   // ---------------------------------------------------------------------------
-  // Aggregated Passive Relic Modifiers
+  // Aggregated Passive Relic Modifiers (Evaluated from Active 4-Slot Group)
   // ---------------------------------------------------------------------------
 
   double get cooldownReduction {
-    final lvl = _passiveLevels[PassiveDefinition.idRelojBolsillo] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idRelojBolsillo);
     return (lvl * 0.04).clamp(0.0, 0.25);
   }
 
   double get burnDamageMultiplier {
-    final lvl = _passiveLevels[PassiveDefinition.idCerillos] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idCerillos);
     return 1.0 + (lvl * 0.15);
   }
 
   double get areaMultiplier {
-    final lvl = _passiveLevels[PassiveDefinition.idCerillos] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idCerillos);
     final heroArea = game.playerComponent?.characterAreaBonus ?? 0.0;
     return 1.0 + (lvl * 0.05) + heroArea;
   }
 
   double get magnetRadiusBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idIman] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idIman);
     return lvl * 0.25;
   }
 
   int get extraProjectilesBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idFertilizante] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idFertilizante);
     if (lvl <= 1) return 0;
     if (lvl <= 4) return 1;
     return 2;
   }
 
   double get durationMultiplier {
-    final lvl = _passiveLevels[PassiveDefinition.idFertilizante] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idFertilizante);
     return 1.0 + (lvl * 0.06);
   }
 
   double get moveSpeedBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idBotasEspuelas] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idBotasEspuelas);
     return lvl * 0.08;
   }
 
   double get flatMaxHpBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idPlacaHierro] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idPlacaHierro);
     return lvl * 20.0;
   }
 
   double get flatArmorBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idPlacaHierro] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idPlacaHierro);
     return lvl * 1.0;
   }
 
   double get damageBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idWhiskyAnejo] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idWhiskyAnejo);
     return lvl * 0.10;
   }
 
   double get critChanceBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idWhiskyAnejo] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idWhiskyAnejo);
     return lvl * 0.03;
   }
 
   double get goldBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idBolsaPepitas] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idBolsaPepitas);
     return lvl * 0.12;
   }
 
   double get xpBonus {
-    final lvl = _passiveLevels[PassiveDefinition.idBolsaPepitas] ?? 0;
+    final lvl = _activePassiveLevel(PassiveDefinition.idBolsaPepitas);
     return lvl * 0.08;
   }
 
@@ -168,7 +231,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     clearAllActiveConstructs();
     _weaponLevels.clear();
     _passiveLevels.clear();
+    _itemGroupIndex.clear();
     _cooldownTimers.clear();
+    _activeGroupIndex = 0;
     _lastVolleyAim.setValues(1.0, 0.0);
 
     final starterDef =
@@ -176,21 +241,34 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
         resolveWeaponDefinition(WeaponDefinition.idRevolverAccionSimple)!;
 
     _weaponLevels[starterDef.id] = 1;
+    _itemGroupIndex[starterDef.id] = 0;
     _cooldownTimers[starterDef.id] = 0.12;
 
     _syncOrbitalWeapons();
     _syncSessionLoadout();
   }
 
-  bool equipOrUpgradeWeapon(String weaponId) {
+  bool equipOrUpgradeWeapon(String weaponId, {int? targetGroup}) {
     final def = resolveWeaponDefinition(weaponId);
     if (def == null) {
       return false;
     }
 
     final current = _weaponLevels[weaponId] ?? 0;
-    if (current == 0 && _weaponLevels.length >= WeaponCatalog.maxWeaponSlots) {
-      return false;
+    if (current == 0) {
+      final int? chosenGroup;
+      if (targetGroup != null) {
+        if (!canAssignNewItemToGroup(targetGroup)) {
+          return false;
+        }
+        chosenGroup = targetGroup;
+      } else {
+        chosenGroup = firstAvailableGroupIndex();
+      }
+      if (chosenGroup == null) {
+        return false;
+      }
+      _itemGroupIndex[weaponId] = chosenGroup;
     }
     final nextLevel = (current + 1).clamp(1, def.maxLevel);
     _weaponLevels[weaponId] = nextLevel;
@@ -201,13 +279,24 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     return true;
   }
 
-  bool equipOrUpgradePassive(String passiveId) {
+  bool equipOrUpgradePassive(String passiveId, {int? targetGroup}) {
     final def = resolvePassiveDefinition(passiveId);
     final maxLvl = def?.maxLevel ?? 5;
     final current = _passiveLevels[passiveId] ?? 0;
-    if (current == 0 &&
-        _passiveLevels.length >= WeaponCatalog.maxPassiveSlots) {
-      return false;
+    if (current == 0) {
+      final int? chosenGroup;
+      if (targetGroup != null) {
+        if (!canAssignNewItemToGroup(targetGroup)) {
+          return false;
+        }
+        chosenGroup = targetGroup;
+      } else {
+        chosenGroup = firstAvailableGroupIndex();
+      }
+      if (chosenGroup == null) {
+        return false;
+      }
+      _itemGroupIndex[passiveId] = chosenGroup;
     }
     _passiveLevels[passiveId] = (current + 1).clamp(1, maxLvl);
 
@@ -219,7 +308,8 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     return true;
   }
 
-  /// Replaces a Level-5 base weapon with its evolved super-weapon in place.
+  /// Replaces a Level-5 base weapon with its evolved super-weapon in place
+  /// inside the same 4-slot group.
   bool evolveWeapon({
     required String baseWeaponId,
     required String evolvedWeaponId,
@@ -228,6 +318,12 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     if (evolvedDef == null) {
       return false;
     }
+
+    final preservedGroup =
+        _itemGroupIndex.remove(baseWeaponId) ??
+        firstAvailableGroupIndex() ??
+        _activeGroupIndex;
+    _itemGroupIndex[evolvedWeaponId] = preservedGroup;
 
     final snapshot = _weaponLevels.entries.toList(growable: false);
     _weaponLevels.clear();
@@ -253,7 +349,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   /// Applies a Poker-card [UpgradeChoice] selected from `LevelUpOverlay`.
-  void applyUpgradeChoice(UpgradeChoice choice) {
+  void applyUpgradeChoice(UpgradeChoice choice, {int? targetGroup}) {
     if (choice.isEvolution && choice.replacesWeaponId != null) {
       evolveWeapon(
         baseWeaponId: choice.replacesWeaponId!,
@@ -262,47 +358,70 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       return;
     }
     if (choice.isPassive) {
-      equipOrUpgradePassive(choice.itemId);
+      equipOrUpgradePassive(choice.itemId, targetGroup: targetGroup);
     } else {
-      equipOrUpgradeWeapon(choice.itemId);
+      equipOrUpgradeWeapon(choice.itemId, targetGroup: targetGroup);
     }
   }
 
   void _syncSessionLoadout() {
-    final weaponSlots = <EquippedSlotInfo>[];
+    final groups = List<List<EquippedSlotInfo>>.generate(
+      WeaponCatalog.skillGroupCount,
+      (_) => <EquippedSlotInfo>[],
+    );
+    final activeWeapons = <EquippedSlotInfo>[];
+    final activePassives = <EquippedSlotInfo>[];
+
     _weaponLevels.forEach((id, lvl) {
       final def = resolveWeaponDefinition(id);
       if (def != null) {
-        weaponSlots.add(
-          EquippedSlotInfo(
-            id: def.id,
-            name: def.name,
-            iconAsset: def.iconAsset,
-            level: lvl,
-            maxLevel: def.maxLevel,
-            isEvolved: def.isEvolved,
-          ),
+        final gIdx = (_itemGroupIndex[id] ?? 0).clamp(
+          0,
+          WeaponCatalog.skillGroupCount - 1,
         );
+        final info = EquippedSlotInfo(
+          id: def.id,
+          name: def.name,
+          iconAsset: def.iconAsset,
+          level: lvl,
+          maxLevel: def.maxLevel,
+          isEvolved: def.isEvolved,
+          isPassive: false,
+          groupIndex: gIdx,
+        );
+        groups[gIdx].add(info);
+        if (gIdx == _activeGroupIndex) {
+          activeWeapons.add(info);
+        }
       }
     });
 
-    final passiveSlots = <EquippedSlotInfo>[];
     _passiveLevels.forEach((id, lvl) {
       final def = resolvePassiveDefinition(id);
-      passiveSlots.add(
-        EquippedSlotInfo(
-          id: id,
-          name: def?.name ?? id,
-          iconAsset: def?.iconAsset ?? AssetPaths.weaponOrPassiveIcon(id),
-          level: lvl,
-          maxLevel: def?.maxLevel ?? 5,
-        ),
+      final gIdx = (_itemGroupIndex[id] ?? 0).clamp(
+        0,
+        WeaponCatalog.skillGroupCount - 1,
       );
+      final info = EquippedSlotInfo(
+        id: id,
+        name: def?.name ?? id,
+        iconAsset: def?.iconAsset ?? AssetPaths.weaponOrPassiveIcon(id),
+        level: lvl,
+        maxLevel: def?.maxLevel ?? 5,
+        isPassive: true,
+        groupIndex: gIdx,
+      );
+      groups[gIdx].add(info);
+      if (gIdx == _activeGroupIndex) {
+        activePassives.add(info);
+      }
     });
 
     game.sessionState.setEquippedLoadout(
-      weapons: weaponSlots,
-      passives: passiveSlots,
+      weapons: activeWeapons,
+      passives: activePassives,
+      activeGroupIndex: _activeGroupIndex,
+      groups: groups,
     );
   }
 
@@ -330,6 +449,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
     for (final entry in _weaponLevels.entries.toList(growable: false)) {
       final weaponId = entry.key;
+      if (_itemGroupIndex[weaponId] != _activeGroupIndex) {
+        continue;
+      }
       final level = entry.value;
       final def = resolveWeaponDefinition(weaponId);
       if (def == null ||
@@ -374,7 +496,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   void _syncHoverboardGroup() {
-    final level = _weaponLevels[WeaponDefinition.idPatinetaFlotante] ?? 0;
+    final level = _activeWeaponLevel(WeaponDefinition.idPatinetaFlotante);
     if (level <= 0) {
       for (final board in _activeHoverboards) {
         board.recycleToPool();
@@ -412,7 +534,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     required List<SpinningLassoComponent> list,
     required bool isHellfireChain,
   }) {
-    final level = _weaponLevels[weaponId] ?? 0;
+    final level = _activeWeaponLevel(weaponId);
     if (level <= 0) {
       for (final item in list) {
         item.removeFromParent();

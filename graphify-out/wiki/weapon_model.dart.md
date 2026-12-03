@@ -1,12 +1,15 @@
 # weapon_model.dart
 
-> 133 nodes · cohesion 0.02
+> 142 nodes · cohesion 0.01
 
 ## Key Concepts
 
-- **weapon_model.dart** (144 connections) — `lib/models/weapon_model.dart`
+- **weapon_model.dart** (153 connections) — `lib/models/weapon_model.dart`
 - **areaRadius** (1 connections) — `lib/models/weapon_model.dart`
 - **baseWeaponId** (1 connections) — `lib/models/weapon_model.dart`
+- **bonusArmorPercent** (1 connections) — `lib/models/weapon_model.dart`
+- **bonusCritChancePercent** (1 connections) — `lib/models/weapon_model.dart`
+- **bonusCritDamagePercent** (1 connections) — `lib/models/weapon_model.dart`
 - **bonusPerLevel** (1 connections) — `lib/models/weapon_model.dart`
 - **bounceCount** (1 connections) — `lib/models/weapon_model.dart`
 - **canEvolve** (1 connections) — `lib/models/weapon_model.dart`
@@ -26,24 +29,20 @@
 - **evolvesIntoWeaponId** (1 connections) — `lib/models/weapon_model.dart`
 - **evolvesWeaponId** (1 connections) — `lib/models/weapon_model.dart`
 - **evolvesWithPassiveId** (1 connections) — `lib/models/weapon_model.dart`
-- **fallbackGoldAmount** (1 connections) — `lib/models/weapon_model.dart`
-- **fallbackHealAmount** (1 connections) — `lib/models/weapon_model.dart`
-- **findReadyEvolutions** (1 connections) — `lib/models/weapon_model.dart`
-- *... and 108 more nodes in this community*
+- *... and 117 more nodes in this community*
 
 ## Relationships
 
-- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
+- [bool get](bool_get.md) (2 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [List](List.md) (1 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
-- [audio_backend_io.dart](audio_backend_io.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
+- [level_up_overlay.dart](level_up_overlay.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [character_model.dart](character_model.dart.md) (1 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
+- [dart:io](dart-io.md) (1 shared connections)
+- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,7 +50,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 144 (100%)
+- EXTRACTED: 153 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

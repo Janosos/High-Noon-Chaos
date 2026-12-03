@@ -5,7 +5,7 @@
 ## Key Concepts
 
 - **settings_overlay.dart** (26 connections) — `lib/ui/overlays/settings_overlay.dart`
-- **../../audio/western_audio_service.dart** (15 connections)
+- **IconData** (6 connections)
 - **SettingsOverlay** (3 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **_SettingsOverlayState** (3 connections) — `lib/ui/overlays/settings_overlay.dart`
 - **_ControlKeyBadge** (2 connections) — `lib/ui/overlays/settings_overlay.dart`
@@ -28,18 +28,14 @@
 
 ## Relationships
 
+- [hud_overlay.dart](hud_overlay.dart.md) (5 shared connections)
 - [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (4 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (4 shared connections)
 - [State](State.md) (2 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
-- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
-- [juice_manager.dart](juice_manager.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [achievement_service.dart](achievement_service.dart.md) (1 shared connections)
-- [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
+- [western_cartoon_theme.dart](western_cartoon_theme.dart.md) (1 shared connections)
+- [auth_overlay.dart](auth_overlay.dart.md) (1 shared connections)
 - [cantina_overlay.dart](cantina_overlay.dart.md) (1 shared connections)
 - [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
+- [HighNoonGame](HighNoonGame.md) (1 shared connections)
 
 ## Source Files
 
@@ -47,7 +43,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 46 (100%)
+- EXTRACTED: 37 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "framework": null,
-  "installCommand": "echo 'Flutter dependencies managed in scripts/vercel_build.sh'",
+  "installCommand": "npm install",
   "buildCommand": "bash scripts/vercel_build.sh",
   "outputDirectory": "build/web",
   "cleanUrls": true,
@@ -50,7 +50,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

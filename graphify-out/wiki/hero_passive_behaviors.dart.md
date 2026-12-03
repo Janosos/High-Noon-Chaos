@@ -1,10 +1,11 @@
 # hero_passive_behaviors.dart
 
-> 112 nodes · cohesion 0.02
+> 113 nodes · cohesion 0.02
 
 ## Key Concepts
 
 - **hero_passive_behaviors.dart** (161 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
+- **components/player_component.dart** (2 connections)
 - **EnemyComponent? get** (2 connections)
 - **expansion_constructs.dart** (1 connections)
 - **_acquireHighestHpTarget** (1 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
@@ -28,23 +29,22 @@
 - **_dirScratch** (1 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
 - **_duelTarget** (1 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
 - **_duelTargetSerial** (1 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
-- **_emberCooldown** (1 connections) — `lib/game/abilities/hero_passive_behaviors.dart`
-- *... and 87 more nodes in this community*
+- *... and 88 more nodes in this community*
 
 ## Relationships
 
 - [HeroPassiveBehavior](HeroPassiveBehavior.md) (25 shared connections)
-- [wave_director.dart](wave_director.dart.md) (3 shared connections)
 - [HasGameReference](HasGameReference.md) (3 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
 - [Explosion](Explosion.md) (2 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
+- [high_noon_game.dart](high_noon_game.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
-- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
+- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
-- [PooledConstructComponent](PooledConstructComponent.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 162 (100%)
+- EXTRACTED: 163 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
