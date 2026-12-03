@@ -463,11 +463,21 @@ class MetaProgression extends ChangeNotifier {
   /// Welcome Casino Tokens granted on a brand-new profile (`0` — earned in duels).
   static const int defaultInitialCasinoTokens = 0;
 
+  /// Skill Group progression: every cowboy starts with `2` groups (`Grupo 1`,
+  /// `Grupo 2`) and can buy up to `2` extra groups in La Cantina (`Grupo 3`,
+  /// `Grupo 4`, max `4` total) for `2000` Gold each.
+  static const int baseSkillGroups = 2;
+  static const int maxExtraSkillGroups = 2;
+  static const int maxTotalSkillGroups = baseSkillGroups + maxExtraSkillGroups;
+  static const int extraSkillGroupGoldCost = 2000;
+
   static const String _keyTotalGold = 'hnc_total_gold';
   static const String _keyCasinoTokens = 'hnc_casino_tokens';
   static const String _keyTotalSlotSpins = 'hnc_total_slot_spins';
   static const String _keySlotLegendaryPity = 'hnc_slot_legendary_pity';
   static const int legendaryPityGuaranteeSpins = 100;
+  static const String _keyExtraSkillGroups = 'hnc_extra_skill_groups';
+  static const String _keyBoundAccountUserId = 'hnc_bound_account_uid';
   static const String _keyUnlockedCharacters = 'hnc_unlocked_characters';
   static const String _keySelectedCharacter = 'hnc_selected_character';
   static const String _keyBestSurvivalSeconds = 'hnc_best_survival_seconds';
@@ -520,6 +530,8 @@ class MetaProgression extends ChangeNotifier {
   int _casinoTokens = defaultInitialCasinoTokens;
   int _totalSlotSpins = 0;
   int _spinsTowardLegendaryPity = 0;
+  int _extraSkillGroupsPurchased = 0;
+  String? _boundAccountUserId;
   final Set<String> _unlockedCharacterIds = <String>{
     CharacterModel.idArturoMorgan,
   };
@@ -540,6 +552,17 @@ class MetaProgression extends ChangeNotifier {
   int get casinoTokens => _casinoTokens;
   int get totalSlotSpins => _totalSlotSpins;
   int get spinsTowardLegendaryPity => _spinsTowardLegendaryPity;
+  int get extraSkillGroupsPurchased => _extraSkillGroupsPurchased;
+  int get unlockedSkillGroupCount =>
+      (baseSkillGroups + _extraSkillGroupsPurchased).clamp(
+        baseSkillGroups,
+        maxTotalSkillGroups,
+      );
+  bool get isSkillGroupsMaxed =>
+      _extraSkillGroupsPurchased >= maxExtraSkillGroups;
+  bool get canAffordExtraSkillGroup =>
+      !isSkillGroupsMaxed && _totalGold >= extraSkillGroupGoldCost;
+  String? get boundAccountUserId => _boundAccountUserId;
   int get spinsUntilGuaranteedLegendary =>
       (legendaryPityGuaranteeSpins - _spinsTowardLegendaryPity).clamp(
         1,
@@ -598,6 +621,11 @@ class MetaProgression extends ChangeNotifier {
     _spinsTowardLegendaryPity = (prefs.getInt(_keySlotLegendaryPity) ??
             (_totalSlotSpins % legendaryPityGuaranteeSpins))
         .clamp(0, legendaryPityGuaranteeSpins - 1);
+    _extraSkillGroupsPurchased = (prefs.getInt(_keyExtraSkillGroups) ?? 0)
+        .clamp(0, maxExtraSkillGroups);
+    final rawBoundUid = prefs.getString(_keyBoundAccountUserId)?.trim();
+    _boundAccountUserId =
+        (rawBoundUid != null && rawBoundUid.isNotEmpty) ? rawBoundUid : null;
 
     final savedUnlocked =
         prefs.getStringList(_keyUnlockedCharacters) ?? const <String>[];
@@ -725,6 +753,39 @@ class MetaProgression extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
+  // Cantina Extra Skill Groups (Base 2 + up to 2 Extra = Max 4 Groups @ 2000g)
+  // ---------------------------------------------------------------------------
+
+  Future<bool> purchaseExtraSkillGroup() async {
+    if (!canAffordExtraSkillGroup) {
+      return false;
+    }
+    _totalGold -= extraSkillGroupGoldCost;
+    _extraSkillGroupsPurchased =
+        (_extraSkillGroupsPurchased + 1).clamp(0, maxExtraSkillGroups);
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setInt(_keyTotalGold, _totalGold);
+      await prefs.setInt(_keyExtraSkillGroups, _extraSkillGroupsPurchased);
+    }
+    notifyListeners();
+    return true;
+  }
+
+  /// Binds local progression to [userId] so another account on the same device
+  /// can never inherit or re-upload this account's progress.
+  Future<void> setBoundAccountUserId(String? userId) async {
+    final clean = userId?.trim();
+    _boundAccountUserId = (clean != null && clean.isNotEmpty) ? clean : null;
+    _prefs ??= await SharedPreferences.getInstance();
+    if (_boundAccountUserId == null) {
+      await _prefs!.remove(_keyBoundAccountUserId);
+    } else {
+      await _prefs!.setString(_keyBoundAccountUserId, _boundAccountUserId!);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Per-Character Cross-Cowboy Ability / Weapon Unlocks for Poker Card Deck
   // ---------------------------------------------------------------------------
 
@@ -732,6 +793,16 @@ class MetaProgression extends ChangeNotifier {
       Set<String>.unmodifiable(
         _unlockedCrossWeaponsByChar[characterId] ?? const <String>{},
       );
+
+  /// Returns `true` only when the cowboy who owns [weaponId] has already been
+  /// unlocked/obtained by the player.
+  bool isCrossWeaponOwnerUnlocked(String weaponId) {
+    final offer = CantinaCrossWeaponOffer.byWeaponId(weaponId);
+    if (offer == null) {
+      return true;
+    }
+    return isCharacterUnlocked(offer.ownerCharacterId);
+  }
 
   bool isCrossWeaponUnlockedFor({
     required String characterId,
@@ -758,6 +829,9 @@ class MetaProgression extends ChangeNotifier {
       weaponId: weaponId,
       nativeStarterWeaponId: nativeStarterWeaponId,
     )) {
+      return false;
+    }
+    if (!isCrossWeaponOwnerUnlocked(weaponId)) {
       return false;
     }
     return _totalGold >= crossWeaponCost(weaponId);
@@ -963,6 +1037,8 @@ class MetaProgression extends ChangeNotifier {
     _casinoTokens = defaultInitialCasinoTokens;
     _totalSlotSpins = 0;
     _spinsTowardLegendaryPity = 0;
+    _extraSkillGroupsPurchased = 0;
+    _boundAccountUserId = null;
     _unlockedCharacterIds
       ..clear()
       ..add(CharacterModel.idArturoMorgan);
@@ -973,9 +1049,11 @@ class MetaProgression extends ChangeNotifier {
     _totalKills = 0;
     _totalRuns = 0;
 
+    _prefs ??= await SharedPreferences.getInstance();
     final prefs = _prefs;
     if (prefs != null) {
       await _persistCore();
+      await prefs.remove(_keyBoundAccountUserId);
       for (final upgrade in CantinaUpgradeType.values) {
         await prefs.remove(upgrade.storageKey);
       }
@@ -998,6 +1076,7 @@ class MetaProgression extends ChangeNotifier {
     await prefs.setInt(_keyCasinoTokens, _casinoTokens);
     await prefs.setInt(_keyTotalSlotSpins, _totalSlotSpins);
     await prefs.setInt(_keySlotLegendaryPity, _spinsTowardLegendaryPity);
+    await prefs.setInt(_keyExtraSkillGroups, _extraSkillGroupsPurchased);
     await prefs.setStringList(
       _keyUnlockedCharacters,
       _unlockedCharacterIds.toList(growable: false),
@@ -1039,6 +1118,7 @@ class MetaProgression extends ChangeNotifier {
       'casinoTokens': _casinoTokens,
       'totalSlotSpins': _totalSlotSpins,
       'spinsTowardLegendaryPity': _spinsTowardLegendaryPity,
+      'extraSkillGroups': _extraSkillGroupsPurchased,
       'unlockedCharacters': _unlockedCharacterIds.toList(growable: false),
       'selectedCharacter': _selectedCharacterId,
       'bestSurvivalSeconds': _bestSurvivalSeconds,
@@ -1085,6 +1165,10 @@ class MetaProgression extends ChangeNotifier {
         _spinsTowardLegendaryPity,
       ).clamp(0, legendaryPityGuaranteeSpins - 1);
     }
+    _extraSkillGroupsPurchased = max(
+      _extraSkillGroupsPurchased,
+      asInt(cloud['extraSkillGroups'], 0).clamp(0, maxExtraSkillGroups),
+    );
     _bestSurvivalSeconds = max(
       _bestSurvivalSeconds,
       asDouble(cloud['bestSurvivalSeconds'], _bestSurvivalSeconds),

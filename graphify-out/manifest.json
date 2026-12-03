@@ -18,15 +18,15 @@
     "semantic_hash": ""
   },
   "lib/assets/asset_paths.dart": {
-    "mtime": 1795889391.4689445,
-    "seen": 1795899625.7796707,
-    "ast_hash": "e6c0b8d9b7c4c66ec4705123ddccb19f",
+    "mtime": 1796334186.3958673,
+    "seen": 1796336028.4003935,
+    "ast_hash": "1c93cd72d9626392ec0a92e2962b16d9",
     "semantic_hash": ""
   },
   "lib/game/high_noon_game.dart": {
-    "mtime": 1796315012.3823724,
-    "seen": 1796315136.0991347,
-    "ast_hash": "10a3832c285546947bb30d31b7602c81",
+    "mtime": 1796335130.9885397,
+    "seen": 1796336028.4020462,
+    "ast_hash": "caf5d470ea4a0979bbe9b6f6c4321944",
     "semantic_hash": ""
   },
   "lib/game/pools/object_pool.dart": {
@@ -54,21 +54,21 @@
     "semantic_hash": ""
   },
   "lib/models/game_session_state.dart": {
-    "mtime": 1796242162.946203,
-    "seen": 1796255753.674768,
-    "ast_hash": "52d820c06b75c0b12ad31e65a1a55e3f",
+    "mtime": 1796335042.3996537,
+    "seen": 1796336028.4039352,
+    "ast_hash": "1f15d7431f00b0b63ea41dafe50ac7c9",
     "semantic_hash": ""
   },
   "lib/models/meta_progression.dart": {
-    "mtime": 1796254102.4273949,
-    "seen": 1796255753.6747706,
-    "ast_hash": "80ab6519539d2f525bf99dc3ca1c79b0",
+    "mtime": 1796334717.9667659,
+    "seen": 1796336028.403939,
+    "ast_hash": "17583663439a21aba03cfc2724de7ba5",
     "semantic_hash": ""
   },
   "lib/models/weapon_model.dart": {
-    "mtime": 1796254102.7390933,
-    "seen": 1796255753.6747758,
-    "ast_hash": "259356ddb1efe6737f29c43a20cbcb78",
+    "mtime": 1796335011.485313,
+    "seen": 1796336028.4041324,
+    "ast_hash": "5f273a44acb203580b5c820b6cd3fbb5",
     "semantic_hash": ""
   },
   "lib/ui/theme/western_cartoon_theme.dart": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1795887338.747373,
-    "seen": 1795888015.7079313,
-    "ast_hash": "fce44122fa03cc6ed172f7dfb86fb534",
+    "mtime": 1796334185.963155,
+    "seen": 1796336028.408336,
+    "ast_hash": "e490d4a85b566d848fca46322cec1ee1",
     "semantic_hash": ""
   },
   "test/widget_test.dart": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "lib/game/managers/weapon_manager.dart": {
-    "mtime": 1796254100.8706293,
-    "seen": 1796255753.6740499,
-    "ast_hash": "5b4673e1ca3090aa76e3e4500f1b2272",
+    "mtime": 1796335042.5819502,
+    "seen": 1796336028.4026153,
+    "ast_hash": "eb200cb86c802187ac3ecb2f5fc25694",
     "semantic_hash": ""
   },
   "lib/game/world/infinite_desert_map.dart": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "test/phase4_progression_and_evolutions_test.dart": {
-    "mtime": 1796259235.636274,
-    "seen": 1796315136.1080792,
-    "ast_hash": "c8cac10da5316cb134dc0470b4b406f6",
+    "mtime": 1796335707.5329525,
+    "seen": 1796336028.4094765,
+    "ast_hash": "37ea010a14990708048a4ce7943cdec6",
     "semantic_hash": ""
   },
   "lib/ui/overlays/cantina_overlay.dart": {
-    "mtime": 1796070759.5154805,
-    "seen": 1796088105.361164,
-    "ast_hash": "3272c1a28485ca7dab9d6fe86d686465",
+    "mtime": 1796335706.0688202,
+    "seen": 1796336028.4054244,
+    "ast_hash": "0e1044dacb7f7be421fe97841346a375",
     "semantic_hash": ""
   },
   "lib/ui/overlays/character_select_overlay.dart": {
@@ -606,15 +606,15 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/hud_overlay.dart": {
-    "mtime": 1796254103.7486067,
-    "seen": 1796255753.676067,
-    "ast_hash": "07ed8c7c77b45cf334f4dd3edcb1b835",
+    "mtime": 1796335131.1405454,
+    "seen": 1796336028.4057965,
+    "ast_hash": "0830c5adc2ada4936541a983fd4c122b",
     "semantic_hash": ""
   },
   "lib/ui/overlays/level_up_overlay.dart": {
-    "mtime": 1796259234.5858407,
-    "seen": 1796315136.1045797,
-    "ast_hash": "d9f38698b20534cd9e95c5458ea05dee",
+    "mtime": 1796335191.8451188,
+    "seen": 1796336028.4061587,
+    "ast_hash": "54b2643ce00ef270783fde026d678051",
     "semantic_hash": ""
   },
   "lib/ui/overlays/main_menu_overlay.dart": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "lib/ui/overlays/pause_overlay.dart": {
-    "mtime": 1796254104.0705233,
-    "seen": 1796255753.6762726,
-    "ast_hash": "b8f54253db2db0bc1fae11382e00f2f1",
+    "mtime": 1796334570.1997514,
+    "seen": 1796336028.4063401,
+    "ast_hash": "828465541aa26d36ac858a19f0f975c2",
     "semantic_hash": ""
   },
   "lib/ui/overlays/settings_overlay.dart": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "test/phase5_ui_overlays_test.dart": {
-    "mtime": 1796077558.511406,
-    "seen": 1796088105.3619967,
-    "ast_hash": "7baa2ba33b32e3921810696917b90cda",
+    "mtime": 1796335809.6826,
+    "seen": 1796336028.4094808,
+    "ast_hash": "a9cddb0b5e70572ebd4b3ff0b81541a9",
     "semantic_hash": ""
   },
   "scripts/vercel_build.sh": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "lib/audio/audio_backend_io.dart": {
-    "mtime": 1796315012.0770962,
-    "seen": 1796315136.0968719,
-    "ast_hash": "05d3a82751e433737b0e53997405ea57",
+    "mtime": 1796334357.6179564,
+    "seen": 1796336028.4003978,
+    "ast_hash": "c87d4dd2051330f6f3a33d04e504ea7c",
     "semantic_hash": ""
   },
   "lib/audio/audio_backend_stub.dart": {
@@ -1320,21 +1320,21 @@
     "semantic_hash": ""
   },
   "lib/audio/audio_backend_web.dart": {
-    "mtime": 1796062836.516617,
-    "seen": 1796063378.5168056,
-    "ast_hash": "23ea58cb9cffe41e143aa790163cf13d",
+    "mtime": 1796334357.2438953,
+    "seen": 1796336028.4005923,
+    "ast_hash": "dbf03f68fd0772b1bc227a671a6801bd",
     "semantic_hash": ""
   },
   "lib/audio/audio_synthesizer.dart": {
-    "mtime": 1796061472.1051476,
-    "seen": 1796063378.5168104,
-    "ast_hash": "5a90619bfbd610908d3bfa7ff71ff2b9",
+    "mtime": 1796334286.5903306,
+    "seen": 1796336028.4005957,
+    "ast_hash": "2b93fb34c1ed88e5274b5e5ac5da78a7",
     "semantic_hash": ""
   },
   "lib/audio/western_audio_service.dart": {
-    "mtime": 1796061480.3869503,
-    "seen": 1796063378.5168154,
-    "ast_hash": "06c915620e52ca24e62a699ffb918ea3",
+    "mtime": 1796335670.988036,
+    "seen": 1796336028.4005983,
+    "ast_hash": "fe40899897961c9eeaa82837a3e4924f",
     "semantic_hash": ""
   },
   "lib/models/achievement_service.dart": {
@@ -1416,9 +1416,9 @@
     "semantic_hash": ""
   },
   "lib/services/supabase_ranking_service.dart": {
-    "mtime": 1796314899.8277667,
-    "seen": 1796315136.10208,
-    "ast_hash": "58d76b61b4e26b9eadb06672ad8eaded",
+    "mtime": 1796334720.056468,
+    "seen": 1796336028.4046957,
+    "ast_hash": "5c6c8f5e07f35378846f91d230afb0b0",
     "semantic_hash": ""
   },
   "lib/ui/overlays/auth_overlay.dart": {
@@ -1458,9 +1458,9 @@
     "semantic_hash": ""
   },
   "test/phase7_supabase_auth_and_ranking_test.dart": {
-    "mtime": 1796314943.0426784,
-    "seen": 1796315136.1084194,
-    "ast_hash": "015864c6ebf1a73d2c324555bce4fa84",
+    "mtime": 1796335509.6153026,
+    "seen": 1796336028.4096632,
+    "ast_hash": "95f6909b2896fd4b50c0b01dbb865b96",
     "semantic_hash": ""
   },
   "api/progress/sync.js": {
@@ -1485,6 +1485,12 @@
     "mtime": 1796254780.4557252,
     "seen": 1796255753.6805246,
     "ast_hash": "369e12bb3c9124a9141f7202ff7ecd07",
+    "semantic_hash": ""
+  },
+  "assets/music/background.m4a": {
+    "mtime": 1796331430.118505,
+    "seen": 1796336028.4465666,
+    "ast_hash": "904f83f40149afcc99a753befb2442ea",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -138,6 +138,7 @@ class GameSessionState extends ChangeNotifier {
     required String characterName,
     required double initialMaxHp,
     List<EquippedSlotInfo> starterWeapons = const <EquippedSlotInfo>[],
+    int skillGroupCount = WeaponCatalog.baseSkillGroupCount,
   }) {
     _activeCharacterId = characterId;
     _activeCharacterName = characterName;
@@ -159,11 +160,19 @@ class GameSessionState extends ChangeNotifier {
     activeBossHpRatio.value = 0.0;
     equippedWeapons.value = List<EquippedSlotInfo>.unmodifiable(starterWeapons);
     equippedPassives.value = const <EquippedSlotInfo>[];
+    final clampedGroupCount = skillGroupCount.clamp(
+      WeaponCatalog.baseSkillGroupCount,
+      WeaponCatalog.maxSkillGroupCount,
+    );
     activeSkillGroup.value = 0;
-    skillGroups.value = <List<EquippedSlotInfo>>[
-      List<EquippedSlotInfo>.unmodifiable(starterWeapons),
-      const <EquippedSlotInfo>[],
-    ];
+    skillGroups.value = List<List<EquippedSlotInfo>>.unmodifiable(
+      List<List<EquippedSlotInfo>>.generate(
+        clampedGroupCount,
+        (index) => index == 0
+            ? List<EquippedSlotInfo>.unmodifiable(starterWeapons)
+            : const <EquippedSlotInfo>[],
+      ),
+    );
     pendingUpgradeChoices.value = const <UpgradeChoice>[];
     isBossChestReward.value = false;
     virtualJoystickDelta.value = Offset.zero;
@@ -286,19 +295,25 @@ class GameSessionState extends ChangeNotifier {
         ...equippedWeapons.value,
         ...equippedPassives.value,
       ];
-      final g0 = <EquippedSlotInfo>[];
-      final g1 = <EquippedSlotInfo>[];
+      final groupCount = skillGroups.value.length.clamp(
+        WeaponCatalog.baseSkillGroupCount,
+        WeaponCatalog.maxSkillGroupCount,
+      );
+      final synthesized = List<List<EquippedSlotInfo>>.generate(
+        groupCount,
+        (_) => <EquippedSlotInfo>[],
+      );
       for (final slot in combined) {
-        if (g0.length < WeaponCatalog.slotsPerSkillGroup) {
-          g0.add(slot);
-        } else if (g1.length < WeaponCatalog.slotsPerSkillGroup) {
-          g1.add(slot);
+        for (var g = 0; g < groupCount; g++) {
+          if (synthesized[g].length < WeaponCatalog.slotsPerSkillGroup) {
+            synthesized[g].add(slot);
+            break;
+          }
         }
       }
-      skillGroups.value = <List<EquippedSlotInfo>>[
-        List<EquippedSlotInfo>.unmodifiable(g0),
-        List<EquippedSlotInfo>.unmodifiable(g1),
-      ];
+      skillGroups.value = List<List<EquippedSlotInfo>>.unmodifiable(
+        synthesized.map((g) => List<EquippedSlotInfo>.unmodifiable(g)),
+      );
     }
   }
 

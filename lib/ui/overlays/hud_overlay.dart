@@ -537,8 +537,8 @@ class _BossAlertBanner extends StatelessWidget {
   }
 }
 
-/// Compact 2-group x 4-slot HUD rack displaying Grupo 1 and Grupo 2 (4 slots
-/// each), highlighting whichever 4-slot group is currently active in combat.
+/// Compact multi-group x 4-slot HUD rack displaying all unlocked groups
+/// (`Grupo 1`..`Grupo 4`, 4 slots each), highlighting whichever group is active.
 class _EquippedArsenalRack extends StatelessWidget {
   const _EquippedArsenalRack({
     required this.state,
@@ -557,12 +557,20 @@ class _EquippedArsenalRack extends StatelessWidget {
       ]),
       builder: (context, _) {
         final groups = state.skillGroups.value;
+        final groupCount = groups.length.clamp(
+          WeaponCatalog.baseSkillGroupCount,
+          WeaponCatalog.maxSkillGroupCount,
+        );
         final activeIdx = state.activeSkillGroup.value;
-        final g0 = groups.isNotEmpty ? groups[0] : const <EquippedSlotInfo>[];
-        final g1 = groups.length > 1 ? groups[1] : const <EquippedSlotInfo>[];
+        final effectiveSlotSize = groupCount > 2
+            ? (slotSize > 30
+                  ? (slotSize * 0.80).clamp(24.0, 33.0)
+                  : slotSize.clamp(22.0, 27.0))
+            : slotSize;
+        final rowGap = groupCount > 2 ? 2.5 : 4.0;
 
         return Container(
-          padding: const EdgeInsets.all(5),
+          padding: EdgeInsets.all(groupCount > 2 ? 4 : 5),
           decoration: BoxDecoration(
             color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.56),
             borderRadius: BorderRadius.circular(12),
@@ -575,17 +583,17 @@ class _EquippedArsenalRack extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              _buildGroupRow(
-                groupNumber: 1,
-                slots: g0,
-                isActive: activeIdx == 0,
-              ),
-              const SizedBox(height: 4),
-              _buildGroupRow(
-                groupNumber: 2,
-                slots: g1,
-                isActive: activeIdx == 1,
-              ),
+              for (var idx = 0; idx < groupCount; idx++) ...<Widget>[
+                if (idx > 0) SizedBox(height: rowGap),
+                _buildGroupRow(
+                  groupNumber: idx + 1,
+                  slots: idx < groups.length
+                      ? groups[idx]
+                      : const <EquippedSlotInfo>[],
+                  isActive: activeIdx == idx,
+                  effectiveSlotSize: effectiveSlotSize,
+                ),
+              ],
             ],
           ),
         );
@@ -597,6 +605,7 @@ class _EquippedArsenalRack extends StatelessWidget {
     required int groupNumber,
     required List<EquippedSlotInfo> slots,
     required bool isActive,
+    required double effectiveSlotSize,
   }) {
     return Opacity(
       opacity: isActive ? 1.0 : 0.58,
@@ -626,7 +635,7 @@ class _EquippedArsenalRack extends StatelessWidget {
                       ? WesternCartoonTheme.sheriffGold
                       : WesternCartoonTheme.parchmentAged,
                   fontWeight: FontWeight.w900,
-                  fontSize: slotSize < 32 ? 9.5 : 10.5,
+                  fontSize: effectiveSlotSize < 32 ? 9.5 : 10.5,
                 ),
               ),
             ),
@@ -637,6 +646,7 @@ class _EquippedArsenalRack extends StatelessWidget {
               _buildSingleSlot(
                 slot: i < slots.length ? slots[i] : null,
                 emptyIcon: Icons.grid_view_rounded,
+                effectiveSlotSize: effectiveSlotSize,
               ),
             ],
           ],
@@ -648,16 +658,17 @@ class _EquippedArsenalRack extends StatelessWidget {
   Widget _buildSingleSlot({
     required EquippedSlotInfo? slot,
     required IconData emptyIcon,
+    required double effectiveSlotSize,
   }) {
     if (slot == null) {
       return Container(
-        width: slotSize,
-        height: slotSize,
+        width: effectiveSlotSize,
+        height: effectiveSlotSize,
         decoration: WesternCartoonTheme.slotBoxDecoration(isEmpty: true),
         child: Center(
           child: Icon(
             emptyIcon,
-            size: slotSize * 0.42,
+            size: effectiveSlotSize * 0.42,
             color: WesternCartoonTheme.parchmentAged.withValues(alpha: 0.25),
           ),
         ),
@@ -665,8 +676,8 @@ class _EquippedArsenalRack extends StatelessWidget {
     }
 
     return Container(
-      width: slotSize,
-      height: slotSize,
+      width: effectiveSlotSize,
+      height: effectiveSlotSize,
       decoration: WesternCartoonTheme.slotBoxDecoration(
         isEvolved: slot.isEvolved,
       ),
@@ -703,7 +714,7 @@ class _EquippedArsenalRack extends StatelessWidget {
                   color: slot.isEvolved
                       ? WesternCartoonTheme.sheriffGold
                       : WesternCartoonTheme.parchmentCream,
-                  fontSize: slotSize < 34 ? 8.5 : 9.5,
+                  fontSize: effectiveSlotSize < 34 ? 8.5 : 9.5,
                   fontWeight: FontWeight.w900,
                 ),
               ),

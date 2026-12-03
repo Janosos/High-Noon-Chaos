@@ -1,10 +1,10 @@
 # asset_paths.dart
 
-> 194 nodes · cohesion 0.01
+> 195 nodes · cohesion 0.01
 
 ## Key Concepts
 
-- **asset_paths.dart** (200 connections) — `lib/assets/asset_paths.dart`
+- **asset_paths.dart** (201 connections) — `lib/assets/asset_paths.dart`
 - **allImages** (1 connections) — `lib/assets/asset_paths.dart`
 - **arturoMorganSheet** (1 connections) — `lib/assets/asset_paths.dart`
 - **banditSheet** (1 connections) — `lib/assets/asset_paths.dart`
@@ -29,13 +29,13 @@
 - **creatorAvatar** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertMesaParallax** (1 connections) — `lib/assets/asset_paths.dart`
 - **desertPropFrameSize** (1 connections) — `lib/assets/asset_paths.dart`
-- *... and 169 more nodes in this community*
+- *... and 170 more nodes in this community*
 
 ## Relationships
 
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
 - [AssetPaths](AssetPaths.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
@@ -47,7 +47,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 200 (100%)
+- EXTRACTED: 201 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

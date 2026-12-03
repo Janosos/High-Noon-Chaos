@@ -3,6 +3,7 @@
     "0": [
       "lib_models_weapon_model",
       "lib_models_weapon_model_arearadius",
+      "lib_models_weapon_model_baseskillgroupcount",
       "lib_models_weapon_model_baseweaponid",
       "lib_models_weapon_model_bonusarmorpercent",
       "lib_models_weapon_model_bonuscritchancepercent",
@@ -105,8 +106,10 @@
       "lib_models_weapon_model_levels",
       "lib_models_weapon_model_load",
       "lib_models_weapon_model_magnetburstradius",
+      "lib_models_weapon_model_maxexpandedslottedskills",
       "lib_models_weapon_model_maxlevel",
       "lib_models_weapon_model_maxpassiveslots",
+      "lib_models_weapon_model_maxskillgroupcount",
       "lib_models_weapon_model_maxtotalslottedskills",
       "lib_models_weapon_model_maxweaponslots",
       "lib_models_weapon_model_name",
@@ -257,6 +260,7 @@
       "lib_assets_asset_paths_magnethorseshoe",
       "lib_assets_asset_paths_mariachisolitariosheet",
       "lib_assets_asset_paths_martinfuturosheet",
+      "lib_assets_asset_paths_menubackgroundmusic",
       "lib_assets_asset_paths_menudesertbg",
       "lib_assets_asset_paths_molotovbottle",
       "lib_assets_asset_paths_moneybagbomb",
@@ -349,11 +353,14 @@
       "lib_models_meta_progression_all",
       "lib_models_meta_progression_allknowncharacterids",
       "lib_models_meta_progression_basecost",
+      "lib_models_meta_progression_baseskillgroups",
       "lib_models_meta_progression_bestsurvivalseconds",
       "lib_models_meta_progression_bonusperlevel",
+      "lib_models_meta_progression_boundaccountuserid",
       "lib_models_meta_progression_byweaponid",
       "lib_models_meta_progression_canaffordcantinaupgrade",
       "lib_models_meta_progression_canaffordcrossweapon",
+      "lib_models_meta_progression_canaffordextraskillgroup",
       "lib_models_meta_progression_canaffordslotspin",
       "lib_models_meta_progression_canaffordslotspins",
       "lib_models_meta_progression_canspinwithtokens",
@@ -378,6 +385,8 @@
       "lib_models_meta_progression_displayandaudiosettings",
       "lib_models_meta_progression_ensurecharstatmap",
       "lib_models_meta_progression_exportcloudsnapshot",
+      "lib_models_meta_progression_extraskillgroupgoldcost",
+      "lib_models_meta_progression_extraskillgroupspurchased",
       "lib_models_meta_progression_flatmaxhpbonus",
       "lib_models_meta_progression_fullscreenenabled",
       "lib_models_meta_progression_goldawarded",
@@ -388,11 +397,15 @@
       "lib_models_meta_progression_iconasset",
       "lib_models_meta_progression_iscantinamaxed",
       "lib_models_meta_progression_ischaracterunlocked",
+      "lib_models_meta_progression_iscrossweaponownerunlocked",
       "lib_models_meta_progression_iscrossweaponunlockedfor",
       "lib_models_meta_progression_isloaded",
+      "lib_models_meta_progression_isskillgroupsmaxed",
       "lib_models_meta_progression_keybestsurvivalseconds",
+      "lib_models_meta_progression_keyboundaccountuserid",
       "lib_models_meta_progression_keycasinotokens",
       "lib_models_meta_progression_keydamagenumbers",
+      "lib_models_meta_progression_keyextraskillgroups",
       "lib_models_meta_progression_keyfullscreen",
       "lib_models_meta_progression_keyhighcontrast",
       "lib_models_meta_progression_keymusicvolume",
@@ -409,7 +422,9 @@
       "lib_models_meta_progression_legendarypityguaranteespins",
       "lib_models_meta_progression_load",
       "lib_models_meta_progression_magnetmultiplierbonus",
+      "lib_models_meta_progression_maxextraskillgroups",
       "lib_models_meta_progression_maxlevel",
+      "lib_models_meta_progression_maxtotalskillgroups",
       "lib_models_meta_progression_mergecloudsnapshot",
       "lib_models_meta_progression_movespeedmultiplierbonus",
       "lib_models_meta_progression_musicvolume",
@@ -419,11 +434,13 @@
       "lib_models_meta_progression_payforslotspin",
       "lib_models_meta_progression_persistcore",
       "lib_models_meta_progression_prefs",
+      "lib_models_meta_progression_purchaseextraskillgroup",
       "lib_models_meta_progression_recordrunresult",
       "lib_models_meta_progression_resetprogress",
       "lib_models_meta_progression_screenshakeenabled",
       "lib_models_meta_progression_selectcharacter",
       "lib_models_meta_progression_selectedcharacterid",
+      "lib_models_meta_progression_setboundaccountuserid",
       "lib_models_meta_progression_setcasinotokens",
       "lib_models_meta_progression_settings",
       "lib_models_meta_progression_sfxvolume",
@@ -445,6 +462,7 @@
       "lib_models_meta_progression_unlockedcharacterids",
       "lib_models_meta_progression_unlockedcrossweaponsbychar",
       "lib_models_meta_progression_unlockedcrossweaponsfor",
+      "lib_models_meta_progression_unlockedskillgroupcount",
       "lib_models_meta_progression_updatesettings",
       "lib_models_meta_progression_upgradecantinastat",
       "lib_models_meta_progression_virtualjoystickenabled",
@@ -697,8 +715,11 @@
       "lib_game_high_noon_game_followedtarget",
       "lib_game_high_noon_game_followplayer",
       "lib_game_high_noon_game_gameover",
+      "lib_game_high_noon_game_handleauthenticateduseractive",
+      "lib_game_high_noon_game_handlebeforelogout",
       "lib_game_high_noon_game_handleenemykilled",
       "lib_game_high_noon_game_handleliveachievementunlocked",
+      "lib_game_high_noon_game_handleloggedout",
       "lib_game_high_noon_game_handleplayerdeath",
       "lib_game_high_noon_game_highnoonoverlays",
       "lib_game_high_noon_game_horizonstrip",
@@ -708,12 +729,14 @@
       "lib_game_high_noon_game_introsplash",
       "lib_game_high_noon_game_introsplashvisible",
       "lib_game_high_noon_game_isbootready",
+      "lib_game_high_noon_game_iswidgettest",
       "lib_game_high_noon_game_juicemanager",
       "lib_game_high_noon_game_leaderboard",
       "lib_game_high_noon_game_levelup",
       "lib_game_high_noon_game_mainmenu",
       "lib_game_high_noon_game_mesabackdrop",
       "lib_game_high_noon_game_metaprogression",
+      "lib_game_high_noon_game_notifymenuprogressionchanged",
       "lib_game_high_noon_game_onenemykilled",
       "lib_game_high_noon_game_ongameresize",
       "lib_game_high_noon_game_onkeyevent",
@@ -784,6 +807,7 @@
       "world_infinite_desert_map_dart"
     ],
     "7": [
+      "double_get",
       "int_get",
       "iterable",
       "lib_game_pools_object_pool",
@@ -901,15 +925,11 @@
       "lib_main_dragdevices",
       "lib_main_focuswatcher",
       "lib_main_game",
-      "lib_main_highnoonchaosapp",
-      "lib_main_highnoonchaosappstate",
       "lib_main_initstate",
       "lib_main_main",
       "lib_main_metaprogression",
       "lib_main_sessionstate",
       "lib_main_showintroonboot",
-      "lib_main_westernscrollbehavior",
-      "materialscrollbehavior",
       "services_web_visibility_stub_dart",
       "services_web_visibility_web_dart",
       "static_const_color",
@@ -927,8 +947,7 @@
       "ui_overlays_settings_overlay_dart",
       "ui_overlays_slot_machine_overlay_dart",
       "ui_theme_western_cartoon_theme_dart",
-      "ui_widgets_achievement_toast_banner_dart",
-      "widgetsbindingobserver"
+      "ui_widgets_achievement_toast_banner_dart"
     ],
     "10": [
       "class_pickupcomponent_extends",
@@ -1467,7 +1486,6 @@
     ],
     "19": [
       "components_pickup_component_dart",
-      "high_noon_game_dart",
       "lib_game_managers_progression_manager",
       "lib_game_managers_progression_manager_advancequeuedlevelupifany",
       "lib_game_managers_progression_manager_applyselectedchoice",
@@ -1503,7 +1521,8 @@
       "lib_game_managers_progression_manager_spawnxpstar",
       "lib_game_managers_progression_manager_update",
       "lib_game_managers_progression_manager_weight",
-      "lib_game_managers_progression_manager_weightedchoicecandidate"
+      "lib_game_managers_progression_manager_weightedchoicecandidate",
+      "vector2"
     ],
     "20": [
       "class_enemycomponent_extends",
@@ -1960,6 +1979,7 @@
       "lib_game_managers_weapon_manager_targetscratch",
       "lib_game_managers_weapon_manager_toggleactivegroup",
       "lib_game_managers_weapon_manager_tryfireweapon",
+      "lib_game_managers_weapon_manager_unlockedgroupcount",
       "lib_game_managers_weapon_manager_update",
       "lib_game_managers_weapon_manager_weaponlevels"
     ],
@@ -1992,7 +2012,6 @@
       "package_flutter_painting_dart",
       "pools_object_pool_dart",
       "static_const_double",
-      "static_final_map",
       "textpainter"
     ],
     "27": [
@@ -2093,6 +2112,7 @@
     "28": [
       "components_enemy_component_dart",
       "components_floating_text_component_dart",
+      "high_noon_game_dart",
       "lib_game_managers_wave_director",
       "lib_game_managers_wave_director_bossesspawned",
       "lib_game_managers_wave_director_bossintervalseconds",
@@ -2126,11 +2146,10 @@
       "lib_game_managers_wave_director_unlockedarchetypesforminute",
       "lib_game_managers_wave_director_update",
       "models_enemy_model_dart",
-      "random",
-      "vector2"
+      "random"
     ],
     "29": [
-      "package_flutter_widgets_dart",
+      "package_flame_game_dart",
       "package_high_noon_chaos_game_components_enemy_component_dart",
       "package_high_noon_chaos_game_components_hazard_component_dart",
       "package_high_noon_chaos_game_components_player_component_dart",
@@ -2154,6 +2173,7 @@
       "test_phase3_gameplay_loop_test_weaponraw"
     ],
     "30": [
+      "package_flutter_widgets_dart",
       "package_high_noon_chaos_game_components_pickup_component_dart",
       "required_int_frames_duration",
       "return",
@@ -2177,17 +2197,23 @@
       "test_phase4_progression_and_evolutions_test_weaponraw"
     ],
     "31": [
+      "external_double_get",
       "external_jsaudionode_get",
       "external_jsaudioparam_get",
       "external_jsnavigator_get",
       "lib_audio_audio_backend_web",
+      "lib_audio_audio_backend_web_activesfxnodes",
+      "lib_audio_audio_backend_web_applysmoothmusicgain",
+      "lib_audio_audio_backend_web_attack",
       "lib_audio_audio_backend_web_audiocontextctor",
       "lib_audio_audio_backend_web_buffer",
       "lib_audio_audio_backend_web_connect",
       "lib_audio_audio_backend_web_createaudioplatformbackend",
       "lib_audio_audio_backend_web_createbuffersource",
+      "lib_audio_audio_backend_web_createdynamicscompressor",
       "lib_audio_audio_backend_web_creategain",
       "lib_audio_audio_backend_web_ctx",
+      "lib_audio_audio_backend_web_currenttime",
       "lib_audio_audio_backend_web_decodeaudiodata",
       "lib_audio_audio_backend_web_decodedmusic",
       "lib_audio_audio_backend_web_decodedsfx",
@@ -2196,31 +2222,44 @@
       "lib_audio_audio_backend_web_desiredtrack",
       "lib_audio_audio_backend_web_destination",
       "lib_audio_audio_backend_web_disconnect",
+      "lib_audio_audio_backend_web_duration",
       "lib_audio_audio_backend_web_ensurecontext",
       "lib_audio_audio_backend_web_gain",
+      "lib_audio_audio_backend_web_gainscalefortrack",
       "lib_audio_audio_backend_web_jsaudiobuffer",
       "lib_audio_audio_backend_web_jsaudiobuffersourcenode",
       "lib_audio_audio_backend_web_jsaudiocontext",
       "lib_audio_audio_backend_web_jsaudionode",
       "lib_audio_audio_backend_web_jsaudioparam",
+      "lib_audio_audio_backend_web_jsdynamicscompressornode",
       "lib_audio_audio_backend_web_jsgainnode",
       "lib_audio_audio_backend_web_jsnavigator",
+      "lib_audio_audio_backend_web_knee",
+      "lib_audio_audio_backend_web_loadanddecodemusictrack",
       "lib_audio_audio_backend_web_loop",
+      "lib_audio_audio_backend_web_mastercompressor",
+      "lib_audio_audio_backend_web_maxconcurrentsfxnodes",
       "lib_audio_audio_backend_web_musicgain",
       "lib_audio_audio_backend_web_musicsource",
       "lib_audio_audio_backend_web_musicvolume",
       "lib_audio_audio_backend_web_navigator",
+      "lib_audio_audio_backend_web_onended",
+      "lib_audio_audio_backend_web_outputsink",
       "lib_audio_audio_backend_web_playbuffer",
       "lib_audio_audio_backend_web_playingtrack",
       "lib_audio_audio_backend_web_playsfx",
+      "lib_audio_audio_backend_web_ratio",
+      "lib_audio_audio_backend_web_release",
       "lib_audio_audio_backend_web_resume",
       "lib_audio_audio_backend_web_setmusic",
+      "lib_audio_audio_backend_web_settargetattime",
       "lib_audio_audio_backend_web_start",
       "lib_audio_audio_backend_web_startmusicloop",
       "lib_audio_audio_backend_web_state",
       "lib_audio_audio_backend_web_stop",
       "lib_audio_audio_backend_web_stopmusic",
       "lib_audio_audio_backend_web_stopmusicsourceonly",
+      "lib_audio_audio_backend_web_threshold",
       "lib_audio_audio_backend_web_updatemusicvolume",
       "lib_audio_audio_backend_web_value",
       "lib_audio_audio_backend_web_vibrate",
@@ -2235,6 +2274,7 @@
       "lib_ui_overlays_cantina_overlay_buildcowboyselectorstrip",
       "lib_ui_overlays_cantina_overlay_buildcowboytabchip",
       "lib_ui_overlays_cantina_overlay_buildcrossweaponcard",
+      "lib_ui_overlays_cantina_overlay_buildextraskillgroupscard",
       "lib_ui_overlays_cantina_overlay_buildmulticolumncrossweaponsshelf",
       "lib_ui_overlays_cantina_overlay_buildmulticolumnstatshelf",
       "lib_ui_overlays_cantina_overlay_buildsaloonheader",
@@ -2242,8 +2282,6 @@
       "lib_ui_overlays_cantina_overlay_buildsinglecolumncrossweaponsshelf",
       "lib_ui_overlays_cantina_overlay_buildsinglecolumnstatshelf",
       "lib_ui_overlays_cantina_overlay_buildupgradecard",
-      "lib_ui_overlays_cantina_overlay_cantinaoverlay",
-      "lib_ui_overlays_cantina_overlay_cantinaoverlaystate",
       "lib_ui_overlays_cantina_overlay_compact",
       "lib_ui_overlays_cantina_overlay_cowboystripcontroller",
       "lib_ui_overlays_cantina_overlay_createstate",
@@ -2262,19 +2300,14 @@
       "scrollcontroller"
     ],
     "33": [
+      "map",
       "package_flame_components_dart",
+      "package_flutter_test_flutter_test_dart",
       "package_high_noon_chaos_audio_western_audio_service_dart",
-      "package_high_noon_chaos_game_high_noon_game_dart",
-      "package_high_noon_chaos_game_pools_object_pool_dart",
       "package_high_noon_chaos_main_dart",
-      "package_high_noon_chaos_models_character_model_dart",
-      "package_high_noon_chaos_models_enemy_model_dart",
-      "package_high_noon_chaos_models_game_session_state_dart",
-      "package_high_noon_chaos_models_meta_progression_dart",
       "package_high_noon_chaos_models_weapon_model_dart",
       "package_high_noon_chaos_services_supabase_http_stub_dart",
       "package_high_noon_chaos_services_supabase_ranking_service_dart",
-      "package_shared_preferences_shared_preferences_dart",
       "test_phase7_supabase_auth_and_ranking_test",
       "test_phase7_supabase_auth_and_ranking_test_main",
       "test_phase7_supabase_auth_and_ranking_test_onload",
@@ -2283,13 +2316,7 @@
       "test_phase7_supabase_auth_and_ranking_test_sameoriginapibase",
       "test_phase7_supabase_auth_and_ranking_test_savedprogresspayloads",
       "test_phase7_supabase_auth_and_ranking_test_send",
-      "test_phase7_supabase_auth_and_ranking_test_submittedruns",
-      "test_widget_test",
-      "test_widget_test_acquirecalls",
-      "test_widget_test_main",
-      "test_widget_test_onacquire",
-      "test_widget_test_onrelease",
-      "test_widget_test_releasecalls"
+      "test_phase7_supabase_auth_and_ranking_test_submittedruns"
     ],
     "34": [
       "character_model_dart",
@@ -2359,8 +2386,6 @@
       "lib_ui_overlays_main_menu_overlay_dustmotes",
       "lib_ui_overlays_main_menu_overlay_game",
       "lib_ui_overlays_main_menu_overlay_initstate",
-      "lib_ui_overlays_main_menu_overlay_mainmenuoverlay",
-      "lib_ui_overlays_main_menu_overlay_mainmenuoverlaystate",
       "lib_ui_overlays_main_menu_overlay_motes",
       "lib_ui_overlays_main_menu_overlay_paint",
       "lib_ui_overlays_main_menu_overlay_phase",
@@ -2374,7 +2399,6 @@
       "models_meta_progression_dart"
     ],
     "36": [
-      "assets_asset_paths_dart",
       "lib_ui_overlays_auth_overlay_accountministat",
       "lib_ui_overlays_auth_overlay_feedbackbox",
       "lib_ui_overlays_auth_overlay_modetabbutton",
@@ -2402,7 +2426,6 @@
       "lib_ui_overlays_hud_overlay_survivalclockplaque",
       "lib_ui_overlays_level_up_overlay_groupoptiontile",
       "lib_ui_overlays_pause_overlay_pauseloadoutbadge",
-      "lib_ui_overlays_pause_overlay_pauseoverlay",
       "lib_ui_overlays_pause_overlay_recipeminiicon",
       "lib_ui_overlays_slot_machine_overlay_slotreelsymbolsprite",
       "lib_ui_theme_western_cartoon_theme_westernassetimage",
@@ -2410,6 +2433,7 @@
       "lib_ui_theme_western_cartoon_theme_westernhpbar",
       "lib_ui_theme_western_cartoon_theme_westernstatpill",
       "lib_ui_theme_western_cartoon_theme_westernxprailbar",
+      "models_game_session_state_dart",
       "models_weapon_model_dart",
       "statelesswidget"
     ],
@@ -2426,9 +2450,13 @@
       "lib_ui_overlays_pause_overlay_buildevolutionguidesection",
       "lib_ui_overlays_pause_overlay_buildpauseheader",
       "lib_ui_overlays_pause_overlay_buildreciperow",
+      "lib_ui_overlays_pause_overlay_buildretreatconfirmationmodal",
       "lib_ui_overlays_pause_overlay_canonicalrecipes",
       "lib_ui_overlays_pause_overlay_compact",
+      "lib_ui_overlays_pause_overlay_confirmingretreat",
+      "lib_ui_overlays_pause_overlay_createstate",
       "lib_ui_overlays_pause_overlay_emptylabel",
+      "lib_ui_overlays_pause_overlay_estimatedhalftokens",
       "lib_ui_overlays_pause_overlay_evolutionguideitem",
       "lib_ui_overlays_pause_overlay_evolvedicon",
       "lib_ui_overlays_pause_overlay_evolvedid",
@@ -2439,6 +2467,7 @@
       "lib_ui_overlays_pause_overlay_passiveicon",
       "lib_ui_overlays_pause_overlay_passiveid",
       "lib_ui_overlays_pause_overlay_passivename",
+      "lib_ui_overlays_pause_overlay_promptretreatconfirmation",
       "lib_ui_overlays_pause_overlay_size",
       "lib_ui_overlays_pause_overlay_slot",
       "static_const_list"
@@ -2461,8 +2490,6 @@
       "lib_ui_overlays_character_select_overlay_buildwantedpostercard",
       "lib_ui_overlays_character_select_overlay_buildweaponbox",
       "lib_ui_overlays_character_select_overlay_carouselcontroller",
-      "lib_ui_overlays_character_select_overlay_characterselectoverlay",
-      "lib_ui_overlays_character_select_overlay_characterselectoverlaystate",
       "lib_ui_overlays_character_select_overlay_compact",
       "lib_ui_overlays_character_select_overlay_createstate",
       "lib_ui_overlays_character_select_overlay_dispose",
@@ -2483,6 +2510,7 @@
       "slot_machine_overlay_dart"
     ],
     "39": [
+      "dart_io",
       "dart_ui",
       "lib_models_character_model_charactercatalog",
       "lib_models_weapon_model_weaponcatalog",
@@ -2509,8 +2537,6 @@
     "40": [
       "color",
       "lib_models_weapon_model_upgradechoice",
-      "lib_ui_overlays_achievements_overlay_achievementsoverlay",
-      "lib_ui_overlays_achievements_overlay_achievementsoverlaystate",
       "lib_ui_overlays_level_up_overlay",
       "lib_ui_overlays_level_up_overlay_build",
       "lib_ui_overlays_level_up_overlay_buildgrouppickermodal",
@@ -2529,8 +2555,6 @@
       "lib_ui_overlays_level_up_overlay_initstate",
       "lib_ui_overlays_level_up_overlay_isactiveincombat",
       "lib_ui_overlays_level_up_overlay_lastobservedchoices",
-      "lib_ui_overlays_level_up_overlay_levelupoverlay",
-      "lib_ui_overlays_level_up_overlay_levelupoverlaystate",
       "lib_ui_overlays_level_up_overlay_oncardchosen",
       "lib_ui_overlays_level_up_overlay_onselect",
       "lib_ui_overlays_level_up_overlay_ontap",
@@ -2540,14 +2564,9 @@
       "lib_ui_overlays_level_up_overlay_pokerupgradecard",
       "lib_ui_overlays_level_up_overlay_pokerupgradecardstate",
       "lib_ui_overlays_level_up_overlay_pressed",
-      "lib_ui_overlays_level_up_overlay_slots",
-      "lib_ui_theme_western_cartoon_theme_westernplankbutton",
-      "lib_ui_theme_western_cartoon_theme_westernplankbuttonstate",
-      "state",
-      "statefulwidget"
+      "lib_ui_overlays_level_up_overlay_slots"
     ],
     "41": [
-      "icondata",
       "lib_ui_overlays_settings_overlay",
       "lib_ui_overlays_settings_overlay_action",
       "lib_ui_overlays_settings_overlay_build",
@@ -2567,29 +2586,46 @@
       "lib_ui_overlays_settings_overlay_value",
       "lib_ui_overlays_settings_overlay_westerntogglerow",
       "lib_ui_overlays_settings_overlay_westernvolumerow",
-      "models_game_session_state_dart",
       "valuechanged"
     ],
     "42": [
-      "lib_models_game_session_state_equippedslotinfo",
-      "lib_ui_overlays_game_over_overlay",
-      "lib_ui_overlays_game_over_overlay_asseticon",
-      "lib_ui_overlays_game_over_overlay_build",
-      "lib_ui_overlays_game_over_overlay_compact",
-      "lib_ui_overlays_game_over_overlay_finalarsenalicon",
-      "lib_ui_overlays_game_over_overlay_game",
-      "lib_ui_overlays_game_over_overlay_gameoveroverlay",
-      "lib_ui_overlays_game_over_overlay_highlightgold",
-      "lib_ui_overlays_game_over_overlay_icon",
-      "lib_ui_overlays_game_over_overlay_label",
-      "lib_ui_overlays_game_over_overlay_rankingsyncbanner",
-      "lib_ui_overlays_game_over_overlay_slot",
-      "lib_ui_overlays_game_over_overlay_subvalue",
-      "lib_ui_overlays_game_over_overlay_summarystattile",
-      "lib_ui_overlays_game_over_overlay_value",
-      "lib_ui_overlays_game_over_overlay_width",
-      "services_supabase_ranking_service_dart",
-      "string"
+      "tools_art_actors_and_portraits",
+      "tools_art_actors_and_portraits_actor_pose",
+      "tools_art_actors_and_portraits_draw_cowboy_boots_and_legs",
+      "tools_art_actors_and_portraits_draw_mini_revolver",
+      "tools_art_actors_and_portraits_generate_all_portraits",
+      "tools_art_actors_and_portraits_generate_arturo_morgan_sheet",
+      "tools_art_actors_and_portraits_generate_bandit_sheet",
+      "tools_art_actors_and_portraits_generate_boss_scorpion_king_sheet",
+      "tools_art_actors_and_portraits_generate_boss_sheriff_skull_sheet",
+      "tools_art_actors_and_portraits_generate_comisario_leno_sheet",
+      "tools_art_actors_and_portraits_generate_mutant_cactus_sheet",
+      "tools_art_actors_and_portraits_generate_scorpion_sheet",
+      "tools_art_actors_and_portraits_generate_skeleton_cowboy_sheet",
+      "tools_art_actors_and_portraits_generate_tipo_sin_apodo_sheet",
+      "tools_art_actors_and_portraits_generate_vulture_sheet",
+      "tools_art_actors_and_portraits_portrait_backdrop",
+      "tools_art_actors_and_portraits_py_path",
+      "tools_art_actors_and_portraits_py_rgba",
+      "tools_art_actors_and_portraits_rationale_171",
+      "tools_art_actors_and_portraits_rationale_2",
+      "tools_art_actors_and_portraits_rationale_243",
+      "tools_art_actors_and_portraits_rationale_317",
+      "tools_art_actors_and_portraits_rationale_367",
+      "tools_art_actors_and_portraits_rationale_426",
+      "tools_art_actors_and_portraits_rationale_480",
+      "tools_art_actors_and_portraits_rationale_535",
+      "tools_art_actors_and_portraits_rationale_593",
+      "tools_art_actors_and_portraits_rationale_669",
+      "tools_art_actors_and_portraits_rationale_744",
+      "tools_art_actors_and_portraits_rationale_754",
+      "tools_art_actors_and_portraits_rationale_99",
+      "tools_art_core_cartooncanvas_composite",
+      "tools_art_core_cartooncanvas_finalize",
+      "tools_art_core_cartooncanvas_ground_shadow",
+      "tools_art_core_py_path",
+      "tools_art_core_rationale_265",
+      "tools_art_core_save_png"
     ],
     "43": [
       "celebrationburst",
@@ -2666,8 +2702,6 @@
       "lib_ui_overlays_intro_splash_overlay_handlekeyevent",
       "lib_ui_overlays_intro_splash_overlay_handleuserskipattempt",
       "lib_ui_overlays_intro_splash_overlay_initstate",
-      "lib_ui_overlays_intro_splash_overlay_introsplashoverlay",
-      "lib_ui_overlays_intro_splash_overlay_introsplashoverlaystate",
       "lib_ui_overlays_intro_splash_overlay_isengineready",
       "lib_ui_overlays_intro_splash_overlay_istestbinding",
       "lib_ui_overlays_intro_splash_overlay_mindisplayduration",
@@ -2678,8 +2712,7 @@
       "lib_ui_overlays_intro_splash_overlay_uiprecachedone",
       "lib_ui_overlays_intro_splash_overlay_uiprecacheprogress",
       "lib_ui_overlays_intro_splash_overlay_uistagelabel",
-      "package_flutter_foundation_dart",
-      "singletickerproviderstatemixin"
+      "package_flutter_foundation_dart"
     ],
     "47": [
       "argparse",
@@ -2852,43 +2885,25 @@
       "lib_game_abilities_hero_passive_behaviors_waterflowstroke"
     ],
     "50": [
-      "tools_art_actors_and_portraits",
-      "tools_art_actors_and_portraits_actor_pose",
-      "tools_art_actors_and_portraits_draw_cowboy_boots_and_legs",
-      "tools_art_actors_and_portraits_draw_mini_revolver",
-      "tools_art_actors_and_portraits_generate_all_portraits",
-      "tools_art_actors_and_portraits_generate_arturo_morgan_sheet",
-      "tools_art_actors_and_portraits_generate_bandit_sheet",
-      "tools_art_actors_and_portraits_generate_boss_scorpion_king_sheet",
-      "tools_art_actors_and_portraits_generate_boss_sheriff_skull_sheet",
-      "tools_art_actors_and_portraits_generate_comisario_leno_sheet",
-      "tools_art_actors_and_portraits_generate_mutant_cactus_sheet",
-      "tools_art_actors_and_portraits_generate_scorpion_sheet",
-      "tools_art_actors_and_portraits_generate_skeleton_cowboy_sheet",
-      "tools_art_actors_and_portraits_generate_tipo_sin_apodo_sheet",
-      "tools_art_actors_and_portraits_generate_vulture_sheet",
-      "tools_art_actors_and_portraits_portrait_backdrop",
-      "tools_art_actors_and_portraits_py_path",
-      "tools_art_actors_and_portraits_py_rgba",
-      "tools_art_actors_and_portraits_rationale_171",
-      "tools_art_actors_and_portraits_rationale_2",
-      "tools_art_actors_and_portraits_rationale_243",
-      "tools_art_actors_and_portraits_rationale_317",
-      "tools_art_actors_and_portraits_rationale_367",
-      "tools_art_actors_and_portraits_rationale_426",
-      "tools_art_actors_and_portraits_rationale_480",
-      "tools_art_actors_and_portraits_rationale_535",
-      "tools_art_actors_and_portraits_rationale_593",
-      "tools_art_actors_and_portraits_rationale_669",
-      "tools_art_actors_and_portraits_rationale_744",
-      "tools_art_actors_and_portraits_rationale_754",
-      "tools_art_actors_and_portraits_rationale_99",
-      "tools_art_core_cartooncanvas_composite",
-      "tools_art_core_cartooncanvas_finalize",
-      "tools_art_core_cartooncanvas_ground_shadow",
-      "tools_art_core_py_path",
-      "tools_art_core_rationale_265",
-      "tools_art_core_save_png"
+      "lib_ui_overlays_auth_overlay_authoverlay",
+      "lib_ui_overlays_auth_overlay_authoverlaystate",
+      "lib_ui_overlays_cantina_overlay_cantinaoverlay",
+      "lib_ui_overlays_cantina_overlay_cantinaoverlaystate",
+      "lib_ui_overlays_character_select_overlay_characterselectoverlay",
+      "lib_ui_overlays_character_select_overlay_characterselectoverlaystate",
+      "lib_ui_overlays_intro_splash_overlay_introsplashoverlay",
+      "lib_ui_overlays_intro_splash_overlay_introsplashoverlaystate",
+      "lib_ui_overlays_level_up_overlay_levelupoverlay",
+      "lib_ui_overlays_level_up_overlay_levelupoverlaystate",
+      "lib_ui_overlays_main_menu_overlay_mainmenuoverlay",
+      "lib_ui_overlays_main_menu_overlay_mainmenuoverlaystate",
+      "lib_ui_overlays_pause_overlay_pauseoverlay",
+      "lib_ui_overlays_pause_overlay_pauseoverlaystate",
+      "lib_ui_widgets_achievement_toast_banner_achievementtoastbanner",
+      "lib_ui_widgets_achievement_toast_banner_achievementtoastbannerstate",
+      "singletickerproviderstatemixin",
+      "state",
+      "statefulwidget"
     ],
     "51": [
       "lib_models_character_model_charactermodel",
@@ -3015,12 +3030,6 @@
       "external_jsdocumenttarget_get",
       "external_jswindowtarget_get",
       "jsfunction",
-      "lib_services_web_visibility_stub",
-      "lib_services_web_visibility_stub_dispose",
-      "lib_services_web_visibility_stub_noopfocuswatcher",
-      "lib_services_web_visibility_stub_platformfocuswatcher",
-      "lib_services_web_visibility_stub_registerplatformfocuswatcher",
-      "lib_services_web_visibility_stub_voidfocuslostcallback",
       "lib_services_web_visibility_web",
       "lib_services_web_visibility_web_addeventlistener",
       "lib_services_web_visibility_web_blurhandler",
@@ -3034,7 +3043,6 @@
       "lib_services_web_visibility_web_registerplatformfocuswatcher",
       "lib_services_web_visibility_web_removeeventlistener",
       "lib_services_web_visibility_web_visibilityhandler",
-      "lib_services_web_visibility_web_webfocuswatcher",
       "web_visibility_stub_dart"
     ],
     "55": [
@@ -3065,7 +3073,7 @@
       "lib_game_abilities_hero_passive_behaviors_yangopassivebehavior"
     ],
     "56": [
-      "package_flame_game_dart",
+      "dart_math",
       "package_high_noon_chaos_audio_audio_synthesizer_dart",
       "package_high_noon_chaos_game_abilities_expansion_constructs_dart",
       "package_high_noon_chaos_game_components_projectile_component_dart",
@@ -3139,41 +3147,49 @@
       "tools_install_character_portraits_render_comisario_leno_organic"
     ],
     "61": [
-      "catalog_weapons_evolutions",
-      "passive_bolsa_pepitas",
-      "passive_botas_espuelas",
-      "passive_cerillos",
-      "passive_fertilizante",
-      "passive_iman",
-      "passive_placa_hierro",
-      "passive_reloj_bolsillo",
-      "passive_whisky_anejo",
-      "weapon_botella_tequila",
-      "weapon_c4_siglo_xix",
-      "weapon_cactus_gatling",
-      "weapon_cactus_maceta",
-      "weapon_coctel_molotov",
-      "weapon_dinamita",
-      "weapon_herradura_magnetica",
-      "weapon_herradura_suerte"
+      "icondata",
+      "lib_models_game_session_state_equippedslotinfo",
+      "lib_ui_overlays_game_over_overlay",
+      "lib_ui_overlays_game_over_overlay_asseticon",
+      "lib_ui_overlays_game_over_overlay_build",
+      "lib_ui_overlays_game_over_overlay_compact",
+      "lib_ui_overlays_game_over_overlay_finalarsenalicon",
+      "lib_ui_overlays_game_over_overlay_game",
+      "lib_ui_overlays_game_over_overlay_gameoveroverlay",
+      "lib_ui_overlays_game_over_overlay_highlightgold",
+      "lib_ui_overlays_game_over_overlay_icon",
+      "lib_ui_overlays_game_over_overlay_label",
+      "lib_ui_overlays_game_over_overlay_rankingsyncbanner",
+      "lib_ui_overlays_game_over_overlay_slot",
+      "lib_ui_overlays_game_over_overlay_subvalue",
+      "lib_ui_overlays_game_over_overlay_summarystattile",
+      "lib_ui_overlays_game_over_overlay_value",
+      "lib_ui_overlays_game_over_overlay_width",
+      "services_supabase_ranking_service_dart",
+      "string"
     ],
     "62": [
       "audio_backend_io_dart",
       "audio_backend_web_dart",
-      "double_get",
       "lib_audio_western_audio_service",
       "lib_audio_western_audio_service_activemusictrack",
       "lib_audio_western_audio_service_activetrack",
       "lib_audio_western_audio_service_backend",
       "lib_audio_western_audio_service_bindmetaprogression",
       "lib_audio_western_audio_service_boundmeta",
+      "lib_audio_western_audio_service_concentrationducked",
+      "lib_audio_western_audio_service_concentrationduckfactor",
       "lib_audio_western_audio_service_debughapticcount",
       "lib_audio_western_audio_service_debugplayedcounts",
+      "lib_audio_western_audio_service_densitywindowms",
+      "lib_audio_western_audio_service_effectivemusicvolume",
       "lib_audio_western_audio_service_handlemetachanged",
       "lib_audio_western_audio_service_instance",
+      "lib_audio_western_audio_service_isconcentrationducked",
       "lib_audio_western_audio_service_iswidgettest",
       "lib_audio_western_audio_service_lastcuems",
-      "lib_audio_western_audio_service_lastmusicvolume",
+      "lib_audio_western_audio_service_lasteffectivemusicvolume",
+      "lib_audio_western_audio_service_maxcombatcuesperwindow",
       "lib_audio_western_audio_service_musicvolume",
       "lib_audio_western_audio_service_playachievementunlocked",
       "lib_audio_western_audio_service_playbossspawnalert",
@@ -3194,8 +3210,13 @@
       "lib_audio_western_audio_service_playtokencollected",
       "lib_audio_western_audio_service_playweaponvolley",
       "lib_audio_western_audio_service_playxpcollected",
+      "lib_audio_western_audio_service_priorityof",
+      "lib_audio_western_audio_service_pusheffectivemusicvolumeifchanged",
+      "lib_audio_western_audio_service_recentcombatsfxtimestamps",
       "lib_audio_western_audio_service_resetdebugcounters",
+      "lib_audio_western_audio_service_setconcentrationducking",
       "lib_audio_western_audio_service_setmusictrack",
+      "lib_audio_western_audio_service_sfxpriority",
       "lib_audio_western_audio_service_sfxvolume",
       "lib_audio_western_audio_service_triggerbuttonhaptic",
       "lib_audio_western_audio_service_westernaudioservice",
@@ -3205,28 +3226,32 @@
     "63": [
       "audio_backend_stub_dart",
       "directory",
+      "future",
       "lib_audio_audio_backend_io",
       "lib_audio_audio_backend_io_createaudioplatformbackend",
-      "lib_audio_audio_backend_io_currentmusictrack",
-      "lib_audio_audio_backend_io_ensuremusicwavfile",
+      "lib_audio_audio_backend_io_desiredmusictrack",
+      "lib_audio_audio_backend_io_desiredmusicvolume",
+      "lib_audio_audio_backend_io_ensuremenum4afile",
       "lib_audio_audio_backend_io_ensuresfxwavfile",
+      "lib_audio_audio_backend_io_ensuresynthmusicwavfile",
       "lib_audio_audio_backend_io_ensuretempaudiodir",
+      "lib_audio_audio_backend_io_extractingmenum4a",
       "lib_audio_audio_backend_io_nativeaudiochannel",
       "lib_audio_audio_backend_io_playsfx",
+      "lib_audio_audio_backend_io_scaledmusicgain",
       "lib_audio_audio_backend_io_setmusic",
+      "lib_audio_audio_backend_io_startorupdatesaloonm4a",
       "lib_audio_audio_backend_io_stopmusic",
       "lib_audio_audio_backend_io_tempaudiodir",
       "lib_audio_audio_backend_io_tempdirinitialized",
       "lib_audio_audio_backend_io_updatemusicvolume",
       "lib_audio_audio_backend_io_vibrate",
-      "lib_audio_audio_backend_io_writtenwavpaths",
+      "lib_audio_audio_backend_io_writtenaudiopaths",
       "lib_audio_audio_synthesizer_westernmusictrack",
-      "map",
       "package_flutter_services_dart",
       "static_const_methodchannel"
     ],
     "64": [
-      "dart_math",
       "lib_audio_audio_synthesizer",
       "lib_audio_audio_synthesizer_amp",
       "lib_audio_audio_synthesizer_burstwithpitchdrop",
@@ -3249,25 +3274,13 @@
       "lib_audio_audio_synthesizer_wavforsfx",
       "lib_audio_audio_synthesizer_westernaudiosynthesizer",
       "lib_audio_audio_synthesizer_westernsfxcue",
-      "static_const_int"
+      "static_const_int",
+      "static_final_map"
     ],
     "65": [
       "animationcontroller",
-      "audio_western_audio_service_dart",
-      "game_high_noon_game_dart",
       "lib_models_achievement_service_achievementdefinition",
-      "lib_ui_overlays_achievements_overlay",
-      "lib_ui_overlays_achievements_overlay_achievementfilter",
-      "lib_ui_overlays_achievements_overlay_build",
-      "lib_ui_overlays_achievements_overlay_buildachievementcard",
-      "lib_ui_overlays_achievements_overlay_buildfilterrow",
-      "lib_ui_overlays_achievements_overlay_buildheader",
-      "lib_ui_overlays_achievements_overlay_createstate",
-      "lib_ui_overlays_achievements_overlay_filter",
-      "lib_ui_overlays_achievements_overlay_game",
       "lib_ui_widgets_achievement_toast_banner",
-      "lib_ui_widgets_achievement_toast_banner_achievementtoastbanner",
-      "lib_ui_widgets_achievement_toast_banner_achievementtoastbannerstate",
       "lib_ui_widgets_achievement_toast_banner_build",
       "lib_ui_widgets_achievement_toast_banner_controller",
       "lib_ui_widgets_achievement_toast_banner_createstate",
@@ -3298,8 +3311,6 @@
     "67": [
       "dart_typed_data",
       "list",
-      "package_flutter_test_flutter_test_dart",
-      "package_high_noon_chaos_assets_asset_paths_dart",
       "set",
       "test_assets_integrity_test",
       "test_assets_integrity_test_curatedclassicportraits",
@@ -3318,21 +3329,23 @@
       "test_phase7_supabase_auth_and_ranking_test_phase7harnessgame"
     ],
     "69": [
-      "catalog_characters",
-      "character_arturo_morgan",
-      "character_chupacabras",
-      "character_comisario_leno",
-      "character_don_planes",
-      "character_jinete_calavera",
-      "character_lucas_suertudo",
-      "character_tipo_sin_apodo",
-      "weapon_bolsas_dinero_explosivas",
-      "weapon_cadena_de_fuego",
-      "weapon_disparo_relampago",
-      "weapon_garras_mordidas",
-      "weapon_lazo_giratorio",
-      "weapon_revolver_accion_simple",
-      "weapon_rifle_francotirador"
+      "catalog_weapons_evolutions",
+      "passive_bolsa_pepitas",
+      "passive_botas_espuelas",
+      "passive_cerillos",
+      "passive_fertilizante",
+      "passive_iman",
+      "passive_placa_hierro",
+      "passive_reloj_bolsillo",
+      "passive_whisky_anejo",
+      "weapon_botella_tequila",
+      "weapon_c4_siglo_xix",
+      "weapon_cactus_gatling",
+      "weapon_cactus_maceta",
+      "weapon_coctel_molotov",
+      "weapon_dinamita",
+      "weapon_herradura_magnetica",
+      "weapon_herradura_suerte"
     ],
     "70": [
       "cowboyaccountuser_get",
@@ -3489,8 +3502,6 @@
     ],
     "73": [
       "lib_ui_overlays_auth_overlay",
-      "lib_ui_overlays_auth_overlay_authoverlay",
-      "lib_ui_overlays_auth_overlay_authoverlaystate",
       "lib_ui_overlays_auth_overlay_authtab",
       "lib_ui_overlays_auth_overlay_build",
       "lib_ui_overlays_auth_overlay_buildauthform",
@@ -3592,7 +3603,6 @@
     ],
     "77": [
       "dart_convert",
-      "dart_io",
       "lib_services_supabase_http_io",
       "lib_services_supabase_http_io_allowedpublickeys",
       "lib_services_supabase_http_io_createplatformhttptransport",
@@ -3602,8 +3612,13 @@
       "supabase_http_stub_dart"
     ],
     "78": [
-      "character_botas_acero",
-      "weapon_canon_brazo_cyborg"
+      "lib_services_web_visibility_stub",
+      "lib_services_web_visibility_stub_dispose",
+      "lib_services_web_visibility_stub_noopfocuswatcher",
+      "lib_services_web_visibility_stub_platformfocuswatcher",
+      "lib_services_web_visibility_stub_registerplatformfocuswatcher",
+      "lib_services_web_visibility_stub_voidfocuslostcallback",
+      "lib_services_web_visibility_web_webfocuswatcher"
     ],
     "79": [
       "tools_art_core_p",
@@ -3626,101 +3641,167 @@
       "tickerproviderstatemixin"
     ],
     "81": [
+      "catalog_characters",
+      "character_arturo_morgan",
+      "character_chupacabras",
+      "character_comisario_leno",
+      "character_don_planes",
+      "character_jinete_calavera",
+      "character_lucas_suertudo",
+      "character_tipo_sin_apodo",
+      "weapon_bolsas_dinero_explosivas",
+      "weapon_cadena_de_fuego",
+      "weapon_disparo_relampago",
+      "weapon_garras_mordidas",
+      "weapon_lazo_giratorio",
+      "weapon_revolver_accion_simple",
+      "weapon_rifle_francotirador"
+    ],
+    "82": [
+      "assets_asset_paths_dart",
+      "audio_western_audio_service_dart",
+      "game_high_noon_game_dart",
+      "lib_ui_overlays_achievements_overlay",
+      "lib_ui_overlays_achievements_overlay_achievementfilter",
+      "lib_ui_overlays_achievements_overlay_achievementsoverlay",
+      "lib_ui_overlays_achievements_overlay_achievementsoverlaystate",
+      "lib_ui_overlays_achievements_overlay_build",
+      "lib_ui_overlays_achievements_overlay_buildachievementcard",
+      "lib_ui_overlays_achievements_overlay_buildfilterrow",
+      "lib_ui_overlays_achievements_overlay_buildheader",
+      "lib_ui_overlays_achievements_overlay_createstate",
+      "lib_ui_overlays_achievements_overlay_filter",
+      "lib_ui_overlays_achievements_overlay_game"
+    ],
+    "83": [
+      "package_high_noon_chaos_assets_asset_paths_dart",
+      "package_high_noon_chaos_game_high_noon_game_dart",
+      "package_high_noon_chaos_game_pools_object_pool_dart",
+      "package_high_noon_chaos_models_character_model_dart",
+      "package_high_noon_chaos_models_enemy_model_dart",
+      "package_high_noon_chaos_models_game_session_state_dart",
+      "package_high_noon_chaos_models_meta_progression_dart",
+      "package_shared_preferences_shared_preferences_dart",
+      "test_widget_test",
+      "test_widget_test_acquirecalls",
+      "test_widget_test_main",
+      "test_widget_test_onacquire",
+      "test_widget_test_onrelease",
+      "test_widget_test_releasecalls"
+    ],
+    "84": [
+      "lib_main_highnoonchaosapp",
+      "lib_main_highnoonchaosappstate",
+      "widgetsbindingobserver"
+    ],
+    "85": [
+      "character_botas_acero",
+      "weapon_canon_brazo_cyborg"
+    ],
+    "86": [
       "character_buster_cantante",
       "weapon_banjo_revolver_espejo"
     ],
-    "82": [
+    "87": [
       "character_caballo_entero",
       "weapon_pistola_fantasma"
     ],
-    "83": [
+    "88": [
       "character_cormano_rosa",
       "weapon_escopeta_abanico"
     ],
-    "84": [
+    "89": [
       "character_doc_feriado",
       "weapon_doble_derringer"
     ],
-    "85": [
+    "90": [
       "character_don_centauro",
       "weapon_doble_carrillera_carabina"
     ],
-    "86": [
+    "91": [
       "character_el_zorrillo",
       "weapon_espada_y_latigo"
     ],
-    "87": [
+    "92": [
       "character_espike_espacial",
       "weapon_pistola_galactica_patada"
     ],
-    "88": [
+    "93": [
       "character_fierro_negro",
       "weapon_moneda_de_rebote"
     ],
-    "89": [
+    "94": [
       "character_gallo_tuerto",
       "weapon_winchester_giratorio"
     ],
-    "90": [
+    "95": [
       "character_gringo_camaleon",
       "weapon_lenguetazo_rapido"
     ],
-    "91": [
+    "96": [
       "character_jessie_mediodia",
       "weapon_granada_cegadora"
     ],
-    "92": [
+    "97": [
       "character_juan_marston",
       "weapon_escopeta_recortada"
     ],
-    "93": [
+    "98": [
       "character_mariachi_solitario",
       "weapon_estuche_lanzacohetes"
     ],
-    "94": [
+    "99": [
       "character_martin_futuro",
       "weapon_patineta_flotante"
     ],
-    "95": [
+    "100": [
       "character_polt_galan",
       "weapon_rafaga_seis_balas"
     ],
-    "96": [
+    "101": [
       "character_sam_bigotes",
       "weapon_dobles_pistolas_retroceso"
     ],
-    "97": [
+    "102": [
       "character_sara_furia",
       "weapon_rifle_repeticion"
     ],
-    "98": [
+    "103": [
       "character_tifon_rojo",
       "weapon_revolver_colosal"
     ],
-    "99": [
+    "104": [
       "character_vaquerita_yodel",
       "weapon_grito_yodel"
     ],
-    "100": [
+    "105": [
       "character_vaquero_antifaz",
       "weapon_balas_de_plata"
     ],
-    "101": [
+    "106": [
       "character_yango_desencadenado",
       "weapon_doble_revolver"
+    ],
+    "107": [
+      "lib_main_westernscrollbehavior",
+      "materialscrollbehavior"
+    ],
+    "108": [
+      "lib_ui_theme_western_cartoon_theme_westernplankbutton",
+      "lib_ui_theme_western_cartoon_theme_westernplankbuttonstate"
     ]
   },
   "cohesion": {
-    "0": 0.014084507042253521,
-    "1": 0.010309278350515464,
-    "2": 0.01834862385321101,
+    "0": 0.013793103448275862,
+    "1": 0.010256410256410256,
+    "2": 0.016260162601626018,
     "3": 0.020202020202020204,
     "4": 0.04,
     "5": 0.03508771929824561,
-    "6": 0.01694915254237288,
-    "7": 0.05128205128205128,
+    "6": 0.016260162601626018,
+    "7": 0.05,
     "8": 0.03125,
-    "9": 0.05405405405405406,
+    "9": 0.06060606060606061,
     "10": 0.041666666666666664,
     "11": 0.09523809523809523,
     "12": 0.3333333333333333,
@@ -3736,66 +3817,66 @@
     "22": 0.029411764705882353,
     "23": 0.045454545454545456,
     "24": 0.046511627906976744,
-    "25": 0.038461538461538464,
-    "26": 0.06666666666666667,
+    "25": 0.03773584905660377,
+    "26": 0.06896551724137931,
     "27": 0.021505376344086023,
     "28": 0.05405405405405406,
     "29": 0.09090909090909091,
-    "30": 0.09523809523809523,
-    "31": 0.041666666666666664,
+    "30": 0.09090909090909091,
+    "31": 0.029850746268656716,
     "32": 0.0625,
-    "33": 0.08994708994708994,
+    "33": 0.11764705882352941,
     "34": 0.041666666666666664,
-    "35": 0.06896551724137931,
-    "36": 0.05832147937411095,
-    "37": 0.07142857142857142,
-    "38": 0.05555555555555555,
-    "39": 0.09090909090909091,
-    "40": 0.06116642958748222,
-    "41": 0.09523809523809523,
-    "42": 0.10526315789473684,
+    "35": 0.07142857142857142,
+    "36": 0.06006006006006006,
+    "37": 0.06060606060606061,
+    "38": 0.05714285714285714,
+    "39": 0.08695652173913043,
+    "40": 0.06896551724137931,
+    "41": 0.10526315789473684,
+    "42": 0.15765765765765766,
     "43": 0.10953058321479374,
     "44": 0.2,
     "45": 0.6666666666666666,
-    "46": 0.06666666666666667,
+    "46": 0.07142857142857142,
     "47": 0.10202020202020202,
     "48": 0.3333333333333333,
     "49": 0.017699115044247787,
-    "50": 0.15765765765765766,
+    "50": 0.15789473684210525,
     "51": 0.038461538461538464,
     "52": 0.14709851551956815,
     "53": 0.22510822510822512,
-    "54": 0.08307692307692308,
+    "54": 0.10526315789473684,
     "55": 0.08,
     "56": 0.09090909090909091,
     "57": 0.18181818181818182,
     "58": 0.3333333333333333,
     "59": 0.5,
     "60": 0.1380952380952381,
-    "61": 0.17647058823529413,
-    "62": 0.046511627906976744,
-    "63": 0.09523809523809523,
+    "61": 0.1,
+    "62": 0.03773584905660377,
+    "63": 0.07692307692307693,
     "64": 0.08333333333333333,
-    "65": 0.07936507936507936,
+    "65": 0.13333333333333333,
     "66": 0.18181818181818182,
-    "67": 0.2222222222222222,
+    "67": 0.2857142857142857,
     "68": 0.2222222222222222,
-    "69": 0.13333333333333333,
+    "69": 0.17647058823529413,
     "70": 0.02127659574468085,
     "71": 0.4,
     "72": 0.12145390070921985,
-    "73": 0.06060606060606061,
+    "73": 0.0625,
     "74": 0.08695652173913043,
     "75": 0.1,
     "76": 0.13333333333333333,
-    "77": 0.2222222222222222,
-    "78": 1.0,
+    "77": 0.25,
+    "78": 0.3333333333333333,
     "79": 0.2692307692307692,
     "80": 0.6666666666666666,
-    "81": 1.0,
-    "82": 1.0,
-    "83": 1.0,
-    "84": 1.0,
+    "81": 0.13333333333333333,
+    "82": 0.15384615384615385,
+    "83": 0.14285714285714285,
+    "84": 0.6666666666666666,
     "85": 1.0,
     "86": 1.0,
     "87": 1.0,
@@ -3812,13 +3893,25 @@
     "98": 1.0,
     "99": 1.0,
     "100": 1.0,
-    "101": 1.0
+    "101": 1.0,
+    "102": 1.0,
+    "103": 1.0,
+    "104": 1.0,
+    "105": 1.0,
+    "106": 1.0,
+    "107": 1.0,
+    "108": 1.0
   },
   "gods": [
     {
       "id": "lib_assets_asset_paths_assetpaths",
       "label": "AssetPaths",
       "degree": 165
+    },
+    {
+      "id": "lib_audio_audio_backend_web",
+      "label": "_",
+      "degree": 82
     },
     {
       "id": "tools_art_core_cartooncanvas",
@@ -3829,11 +3922,6 @@
       "id": "tools_art_core_p",
       "label": "P",
       "degree": 61
-    },
-    {
-      "id": "lib_audio_audio_backend_web",
-      "label": "_",
-      "degree": 60
     },
     {
       "id": "tools_art_core_save_png",
@@ -3926,8 +4014,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `AssetPaths` connect `AssetPaths` to `asset_paths.dart`, `weapons_evolutions.json`, `characters.json`?",
-      "why": "High betweenness centrality (0.092) - this node is a cross-community bridge."
+      "question": "Why does `AssetPaths` connect `AssetPaths` to `characters.json`, `asset_paths.dart`, `weapons_evolutions.json`?",
+      "why": "High betweenness centrality (0.146) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -3936,18 +4024,18 @@
     },
     {
       "type": "isolated_nodes",
-      "question": "What connects `areaRadius`, `baseWeaponId`, `bonusArmorPercent` to the rest of the system?",
-      "why": "2478 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "question": "What connects `areaRadius`, `baseSkillGroupCount`, `baseWeaponId` to the rest of the system?",
+      "why": "2542 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",
       "question": "Should `weapon_model.dart` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.014084507042253521 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.013793103448275862 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `_` connect `_` to `audio_backend_stub.dart`, `List`, `_`, `_`, `audio_backend_io.dart`?",
-      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
+      "question": "Why does `_` connect `_` to `audio_synthesizer.dart`, `widget_test.dart`, `audio_backend_stub.dart`, `List`, `_`, `../../assets/asset_paths.dart`, `_`, `audio_backend_io.dart`?",
+      "why": "High betweenness centrality (0.059) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -3957,7 +4045,7 @@
     {
       "type": "low_cohesion",
       "question": "Should `asset_paths.dart` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.010309278350515464 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.010256410256410256 - nodes in this community are weakly interconnected."
     }
   ]
 }

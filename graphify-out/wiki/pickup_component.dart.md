@@ -33,18 +33,18 @@
 
 ## Relationships
 
-- [floating_text_component.dart](floating_text_component.dart.md) (3 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (2 shared connections)
 - [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
 - [bool get](bool_get.md) (1 shared connections)
+- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [HasGameReference](HasGameReference.md) (1 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [widget_test.dart](widget_test.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 

@@ -35,16 +35,16 @@
 
 - [hazard_component.dart](hazard_component.dart.md) (3 shared connections)
 - [player_component.dart](player_component.dart.md) (3 shared connections)
-- [floating_text_component.dart](floating_text_component.dart.md) (3 shared connections)
-- [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [object_pool.dart](object_pool.dart.md) (2 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [projectile_component.dart](projectile_component.dart.md) (2 shared connections)
+- [floating_text_component.dart](floating_text_component.dart.md) (2 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
 - [infinite_desert_map.dart](infinite_desert_map.dart.md) (1 shared connections)
-- [object_pool.dart](object_pool.dart.md) (1 shared connections)
+- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
 - [bool get](bool_get.md) (1 shared connections)
-- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
-- [HasGameReference](HasGameReference.md) (1 shared connections)
 - [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
+- [HasGameReference](HasGameReference.md) (1 shared connections)
 
 ## Source Files
 

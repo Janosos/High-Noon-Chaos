@@ -35,11 +35,11 @@
 
 - [object_pool.dart](object_pool.dart.md) (3 shared connections)
 - [GameSessionState](GameSessionState.md) (3 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (3 shared connections)
 - [game_session_state.dart](game_session_state.dart.md) (2 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (2 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (2 shared connections)
 - [dart:io](dart-io.md) (1 shared connections)
 - [leaderboard_overlay.dart](leaderboard_overlay.dart.md) (1 shared connections)

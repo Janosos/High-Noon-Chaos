@@ -216,6 +216,20 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                                           ),
                                     SizedBox(height: compact ? 10 : 16),
                                     _buildSectionBanner(
+                                      icon: Icons.layers_rounded,
+                                      title:
+                                          'GRUPOS DE HABILIDADES EN PARTIDA (${meta.unlockedSkillGroupCount}/${MetaProgression.maxTotalSkillGroups})',
+                                      subtitle:
+                                          'Empiezas con 2 grupos de 4 ranuras. Compra hasta 2 grupos extra (máx. 4 grupos) por 2000 de oro cada uno.',
+                                      compact: compact,
+                                    ),
+                                    SizedBox(height: compact ? 6 : 8),
+                                    _buildExtraSkillGroupsCard(
+                                      meta: meta,
+                                      compact: compact,
+                                    ),
+                                    SizedBox(height: compact ? 10 : 16),
+                                    _buildSectionBanner(
                                       icon: Icons.style_rounded,
                                       title:
                                           'HABILIDADES DE OTROS VAQUEROS (BARAJA DE CARTAS)',
@@ -547,7 +561,8 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
     required CantinaStatBonuses bonuses,
     required bool compact,
   }) {
-    final unlockedExtraCards = widget.game.metaProgression
+    final meta = widget.game.metaProgression;
+    final unlockedExtraCards = meta
         .unlockedCrossWeaponsFor(activeHero.id)
         .where((w) => w != activeHero.startingWeaponId)
         .length;
@@ -564,6 +579,12 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
         spacing: compact ? 6 : 10,
         runSpacing: 4,
         children: <Widget>[
+          _BonusPillText(
+            label: 'Grupos',
+            value:
+                '${meta.unlockedSkillGroupCount}/${MetaProgression.maxTotalSkillGroups}',
+            compact: compact,
+          ),
           _BonusPillText(
             label: 'Daño',
             value: '+${_fmtPercent(bonuses.damageMultiplierBonus)}',
@@ -595,6 +616,199 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                 '$unlockedExtraCards/${CantinaCrossWeaponOffer.all.length - 1}',
             compact: compact,
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExtraSkillGroupsCard({
+    required MetaProgression meta,
+    required bool compact,
+  }) {
+    final unlockedCount = meta.unlockedSkillGroupCount;
+    final maxed = meta.isSkillGroupsMaxed;
+    final canAfford = meta.canAffordExtraSkillGroup;
+
+    return Container(
+      padding: EdgeInsets.all(compact ? 9 : 13),
+      decoration: WesternCartoonTheme.wantedPosterDecoration(borderRadius: 15),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: compact ? 40 : 52,
+                height: compact ? 40 : 52,
+                decoration: BoxDecoration(
+                  color: WesternCartoonTheme.evolvedViolet,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: WesternCartoonTheme.inkBlack,
+                    width: 2.4,
+                  ),
+                ),
+                child: Icon(
+                  Icons.layers_rounded,
+                  color: WesternCartoonTheme.sheriffGold,
+                  size: compact ? 22 : 28,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Cinturón Táctico de Grupos',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: WesternCartoonTheme.inkBlack,
+                              fontWeight: FontWeight.w900,
+                              fontSize: compact ? 14 : 16.5,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: maxed
+                                ? WesternCartoonTheme.sheriffGold
+                                : WesternCartoonTheme.saloonWoodDark,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: WesternCartoonTheme.inkBlack,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Text(
+                            '$unlockedCount/${MetaProgression.maxTotalSkillGroups} Grupos',
+                            style: TextStyle(
+                              color: maxed
+                                  ? WesternCartoonTheme.inkBlack
+                                  : WesternCartoonTheme.sheriffGold,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Desbloquea hasta 2 grupos adicionales de 4 habilidades (Grupo 3 y Grupo 4) para cambiar en pleno duelo.',
+                      maxLines: compact ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: WesternCartoonTheme.saloonWoodDark,
+                        fontWeight: FontWeight.w700,
+                        fontSize: compact ? 11 : 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: compact ? 6 : 9),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: <Widget>[
+              for (
+                var g = 1;
+                g <= MetaProgression.maxTotalSkillGroups;
+                g++
+              )
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 8 : 10,
+                    vertical: compact ? 3 : 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: g <= unlockedCount
+                        ? WesternCartoonTheme.cactusGreen
+                        : WesternCartoonTheme.saloonWoodDark.withValues(
+                            alpha: 0.35,
+                          ),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: WesternCartoonTheme.inkBlack,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        g <= unlockedCount
+                            ? Icons.check_circle_rounded
+                            : Icons.lock_rounded,
+                        size: compact ? 12 : 14,
+                        color: g <= unlockedCount
+                            ? WesternCartoonTheme.parchmentCream
+                            : WesternCartoonTheme.inkBlack,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'GRUPO $g',
+                        style: TextStyle(
+                          color: g <= unlockedCount
+                              ? WesternCartoonTheme.parchmentCream
+                              : WesternCartoonTheme.inkBlack,
+                          fontWeight: FontWeight.w900,
+                          fontSize: compact ? 10 : 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: compact ? 6 : 9),
+          if (maxed)
+            const WesternPlankButton(
+              label: 'MÁXIMO ALCANZADO (4 GRUPOS)',
+              icon: Icons.verified_rounded,
+              fillColor: WesternCartoonTheme.sheriffGold,
+              textColor: WesternCartoonTheme.inkBlack,
+              width: double.infinity,
+              compact: true,
+              onPressed: null,
+            )
+          else
+            WesternPlankButton(
+              key: const Key('cantina_buy_extra_skill_group'),
+              label: 'COMPRAR GRUPO ${unlockedCount + 1}',
+              goldCost: MetaProgression.extraSkillGroupGoldCost,
+              fillColor: canAfford
+                  ? WesternCartoonTheme.evolvedViolet
+                  : WesternCartoonTheme.saloonWoodDark,
+              width: double.infinity,
+              compact: true,
+              fontSize: compact ? 13 : 14.5,
+              padding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+                  : null,
+              onPressed: canAfford
+                  ? () async {
+                      final ok = await meta.purchaseExtraSkillGroup();
+                      if (ok) {
+                        WesternAudioService.instance.playCantinaPurchase();
+                        widget.game.notifyMenuProgressionChanged();
+                      }
+                    }
+                  : null,
+            ),
         ],
       ),
     );
@@ -894,6 +1108,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                       );
                       if (ok) {
                         WesternAudioService.instance.playCantinaPurchase();
+                        widget.game.notifyMenuProgressionChanged();
                       }
                     }
                   : null,
@@ -969,6 +1184,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
       weaponId: offer.weaponId,
       nativeStarterWeaponId: activeHero.startingWeaponId,
     );
+    final ownerUnlocked = meta.isCrossWeaponOwnerUnlocked(offer.weaponId);
     final canAfford = meta.canAffordCrossWeapon(
       characterId: activeHero.id,
       weaponId: offer.weaponId,
@@ -996,7 +1212,10 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                     width: 2.4,
                   ),
                 ),
-                child: WesternAssetImage(assetPath: offer.iconAsset),
+                child: Opacity(
+                  opacity: (unlocked || ownerUnlocked) ? 1.0 : 0.48,
+                  child: WesternAssetImage(assetPath: offer.iconAsset),
+                ),
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -1025,15 +1244,21 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: WesternCartoonTheme.saloonWoodDark,
+                              color: ownerUnlocked
+                                  ? WesternCartoonTheme.saloonWoodDark
+                                  : WesternCartoonTheme.banditCrimson,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              'De ${offer.ownerCharacterName}',
+                              ownerUnlocked
+                                  ? 'De ${offer.ownerCharacterName}'
+                                  : '🔒 ${offer.ownerCharacterName}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: WesternCartoonTheme.sheriffGold,
+                              style: TextStyle(
+                                color: ownerUnlocked
+                                    ? WesternCartoonTheme.sheriffGold
+                                    : WesternCartoonTheme.parchmentCream,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 10,
                               ),
@@ -1069,6 +1294,19 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
               compact: true,
               onPressed: null,
             )
+          else if (!ownerUnlocked)
+            WesternPlankButton(
+              label: 'REQUIERE A ${offer.ownerCharacterName.toUpperCase()}',
+              icon: Icons.lock_rounded,
+              fillColor: WesternCartoonTheme.saloonWoodDark,
+              width: double.infinity,
+              compact: true,
+              fontSize: compact ? 11.5 : 12.5,
+              padding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+                  : null,
+              onPressed: null,
+            )
           else
             WesternPlankButton(
               label: 'COMPRAR (${offer.weaponName})',
@@ -1091,6 +1329,7 @@ class _CantinaOverlayState extends State<CantinaOverlay> {
                       );
                       if (ok) {
                         WesternAudioService.instance.playCantinaPurchase();
+                        widget.game.notifyMenuProgressionChanged();
                       }
                     }
                   : null,

@@ -62,6 +62,7 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/music/
     - assets/images/ui/
     - assets/images/ui/portraits/new_portraits/
     - assets/images/ui/portraits/new_character_portraits/

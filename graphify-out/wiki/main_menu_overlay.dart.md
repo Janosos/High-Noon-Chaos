@@ -1,14 +1,12 @@
 # main_menu_overlay.dart
 
-> 30 nodes · cohesion 0.07
+> 28 nodes · cohesion 0.07
 
 ## Key Concepts
 
 - **main_menu_overlay.dart** (40 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **../../models/character_model.dart** (9 connections)
 - **../../models/meta_progression.dart** (7 connections)
-- **_MainMenuOverlayState** (4 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- **MainMenuOverlay** (3 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **_ambientController** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseX** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **baseY** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
@@ -29,13 +27,14 @@
 - **paint** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **phase** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
 - **progress** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
-- *... and 5 more nodes in this community*
+- **radius** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- **_resolveStarterWeapon** (1 connections) — `lib/ui/overlays/main_menu_overlay.dart`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (5 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (2 shared connections)
-- [level_up_overlay.dart](level_up_overlay.dart.md) (2 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (6 shared connections)
+- [State](State.md) (2 shared connections)
 - [western_audio_service.dart](western_audio_service.dart.md) (2 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (2 shared connections)
 - [cantina_overlay.dart](cantina_overlay.dart.md) (2 shared connections)
@@ -44,7 +43,8 @@
 - [List](List.md) (1 shared connections)
 - [CustomPainter](CustomPainter.md) (1 shared connections)
 - [HighNoonGame](HighNoonGame.md) (1 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (1 shared connections)
+- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 54 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

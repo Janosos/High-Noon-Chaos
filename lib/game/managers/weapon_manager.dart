@@ -57,6 +57,10 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
       Map<String, int>.unmodifiable(_itemGroupIndex);
   int get activeGroupIndex => _activeGroupIndex;
 
+  /// Number of 4-slot tactical groups currently unlocked for this cowboy (`2..4`).
+  int get unlockedGroupCount => game.metaProgression.unlockedSkillGroupCount
+      .clamp(WeaponCatalog.baseSkillGroupCount, WeaponCatalog.maxSkillGroupCount);
+
   int groupSize(int groupIndex) {
     var count = 0;
     for (final g in _itemGroupIndex.values) {
@@ -69,14 +73,15 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
   bool canAssignNewItemToGroup(int groupIndex) =>
       groupIndex >= 0 &&
-      groupIndex < WeaponCatalog.skillGroupCount &&
+      groupIndex < unlockedGroupCount &&
       groupSize(groupIndex) < WeaponCatalog.slotsPerSkillGroup;
 
   int? firstAvailableGroupIndex() {
     if (canAssignNewItemToGroup(_activeGroupIndex)) {
       return _activeGroupIndex;
     }
-    for (var g = 0; g < WeaponCatalog.skillGroupCount; g++) {
+    final groupCount = unlockedGroupCount;
+    for (var g = 0; g < groupCount; g++) {
       if (canAssignNewItemToGroup(g)) {
         return g;
       }
@@ -101,7 +106,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   void setActiveGroup(int groupIndex) {
-    final clamped = groupIndex.clamp(0, WeaponCatalog.skillGroupCount - 1);
+    final clamped = groupIndex.clamp(0, unlockedGroupCount - 1);
     if (_activeGroupIndex == clamped) {
       return;
     }
@@ -112,7 +117,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   void toggleActiveGroup() {
-    setActiveGroup((_activeGroupIndex + 1) % WeaponCatalog.skillGroupCount);
+    setActiveGroup((_activeGroupIndex + 1) % unlockedGroupCount);
   }
 
   // ---------------------------------------------------------------------------
@@ -365,8 +370,9 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
   }
 
   void _syncSessionLoadout() {
+    final groupCount = unlockedGroupCount;
     final groups = List<List<EquippedSlotInfo>>.generate(
-      WeaponCatalog.skillGroupCount,
+      groupCount,
       (_) => <EquippedSlotInfo>[],
     );
     final activeWeapons = <EquippedSlotInfo>[];
@@ -375,10 +381,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
     _weaponLevels.forEach((id, lvl) {
       final def = resolveWeaponDefinition(id);
       if (def != null) {
-        final gIdx = (_itemGroupIndex[id] ?? 0).clamp(
-          0,
-          WeaponCatalog.skillGroupCount - 1,
-        );
+        final gIdx = (_itemGroupIndex[id] ?? 0).clamp(0, groupCount - 1);
         final info = EquippedSlotInfo(
           id: def.id,
           name: def.name,
@@ -398,10 +401,7 @@ class WeaponManager extends Component with HasGameReference<HighNoonGame> {
 
     _passiveLevels.forEach((id, lvl) {
       final def = resolvePassiveDefinition(id);
-      final gIdx = (_itemGroupIndex[id] ?? 0).clamp(
-        0,
-        WeaponCatalog.skillGroupCount - 1,
-      );
+      final gIdx = (_itemGroupIndex[id] ?? 0).clamp(0, groupCount - 1);
       final info = EquippedSlotInfo(
         id: id,
         name: def?.name ?? id,

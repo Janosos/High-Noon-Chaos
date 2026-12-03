@@ -1,11 +1,12 @@
 # object_pool.dart
 
-> 39 nodes · cohesion 0.05
+> 40 nodes · cohesion 0.05
 
 ## Key Concepts
 
 - **object_pool.dart** (45 connections) — `lib/game/pools/object_pool.dart`
 - **int? get** (13 connections)
+- **double get** (9 connections)
 - **static const String** (8 connections)
 - **EntityPool** (2 connections) — `lib/game/pools/object_pool.dart`
 - **PoolRegistry** (2 connections) — `lib/game/pools/object_pool.dart`
@@ -28,23 +29,22 @@
 - **keyProjectiles** (1 connections) — `lib/game/pools/object_pool.dart`
 - **maxIdleCapacity** (1 connections) — `lib/game/pools/object_pool.dart`
 - **metrics** (1 connections) — `lib/game/pools/object_pool.dart`
-- **name** (1 connections) — `lib/game/pools/object_pool.dart`
-- *... and 14 more nodes in this community*
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
+- [meta_progression.dart](meta_progression.dart.md) (3 shared connections)
 - [achievement_service.dart](achievement_service.dart.md) (3 shared connections)
 - [high_noon_game.dart](high_noon_game.dart.md) (3 shared connections)
-- [meta_progression.dart](meta_progression.dart.md) (2 shared connections)
 - [western_audio_service.dart](western_audio_service.dart.md) (2 shared connections)
+- [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
+- [player_component.dart](player_component.dart.md) (2 shared connections)
+- [wave_director.dart](wave_director.dart.md) (2 shared connections)
+- [character_model.dart](character_model.dart.md) (2 shared connections)
 - [supabase_ranking_service.dart](supabase_ranking_service.dart.md) (2 shared connections)
 - [List](List.md) (2 shared connections)
-- [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
-- [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
-- [wave_director.dart](wave_director.dart.md) (1 shared connections)
-- [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
-- [player_component.dart](player_component.dart.md) (1 shared connections)
-- [progression_manager.dart](progression_manager.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (2 shared connections)
+- [game_session_state.dart](game_session_state.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 67 (100%)
+- EXTRACTED: 75 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

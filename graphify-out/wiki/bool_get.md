@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **bool get** (19 connections)
+- **bool get** (20 connections)
 - **supabase_http_stub.dart** (12 connections) — `lib/services/supabase_http_stub.dart`
 - **String? get** (9 connections)
 - **SupabaseHttpTransport** (6 connections) — `lib/services/supabase_http_stub.dart`
@@ -29,12 +29,12 @@
 - [weapon_model.dart](weapon_model.dart.md) (2 shared connections)
 - [enemy_model.dart](enemy_model.dart.md) (2 shared connections)
 - [widget_test.dart](widget_test.dart.md) (2 shared connections)
+- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
 - [hero_passive_behaviors.dart](hero_passive_behaviors.dart.md) (1 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
 - [saloon_slot_machine_service.dart](saloon_slot_machine_service.dart.md) (1 shared connections)
-- [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 46 (100%)
+- EXTRACTED: 47 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -31,10 +31,10 @@
 - [main.dart](main.dart.md) `EXTRACTED`
 - [auth_overlay.dart](auth_overlay.dart.md) `EXTRACTED`
 - [cantina_overlay.dart](cantina_overlay.dart.md) `EXTRACTED`
+- [pause_overlay.dart](pause_overlay.dart.md) `EXTRACTED`
 - [level_up_overlay.dart](level_up_overlay.dart.md) `EXTRACTED`
 - [main_menu_overlay.dart](main_menu_overlay.dart.md) `EXTRACTED`
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) `EXTRACTED`
-- [pause_overlay.dart](pause_overlay.dart.md) `EXTRACTED`
 - [leaderboard_overlay.dart](leaderboard_overlay.dart.md) `EXTRACTED`
 - [game_over_overlay.dart](game_over_overlay.dart.md) `EXTRACTED`
 - [settings_overlay.dart](settings_overlay.dart.md) `EXTRACTED`

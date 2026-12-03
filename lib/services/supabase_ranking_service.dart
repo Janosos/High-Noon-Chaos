@@ -182,6 +182,9 @@ class SupabaseRankingService extends ChangeNotifier {
     SharedPreferences? preferences,
     SupabaseHttpTransport? transport,
     this.onCloudSnapshotReceived,
+    this.onAuthenticatedUserActive,
+    this.onBeforeLogout,
+    this.onLoggedOut,
   }) : _prefs = preferences,
        _transport = transport ?? createPlatformHttpTransport();
 
@@ -219,6 +222,18 @@ class SupabaseRankingService extends ChangeNotifier {
   /// or profile refresh so multi-device progression merges automatically.
   Future<void> Function(Map<String, dynamic> cloudSave)?
       onCloudSnapshotReceived;
+
+  /// Invoked when an authenticated [userId] becomes active so local progression
+  /// binds to that account (and resets first if previously bound to another user).
+  Future<void> Function(String userId)? onAuthenticatedUserActive;
+
+  /// Invoked right before clearing the active session on logout so unsaved
+  /// progress for the outgoing account can be synced safely.
+  Future<void> Function()? onBeforeLogout;
+
+  /// Invoked after logout clears the session so local progression resets and
+  /// never leaks into a subsequent account on the same device.
+  Future<void> Function()? onLoggedOut;
 
   bool _initialized = false;
   bool _configProbed = false;
@@ -363,6 +378,7 @@ class SupabaseRankingService extends ChangeNotifier {
             ? savedUsername
             : 'forajido',
       );
+      await onAuthenticatedUserActive?.call(savedUid);
     }
 
     _initialized = true;
@@ -666,7 +682,9 @@ class SupabaseRankingService extends ChangeNotifier {
     }
   }
 
-  /// Signs out the current cowboy and clears saved tokens.
+  /// Signs out the current cowboy, syncs outgoing cloud state if possible,
+  /// clears saved tokens, and resets local progression so another account never
+  /// inherits this user's data.
   Future<void> logout() async {
     _isAuthBusy = true;
     _authError = null;
@@ -674,6 +692,11 @@ class SupabaseRankingService extends ChangeNotifier {
     notifyListeners();
 
     try {
+      if (isAuthenticated && onBeforeLogout != null) {
+        try {
+          await onBeforeLogout!();
+        } catch (_) {}
+      }
       final token = _accessToken;
       if (hasServerApi) {
         await _transport.send(
@@ -692,6 +715,11 @@ class SupabaseRankingService extends ChangeNotifier {
       }
     } finally {
       await _clearSession();
+      if (onLoggedOut != null) {
+        try {
+          await onLoggedOut!();
+        } catch (_) {}
+      }
       _runSyncStatus = RunSyncStatus.idle;
       _runSyncMessage = null;
       _isAuthBusy = false;
@@ -1179,6 +1207,9 @@ class SupabaseRankingService extends ChangeNotifier {
     await prefs.setString(_keyUserId, user.id);
     await prefs.setString(_keyUserEmail, user.email);
     await prefs.setString(_keyUsername, user.username);
+    if (user.id.isNotEmpty) {
+      await onAuthenticatedUserActive?.call(user.id);
+    }
   }
 
   Future<void> _clearSession() async {

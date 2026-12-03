@@ -88,6 +88,10 @@ class HighNoonGame extends FlameGame
        super(world: gameWorld ?? World(), camera: gameCamera) {
     WesternAudioService.instance.bindMetaProgression(metaProgression);
     this.rankingService.onCloudSnapshotReceived = _applyIncomingCloudSnapshot;
+    this.rankingService.onAuthenticatedUserActive =
+        _handleAuthenticatedUserActive;
+    this.rankingService.onBeforeLogout = _handleBeforeLogout;
+    this.rankingService.onLoggedOut = _handleLoggedOut;
     _initializePools();
   }
 
@@ -724,6 +728,7 @@ class HighNoonGame extends FlameGame
     pauseEngine();
     _cleanupTransientArenaEntities();
     sessionState.returnToMenu();
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.mainMenu]);
   }
@@ -732,26 +737,31 @@ class HighNoonGame extends FlameGame
   void returnToMainMenu() => showMainMenu();
 
   void openCharacterSelect() {
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.characterSelect]);
   }
 
   void openCantina() {
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.cantina]);
   }
 
   void openSlotMachine() {
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.slotMachine]);
   }
 
   void openAchievements() {
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.achievements]);
   }
 
   void openLeaderboard() {
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     if (sessionState.phase.value == GameRunPhase.gameOver ||
         sessionState.phase.value == GameRunPhase.victory) {
@@ -763,6 +773,7 @@ class HighNoonGame extends FlameGame
   }
 
   void openAuth({String? returnOverlay}) {
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     _authReturnOverlay = returnOverlay ?? HighNoonOverlays.mainMenu;
     _setExclusiveOverlays(const <String>[HighNoonOverlays.auth]);
@@ -822,6 +833,7 @@ class HighNoonGame extends FlameGame
       characterId: hero.id,
       characterName: hero.name,
       initialMaxHp: initialMaxHp,
+      skillGroupCount: metaProgression.unlockedSkillGroupCount,
     );
 
     weaponManager.resetForHero(hero);
@@ -837,6 +849,7 @@ class HighNoonGame extends FlameGame
     sessionState.activePooledEntities.value = pools.totalActiveEntities;
 
     onRunStarted?.call(hero);
+    WesternAudioService.instance.setConcentrationDucking(false);
     WesternAudioService.instance.setMusicTrack(WesternMusicTrack.desertDuel);
     _setExclusiveOverlays(const <String>[HighNoonOverlays.hud]);
     resumeEngine();
@@ -873,7 +886,8 @@ class HighNoonGame extends FlameGame
     resumeEngine();
   }
 
-  /// Pauses simulation and opens the Poker-card upgrade draft (`LevelUpOverlay`).
+  /// Pauses simulation and opens the Poker-card upgrade draft (`LevelUpOverlay`),
+  /// lowering music volume so the player can concentrate on card selection.
   void presentLevelUp(
     List<UpgradeChoice> choices, {
     bool isBossChest = false,
@@ -883,29 +897,32 @@ class HighNoonGame extends FlameGame
     }
     playerComponent?.clearInputState();
     pauseEngine();
+    WesternAudioService.instance.setConcentrationDucking(true);
     sessionState.presentUpgradeChoices(choices, bossChest: isBossChest);
     _safeAddOverlay(HighNoonOverlays.levelUp);
   }
 
   /// Applies the chosen Poker-card upgrade (and optional [targetGroup] for new
   /// acquisitions); if more level-ups are queued, immediately drafts the next 3
-  /// cards, otherwise resumes combat.
+  /// cards, otherwise restores music volume and resumes combat.
   void selectUpgradeChoice(UpgradeChoice choice, {int? targetGroup}) {
     progressionManager.applySelectedChoice(choice, targetGroup: targetGroup);
     onUpgradeSelected?.call(choice);
 
     if (progressionManager.advanceQueuedLevelUpIfAny()) {
+      WesternAudioService.instance.setConcentrationDucking(true);
       _safeAddOverlay(HighNoonOverlays.levelUp);
       return;
     }
 
+    WesternAudioService.instance.setConcentrationDucking(false);
     _safeRemoveOverlay(HighNoonOverlays.levelUp);
     sessionState.clearUpgradeChoicesAndResume();
     resumeEngine();
   }
 
   /// Ends the run, persists earned gold/tokens/records in [metaProgression], and
-  /// displays `GameOverOverlay`.
+  /// displays `GameOverOverlay` while returning background audio to `saloonMenu`.
   Future<void> triggerGameOver({bool victory = false}) async {
     if (sessionState.phase.value == GameRunPhase.gameOver ||
         sessionState.phase.value == GameRunPhase.victory) {
@@ -915,6 +932,8 @@ class HighNoonGame extends FlameGame
     final earnedTokens = _computeEarnedRunTokens();
     playerComponent?.clearInputState();
     pauseEngine();
+    WesternAudioService.instance.setConcentrationDucking(false);
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     sessionState.finishRun(
       victory: victory,
       voluntaryRetreat: false,
@@ -952,6 +971,8 @@ class HighNoonGame extends FlameGame
     final halfTokens = _computeEarnedRunTokens() ~/ 2;
     playerComponent?.clearInputState();
     pauseEngine();
+    WesternAudioService.instance.setConcentrationDucking(false);
+    WesternAudioService.instance.setMusicTrack(WesternMusicTrack.saloonMenu);
     sessionState.finishRun(
       victory: false,
       voluntaryRetreat: true,
@@ -978,6 +999,10 @@ class HighNoonGame extends FlameGame
     ]);
   }
 
+  bool get _isWidgetTest => WidgetsBinding.instance.runtimeType
+      .toString()
+      .contains('TestWidgetsFlutterBinding');
+
   Map<String, dynamic> buildCloudSavePayload() {
     return metaProgression.exportCloudSnapshot(
       unlockedAchievements: achievementService.unlockedIds.toList(
@@ -992,23 +1017,69 @@ class HighNoonGame extends FlameGame
     return rankingService.saveCloudProgress(buildCloudSavePayload());
   }
 
-  void _handleLiveAchievementUnlocked() {
-    final isWidgetTest = WidgetsBinding.instance.runtimeType
-        .toString()
-        .contains('TestWidgetsFlutterBinding');
-    if (!isWidgetTest &&
+  /// Syncs Cantina / Saloon purchases to the active cloud account in the background.
+  void notifyMenuProgressionChanged() {
+    if (!_isWidgetTest &&
         rankingService.isAuthenticated &&
         !rankingService.isCloudSaving) {
       unawaited(saveCloudProgress());
     }
   }
 
+  void _handleLiveAchievementUnlocked() {
+    if (!_isWidgetTest &&
+        rankingService.isAuthenticated &&
+        !rankingService.isCloudSaving) {
+      unawaited(saveCloudProgress());
+    }
+  }
+
+  Future<void> _handleAuthenticatedUserActive(String userId) async {
+    if (userId.isEmpty) {
+      return;
+    }
+    final bound = metaProgression.boundAccountUserId;
+    if (bound == null || bound.isEmpty) {
+      await metaProgression.setBoundAccountUserId(userId);
+      return;
+    }
+    if (bound != userId) {
+      await achievementService.runWithToastsSuppressed(() async {
+        achievementService.clearPendingToasts();
+        await metaProgression.resetProgress();
+        await achievementService.resetAchievements();
+        achievementService.clearPendingToasts();
+        await metaProgression.setBoundAccountUserId(userId);
+      });
+    }
+  }
+
+  Future<void> _handleBeforeLogout() async {
+    if (rankingService.isAuthenticated && !rankingService.isCloudSaving) {
+      await saveCloudProgress();
+    }
+  }
+
+  Future<void> _handleLoggedOut() async {
+    await achievementService.runWithToastsSuppressed(() async {
+      achievementService.clearPendingToasts();
+      await metaProgression.resetProgress();
+      await achievementService.resetAchievements();
+      achievementService.clearPendingToasts();
+    });
+  }
+
   Future<void> _applyIncomingCloudSnapshot(Map<String, dynamic> cloud) async {
     await achievementService.runWithToastsSuppressed(() async {
       achievementService.clearPendingToasts();
+      final uid = rankingService.currentUser?.id;
+      if (uid != null && uid.isNotEmpty) {
+        await metaProgression.setBoundAccountUserId(uid);
+      }
       await achievementService.mergeCloudSnapshot(cloud);
       await metaProgression.mergeCloudSnapshot(cloud);
       achievementService.evaluateAll();
+      achievementService.clearPendingToasts();
     });
   }
 

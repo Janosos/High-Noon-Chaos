@@ -721,8 +721,31 @@ void main() {
           }
         }
 
-        // 2. Purchase Lazo Giratorio specifically inside Arturo's Cantina!
+        // 2. Attempting to buy Lazo Giratorio BEFORE unlocking its owner (Woody / Comisario Leño) must be rejected!
+        await game.metaProgression.resetProgress();
         await game.metaProgression.addGold(1000);
+        expect(
+          game.metaProgression.isCharacterUnlocked(
+            CharacterModel.idComisarioLeno,
+          ),
+          isFalse,
+        );
+        expect(
+          await game.metaProgression.unlockCrossWeapon(
+            characterId: CharacterModel.idArturoMorgan,
+            weaponId: WeaponDefinition.idLazoGiratorio,
+            nativeStarterWeaponId: WeaponDefinition.idRevolverAccionSimple,
+          ),
+          isFalse,
+        );
+
+        // Unlocking Comisario Leño first allows Arturo to buy Lazo Giratorio in La Cantina!
+        await game.metaProgression.unlockCharacterFromSlot(
+          CharacterModel.idComisarioLeno,
+        );
+        await game.metaProgression.unlockCharacterFromSlot(
+          CharacterModel.idTipoSinApodo,
+        );
         expect(
           await game.metaProgression.unlockCrossWeapon(
             characterId: CharacterModel.idArturoMorgan,
@@ -772,6 +795,72 @@ void main() {
                 'Arturo cross-weapon unlock must NOT leak into El Tipo Sin Apodo Cantina deck',
           );
         }
+      },
+    );
+
+    testWidgets(
+      'Cantina extra skill groups (2000 gold each, max 4 total) unlock Grupo 3 and Grupo 4 in runs',
+      (tester) async {
+        final game = await _mountPhase4Game(tester);
+        final meta = game.metaProgression;
+        await meta.resetProgress();
+
+        expect(meta.unlockedSkillGroupCount, 2);
+        expect(meta.canAffordExtraSkillGroup, isFalse);
+        expect(await meta.purchaseExtraSkillGroup(), isFalse);
+
+        await meta.addGold(6500);
+        expect(await meta.purchaseExtraSkillGroup(), isTrue);
+        expect(meta.unlockedSkillGroupCount, 3);
+        expect(meta.totalGold, 4500);
+
+        expect(await meta.purchaseExtraSkillGroup(), isTrue);
+        expect(meta.unlockedSkillGroupCount, 4);
+        expect(meta.isSkillGroupsMaxed, isTrue);
+        expect(meta.totalGold, 2500);
+
+        // Cannot purchase beyond 4 total groups (2 purchased extra groups)
+        expect(await meta.purchaseExtraSkillGroup(), isFalse);
+        expect(meta.unlockedSkillGroupCount, 4);
+        expect(meta.totalGold, 2500);
+
+        game.startNewRun(
+          characterId: CharacterModel.idArturoMorgan,
+          spawnInitialWave: false,
+        );
+        game.waveDirector.removeFromParent();
+        await _pumpFrames(tester, frames: 2);
+
+        expect(game.sessionState.skillGroups.value, hasLength(4));
+        expect(game.weaponManager.unlockedGroupCount, 4);
+
+        // Assign items explicitly into Grupo 3 (index 2) and Grupo 4 (index 3)
+        expect(
+          game.weaponManager.equipOrUpgradeWeapon(
+            WeaponDefinition.idDinamita,
+            targetGroup: 2,
+          ),
+          isTrue,
+        );
+        expect(
+          game.weaponManager.equipOrUpgradePassive(
+            PassiveDefinition.idWhiskyAnejo,
+            targetGroup: 3,
+          ),
+          isTrue,
+        );
+        expect(game.sessionState.skillGroups.value[2], hasLength(1));
+        expect(game.sessionState.skillGroups.value[3], hasLength(1));
+
+        // Cycling groups reaches Grupo 3 and Grupo 4
+        game.switchSkillGroup();
+        expect(game.weaponManager.activeGroupIndex, 1);
+        game.switchSkillGroup();
+        expect(game.weaponManager.activeGroupIndex, 2);
+        game.switchSkillGroup();
+        expect(game.weaponManager.activeGroupIndex, 3);
+        game.switchSkillGroup();
+        expect(game.weaponManager.activeGroupIndex, 0);
       },
     );
   });

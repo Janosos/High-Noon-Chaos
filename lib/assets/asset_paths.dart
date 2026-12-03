@@ -31,11 +31,12 @@ abstract final class AssetPaths {
   }
 
   // ---------------------------------------------------------------------------
-  // Data Catalogs (rootBundle paths)
+  // Data Catalogs & Music (rootBundle paths)
   // ---------------------------------------------------------------------------
   static const String charactersJson = 'assets/data/characters.json';
   static const String weaponsEvolutionsJson =
       'assets/data/weapons_evolutions.json';
+  static const String menuBackgroundMusic = 'assets/music/background.m4a';
 
   // ---------------------------------------------------------------------------
   // Spritesheet Frame Conventions

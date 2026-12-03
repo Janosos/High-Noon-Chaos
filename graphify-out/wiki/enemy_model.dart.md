@@ -36,8 +36,8 @@
 - [bool get](bool_get.md) (2 shared connections)
 - [enemy_component.dart](enemy_component.dart.md) (2 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [pickup_component.dart](pickup_component.dart.md) (1 shared connections)
 
 ## Source Files

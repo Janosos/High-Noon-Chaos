@@ -568,10 +568,13 @@ void main() {
         );
         expect(ctx.meta.totalGold, 1500 - 160 - 140); // 1200 gold
 
-        // Scroll down to Cross-Character Abilities section and purchase Lazo Giratorio (350 gold) for Arthur Morgan!
+        // Scroll down to Cross-Character Abilities section:
+        // - Locked cowboys' weapons (e.g. Sadie Adler) must be blocked with "REQUIERE A SADIE ADLER"
+        // - Unlocked Woody's Lazo Giratorio (350 gold) can be purchased for Arthur Morgan!
         final buyLassoBtn = find.text('COMPRAR (Lazo Giratorio)');
         await tester.ensureVisible(buyLassoBtn);
         await tester.pump();
+        expect(find.text('REQUIERE A SADIE ADLER'), findsOneWidget);
         await tester.tap(buyLassoBtn);
         await tester.pump();
 
@@ -648,9 +651,30 @@ void main() {
 
         await tester.tap(find.text('PAUSA'));
         await tester.pump();
-        expect(find.text('RETIRARSE (50% ORO)'), findsOneWidget);
+        expect(find.text('RETIRARSE'), findsOneWidget);
+        expect(find.text('RETIRARSE (50% ORO)'), findsNothing);
 
-        await tester.tap(find.text('RETIRARSE (50% ORO)'));
+        await tester.tap(find.text('RETIRARSE'));
+        await tester.pump();
+        expect(find.text('¿RETIRARSE DEL DUELO?'), findsOneWidget);
+        expect(
+          find.text(
+            'Si te retiras ahora, solo obtendrás el 50% de lo obtenido en esta partida.',
+          ),
+          findsOneWidget,
+        );
+        expect(session.phase.value, GameRunPhase.paused);
+
+        // Cancel keeps player in PauseOverlay
+        await tester.tap(find.text('CANCELAR'));
+        await tester.pump();
+        expect(find.text('¿RETIRARSE DEL DUELO?'), findsNothing);
+        expect(session.phase.value, GameRunPhase.paused);
+
+        // Confirm retreat banks 50% of earned coins
+        await tester.tap(find.text('RETIRARSE'));
+        await tester.pump();
+        await tester.tap(find.text('CONFIRMAR RETIRADA'));
         await tester.pump();
 
         expect(session.wasVoluntaryRetreat.value, isTrue);

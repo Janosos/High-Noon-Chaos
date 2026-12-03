@@ -50,13 +50,16 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
   void _onCardChosen(UpgradeChoice choice) {
     if (choice.isNewAcquisition) {
       final wm = widget.game.weaponManager;
-      final canG0 = wm.canAssignNewItemToGroup(0);
-      final canG1 = wm.canAssignNewItemToGroup(1);
-      if (canG0 && canG1) {
+      final groupCount = wm.unlockedGroupCount;
+      final availableGroups = <int>[
+        for (var g = 0; g < groupCount; g++)
+          if (wm.canAssignNewItemToGroup(g)) g,
+      ];
+      if (availableGroups.length >= 2) {
         setState(() => _pendingGroupChoice = choice);
         return;
       }
-      final autoGroup = canG0 ? 0 : (canG1 ? 1 : 0);
+      final autoGroup = availableGroups.isNotEmpty ? availableGroups.first : 0;
       widget.game.selectUpgradeChoice(choice, targetGroup: autoGroup);
       return;
     }
@@ -80,6 +83,7 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
     }
 
     if (_pendingGroupChoice != null) {
+      final groupCount = widget.game.weaponManager.unlockedGroupCount;
       if (event.logicalKey == LogicalKeyboardKey.digit1 ||
           event.logicalKey == LogicalKeyboardKey.numpad1) {
         _confirmGroupSelection(0);
@@ -88,6 +92,18 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
       if (event.logicalKey == LogicalKeyboardKey.digit2 ||
           event.logicalKey == LogicalKeyboardKey.numpad2) {
         _confirmGroupSelection(1);
+        return true;
+      }
+      if (groupCount >= 3 &&
+          (event.logicalKey == LogicalKeyboardKey.digit3 ||
+              event.logicalKey == LogicalKeyboardKey.numpad3)) {
+        _confirmGroupSelection(2);
+        return true;
+      }
+      if (groupCount >= 4 &&
+          (event.logicalKey == LogicalKeyboardKey.digit4 ||
+              event.logicalKey == LogicalKeyboardKey.numpad4)) {
+        _confirmGroupSelection(3);
         return true;
       }
       if (event.logicalKey == LogicalKeyboardKey.escape) {
@@ -280,10 +296,11 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
   }) {
     final groups = state.skillGroups.value;
     final activeIdx = state.activeSkillGroup.value;
-    final g0 = groups.isNotEmpty ? groups[0] : const <EquippedSlotInfo>[];
-    final g1 = groups.length > 1 ? groups[1] : const <EquippedSlotInfo>[];
-    final canG0 = widget.game.weaponManager.canAssignNewItemToGroup(0);
-    final canG1 = widget.game.weaponManager.canAssignNewItemToGroup(1);
+    final wm = widget.game.weaponManager;
+    final groupCount = max(groups.length, wm.unlockedGroupCount).clamp(
+      WeaponCatalog.baseSkillGroupCount,
+      WeaponCatalog.maxSkillGroupCount,
+    );
 
     return Center(
       child: SingleChildScrollView(
@@ -332,23 +349,19 @@ class _LevelUpOverlayState extends State<LevelUpOverlay> {
                   ),
                 ),
                 SizedBox(height: compact ? 10 : 14),
-                _GroupOptionTile(
-                  groupNumber: 1,
-                  slots: g0,
-                  isActiveInCombat: activeIdx == 0,
-                  enabled: canG0,
-                  compact: compact,
-                  onTap: () => _confirmGroupSelection(0),
-                ),
-                SizedBox(height: compact ? 8 : 10),
-                _GroupOptionTile(
-                  groupNumber: 2,
-                  slots: g1,
-                  isActiveInCombat: activeIdx == 1,
-                  enabled: canG1,
-                  compact: compact,
-                  onTap: () => _confirmGroupSelection(1),
-                ),
+                for (var g = 0; g < groupCount; g++) ...<Widget>[
+                  if (g > 0) SizedBox(height: compact ? 8 : 10),
+                  _GroupOptionTile(
+                    groupNumber: g + 1,
+                    slots: g < groups.length
+                        ? groups[g]
+                        : const <EquippedSlotInfo>[],
+                    isActiveInCombat: activeIdx == g,
+                    enabled: wm.canAssignNewItemToGroup(g),
+                    compact: compact,
+                    onTap: () => _confirmGroupSelection(g),
+                  ),
+                ],
                 SizedBox(height: compact ? 10 : 14),
                 WesternPlankButton(
                   label: 'ELEGIR OTRA CARTA',

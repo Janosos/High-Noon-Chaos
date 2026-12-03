@@ -35,13 +35,13 @@
 
 - [achievement_service.dart](achievement_service.dart.md) (2 shared connections)
 - [bool get](bool_get.md) (1 shared connections)
-- [western_audio_service.dart](western_audio_service.dart.md) (1 shared connections)
+- [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [floating_text_component.dart](floating_text_component.dart.md) (1 shared connections)
 - [game_over_overlay.dart](game_over_overlay.dart.md) (1 shared connections)
 - [GameSessionState](GameSessionState.md) (1 shared connections)
 - [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
 - [intro_splash_overlay.dart](intro_splash_overlay.dart.md) (1 shared connections)
-- [hud_overlay.dart](hud_overlay.dart.md) (1 shared connections)
+- [../../assets/asset_paths.dart](-..-assets-asset_paths.dart.md) (1 shared connections)
 - [meta_progression.dart](meta_progression.dart.md) (1 shared connections)
 
 ## Source Files

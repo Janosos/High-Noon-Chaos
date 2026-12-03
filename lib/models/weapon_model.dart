@@ -481,14 +481,25 @@ class WeaponCatalog {
     return WeaponCatalog.fromJsonString(raw);
   }
 
-  /// Number of tactical ability groups available to the player (`Grupo 1`, `Grupo 2`).
-  static const int skillGroupCount = 2;
+  /// Base number of tactical ability groups available at start (`Grupo 1`, `Grupo 2`).
+  static const int baseSkillGroupCount = 2;
+
+  /// Default number of tactical ability groups (`Grupo 1`, `Grupo 2`).
+  static const int skillGroupCount = baseSkillGroupCount;
+
+  /// Maximum tactical ability groups unlockable in La Cantina (`Grupo 1`..`Grupo 4`).
+  static const int maxSkillGroupCount = 4;
 
   /// Maximum slots inside each ability group (`4` abilities per group).
   static const int slotsPerSkillGroup = 4;
 
-  /// Maximum total slotted abilities across all groups (`2 * 4 = 8`).
-  static const int maxTotalSlottedSkills = skillGroupCount * slotsPerSkillGroup;
+  /// Default total slotted abilities across base groups (`2 * 4 = 8`).
+  static const int maxTotalSlottedSkills =
+      baseSkillGroupCount * slotsPerSkillGroup;
+
+  /// Maximum total slotted abilities when all 4 groups are unlocked (`4 * 4 = 16`).
+  static const int maxExpandedSlottedSkills =
+      maxSkillGroupCount * slotsPerSkillGroup;
 
   /// Maximum simultaneous weapon slots per active group (`4`).
   static const int maxWeaponSlots = slotsPerSkillGroup;

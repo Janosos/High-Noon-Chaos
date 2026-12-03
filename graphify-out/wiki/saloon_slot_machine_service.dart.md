@@ -34,7 +34,6 @@
 ## Relationships
 
 - [GameSessionState](GameSessionState.md) (2 shared connections)
-- [audio_synthesizer.dart](audio_synthesizer.dart.md) (2 shared connections)
 - [achievement_service.dart](achievement_service.dart.md) (2 shared connections)
 - [slot_machine_overlay.dart](slot_machine_overlay.dart.md) (2 shared connections)
 - [player_component.dart](player_component.dart.md) (1 shared connections)
@@ -45,6 +44,7 @@
 - [wave_director.dart](wave_director.dart.md) (1 shared connections)
 - [object_pool.dart](object_pool.dart.md) (1 shared connections)
 - [pause_overlay.dart](pause_overlay.dart.md) (1 shared connections)
+- [character_select_overlay.dart](character_select_overlay.dart.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,10 +1,9 @@
 # dart:io
 
-> 9 nodes · cohesion 0.22
+> 8 nodes · cohesion 0.25
 
 ## Key Concepts
 
-- **dart:io** (9 connections)
 - **supabase_http_io.dart** (9 connections) — `lib/services/supabase_http_io.dart`
 - **dart:convert** (6 connections)
 - **supabase_http_stub.dart** (3 connections)
@@ -16,18 +15,14 @@
 
 ## Relationships
 
-- [widget_test.dart](widget_test.dart.md) (3 shared connections)
 - [_](_.md) (2 shared connections)
 - [supabase_ranking_service.dart](supabase_ranking_service.dart.md) (2 shared connections)
 - [character_model.dart](character_model.dart.md) (1 shared connections)
 - [weapon_model.dart](weapon_model.dart.md) (1 shared connections)
-- [audio_backend_io.dart](audio_backend_io.dart.md) (1 shared connections)
-- [List](List.md) (1 shared connections)
-- [phase3_gameplay_loop_test.dart](phase3_gameplay_loop_test.dart.md) (1 shared connections)
-- [phase4_progression_and_evolutions_test.dart](phase4_progression_and_evolutions_test.dart.md) (1 shared connections)
-- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
-- [phase6_expansion_and_slot_machine_test.dart](phase6_expansion_and_slot_machine_test.dart.md) (1 shared connections)
+- [widget_test.dart](widget_test.dart.md) (1 shared connections)
 - [bool get](bool_get.md) (1 shared connections)
+- [phase5_ui_overlays_test.dart](phase5_ui_overlays_test.dart.md) (1 shared connections)
+- [achievement_service.dart](achievement_service.dart.md) (1 shared connections)
 
 ## Source Files
 
@@ -35,7 +30,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 25 (100%)
+- EXTRACTED: 17 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

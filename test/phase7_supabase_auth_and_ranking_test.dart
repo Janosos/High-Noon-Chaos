@@ -139,14 +139,21 @@ class _MockServerTransport implements SupabaseHttpTransport {
       final cloud =
           req['cloudSaveData'] as Map<String, dynamic>? ?? <String, dynamic>{};
       savedProgressPayloads.add(cloud);
-      final firstProfile = profilesByUsername.values.first;
-      firstProfile['cloud_save_data'] = cloud;
-      firstProfile['total_coins'] = cloud['totalGold'] ?? 0;
+      final auth = headers['Authorization'] ?? '';
+      final uid = auth.startsWith('Bearer jwt_for_')
+          ? auth.substring('Bearer jwt_for_'.length)
+          : '';
+      final targetProfile = profilesByUsername.values.firstWhere(
+        (p) => p['id'] == uid,
+        orElse: () => profilesByUsername.values.first,
+      );
+      targetProfile['cloud_save_data'] = Map<String, dynamic>.from(cloud);
+      targetProfile['total_coins'] = cloud['totalGold'] ?? 0;
       return SupabaseHttpResponse(
         statusCode: 200,
         body: jsonEncode(<String, Object>{
           'ok': true,
-          'profile': firstProfile,
+          'profile': targetProfile,
         }),
       );
     }
@@ -159,6 +166,7 @@ class _MockServerTransport implements SupabaseHttpTransport {
           body: '{"code":"HNC-RUN-001","error":"HNC-RUN-001"}',
         );
       }
+      final uid = auth.substring('Bearer jwt_for_'.length);
       final payload = jsonDecode(body ?? '{}') as Map<String, dynamic>;
       submittedRuns.add(payload);
 
@@ -166,14 +174,17 @@ class _MockServerTransport implements SupabaseHttpTransport {
       final survival = (payload['survivalSeconds'] as num?)?.toDouble() ?? 0.0;
       final lvl = (payload['playerLevel'] as num?)?.toInt() ?? 1;
       final gold = (payload['goldEarned'] as num?)?.toInt() ?? 0;
-      final firstProfile = profilesByUsername.values.first;
-      firstProfile['best_survival_seconds'] = survival;
-      firstProfile['survival_character_id'] = payload['characterId'];
-      firstProfile['survival_character_name'] = payload['characterName'];
-      firstProfile['survival_run_max_level'] = lvl;
-      firstProfile['total_kills'] = kills;
-      firstProfile['total_coins'] = gold;
-      firstProfile['total_runs'] = 1;
+      final targetProfile = profilesByUsername.values.firstWhere(
+        (p) => p['id'] == uid,
+        orElse: () => profilesByUsername.values.first,
+      );
+      targetProfile['best_survival_seconds'] = survival;
+      targetProfile['survival_character_id'] = payload['characterId'];
+      targetProfile['survival_character_name'] = payload['characterName'];
+      targetProfile['survival_run_max_level'] = lvl;
+      targetProfile['total_kills'] = kills;
+      targetProfile['total_coins'] = gold;
+      targetProfile['total_runs'] = 1;
 
       return SupabaseHttpResponse(
         statusCode: 200,
@@ -181,7 +192,7 @@ class _MockServerTransport implements SupabaseHttpTransport {
           'ok': true,
           'runId': 'run_001',
           'globalRank': 1,
-          'profile': firstProfile,
+          'profile': targetProfile,
         }),
       );
     }
@@ -581,6 +592,155 @@ void main() {
         expect(persistedIds, contains('sobrevive_10m'));
         expect(persistedIds, contains('mata_jefe'));
         expect(persistedIds, contains('mito_legendario'));
+      },
+    );
+
+    test(
+      'Account switching isolates progress so logging out and entering a new account never leaks previous account progress, while LevelUp ducks music and SFX burst limiter throttles horde spam',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        WesternAudioService.instance.resetDebugCounters();
+
+        final charCatalog = CharacterCatalog.fromJsonString(
+          File('assets/data/characters.json').readAsStringSync(),
+        );
+        final weaponCatalog = WeaponCatalog.fromJsonString(
+          File('assets/data/weapons_evolutions.json').readAsStringSync(),
+        );
+
+        final meta = MetaProgression();
+        await meta.load();
+        final session = GameSessionState();
+        final transport = _MockServerTransport();
+        final ranking = SupabaseRankingService(transport: transport);
+        final game = HighNoonGame(
+          metaProgression: meta,
+          sessionState: session,
+          rankingService: ranking,
+        )
+          ..characterCatalog = charCatalog
+          ..weaponCatalog = weaponCatalog;
+        await game.achievementService.load();
+        await ranking.initialize();
+
+        // 1. Guest earns local progress (2500 gold, unlocks Woody, buys Grupo 3 for 2000g)
+        await meta.addGold(2500);
+        await meta.unlockCharacterFromSlot(CharacterModel.idComisarioLeno);
+        expect(await meta.purchaseExtraSkillGroup(), isTrue);
+        expect(meta.totalGold, 500);
+        expect(meta.unlockedSkillGroupCount, 3);
+        expect(
+          meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
+          isTrue,
+        );
+
+        // 2. Register Account A ("vaquero_uno") and save progress -> claims guest progress
+        expect(
+          await ranking.register(
+            username: 'vaquero_uno',
+            email: 'uno@saloon.test',
+            password: 'secretPassword123',
+          ),
+          isTrue,
+        );
+        expect(await game.saveCloudProgress(), isTrue);
+        expect(meta.boundAccountUserId, ranking.currentUser!.id);
+
+        // 3. Logout from Account A -> local progress is wiped cleanly
+        await ranking.logout();
+        expect(ranking.isAuthenticated, isFalse);
+        expect(meta.totalGold, 0);
+        expect(meta.unlockedSkillGroupCount, 2);
+        expect(
+          meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
+          isFalse,
+        );
+        expect(meta.boundAccountUserId, isNull);
+
+        // 4. Register Account B ("vaquero_dos") and save progress -> Account A's progress does NOT leak!
+        expect(
+          await ranking.register(
+            username: 'vaquero_dos',
+            email: 'dos@saloon.test',
+            password: 'secretPassword123',
+          ),
+          isTrue,
+        );
+        expect(await game.saveCloudProgress(), isTrue);
+        expect(meta.totalGold, 0);
+        expect(meta.unlockedSkillGroupCount, 2);
+        expect(
+          meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
+          isFalse,
+        );
+        final accountBCloud =
+            transport.profilesByUsername['vaquero_dos']!['cloud_save_data']
+                as Map<String, dynamic>;
+        expect(accountBCloud['totalGold'], 0);
+        expect(accountBCloud['extraSkillGroups'], 0);
+        expect(
+          accountBCloud['unlockedCharacters'],
+          isNot(contains(CharacterModel.idComisarioLeno)),
+        );
+
+        // 5. Logout of Account B and login back to Account A -> Account A's progress restores!
+        await ranking.logout();
+        expect(
+          await ranking.login(
+            identifier: 'vaquero_uno',
+            password: 'secretPassword123',
+          ),
+          isTrue,
+        );
+        expect(meta.totalGold, 500);
+        expect(meta.unlockedSkillGroupCount, 3);
+        expect(
+          meta.isCharacterUnlocked(CharacterModel.idComisarioLeno),
+          isTrue,
+        );
+
+        // 6. Verify non-run menu music, duel music, LevelUp concentration ducking, and SFX burst limiter
+        game.showMainMenu();
+        expect(
+          WesternAudioService.instance.activeMusicTrack,
+          WesternMusicTrack.saloonMenu,
+        );
+        expect(WesternAudioService.instance.isConcentrationDucked, isFalse);
+
+        game.startRun(spawnInitialWave: false);
+        expect(
+          WesternAudioService.instance.activeMusicTrack,
+          WesternMusicTrack.desertDuel,
+        );
+        final normalMusicVol =
+            WesternAudioService.instance.effectiveMusicVolume;
+        expect(normalMusicVol, greaterThan(0.5));
+
+        final choices = game.progressionManager.generateUpgradeChoices();
+        game.presentLevelUp(choices);
+        expect(WesternAudioService.instance.isConcentrationDucked, isTrue);
+        expect(
+          WesternAudioService.instance.effectiveMusicVolume,
+          lessThan(normalMusicVol * 0.4),
+        );
+
+        game.selectUpgradeChoice(choices.first, targetGroup: 0);
+        expect(WesternAudioService.instance.isConcentrationDucked, isFalse);
+        expect(
+          WesternAudioService.instance.effectiveMusicVolume,
+          closeTo(normalMusicVol, 0.001),
+        );
+
+        // 7. Heavy horde SFX burst: 40 simultaneous enemy-hit/defeat/pickup triggers are capped cleanly
+        WesternAudioService.instance.resetDebugCounters();
+        for (var i = 0; i < 20; i++) {
+          WesternAudioService.instance.playEnemyDefeated(isBoss: false);
+          WesternAudioService.instance.playXpCollected();
+        }
+        final totalBurstPlayed = WesternAudioService.instance.debugPlayedCounts
+            .values
+            .fold<int>(0, (sum, v) => sum + v);
+        expect(totalBurstPlayed, lessThanOrEqualTo(5));
       },
     );
   });

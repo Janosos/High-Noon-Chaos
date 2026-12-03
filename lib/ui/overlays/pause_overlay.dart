@@ -1,17 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../assets/asset_paths.dart';
+import '../../audio/western_audio_service.dart';
 import '../../game/high_noon_game.dart';
 import '../../models/game_session_state.dart';
 import '../../models/weapon_model.dart';
 import '../theme/western_cartoon_theme.dart';
 
-/// Pause menu overlay showing live run stats, detailed 6+6 equipped arsenal,
-/// a visual guide of all 4 Weapon Evolution recipes, and quick duel actions.
-class PauseOverlay extends StatelessWidget {
+/// Pause menu overlay showing live run stats, detailed equipped skill groups
+/// (`Grupo 1` .. `Grupo 4`), a visual guide of all 4 Weapon Evolution recipes,
+/// and a clear confirmation warning before voluntary 50% retreat.
+class PauseOverlay extends StatefulWidget {
   const PauseOverlay({required this.game, super.key});
 
   final HighNoonGame game;
+
+  @override
+  State<PauseOverlay> createState() => _PauseOverlayState();
+}
+
+class _PauseOverlayState extends State<PauseOverlay> {
+  bool _confirmingRetreat = false;
 
   static const List<_EvolutionGuideItem> _canonicalRecipes =
       <_EvolutionGuideItem>[
@@ -61,9 +70,16 @@ class PauseOverlay extends StatelessWidget {
         ),
       ];
 
+  int _estimatedHalfTokens(GameSessionState state) {
+    final looted = state.runTokens.value;
+    final killMilestone = state.runKills.value ~/ 350;
+    final timeMilestone = (state.exactElapsedSeconds / 180.0).floor();
+    return (looted + killMilestone + timeMilestone) ~/ 2;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final state = game.sessionState;
+    final state = widget.game.sessionState;
 
     return ColoredBox(
       color: WesternCartoonTheme.inkBlack.withValues(alpha: 0.84),
@@ -76,6 +92,7 @@ class PauseOverlay extends StatelessWidget {
             state.elapsedWholeSeconds,
             state.runKills,
             state.runGold,
+            state.runTokens,
             state.equippedWeapons,
             state.equippedPassives,
             state.skillGroups,
@@ -91,6 +108,13 @@ class PauseOverlay extends StatelessWidget {
                     (isLandscape && constraints.maxWidth >= 620);
                 final isShort = constraints.maxHeight < 500;
                 final compact = isShort || constraints.maxWidth < 450;
+
+                if (_confirmingRetreat) {
+                  return _buildRetreatConfirmationModal(
+                    state: state,
+                    compact: compact,
+                  );
+                }
 
                 return Center(
                   child: SingleChildScrollView(
@@ -154,6 +178,145 @@ class PauseOverlay extends StatelessWidget {
               },
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRetreatConfirmationModal({
+    required GameSessionState state,
+    required bool compact,
+  }) {
+    final halfGold = state.runGold.value ~/ 2;
+    final halfTokens = _estimatedHalfTokens(state);
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(compact ? 12 : 22),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: Container(
+            key: const Key('pause_retreat_confirm_modal'),
+            padding: EdgeInsets.all(compact ? 14 : 22),
+            decoration: WesternCartoonTheme.wantedPosterDecoration(
+              borderRadius: 20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: compact ? 8 : 10,
+                  ),
+                  decoration: WesternCartoonTheme.saloonPanelDecoration(
+                    borderRadius: 14,
+                    borderColor: WesternCartoonTheme.banditCrimson,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: WesternCartoonTheme.sheriffGold,
+                        size: compact ? 22 : 26,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          '¿RETIRARSE DEL DUELO?',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: WesternCartoonTheme.outlinedDisplayStyle(
+                            fontSize: compact ? 17 : 22,
+                            color: WesternCartoonTheme.sheriffGold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: compact ? 10 : 14),
+                Text(
+                  'Si te retiras ahora, solo obtendrás el 50% de lo obtenido en esta partida.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: WesternCartoonTheme.inkBlack,
+                    fontWeight: FontWeight.w900,
+                    fontSize: compact ? 13.5 : 15.5,
+                    height: 1.28,
+                  ),
+                ),
+                SizedBox(height: compact ? 10 : 14),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: compact ? 8 : 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: WesternCartoonTheme.saloonWoodDark.withValues(
+                      alpha: 0.92,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: WesternCartoonTheme.inkBlack,
+                      width: 2.0,
+                    ),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceEvenly,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 6,
+                    children: <Widget>[
+                      WesternGoldBadge(
+                        gold: halfGold,
+                        prefix: '+',
+                        compact: true,
+                      ),
+                      WesternStatPill(
+                        assetIcon: AssetPaths.iconCasinoToken,
+                        label: 'Fichas (50%):',
+                        value: '+$halfTokens',
+                        accentColor: WesternCartoonTheme.sheriffGold,
+                        compact: true,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: compact ? 12 : 16),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: WesternPlankButton(
+                        label: 'CANCELAR',
+                        icon: Icons.close_rounded,
+                        fillColor: WesternCartoonTheme.saloonWoodMid,
+                        compact: true,
+                        onPressed: () {
+                          setState(() => _confirmingRetreat = false);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: WesternPlankButton(
+                        label: 'CONFIRMAR RETIRADA',
+                        icon: Icons.exit_to_app_rounded,
+                        fillColor: WesternCartoonTheme.banditCrimson,
+                        compact: true,
+                        onPressed: () {
+                          setState(() => _confirmingRetreat = false);
+                          widget.game.retreatFromRun();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -259,8 +422,7 @@ class PauseOverlay extends StatelessWidget {
   }) {
     final groups = state.skillGroups.value;
     final activeIdx = state.activeSkillGroup.value;
-    final g0 = groups.isNotEmpty ? groups[0] : const <EquippedSlotInfo>[];
-    final g1 = groups.length > 1 ? groups[1] : const <EquippedSlotInfo>[];
+    final groupCount = groups.isEmpty ? 2 : groups.length;
 
     return Container(
       padding: EdgeInsets.all(compact ? 10 : 14),
@@ -272,95 +434,66 @@ class PauseOverlay extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(
-                child: Text(
-                  'GRUPO 1 (${g0.length}/${WeaponCatalog.slotsPerSkillGroup}) ${activeIdx == 0 ? "• ACTIVO" : ""}',
-                  style: const TextStyle(
-                    color: WesternCartoonTheme.inkBlack,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-              if (activeIdx != 0)
-                GestureDetector(
-                  onTap: () => game.switchSkillGroup(0),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
+          for (var gIdx = 0; gIdx < groupCount; gIdx++) ...<Widget>[
+            if (gIdx > 0) const SizedBox(height: 10),
+            Builder(
+              builder: (context) {
+                final slots = gIdx < groups.length
+                    ? groups[gIdx]
+                    : const <EquippedSlotInfo>[];
+                final groupNum = gIdx + 1;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            'GRUPO $groupNum (${slots.length}/${WeaponCatalog.slotsPerSkillGroup}) ${activeIdx == gIdx ? "• ACTIVO" : ""}',
+                            style: const TextStyle(
+                              color: WesternCartoonTheme.inkBlack,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        if (activeIdx != gIdx)
+                          GestureDetector(
+                            onTap: () => widget.game.switchSkillGroup(gIdx),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: WesternCartoonTheme.cactusGreen,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                'ACTIVAR G$groupNum',
+                                style: const TextStyle(
+                                  color: WesternCartoonTheme.parchmentCream,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    decoration: BoxDecoration(
-                      color: WesternCartoonTheme.cactusGreen,
-                      borderRadius: BorderRadius.circular(999),
+                    const SizedBox(height: 6),
+                    _buildDetailedSlotWrap(
+                      slots: slots,
+                      maxSlots: WeaponCatalog.slotsPerSkillGroup,
+                      emptyLabel: 'Slot libre',
+                      compact: compact,
                     ),
-                    child: const Text(
-                      'ACTIVAR G1',
-                      style: TextStyle(
-                        color: WesternCartoonTheme.parchmentCream,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          _buildDetailedSlotWrap(
-            slots: g0,
-            maxSlots: WeaponCatalog.slotsPerSkillGroup,
-            emptyLabel: 'Slot libre',
-            compact: compact,
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(
-                child: Text(
-                  'GRUPO 2 (${g1.length}/${WeaponCatalog.slotsPerSkillGroup}) ${activeIdx == 1 ? "• ACTIVO" : ""}',
-                  style: const TextStyle(
-                    color: WesternCartoonTheme.inkBlack,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-              if (activeIdx != 1)
-                GestureDetector(
-                  onTap: () => game.switchSkillGroup(1),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: WesternCartoonTheme.cactusGreen,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Text(
-                      'ACTIVAR G2',
-                      style: TextStyle(
-                        color: WesternCartoonTheme.parchmentCream,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          _buildDetailedSlotWrap(
-            slots: g1,
-            maxSlots: WeaponCatalog.slotsPerSkillGroup,
-            emptyLabel: 'Slot libre',
-            compact: compact,
-          ),
+                  ],
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -547,6 +680,11 @@ class PauseOverlay extends StatelessWidget {
     );
   }
 
+  void _promptRetreatConfirmation() {
+    WesternAudioService.instance.playButtonTap();
+    setState(() => _confirmingRetreat = true);
+  }
+
   Widget _buildActionButtons({required bool isWide, required bool compact}) {
     if (isWide) {
       return Row(
@@ -557,7 +695,7 @@ class PauseOverlay extends StatelessWidget {
               icon: Icons.play_arrow_rounded,
               fillColor: WesternCartoonTheme.cactusGreen,
               compact: compact,
-              onPressed: game.resumeRun,
+              onPressed: widget.game.resumeRun,
             ),
           ),
           const SizedBox(width: 8),
@@ -566,7 +704,7 @@ class PauseOverlay extends StatelessWidget {
               label: 'AJUSTES',
               icon: Icons.tune_rounded,
               compact: compact,
-              onPressed: () => game.openSettings(fromPause: true),
+              onPressed: () => widget.game.openSettings(fromPause: true),
             ),
           ),
           const SizedBox(width: 8),
@@ -576,17 +714,17 @@ class PauseOverlay extends StatelessWidget {
               icon: Icons.refresh_rounded,
               fillColor: WesternCartoonTheme.sunsetOrange,
               compact: compact,
-              onPressed: game.restartRun,
+              onPressed: widget.game.restartRun,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: WesternPlankButton(
-              label: 'RETIRARSE (50% ORO)',
+              label: 'RETIRARSE',
               icon: Icons.exit_to_app_rounded,
               fillColor: WesternCartoonTheme.banditCrimson,
               compact: compact,
-              onPressed: game.retreatFromRun,
+              onPressed: _promptRetreatConfirmation,
             ),
           ),
         ],
@@ -602,7 +740,7 @@ class PauseOverlay extends StatelessWidget {
           fillColor: WesternCartoonTheme.cactusGreen,
           width: double.infinity,
           compact: compact,
-          onPressed: game.resumeRun,
+          onPressed: widget.game.resumeRun,
         ),
         const SizedBox(height: 8),
         Row(
@@ -612,7 +750,7 @@ class PauseOverlay extends StatelessWidget {
                 label: 'AJUSTES',
                 icon: Icons.tune_rounded,
                 compact: true,
-                onPressed: () => game.openSettings(fromPause: true),
+                onPressed: () => widget.game.openSettings(fromPause: true),
               ),
             ),
             const SizedBox(width: 8),
@@ -622,19 +760,19 @@ class PauseOverlay extends StatelessWidget {
                 icon: Icons.refresh_rounded,
                 fillColor: WesternCartoonTheme.sunsetOrange,
                 compact: true,
-                onPressed: game.restartRun,
+                onPressed: widget.game.restartRun,
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
         WesternPlankButton(
-          label: 'RETIRARSE (50% ORO)',
+          label: 'RETIRARSE',
           icon: Icons.exit_to_app_rounded,
           fillColor: WesternCartoonTheme.banditCrimson,
           width: double.infinity,
           compact: compact,
-          onPressed: game.retreatFromRun,
+          onPressed: _promptRetreatConfirmation,
         ),
       ],
     );

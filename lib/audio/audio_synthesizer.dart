@@ -750,54 +750,225 @@ abstract final class WesternAudioSynthesizer {
     return _mixNotes(durationSec: melodyHz.length * stepSec, layers: layers);
   }
 
-  /// Synthesizes a driving 6.4-second Spaghetti-Western galloping duel loop.
+  /// Synthesizes a rich, atmospheric 12.8-second Spaghetti-Western Showdown loop
+  /// (64 eighth-note steps at 150 BPM):
+  /// - Driving Andalusian D-minor -> Bb -> Gm -> A7 galloping bass & rhythm guitar
+  /// - Crisp train-brush snare & warm frontier kick drum pulse
+  /// - Expressive twangy Western guitar lead + high Morricone whistle counter-melody
+  /// - Seamless loop cross-alignment with soft saturation so combat SFX stay clear.
   static Float64List _synthesizeDesertShowdownLoop() {
     const stepSec = 0.20;
-    // Classic D-minor Ennio Morricone / Western gallop feel
+    const totalSteps = 64;
+    final durationSec = totalSteps * stepSec;
+    final totalSamples = (durationSec * sampleRate).round();
+
+    // 64-step Spaghetti-Western lead guitar (Section A: brooding duel riff,
+    // Section B: soaring Morricone showdown climax & turnaround).
     const leadHz = <double>[
+      // Bars 1-2 (Dm): iconic D-A-F-E-D motif
       293.66, 0.0, 440.00, 0.0, 349.23, 329.63, 293.66, 0.0,
-      261.63, 0.0, 392.00, 0.0, 329.63, 293.66, 220.00, 0.0,
-      293.66, 0.0, 587.33, 0.0, 523.25, 440.00, 392.00, 349.23,
-      329.63, 0.0, 261.63, 293.66, 220.00, 0.0, 293.66, 0.0,
+      // Bars 3-4 (Bb -> C): rising tension
+      233.08, 293.66, 349.23, 0.0, 261.63, 329.63, 392.00, 0.0,
+      // Bars 5-6 (Gm -> Dm): outlaw answer phrase
+      392.00, 0.0, 466.16, 440.00, 392.00, 349.23, 293.66, 0.0,
+      // Bars 7-8 (A7): harmonic minor C# tension resolving to D
+      329.63, 349.23, 329.63, 277.18, 220.00, 277.18, 293.66, 0.0,
+
+      // Section B — Bars 9-10 (Dm high): octave climax
+      587.33, 0.0, 659.25, 587.33, 523.25, 440.00, 587.33, 0.0,
+      // Bars 11-12 (Bb -> F): heroic frontier stride
+      466.16, 0.0, 523.25, 466.16, 440.00, 349.23, 440.00, 0.0,
+      // Bars 13-14 (Gm -> Edim/A): dramatic descent
+      392.00, 440.00, 466.16, 392.00, 349.23, 329.63, 293.66, 261.63,
+      // Bars 15-16 (A7 -> Dm turnaround): classic Western cadence
+      277.18, 0.0, 329.63, 349.23, 440.00, 277.18, 293.66, 0.0,
     ];
-    const gallopBassHz = <double>[
-      146.83, 146.83, 220.00, 146.83, 146.83, 146.83, 220.00, 146.83,
-      130.81, 130.81, 196.00, 130.81, 110.00, 110.00, 164.81, 110.00,
-      146.83, 146.83, 220.00, 146.83, 174.61, 174.61, 130.81, 130.81,
-      110.00, 110.00, 164.81, 110.00, 146.83, 110.00, 146.83, 146.83,
+
+    // High Morricone whistle / harmonica overtones on key held phrases
+    const whistleHz = <double>[
+      0.0, 0.0, 880.00, 0.0, 0.0, 0.0, 587.33, 0.0,
+      0.0, 0.0, 698.46, 0.0, 0.0, 0.0, 783.99, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 587.33, 0.0,
+      0.0, 0.0, 0.0, 0.0, 554.37, 0.0, 587.33, 0.0,
+
+      1174.66, 0.0, 0.0, 0.0, 1046.50, 0.0, 880.00, 0.0,
+      932.33, 0.0, 0.0, 0.0, 880.00, 0.0, 698.46, 0.0,
+      783.99, 0.0, 932.33, 0.0, 698.46, 0.0, 587.33, 0.0,
+      554.37, 0.0, 659.25, 0.0, 880.00, 0.0, 587.33, 0.0,
+    ];
+
+    // Root + fifth galloping upright bass per 8-step bar pair
+    const barRootsHz = <double>[
+      146.83, 146.83, 116.54, 130.81, 98.00, 146.83, 110.00, 110.00,
+      146.83, 146.83, 116.54, 174.61, 98.00, 110.00, 110.00, 146.83,
+    ];
+    // Chord arpeggio mid-voicings for acoustic rhythm guitar strum
+    const barChordMidHz = <double>[
+      220.00, 220.00, 174.61, 196.00, 196.00, 220.00, 220.00, 277.18,
+      220.00, 293.66, 233.08, 261.63, 196.00, 220.00, 277.18, 220.00,
     ];
 
     final layers = <_ToneLayer>[];
-    for (var i = 0; i < gallopBassHz.length; i++) {
+    for (var i = 0; i < totalSteps; i++) {
       final t0 = i * stepSec;
-      final lead = leadHz[i];
-      if (lead > 0) {
-        layers.add(
-          _ToneLayer(
-            startSec: t0,
-            durSec: stepSec * 1.65,
-            freqStart: lead,
-            freqEnd: lead,
-            amp: 0.15,
-            wave: _WaveKind.saw,
-          ),
-        );
-      }
+      final barIdx = i ~/ 4;
+      final beatSub = i % 4;
+      final root = barRootsHz[barIdx];
+      final fifth = root * 1.4983; // Equal-tempered perfect fifth
+      final chordMid = barChordMidHz[barIdx];
+
+      // 1. Upright & Galloping Bass (root on 0, fifth on 2, gallop pickup on 3)
+      final bassFreq = (beatSub == 2) ? fifth : root;
       layers.add(
         _ToneLayer(
           startSec: t0,
-          durSec: stepSec * 0.65,
-          freqStart: gallopBassHz[i],
-          freqEnd: gallopBassHz[i],
-          amp: 0.15,
+          durSec: stepSec * (beatSub == 0 ? 0.82 : 0.58),
+          freqStart: bassFreq,
+          freqEnd: bassFreq * 0.996,
+          amp: beatSub == 0 ? 0.17 : 0.12,
           wave: _WaveKind.triangle,
         ),
       );
+      if (beatSub == 1 || beatSub == 3) {
+        // Double-time horse-gallop subdivision ("da-da")
+        layers.add(
+          _ToneLayer(
+            startSec: t0 + stepSec * 0.50,
+            durSec: stepSec * 0.42,
+            freqStart: root,
+            freqEnd: root,
+            amp: 0.095,
+            wave: _WaveKind.triangle,
+          ),
+        );
+      }
+
+      // 2. Crisp Spaghetti-Western Plucked Rhythm Guitar off-beats
+      if (beatSub == 1 || beatSub == 3) {
+        layers.add(
+          _ToneLayer(
+            startSec: t0,
+            durSec: stepSec * 0.48,
+            freqStart: chordMid,
+            freqEnd: chordMid,
+            amp: 0.085,
+            wave: _WaveKind.saw,
+          ),
+        );
+        layers.add(
+          _ToneLayer(
+            startSec: t0 + 0.012,
+            durSec: stepSec * 0.44,
+            freqStart: chordMid * 1.2599,
+            freqEnd: chordMid * 1.2599,
+            amp: 0.065,
+            wave: _WaveKind.triangle,
+          ),
+        );
+      }
+
+      // 3. Twangy Lead Guitar (layered saw + octave body for warm Western twang)
+      final lead = leadHz[i];
+      if (lead > 0) {
+        final nextSilent = (i + 1 < totalSteps) && leadHz[i + 1] == 0.0;
+        final noteDur = stepSec * (nextSilent ? 1.78 : 0.92);
+        layers.add(
+          _ToneLayer(
+            startSec: t0,
+            durSec: noteDur,
+            freqStart: lead * 0.992, // subtle guitar pick bend-in
+            freqEnd: lead,
+            amp: 0.145,
+            wave: _WaveKind.saw,
+          ),
+        );
+        layers.add(
+          _ToneLayer(
+            startSec: t0,
+            durSec: noteDur * 0.95,
+            freqStart: lead * 0.5,
+            freqEnd: lead * 0.5,
+            amp: 0.085,
+            wave: _WaveKind.triangle,
+          ),
+        );
+      }
+
+      // 4. Morricone Lone Whistle / Harmonica Counter-Melody
+      final whistle = whistleHz[i];
+      if (whistle > 0) {
+        layers.add(
+          _ToneLayer(
+            startSec: t0 + 0.015,
+            durSec: stepSec * 1.85,
+            freqStart: whistle * 0.988,
+            freqEnd: whistle,
+            amp: 0.095,
+            wave: _WaveKind.sine,
+          ),
+        );
+      }
     }
-    return _mixNotes(
-      durationSec: gallopBassHz.length * stepSec,
-      layers: layers,
-    );
+
+    final out = _mixNotes(durationSec: durationSec, layers: layers);
+
+    // 5. Add subtle train-snare brush & warm frontier kick drum + vibrato polish
+    final percRng = Random(1885);
+    var brushFilter = 0.0;
+    for (var step = 0; step < totalSteps; step++) {
+      final stepStart = (step * stepSec * sampleRate).round();
+      final beatSub = step % 4;
+
+      // Kick thump on beats 0 and 2
+      if (beatSub == 0 || beatSub == 2) {
+        final kickLen = (0.085 * sampleRate).round();
+        var kPhase = 0.0;
+        for (var j = 0; j < kickLen && (stepStart + j) < totalSamples; j++) {
+          final u = j / kickLen;
+          final kFreq = 112.0 - 68.0 * sqrt(u);
+          kPhase += (2.0 * pi * kFreq) / sampleRate;
+          final kEnv = pow(1.0 - u, 2.4).toDouble();
+          out[stepStart + j] += sin(kPhase) * 0.15 * kEnv;
+        }
+      }
+
+      // Crisp Western train-brush snare on backbeats (1 and 3) + ghost shuffle
+      if (beatSub == 1 || beatSub == 3) {
+        final snareLen = (0.070 * sampleRate).round();
+        for (var j = 0; j < snareLen && (stepStart + j) < totalSamples; j++) {
+          final u = j / snareLen;
+          final raw = percRng.nextDouble() * 2.0 - 1.0;
+          brushFilter = brushFilter * 0.36 + raw * 0.64;
+          final sEnv = pow(1.0 - u, 2.2).toDouble();
+          out[stepStart + j] += (raw - brushFilter) * 0.11 * sEnv;
+        }
+        // Ghost brush tick halfway through step 3 for authentic gallop drive
+        if (beatSub == 3) {
+          final ghostStart = stepStart + ((stepSec * 0.5) * sampleRate).round();
+          final ghostLen = (0.042 * sampleRate).round();
+          for (var j = 0; j < ghostLen && (ghostStart + j) < totalSamples; j++) {
+            final u = j / ghostLen;
+            final raw = percRng.nextDouble() * 2.0 - 1.0;
+            out[ghostStart + j] += raw * 0.048 * (1.0 - u);
+          }
+        }
+      }
+    }
+
+    // 6. Soft analog limiter + micro fade-in/out at loop boundaries for zero click
+    const edgeSamples = 96;
+    for (var i = 0; i < totalSamples; i++) {
+      final x = out[i];
+      // Fast rational soft-clipper: x / (1 + |x| * 0.55)
+      var shaped = (x * 1.15) / (1.0 + x.abs() * 0.55);
+      if (i < edgeSamples) {
+        shaped *= i / edgeSamples;
+      } else if (i >= totalSamples - edgeSamples) {
+        shaped *= (totalSamples - 1 - i) / edgeSamples;
+      }
+      out[i] = shaped.clamp(-0.95, 0.95);
+    }
+    return out;
   }
 
   static Float64List _burstWithPitchDrop({

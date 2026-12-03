@@ -3,6 +3,7 @@ package com.highnoonchaos.high_noon_chaos
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.SoundPool
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -16,14 +17,33 @@ class MainActivity : FlutterActivity() {
     private val channelName = "com.highnoonchaos/audio"
     private var bgmPlayer: MediaPlayer? = null
     private var currentBgmPath: String? = null
-    private val activeSfxPlayers = ArrayDeque<MediaPlayer>()
-    private val maxConcurrentSfx = 8
+
+    private var sfxPool: SoundPool? = null
+    private val loadedSoundIds = HashMap<String, Int>()
+    private val pendingPlayVolumes = HashMap<Int, Float>()
 
     private val gameAudioAttrs: AudioAttributes by lazy {
         AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
+    }
+
+    private fun ensureSoundPool(): SoundPool {
+        val existing = sfxPool
+        if (existing != null) return existing
+        val created = SoundPool.Builder()
+            .setMaxStreams(8)
+            .setAudioAttributes(gameAudioAttrs)
+            .build()
+        created.setOnLoadCompleteListener { pool, sampleId, status ->
+            val pendingVol = pendingPlayVolumes.remove(sampleId)
+            if (status == 0 && pendingVol != null) {
+                pool.play(sampleId, pendingVol, pendingVol, 1, 0, 1.0f)
+            }
+        }
+        sfxPool = created
+        return created
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -34,7 +54,7 @@ class MainActivity : FlutterActivity() {
                     "playSfx" -> {
                         val path = call.argument<String>("path")
                         val volume = (call.argument<Double>("volume") ?: 0.8).toFloat().coerceIn(0f, 1f)
-                        if (!path.isNullOrEmpty()) {
+                        if (!path.isNullOrEmpty() && volume > 0.005f) {
                             playSfxFile(path, volume)
                         }
                         result.success(null)
@@ -64,32 +84,24 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun playSfxFile(path: String, volume: Float) {
-        val file = File(path)
-        if (!file.exists()) return
         try {
-            while (activeSfxPlayers.size >= maxConcurrentSfx) {
-                val oldest = activeSfxPlayers.removeFirstOrNull() ?: break
-                runCatching {
-                    if (oldest.isPlaying) oldest.stop()
-                    oldest.release()
+            val pool = ensureSoundPool()
+            val cachedId = loadedSoundIds[path]
+            if (cachedId != null) {
+                if (pendingPlayVolumes.containsKey(cachedId)) {
+                    pendingPlayVolumes[cachedId] = volume
+                } else {
+                    pool.play(cachedId, volume, volume, 1, 0, 1.0f)
                 }
+                return
             }
-            val mp = MediaPlayer()
-            mp.setAudioAttributes(gameAudioAttrs)
-            mp.setDataSource(file.absolutePath)
-            mp.setVolume(volume, volume)
-            mp.setOnCompletionListener { player ->
-                activeSfxPlayers.remove(player)
-                runCatching { player.release() }
+            val file = File(path)
+            if (!file.exists()) return
+            val soundId = pool.load(file.absolutePath, 1)
+            if (soundId > 0) {
+                loadedSoundIds[path] = soundId
+                pendingPlayVolumes[soundId] = volume
             }
-            mp.setOnErrorListener { player, _, _ ->
-                activeSfxPlayers.remove(player)
-                runCatching { player.release() }
-                true
-            }
-            mp.prepare()
-            activeSfxPlayers.addLast(mp)
-            mp.start()
         } catch (_: Exception) {
         }
     }
@@ -156,10 +168,12 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         stopBgm()
-        while (activeSfxPlayers.isNotEmpty()) {
-            val mp = activeSfxPlayers.removeFirstOrNull() ?: break
-            runCatching { mp.release() }
+        loadedSoundIds.clear()
+        pendingPlayVolumes.clear()
+        sfxPool?.let { pool ->
+            runCatching { pool.release() }
         }
+        sfxPool = null
         super.onDestroy()
     }
 }
